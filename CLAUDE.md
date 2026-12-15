@@ -220,7 +220,7 @@ Weitere Ideen gehören in `docs/IDEEN.md`.
 
 ## 11. Aktueller Stand
 
-- **Etappe:** 0, 1, 2 und 3 – von David getestet und bestätigt (15.12.2026). **4 – Plan vorgeschlagen (15.12.2026), um Spielzeit/Kalender ergänzt, wartet auf Davids OK.** Entscheidungen Etappe 4: Formeln deutsch + englisch, Zahlen nach Spielsprache formatiert. Entscheidungen: Farbbibliotheken wahlweise „nur dieses Projekt“ (in `farben.json`) oder „alle Projekte“ (Editor-Einstellung); ▶ Testen läuft im eigenen Fenster.
+- **Etappe:** 0, 1, 2 und 3 – von David getestet und bestätigt (15.12.2026). **4 – Plan von David freigegeben (15.12.2026), in Arbeit: 4a fertig.** Entscheidungen Etappe 4: Formeln deutsch + englisch, Zahlen nach Spielsprache formatiert. Entscheidungen: Farbbibliotheken wahlweise „nur dieses Projekt“ (in `farben.json`) oder „alle Projekte“ (Editor-Einstellung); ▶ Testen läuft im eigenen Fenster.
 - **1a – Projekte:**
   - Kern: `projekt.json` (`Project`, `createProject`, `validateProject`), feste Ordnerstruktur, Arbeitsflächen-Größen, `CommandHistory` (Rückgängig/Wiederholen, „ungespeichert“-Erkennung), Projekt-Befehle, Migrations-Gerüst `migrateFile` (`FORMAT_VERSION` = 1), Sicherungs-Regeln (20 letzte + letzter Stand je Tag für 30 Tage), sichere Namen (ä → ae).
   - Electron: `main/project-store.ts`, `main/app-state.ts` (letzter Ordner, „Zuletzt geöffnet“), IPC + Preload, Nachfrage beim Schließen.
