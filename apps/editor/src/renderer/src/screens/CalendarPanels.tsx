@@ -2,6 +2,7 @@ import {
   addCalendarEvent,
   calendarValueNames,
   createCalendarEvent,
+  DATE_FORMAT_PRESETS,
   dayInfo,
   formatClock,
   formatGameDate,
@@ -66,6 +67,68 @@ function ClockField({
 
 function daypartName(settings: CalendarSettings, index: number, lang: Language): string {
   return resolveText(settings.dayparts[index] ?? {}, lang) || `${index + 1}`
+}
+
+/** Wochentag + Datum, ohne den Wochentag doppelt zu zeigen, wenn das Format ihn schon enthält */
+export function clockLabel(
+  settings: CalendarSettings,
+  info: ReturnType<typeof dayInfo>,
+  lang: Language,
+): string {
+  const date = formatGameDate(info, settings, lang)
+  return /W/.test(settings.dateFormat) ? date : `${weekdayName(info.weekday, lang, true)}, ${date}`
+}
+
+/** Datumsformat: Vorschläge zum Anklicken oder eigenes Muster, mit Vorschau */
+function DateFormatField({
+  settings,
+  onCommit,
+}: {
+  settings: CalendarSettings
+  onCommit: (format: string) => void
+}): React.JSX.Element {
+  const { t } = useTranslation()
+  const main = useProject((st) => st.project?.mainLanguage ?? 'de')
+  const [draft, setDraft] = useState<string | null>(null)
+  const value = draft ?? settings.dateFormat
+  const info = dayInfo(settings, 0)
+  const isPreset = (DATE_FORMAT_PRESETS as readonly string[]).includes(settings.dateFormat)
+  return (
+    <div className="field">
+      <FieldLabel text={t('calendar.dateFormat')} help={t('help.dateFormat')} />
+      <select
+        value={isPreset ? settings.dateFormat : ''}
+        onChange={(e) => e.target.value && onCommit(e.target.value)}
+        data-testid="date-format-preset"
+      >
+        {DATE_FORMAT_PRESETS.map((f) => (
+          <option key={f} value={f}>
+            {formatGameDate(info, { ...settings, dateFormat: f }, main)}
+          </option>
+        ))}
+        <option value="">{t('calendar.dateFormatCustom')}</option>
+      </select>
+      <input
+        type="text"
+        className="code"
+        value={value}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          if (draft !== null && draft.trim() !== '' && draft !== settings.dateFormat)
+            onCommit(draft.trim())
+          setDraft(null)
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        data-testid="date-format"
+      />
+      <small className="muted">
+        {t('calendar.dateFormatPreview')}:{' '}
+        <strong data-testid="date-format-preview">
+          {formatGameDate(info, { ...settings, dateFormat: value }, main)}
+        </strong>
+      </small>
+    </div>
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -278,8 +341,9 @@ export function CalendarSettingsSection(): React.JSX.Element | null {
               </label>
             </>
           )}
+          <DateFormatField settings={s} onCommit={(dateFormat) => set({ dateFormat })} />
           <p className="small-text calendar-preview" data-testid="calendar-preview">
-            {t('calendar.preview')}: <strong>{formatGameDate(info, s, main)}</strong>
+            {t('calendar.preview')}: <strong>{clockLabel(s, info, main)}</strong>
             {s.unit === 'dayparts' && ` · ${daypartName(s, start.slot, main)}`}
             {s.unit === 'clock' && ` · ${formatClock(start.slot)}`}
           </p>
@@ -535,7 +599,7 @@ function EventEditor({ event }: { event: CalendarEvent }): React.JSX.Element | n
 
   return (
     <div className="event-editor form compact" data-testid="event-editor">
-      <Row>
+      <div className="event-head">
         <TextField
           label={t('events.name')}
           value={event.name}
@@ -550,7 +614,16 @@ function EventEditor({ event }: { event: CalendarEvent }): React.JSX.Element | n
           />
           {t('events.enabled')}
         </label>
-      </Row>
+        <button
+          type="button"
+          className="btn small danger-outline"
+          onClick={() => execute(removeCalendarEvent(data, event.id))}
+          title={t('events.removeHint', { name: event.name })}
+          data-testid="remove-event"
+        >
+          🗑 {t('events.remove')}
+        </button>
+      </div>
       <div className="event-columns">
         <div>
           <label className="field">
@@ -721,14 +794,6 @@ function EventEditor({ event }: { event: CalendarEvent }): React.JSX.Element | n
               ))}
             </select>
           </label>
-          <button
-            type="button"
-            className="btn small danger"
-            onClick={() => execute(removeCalendarEvent(data, event.id))}
-            data-testid="remove-event"
-          >
-            {t('events.remove')}
-          </button>
         </div>
       </div>
     </div>

@@ -15,6 +15,8 @@ import {
   COLORS_FILE,
   VARIABLES_FILE,
   CALENDAR_FILE,
+  CALENDAR_MIGRATIONS,
+  type Migration,
   createCalendarFile,
   validateCalendarFile,
   createVariableFile,
@@ -155,6 +157,7 @@ export async function readProject(dir: string): Promise<LoadedProject> {
       FORMAT_VERSIONS.calendar,
       validateCalendarFile,
       createCalendarFile,
+      CALENDAR_MIGRATIONS,
     ),
     migratedFrom: result.migratedFrom,
   }
@@ -167,6 +170,7 @@ async function readOptionalFile<T>(
   version: number,
   validate: (data: unknown) => string[],
   create: () => T,
+  migrations: readonly Migration[] = [],
 ): Promise<T> {
   const file = join(dir, name)
   if (!(await exists(file))) return create()
@@ -176,7 +180,7 @@ async function readOptionalFile<T>(
   } catch {
     throw new ProjectError('invalid')
   }
-  const result = migrateFile(raw, [], version)
+  const result = migrateFile(raw, migrations, version)
   if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
   if (validate(result.data).length > 0) throw new ProjectError('invalid')
   return result.data as unknown as T

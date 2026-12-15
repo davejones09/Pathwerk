@@ -172,13 +172,22 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
           min={0}
           suffix="px"
           onCommit={(v) => set({ padding: v })}
+          testId="text-padding"
         />
       </Row>
       <label className="check">
         <input
           type="checkbox"
           checked={p.backgroundColor !== null}
-          onChange={(e) => set({ backgroundColor: e.target.checked ? '#000000b3' : null })}
+          data-testid="text-background"
+          onChange={(e) =>
+            set(
+              e.target.checked
+                ? // Mit Hintergrund etwas Abstand, damit der Text nicht am Rand klebt
+                  { backgroundColor: '#000000b3', padding: Math.max(p.padding, 24) }
+                : { backgroundColor: null },
+            )
+          }
         />
         {t('inspector.background')}
         <Help text={t('help.textBackground')} />
@@ -330,12 +339,21 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
               e.target.value ? 'commands.connectButton' : 'commands.disconnectButton',
             )
           }
+          // Rot nur, wenn der Button gar nichts tut (kein Ziel, keine Aktionen) oder das Ziel fehlt
           className={
-            p.target && pages.some((pg) => pg.id === p.target?.pageId) ? '' : 'needs-target'
+            p.target
+              ? pages.some((pg) => pg.id === p.target?.pageId)
+                ? ''
+                : 'needs-target'
+              : p.actions.length > 0
+                ? ''
+                : 'needs-target'
           }
           data-testid="button-target"
         >
-          <option value="">{t('inspector.noTarget')}</option>
+          <option value="">
+            {p.actions.length > 0 ? t('inspector.stayOnPage') : t('inspector.noTarget')}
+          </option>
           {pages.map((pg) => (
             <option key={pg.id} value={pg.id}>
               {pg.folder ? `${pg.folder} / ${pg.name}` : pg.name}

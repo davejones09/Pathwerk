@@ -415,7 +415,8 @@
     "whenDisabledHide": "Hidden",
     "disabledHint": "Hint on click",
     "disabledHintPlaceholder": "e.g. Not enough money – you have {money} €",
-    "actions": "Actions on click"
+    "actions": "Actions on click",
+    "stayOnPage": "– stay on the page –"
   },
   "preview": {
     "title": "Preview",
@@ -523,7 +524,8 @@
     "eventAt": "At what time of the day. Empty = at the start of the day.",
     "eventRange": "Only within this range. 0 = no limit.",
     "eventActions": "Change values, show a message … – in order, when the event happens.",
-    "eventGoto": "Optional: after the event the game jumps to this page, e.g. “Monthly statement”."
+    "eventGoto": "Optional: after the event the game jumps to this page, e.g. “Monthly statement”.",
+    "dateFormat": "How {date} looks in the game. Pick a suggestion or write your own pattern: D or DD = day (5 / 05), M or MM = month number, MMMM = month name (December), MMM = short (Dec), YYYY = year, YY = two-digit year, WWWW = weekday (Monday), WW = short (Mon). Everything else stays as written. Without W the weekday isn’t included – add {weekday} yourself without it appearing twice."
   },
   "flow": {
     "view": "Centre view",
@@ -661,7 +663,10 @@
     "preview": "Game start",
     "valuesHint": "In formulas and texts:",
     "clash": "These variables have the same names as calendar values and hide them: {{names}}. Please rename them.",
-    "disabledHint": "Game time is off. Turn it on in the “Project” tab on the right."
+    "disabledHint": "Game time is off. Turn it on in the “Project” tab on the right.",
+    "dateFormat": "Date format",
+    "dateFormatCustom": "Custom format …",
+    "dateFormatPreview": "This is how {date} looks"
   },
   "timeAction": {
     "nextDay": "Next day",
@@ -717,6 +722,7 @@
       "monthly": "Every month on the {{day}}",
       "yearly": "Every year on {{month}}/{{day}}",
       "once": "Once on game day {{day}}"
-    }
+    },
+    "removeHint": "Delete “{{name}}” (undo with Ctrl+Z)"
   }
 }

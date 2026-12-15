@@ -415,7 +415,8 @@
     "whenDisabledHide": "Oculto",
     "disabledHint": "Aviso al pulsar",
     "disabledHintPlaceholder": "p. ej. No tienes suficiente dinero: tienes {dinero} €",
-    "actions": "Acciones al pulsar"
+    "actions": "Acciones al pulsar",
+    "stayOnPage": "– quedarse en la página –"
   },
   "preview": {
     "title": "Vista previa",
@@ -523,7 +524,8 @@
     "eventAt": "A qué hora del día. Vacío = al empezar el día.",
     "eventRange": "Solo en este periodo. 0 = sin límite.",
     "eventActions": "Cambiar valores, mostrar un mensaje …, en orden, cuando ocurre el evento.",
-    "eventGoto": "Opcional: tras el evento el juego salta a esta página, p. ej. «Balance mensual»."
+    "eventGoto": "Opcional: tras el evento el juego salta a esta página, p. ej. «Balance mensual».",
+    "dateFormat": "Cómo se ve {fecha} en el juego. Elige una sugerencia o escribe tu patrón: D o DD = día (5 / 05), M o MM = mes en número, MMMM = nombre del mes (diciembre), MMM = corto (dic.), YYYY = año, YY = año con dos cifras, WWWW = día de la semana (lunes), WW = corto (lun.). Lo demás se queda igual. Sin W no aparece el día de la semana: añade {weekday} tú mismo sin que salga repetido."
   },
   "flow": {
     "view": "Vista central",
@@ -661,7 +663,10 @@
     "preview": "Inicio del juego",
     "valuesHint": "En fórmulas y textos:",
     "clash": "Estas variables se llaman igual que valores del calendario y los ocultan: {{names}}. Cámbiales el nombre.",
-    "disabledHint": "El tiempo de juego está desactivado. Actívalo en la pestaña «Proyecto»."
+    "disabledHint": "El tiempo de juego está desactivado. Actívalo en la pestaña «Proyecto».",
+    "dateFormat": "Formato de fecha",
+    "dateFormatCustom": "Formato propio …",
+    "dateFormatPreview": "Así se ve {fecha}"
   },
   "timeAction": {
     "nextDay": "Día siguiente",
@@ -717,6 +722,7 @@
       "monthly": "Cada día {{day}} del mes",
       "yearly": "Cada año el {{day}}/{{month}}",
       "once": "Una vez el día {{day}}"
-    }
+    },
+    "removeHint": "Eliminar «{{name}}» (deshacer con Ctrl+Z)"
   }
 }

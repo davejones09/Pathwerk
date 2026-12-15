@@ -415,7 +415,8 @@
     "whenDisabledHide": "Ausgeblendet",
     "disabledHint": "Hinweis beim Klick",
     "disabledHintPlaceholder": "z. B. Zu wenig Geld – du hast {geld} €",
-    "actions": "Aktionen beim Klick"
+    "actions": "Aktionen beim Klick",
+    "stayOnPage": "– auf der Seite bleiben –"
   },
   "preview": {
     "title": "Vorschau",
@@ -523,7 +524,8 @@
     "eventAt": "Zu welcher Zeit am Tag. Leer = zu Tagesbeginn.",
     "eventRange": "Nur in diesem Zeitraum. 0 = ohne Grenze.",
     "eventActions": "Werte ändern, Meldung zeigen … – der Reihe nach, sobald das Ereignis eintritt.",
-    "eventGoto": "Optional: Nach dem Ereignis springt das Spiel auf diese Seite, z. B. „Monatsabrechnung“."
+    "eventGoto": "Optional: Nach dem Ereignis springt das Spiel auf diese Seite, z. B. „Monatsabrechnung“.",
+    "dateFormat": "Wie {datum} im Spiel aussieht. Wähle einen Vorschlag oder schreib dein eigenes Muster: T oder TT = Tag (5 / 05), M oder MM = Monat als Zahl, MMMM = Monatsname (Dezember), MMM = kurz (Dez.), JJJJ = Jahr, JJ = Jahr zweistellig, WWWW = Wochentag (Montag), WW = kurz (Mo.). Alles andere (Punkte, Kommas, Wörter) bleibt, wie es ist. Ohne W im Format steht der Wochentag nicht mit drin – dann kannst du {wochentag} selbst dazuschreiben, ohne dass er doppelt erscheint."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -661,7 +663,10 @@
     "preview": "Spielstart",
     "valuesHint": "In Formeln und Texten:",
     "clash": "Diese Variablen heißen wie Kalender-Werte und verdecken sie: {{names}}. Bitte umbenennen.",
-    "disabledHint": "Die Spielzeit ist aus. Schalte sie rechts im Reiter „Projekt“ ein."
+    "disabledHint": "Die Spielzeit ist aus. Schalte sie rechts im Reiter „Projekt“ ein.",
+    "dateFormat": "Datumsformat",
+    "dateFormatCustom": "Eigenes Format …",
+    "dateFormatPreview": "So sieht {datum} aus"
   },
   "timeAction": {
     "nextDay": "Nächster Tag",
@@ -717,6 +722,7 @@
       "monthly": "Jeden {{day}}. des Monats",
       "yearly": "Jedes Jahr am {{day}}.{{month}}.",
       "once": "Einmal an Spieltag {{day}}"
-    }
+    },
+    "removeHint": "„{{name}}“ löschen (mit Strg+Z rückgängig)"
   }
 }

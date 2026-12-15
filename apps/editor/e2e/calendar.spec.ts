@@ -131,3 +131,37 @@ test('Variable darf nicht wie ein Kalender-Wert heißen', async () => {
   await second.getByTestId('variable-name').press('Enter')
   await expect(page.getByTestId('variable-error')).toContainText('benutzt Pathwerk selbst')
 })
+
+test('Datumsformat frei wählbar, Ereignis löschen per beschriftetem Knopf', async () => {
+  await page.getByTestId('project-tab').click()
+  await page.getByTestId('date-format').fill('T. MMMM JJJJ')
+  await expect(page.getByTestId('date-format-preview')).toHaveText('14. Dezember 2026')
+  await page.getByTestId('date-format').press('Enter')
+  await expect(page.getByTestId('calendar-preview')).toContainText('Mo., 14. Dezember 2026')
+  await page.getByTestId('date-format-preset').selectOption('WWWW, T. MMMM JJJJ')
+  // Wochentag steht schon im Format → nicht doppelt
+  await expect(page.getByTestId('calendar-preview')).toContainText(
+    'Spielstart: Montag, 14. Dezember 2026 · Morgen',
+  )
+
+  await page.getByTestId('bottom-tab-calendar').click()
+  await expect(page.getByTestId('remove-event')).toHaveText(/Ereignis löschen/)
+  await page.getByTestId('remove-event').click()
+  await expect(page.getByTestId('event-item')).toHaveCount(0)
+  await page.getByTestId('undo').click()
+  await expect(page.getByTestId('event-item')).toHaveCount(1)
+})
+
+test('Button mit Aktion, aber ohne Ziel: kein roter Rahmen', async () => {
+  await page.getByTestId('layer').first().click()
+  const target = page.getByTestId('button-target')
+  await expect(target).not.toHaveClass(/needs-target/)
+  await expect(target.locator('option').first()).toHaveText('– auf der Seite bleiben –')
+})
+
+test('Text mit Hintergrund bekommt Innenabstand', async () => {
+  await page.getByTestId('add-text').click()
+  await page.keyboard.press('Escape')
+  await page.getByTestId('text-background').check()
+  await expect(page.getByTestId('text-padding')).toHaveValue('24')
+})

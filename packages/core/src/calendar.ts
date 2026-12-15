@@ -50,7 +50,23 @@ export interface CalendarSettings {
   monthsPerYear: number
   /** Nur vereinfacht: Wochentag des Startdatums, 0 = Montag */
   startWeekday: number
+  /**
+   * Wie `{datum}` aussieht, z. B. „TT.MM.JJJJ“ → 14.12.2026, „T. MMMM JJJJ“ → 14. Dezember 2026.
+   * Bausteine: T/TT (Tag), M/MM (Monat als Zahl), MMM/MMMM (Monatsname kurz/lang),
+   * JJ/JJJJ (Jahr), WW/WWWW (Wochentag kurz/lang). Englische Buchstaben gehen auch (D, Y).
+   */
+  dateFormat: string
 }
+
+/** Fertige Vorschläge für das Datumsformat */
+export const DATE_FORMAT_PRESETS = [
+  'TT.MM.JJJJ',
+  'T. MMMM JJJJ',
+  'TT.MM.',
+  'T. MMMM',
+  'WW, TT.MM.JJJJ',
+  'WWWW, T. MMMM JJJJ',
+] as const
 
 /** Wiederholung eines Ereignisses – wie im Handy-Kalender */
 export type Recurrence =
@@ -100,6 +116,7 @@ export function defaultCalendarSettings(): CalendarSettings {
     daysPerMonth: 28,
     monthsPerYear: 12,
     startWeekday: 0,
+    dateFormat: 'TT.MM.JJJJ',
   }
 }
 
@@ -170,7 +187,8 @@ export function validateCalendarFile(data: unknown): string[] {
     !isInt(s.startDate.day, 1, 99) ||
     !isInt(s.daysPerMonth, 1, 99) ||
     !isInt(s.monthsPerYear, 1, 99) ||
-    !isInt(s.startWeekday, 0, 6)
+    !isInt(s.startWeekday, 0, 6) ||
+    typeof s.dateFormat !== 'string'
   ) {
     errors.push('settings')
   }
@@ -289,23 +307,52 @@ export function parseClock(text: string): number | null {
   return h < 24 && m < 60 ? h * 60 + m : null
 }
 
-/** Datum als Text, z. B. „Mo., 15.12.2026“ */
+/**
+ * Datum nach dem gewählten Format, z. B. „TT.MM.JJJJ“ → „14.12.2026“.
+ * Längere Bausteine zuerst, damit „MMMM“ nicht als „MM“ + „MM“ gelesen wird.
+ */
 export function formatGameDate(
   info: DayInfo,
   settings: CalendarSettings,
   language: Language,
 ): string {
-  const wd = weekdayName(info.weekday, language, true)
-  if (settings.calendar === 'real') {
-    const date = new Intl.DateTimeFormat(LOCALES[language], {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(Date.UTC(info.year, info.month - 1, info.day)))
-    return `${wd}, ${date}`
+  const pad = (n: number, len = 2): string => String(n).padStart(len, '0')
+  const tokens: [RegExp, () => string][] = [
+    [/^(WWWW)/, () => weekdayName(info.weekday, language)],
+    [/^(WW)/, () => weekdayName(info.weekday, language, true)],
+    [/^(MMMM)/, () => monthName(settings, info.month, language)],
+    [/^(MMM)/, () => shortMonthName(settings, info.month, language)],
+    [/^(MM)/, () => pad(info.month)],
+    [/^(M)/, () => String(info.month)],
+    [/^(TT|DD)/, () => pad(info.day)],
+    [/^(T|D)/, () => String(info.day)],
+    [/^(JJJJ|YYYY)/, () => String(info.year)],
+    [/^(JJ|YY)/, () => pad(((info.year % 100) + 100) % 100)],
+  ]
+  const format = settings.dateFormat?.trim() || 'TT.MM.JJJJ'
+  let out = ''
+  let i = 0
+  outer: while (i < format.length) {
+    const rest = format.slice(i)
+    for (const [re, value] of tokens) {
+      const m = re.exec(rest)
+      if (m) {
+        out += value()
+        i += m[1]!.length
+        continue outer
+      }
+    }
+    out += format[i]
+    i++
   }
-  return `${wd}, ${info.day}. ${monthName(settings, info.month, language)} ${info.year}`
+  return out
+}
+
+function shortMonthName(settings: CalendarSettings, month: number, language: Language): string {
+  if (settings.calendar === 'simple' && settings.monthsPerYear !== 12) return String(month)
+  return new Intl.DateTimeFormat(LOCALES[language], { month: 'short', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2024, month - 1, 1)),
+  )
 }
 
 // ---------------------------------------------------------------------------

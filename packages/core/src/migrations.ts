@@ -108,3 +108,16 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
     }),
   },
 ]
+
+/** kalender.json */
+export const CALENDAR_MIGRATIONS: readonly Migration[] = [
+  {
+    from: 1,
+    description:
+      'Davids Wunsch: Datumsformat frei wählbar (ohne Wochentag, damit nichts doppelt steht)',
+    migrate: (data) => ({
+      ...data,
+      settings: { dateFormat: 'TT.MM.JJJJ', ...(data['settings'] as Record<string, unknown>) },
+    }),
+  },
+]

@@ -9,6 +9,7 @@ import {
   defaultCalendarSettings,
   dueEvents,
   formatClock,
+  formatGameDate,
   nextTime,
   parseClock,
   updateCalendarSettings,
@@ -229,7 +230,7 @@ describe('Kalender im Spiel', () => {
     expect(env.get('wochentag')).toBe('Montag')
     expect(env.get('weekday')).toBe('Montag')
     expect(env.get('tageszeit')).toBe('Morgen')
-    expect(env.get('datum')).toBe('Mo., 14.12.2026')
+    expect(env.get('datum')).toBe('14.12.2026')
     expect(env.get('uhrzeit')).toBeUndefined() // nur bei Uhrzeit
 
     for (let i = 0; i < 6; i++) state = followButton(d, { ...state, pageId: home.id }, sleep)
@@ -238,7 +239,7 @@ describe('Kalender im Spiel', () => {
     state = followButton(d, state, sleep) // Tag 8 = Montag
     expect(state.pageId).toBe(bill.id)
     expect(state.values[geld.id]).toBe(700)
-    expect(state.messages).toEqual(['Miete bezahlt – Montag, Mo., 21.12.2026'])
+    expect(state.messages).toEqual(['Miete bezahlt – Montag, 21.12.2026'])
     env = gameEnvironment(d, state.values)
     expect(env.get('tag')).toBe(8)
     expect(env.get('woche')).toBe(2)
@@ -271,5 +272,41 @@ describe('Kalender im Spiel', () => {
       type: 'change',
       formula: 'konto -= 300',
     })
+  })
+})
+
+describe('Datumsformat', () => {
+  it('Bausteine wie TT.MM.JJJJ, T. MMMM, WW – ohne Doppelungen', () => {
+    const s = settings()
+    const info = dayInfo(s, 0) // Mo 14.12.2026
+    const f = (dateFormat: string, lang: 'de' | 'en' = 'de') =>
+      formatGameDate(info, { ...s, dateFormat }, lang)
+    expect(f('TT.MM.JJJJ')).toBe('14.12.2026')
+    expect(f('T. MMMM JJJJ')).toBe('14. Dezember 2026')
+    expect(f('TT.MM.')).toBe('14.12.')
+    expect(f('WW, TT.MM.JJ')).toBe('Mo., 14.12.26')
+    expect(f('WWWW, T. MMMM')).toBe('Montag, 14. Dezember')
+    expect(f('MMMM D, YYYY', 'en')).toBe('December 14, 2026')
+    expect(f('')).toBe('14.12.2026')
+    const early = dayInfo(s, -13) // 1.12.
+    expect(formatGameDate(early, { ...s, dateFormat: 'TT.M.' }, 'de')).toBe('01.12.')
+  })
+
+  it('Migration kalender.json 1 → 2 ergänzt das Format', async () => {
+    const { migrateFile, CALENDAR_MIGRATIONS } = await import('./migrations')
+    const { FORMAT_VERSIONS } = await import('./format')
+    const file = createCalendarFile()
+    const { dateFormat: _d, ...oldSettings } = file.settings
+    void _d
+    const result = migrateFile(
+      { ...file, formatVersion: 1, settings: oldSettings },
+      CALENDAR_MIGRATIONS,
+      FORMAT_VERSIONS.calendar,
+    )
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(validateCalendarFile(result.data)).toEqual([])
+      expect((result.data['settings'] as CalendarSettings).dateFormat).toBe('TT.MM.JJJJ')
+    }
   })
 })

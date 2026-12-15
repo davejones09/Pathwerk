@@ -1,4 +1,6 @@
 import {
+  dayInfo,
+  readTime,
   gameEnvironment,
   goBack,
   initialTimeValues,
@@ -11,19 +13,23 @@ import { GameView } from '@pathwerk/player'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TestSession } from '../../../preload/api'
+import { clockLabel } from './CalendarPanels'
 
 const BAR_HEIGHT = 40
 
 /** „Mo., 14.12.2026 · Morgen“ – damit man beim Testen sieht, wie die Zeit läuft */
 function gameClock(data: ProjectData, state: GameState): string {
+  const settings = data.calendar.settings
+  const time = readTime(state.values, settings)
   const env = gameEnvironment(data, state.values)
+  const date = clockLabel(settings, dayInfo(settings, time.day), data.project.mainLanguage)
   const extra =
-    data.calendar.settings.unit === 'dayparts'
+    settings.unit === 'dayparts'
       ? env.get('tageszeit')
-      : data.calendar.settings.unit === 'clock'
+      : settings.unit === 'clock'
         ? env.get('uhrzeit')
         : undefined
-  return [env.get('datum'), extra].filter((v) => v !== undefined && v !== '').join(' · ')
+  return [date, extra].filter((v) => v !== undefined && v !== '').join(' · ')
 }
 
 function useWindowSize(): { width: number; height: number } {

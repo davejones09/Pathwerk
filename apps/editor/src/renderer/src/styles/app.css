@@ -2655,9 +2655,31 @@ input.invalid {
   gap: var(--pw-space-4);
 }
 
-.btn.danger {
+/* Löschen-Knopf, der nicht schreit: umrandet, rot erst beim Drüberfahren */
+.btn.danger-outline {
+  background: transparent;
   border-color: var(--pw-danger);
   color: var(--pw-danger);
+}
+
+.btn.danger-outline:hover:not(:disabled) {
+  background: var(--pw-danger);
+  color: #fff;
+}
+
+.event-head {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--pw-space-3);
+}
+
+.event-head > :first-child {
+  flex: 1;
+}
+
+.event-head .check,
+.event-head .btn {
+  margin-bottom: 6px;
 }
 
 .test-clock {
