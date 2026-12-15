@@ -12,7 +12,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "postinstall": "install-electron",
+    "postinstall": "install-electron && node scripts/ffmpeg-holen.mjs",
     "dev": "npm run dev -w @pathwerk/editor",
     "build": "npm run build -w @pathwerk/editor",
     "lint": "eslint .",
@@ -21,7 +21,8 @@
     "typecheck": "tsc -p packages/core && tsc -p packages/player && tsc -p apps/editor/tsconfig.node.json && tsc -p apps/editor/tsconfig.web.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "npm run build && playwright test"
+    "test:e2e": "npm run build && playwright test",
+    "ffmpeg": "node scripts/ffmpeg-holen.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -12,6 +12,11 @@ import {
 } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import {
+  createMediaRegistry,
+  MEDIA_FILE,
+  validateMediaRegistry,
+  type MediaRegistry,
+  type ProjectData,
   BACKUP_EXCLUDED_FOLDERS,
   backupName,
   backupsToDelete,
@@ -76,11 +81,12 @@ export async function createProjectOnDisk(parentDir: string, project: Project): 
     if (content.length > 0) throw new ProjectError('folder-exists')
   }
   for (const folder of PROJECT_FOLDERS) await mkdir(join(dir, folder), { recursive: true })
+  await writeFileSafely(join(dir, MEDIA_FILE), toProjectJson(createMediaRegistry()))
   await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(project))
   return dir
 }
 
-export interface LoadedProject {
+export interface LoadedProject extends ProjectData {
   project: Project
   /** Version, von der automatisch umgewandelt wurde – `null`, wenn nichts zu tun war. */
   migratedFrom: number | null
@@ -100,7 +106,27 @@ export async function readProject(dir: string): Promise<LoadedProject> {
     throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
   }
   if (validateProject(result.data).length > 0) throw new ProjectError('invalid')
-  return { project: result.data as unknown as Project, migratedFrom: result.migratedFrom }
+  return {
+    project: result.data as unknown as Project,
+    media: await readMedia(dir),
+    migratedFrom: result.migratedFrom,
+  }
+}
+
+/** medien.json lesen. Fehlt sie (Projekte aus Etappe 1a), ist das Register einfach leer. */
+async function readMedia(dir: string): Promise<MediaRegistry> {
+  const file = join(dir, MEDIA_FILE)
+  if (!(await exists(file))) return createMediaRegistry()
+  let raw: unknown
+  try {
+    raw = JSON.parse(await readFile(file, 'utf8'))
+  } catch {
+    throw new ProjectError('invalid')
+  }
+  const result = migrateFile(raw, [])
+  if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
+  if (validateMediaRegistry(result.data).length > 0) throw new ProjectError('invalid')
+  return result.data as unknown as MediaRegistry
 }
 
 /** Alle JSON-Dateien des Projekts (ohne Medien und ohne Sicherungen), relativ zum Projektordner. */
@@ -149,15 +175,24 @@ export async function pruneBackups(dir: string, now: Date = new Date()): Promise
   }
 }
 
-/** Speichert das Projekt. Vorher wird der alte Stand gesichert. */
+/**
+ * Speichert das Projekt. Vorher wird der alte Stand gesichert.
+ * `beforeWrite` bringt die Mediendateien an ihren Platz (siehe media-files.ts).
+ */
 export async function saveProject(
   dir: string,
-  project: Project,
+  data: ProjectData,
   now: Date = new Date(),
+  beforeWrite?: (media: MediaRegistry) => Promise<void>,
 ): Promise<Project> {
-  const saved: Project = { ...project, updatedAt: now.toISOString() }
+  if (validateProject(data.project).length > 0 || validateMediaRegistry(data.media).length > 0) {
+    throw new ProjectError('invalid')
+  }
+  const saved: Project = { ...data.project, updatedAt: now.toISOString() }
   try {
     await createBackup(dir, now)
+    if (beforeWrite) await beforeWrite(data.media)
+    await writeFileSafely(join(dir, MEDIA_FILE), toProjectJson(data.media))
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
     await pruneBackups(dir, now)
   } catch (error) {

@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, shell } from 'electron'
 import { AppStateStore } from './app-state'
 import { guardClose, registerIpc } from './ipc'
+import { registerMediaIpc, registerMediaScheme } from './media-ipc'
 
 // Hintergrundfarbe vor dem ersten Zeichnen = dunkles Design (kein weißes Aufblitzen)
 const DARK_BACKGROUND = '#16171A'
@@ -42,6 +43,9 @@ function createMainWindow(): BrowserWindow {
   return window
 }
 
+// Eigenes Adress-Schema für die Medien-Vorschau (muss vor dem Start angemeldet werden)
+registerMediaScheme()
+
 // Für automatische Tests: eigener, leerer Daten-Ordner
 const testUserData = process.env['PATHWERK_USER_DATA']
 if (testUserData) app.setPath('userData', testUserData)
@@ -50,6 +54,7 @@ void app.whenReady().then(async () => {
   const appState = new AppStateStore(app.getPath('userData'))
   await appState.load()
   registerIpc(appState)
+  registerMediaIpc()
   createMainWindow()
   app.on('activate', () => {
     // macOS: Fenster neu öffnen, wenn man auf das Dock-Symbol klickt

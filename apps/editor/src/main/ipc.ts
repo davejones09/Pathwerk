@@ -1,8 +1,10 @@
 import { homedir } from 'node:os'
 import { BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron'
-import { createProject, type Project } from '@pathwerk/core'
+import { createMediaRegistry, createProject, type ProjectData } from '@pathwerk/core'
 import type { NewProjectRequest, OpenedProject, ProjectErrorCode, Result } from '../preload/api'
 import type { AppStateStore } from './app-state'
+import { reconcileMedia, withMediaLock } from './media-files'
+import { openedProjectDirs } from './media-ipc'
 import {
   createProjectOnDisk,
   freeDiskSpace,
@@ -47,6 +49,7 @@ async function pickFolder(event: IpcMainInvokeEvent, defaultPath?: string): Prom
 export function registerIpc(appState: AppStateStore): void {
   async function opened(dir: string, loaded: Omit<OpenedProject, 'dir'>): Promise<OpenedProject> {
     await appState.addRecent(dir, loaded.project.name)
+    openedProjectDirs.add(dir)
     return { dir, ...loaded }
   }
 
@@ -71,7 +74,7 @@ export function registerIpc(appState: AppStateStore): void {
       const project = createProject(req)
       const dir = await createProjectOnDisk(req.parentDir, project)
       await appState.setLastFolder(req.parentDir)
-      return opened(dir, { project, migratedFrom: null })
+      return opened(dir, { project, media: createMediaRegistry(), migratedFrom: null })
     }),
   )
 
@@ -85,11 +88,16 @@ export function registerIpc(appState: AppStateStore): void {
     attempt(async () => opened(dir, await readProject(dir))),
   )
 
-  ipcMain.handle('projects:save', (_e, dir: string, project: Project) =>
+  ipcMain.handle('projects:save', (_e, dir: string, data: ProjectData) =>
     attempt(async () => {
-      const saved = await saveProject(dir, project)
+      let missingMedia: string[] = []
+      const saved = await saveProject(dir, data, new Date(), async (media) => {
+        // Mediendateien an ihren richtigen Platz bringen (umbenannt, verschoben, gelöscht)
+        const result = await withMediaLock(dir, () => reconcileMedia(dir, media))
+        missingMedia = result.missing
+      })
       await appState.addRecent(dir, saved.name)
-      return { project: saved }
+      return { project: saved, missingMedia }
     }),
   )
 

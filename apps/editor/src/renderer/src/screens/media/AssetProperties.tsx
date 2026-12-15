@@ -1,0 +1,162 @@
+import { categoriesOf, removeAsset, renameAsset, setAssetLicense } from '@pathwerk/core'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { formatBytes } from '../../lib/format'
+import { useProject } from '../../store/project'
+import { MediaThumb } from './MediaThumb'
+
+function formatDuration(ms: number): string {
+  const total = Math.round(ms / 1000)
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
+
+/** Textfeld, das erst beim Verlassen (oder Enter) übernimmt – ein Befehl pro Änderung. */
+function CommitField({
+  label,
+  value,
+  onCommit,
+  list,
+  testId,
+}: {
+  label: string
+  value: string
+  onCommit: (value: string) => void
+  list?: string
+  testId?: string
+}): React.JSX.Element {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <input
+        key={value}
+        type="text"
+        defaultValue={value}
+        list={list}
+        data-testid={testId}
+        onBlur={(e) => {
+          if (e.target.value !== value) onCommit(e.target.value)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+          if (e.key === 'Escape') {
+            e.currentTarget.value = value
+            e.currentTarget.blur()
+          }
+        }}
+      />
+    </label>
+  )
+}
+
+export function AssetProperties(): React.JSX.Element | null {
+  const { t, i18n } = useTranslation()
+  const { dir, data, selectedAssetId, selectAsset, execute } = useProject()
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const asset = data?.media.assets.find((a) => a.id === selectedAssetId)
+  if (!dir || !data || !asset) return null
+
+  return (
+    <div className="form compact" data-testid="asset-properties">
+      <button type="button" className="link-button" onClick={() => selectAsset(null)}>
+        ← {t('media.backToProject')}
+      </button>
+      <h3>{t(`media.kind.${asset.kind}`)}</h3>
+      <MediaThumb asset={asset} dir={dir} large />
+
+      <CommitField
+        label={t('media.name')}
+        value={asset.name}
+        testId="asset-name"
+        onCommit={(name) => execute(renameAsset(data, asset.id, { name }))}
+      />
+      <CommitField
+        label={t('media.category')}
+        value={asset.category}
+        list="asset-categories"
+        onCommit={(category) => execute(renameAsset(data, asset.id, { category }))}
+      />
+      <datalist id="asset-categories">
+        {categoriesOf(data.media, asset.kind).map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      {(asset.kind === 'sound' || asset.kind === 'music') && (
+        <label className="field">
+          <span>{t('media.audioKind')}</span>
+          <select
+            value={asset.kind}
+            onChange={(e) =>
+              execute(renameAsset(data, asset.id, { kind: e.target.value as 'sound' | 'music' }))
+            }
+          >
+            <option value="sound">{t('media.kind.sound')}</option>
+            <option value="music">{t('media.kind.music')}</option>
+          </select>
+        </label>
+      )}
+      <CommitField
+        label={t('media.license')}
+        value={asset.license}
+        onCommit={(license) => execute(setAssetLicense(data, asset.id, license))}
+      />
+
+      <dl className="facts">
+        <dt>{t('media.file')}</dt>
+        <dd>
+          <code data-testid="asset-file">{asset.file}</code>
+        </dd>
+        <dt>{t('media.original')}</dt>
+        <dd>{asset.originalName}</dd>
+        <dt>{t('media.size')}</dt>
+        <dd>{formatBytes(asset.bytes, i18n.language)}</dd>
+        {asset.width !== undefined && asset.height !== undefined && (
+          <>
+            <dt>{t('media.dimensions')}</dt>
+            <dd>
+              {asset.width} × {asset.height}
+              {asset.hasAlpha ? ` · ${t('media.transparent')}` : ''}
+            </dd>
+          </>
+        )}
+        {asset.durationMs !== undefined && asset.durationMs > 0 && (
+          <>
+            <dt>{t('media.duration')}</dt>
+            <dd>{formatDuration(asset.durationMs)}</dd>
+          </>
+        )}
+      </dl>
+      <small className="muted">{t('media.renameHint')}</small>
+
+      {confirmDelete ? (
+        <div className="confirm-box">
+          <p>{t('media.deleteConfirm')}</p>
+          <div className="row">
+            <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
+              {t('common.cancel')}
+            </button>
+            <button
+              type="button"
+              className="btn danger"
+              data-testid="confirm-delete-asset"
+              onClick={() => {
+                setConfirmDelete(false)
+                execute(removeAsset(data, asset.id))
+              }}
+            >
+              {t('media.delete')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setConfirmDelete(true)}
+          data-testid="delete-asset"
+        >
+          {t('media.delete')}
+        </button>
+      )}
+    </div>
+  )
+}

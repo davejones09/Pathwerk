@@ -16,8 +16,8 @@
   },
   "welcome": {
     "title": "Bienvenido a Pathwerk",
-    "stage": "Etapa 1a · Proyectos",
-    "intro": "Crea un proyecto nuevo o abre uno existente. Las páginas, los medios y la lógica llegarán en las próximas etapas.",
+    "stage": "Etapa 1 · Proyectos y medios",
+    "intro": "Crea un proyecto nuevo o abre uno existente. Las páginas y la lógica llegarán en las próximas etapas.",
     "newProject": "Nuevo proyecto",
     "newProjectHint": "Crear un juego vacío",
     "openProject": "Abrir proyecto",
@@ -89,13 +89,21 @@
     "upToDate": "Todo guardado",
     "autosave": "Guardado automático cada 2 minutos",
     "error": "Error al guardar: {{reason}}",
-    "migrated": "El proyecto se convirtió automáticamente al formato actual (desde la versión {{from}})."
+    "migrated": "El proyecto se convirtió automáticamente al formato actual (desde la versión {{from}}).",
+    "missingMedia_one": "Falta 1 archivo de medios",
+    "missingMedia_other": "Faltan {{count}} archivos de medios"
   },
   "commands": {
     "renameProject": "Cambiar nombre del proyecto",
     "setOrientation": "Cambiar formato",
     "setLanguages": "Cambiar idiomas",
-    "setMainLanguage": "Cambiar idioma principal"
+    "setMainLanguage": "Cambiar idioma principal",
+    "importAsset": "Importar medio",
+    "renameAsset": "Renombrar medio",
+    "moveAsset": "Cambiar categoría",
+    "setAssetLicense": "Cambiar licencia",
+    "deleteAsset": "Eliminar medio",
+    "setAssetKind": "Cambiar sonido/música"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -115,5 +123,59 @@
   "footer": {
     "version": "Versión {{version}}",
     "accent": "Color de selección"
+  },
+  "media": {
+    "import": "Importar …",
+    "importTitle": "Importar medios",
+    "importCount_one": "Importar 1 archivo",
+    "importCount_other": "Importar {{count}} archivos",
+    "category": "Categoría",
+    "categoryHint": "Los archivos se nombran como «{{example}}». Las categorías mantienen el orden, p. ej. portrait, hotels, ui.",
+    "keepOriginals": "Guardar también los archivos originales en el proyecto (carpeta medien/_originale)",
+    "convertHint": "Las imágenes sin transparencia pasan a JPEG (máx. 2560 px), los vídeos a MP4 (máx. 1080p) y el audio a MP3. Tus archivos originales no se modifican.",
+    "unsupported": "Se omitirá",
+    "search": "Buscar …",
+    "empty": "Aún no hay medios. Haz clic en «Importar …» o arrastra archivos aquí.",
+    "ffmpegMissing": "Ahora no se pueden convertir audio ni vídeo porque falta FFmpeg. Escribe «npm run ffmpeg» en la terminal y reinicia Pathwerk.",
+    "clearJobs": "Vaciar lista",
+    "play": "Reproducir",
+    "stop": "Detener",
+    "backToProject": "Ajustes del proyecto",
+    "name": "Nombre",
+    "license": "Licencia / fuente",
+    "file": "Archivo",
+    "original": "Original",
+    "size": "Tamaño",
+    "dimensions": "Dimensiones",
+    "transparent": "con transparencia",
+    "duration": "Duración",
+    "renameHint": "El nombre y la categoría definen el nombre de archivo y la carpeta. El archivo se mueve al guardar la próxima vez; las referencias se mantienen.",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Quitar este medio del proyecto? El archivo va a la carpeta medien/_geloescht y puede recuperarse con Deshacer.",
+    "kind": {
+      "image": "Imagen",
+      "sound": "Sonido",
+      "music": "Música",
+      "video": "Vídeo"
+    },
+    "filter": {
+      "all": "Todos",
+      "image": "Imágenes",
+      "sound": "Sonidos",
+      "music": "Música",
+      "video": "Vídeos"
+    },
+    "status": {
+      "done": "Importado",
+      "doneConverted": "Importado y convertido",
+      "duplicate": "Ya existe: omitido"
+    },
+    "error": {
+      "unsupported": "Tipo de archivo no compatible",
+      "ffmpeg-missing": "Falta FFmpeg: no se puede convertir audio/vídeo",
+      "convert-failed": "Error en la conversión",
+      "read-failed": "No se puede leer el archivo"
+    },
+    "audioKind": "Tipo"
   }
 }

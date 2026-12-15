@@ -1,7 +1,7 @@
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, toProjectJson } from '@pathwerk/core'
+import { createMediaRegistry, createProject, toProjectJson, type Project } from '@pathwerk/core'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   createProjectOnDisk,
@@ -24,6 +24,7 @@ afterEach(async () => {
 })
 
 const at = (minute: number): Date => new Date(2026, 11, 15, 10, minute, 0)
+const data = (project: Project) => ({ project, media: createMediaRegistry() })
 
 describe('Projekt anlegen und öffnen', () => {
   it('legt Ordnerstruktur und projekt.json an', async () => {
@@ -36,6 +37,7 @@ describe('Projekt anlegen und öffnen', () => {
     )
     const loaded = await readProject(dir)
     expect(loaded.project).toEqual(project)
+    expect(loaded.media.assets).toEqual([])
     expect(loaded.migratedFrom).toBeNull()
   })
 
@@ -61,8 +63,8 @@ describe('Speichern und Sicherungen', () => {
     const project = createProject({ name: 'Spiel' })
     const dir = await createProjectOnDisk(base, project)
 
-    await saveProject(dir, { ...project, name: 'Version 2' }, at(1))
-    await saveProject(dir, { ...project, name: 'Version 3' }, at(2))
+    await saveProject(dir, data({ ...project, name: 'Version 2' }), at(1))
+    await saveProject(dir, data({ ...project, name: 'Version 3' }), at(2))
 
     expect((await readProject(dir)).project.name).toBe('Version 3')
     expect(await listBackups(dir)).toEqual(['2026-12-15_10-02-00', '2026-12-15_10-01-00'])
@@ -74,14 +76,14 @@ describe('Speichern und Sicherungen', () => {
 
   it('setzt beim Speichern den Zeitpunkt', async () => {
     const dir = await createProjectOnDisk(base, createProject({ name: 'Spiel' }))
-    const saved = await saveProject(dir, (await readProject(dir)).project, at(5))
+    const saved = await saveProject(dir, data((await readProject(dir)).project), at(5))
     expect(saved.updatedAt).toBe(at(5).toISOString())
   })
 
   it('stellt eine Sicherung wieder her und sichert vorher den aktuellen Stand', async () => {
     const project = createProject({ name: 'Spiel' })
     const dir = await createProjectOnDisk(base, project)
-    await saveProject(dir, { ...project, name: 'Neu' }, at(1)) // Sicherung enthält „Spiel“
+    await saveProject(dir, data({ ...project, name: 'Neu' }), at(1)) // Sicherung enthält „Spiel“
 
     const restored = await restoreBackup(dir, '2026-12-15_10-01-00', at(2))
     expect(restored.project.name).toBe('Spiel')
@@ -92,7 +94,7 @@ describe('Speichern und Sicherungen', () => {
   it('hält höchstens 20 Sicherungen vom selben Tag', async () => {
     const project = createProject({ name: 'Spiel' })
     const dir = await createProjectOnDisk(base, project)
-    for (let i = 1; i <= 24; i++) await saveProject(dir, { ...project, name: `V${i}` }, at(i))
+    for (let i = 1; i <= 24; i++) await saveProject(dir, data({ ...project, name: `V${i}` }), at(i))
     expect(await listBackups(dir)).toHaveLength(20)
   })
 
@@ -108,7 +110,11 @@ describe('Speichern und Sicherungen', () => {
     const dir = await createProjectOnDisk(base, createProject({ name: 'Spiel' }))
     await writeFile(join(dir, 'medien', 'liste.json'), '{}')
     await writeFile(join(dir, 'seiten', 'pag_1.json'), '{}')
-    expect(await listProjectJsonFiles(dir)).toEqual(['projekt.json', join('seiten', 'pag_1.json')])
+    expect(await listProjectJsonFiles(dir)).toEqual([
+      'medien.json',
+      'projekt.json',
+      join('seiten', 'pag_1.json'),
+    ])
   })
 })
 
@@ -117,5 +123,13 @@ describe('freeDiskSpace', () => {
     const free = await freeDiskSpace(join(base, 'gibt', 'es', 'nicht'))
     expect(typeof free).toBe('number')
     expect(free).toBeGreaterThan(0)
+  })
+})
+
+describe('Projekte aus Etappe 1a', () => {
+  it('öffnen auch ohne medien.json', async () => {
+    const dir = await createProjectOnDisk(base, createProject({ name: 'Alt' }))
+    await rm(join(dir, 'medien.json'))
+    expect((await readProject(dir)).media.assets).toEqual([])
   })
 })

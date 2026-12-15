@@ -14,10 +14,12 @@ import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES } from '../i18n'
 import { formatTime } from '../lib/format'
 import { useProject } from '../store/project'
+import { AssetProperties } from './media/AssetProperties'
+import { MediaPanel } from './media/MediaPanel'
 
 type BottomTab = 'media' | 'variables' | 'tables'
 const BOTTOM_TABS: { id: BottomTab; stage: string }[] = [
-  { id: 'media', stage: '1b' },
+  { id: 'media', stage: '1' },
   { id: 'variables', stage: '4' },
   { id: 'tables', stage: '6' },
 ]
@@ -90,7 +92,7 @@ export function EditorToolbar({
 
 function ProjectProperties(): React.JSX.Element | null {
   const { t } = useTranslation()
-  const { project, dir, execute } = useProject()
+  const { project, dir, executeOnProject: execute } = useProject()
   if (!project) return null
 
   function commitName(value: string): void {
@@ -197,6 +199,7 @@ function ProjectProperties(): React.JSX.Element | null {
 export function Editor(): React.JSX.Element | null {
   const { t } = useTranslation()
   const project = useProject((s) => s.project)
+  const assetSelected = useProject((s) => s.selectedAssetId !== null)
   const [tab, setTab] = useState<BottomTab>('media')
   if (!project) return null
   const board = ARTBOARD[project.orientation]
@@ -222,7 +225,7 @@ export function Editor(): React.JSX.Element | null {
 
       <aside className="panel properties">
         <h3 className="panel-title">{t('editor.properties')}</h3>
-        <ProjectProperties />
+        {assetSelected ? <AssetProperties /> : <ProjectProperties />}
       </aside>
 
       <section className="panel bottom">
@@ -239,7 +242,11 @@ export function Editor(): React.JSX.Element | null {
             </button>
           ))}
         </div>
-        <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
+        {tab === 'media' ? (
+          <MediaPanel />
+        ) : (
+          <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
+        )}
       </section>
     </main>
   )
@@ -247,7 +254,7 @@ export function Editor(): React.JSX.Element | null {
 
 export function EditorStatus(): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const { dirty, saveStatus, saveError, lastSavedAt } = useProject()
+  const { dirty, saveStatus, saveError, lastSavedAt, missingMedia } = useProject()
 
   let text: string
   if (saveStatus === 'saving') text = t('status.saving')
@@ -265,6 +272,11 @@ export function EditorStatus(): React.JSX.Element {
       >
         {text}
       </span>
+      {missingMedia.length > 0 && (
+        <span className="status-error">
+          {t('status.missingMedia', { count: missingMedia.length })}
+        </span>
+      )}
       <span>{t('status.autosave')}</span>
     </>
   )

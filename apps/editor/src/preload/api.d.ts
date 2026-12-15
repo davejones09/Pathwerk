@@ -1,4 +1,13 @@
-import type { Language, Orientation, Project } from '@pathwerk/core'
+import type {
+  Language,
+  MediaAsset,
+  MediaKind,
+  MediaRegistry,
+  Orientation,
+  Project,
+  ProjectData,
+  SourceKind,
+} from '@pathwerk/core'
 
 export interface RecentProject {
   path: string
@@ -38,6 +47,7 @@ export type Result<T> = ({ ok: true } & T) | { ok: false; error: ProjectErrorCod
 export interface OpenedProject {
   dir: string
   project: Project
+  media: MediaRegistry
   migratedFrom: number | null
 }
 
@@ -50,11 +60,66 @@ export interface ProjectsApi {
   /** Zeigt den Ordner-Dialog. `null` = abgebrochen. */
   openWithDialog(): Promise<Result<OpenedProject> | null>
   open(dir: string): Promise<Result<OpenedProject>>
-  save(dir: string, project: Project): Promise<Result<{ project: Project }>>
+  save(
+    dir: string,
+    data: ProjectData,
+  ): Promise<Result<{ project: Project; missingMedia: string[] }>>
   listBackups(dir: string): Promise<string[]>
   restoreBackup(dir: string, name: string): Promise<Result<OpenedProject>>
   removeRecent(path: string): Promise<void>
   showInFolder(dir: string): Promise<void>
+}
+
+export interface PickedFile {
+  path: string
+  name: string
+  bytes: number
+  /** `null` = Dateiart wird nicht unterstützt */
+  source: SourceKind | null
+}
+
+export interface ImportRequestItem {
+  path: string
+  kind: MediaKind
+  category: string
+}
+
+export type ImportErrorCode = 'unsupported' | 'ffmpeg-missing' | 'convert-failed' | 'read-failed'
+
+export type MediaEvent =
+  | { type: 'progress'; jobId: string; percent: number }
+  | { type: 'done'; jobId: string; asset: Omit<MediaAsset, 'file'>; converted: boolean }
+  | { type: 'duplicate'; jobId: string; hash: string }
+  | { type: 'failed'; jobId: string; error: ImportErrorCode }
+
+export interface ImportJob {
+  jobId: string
+  path: string
+  name: string
+  kind: MediaKind
+}
+
+export interface FfmpegStatus {
+  available: boolean
+  videoEncoder: string | null
+}
+
+export interface MediaApi {
+  /** Datei-Dialog: mehrere Medien auswählen */
+  pickFiles(): Promise<PickedFile[]>
+  /** Infos zu Dateien, die per Ziehen & Ablegen kamen */
+  inspect(paths: string[]): Promise<PickedFile[]>
+  /** Pfad einer hineingezogenen Datei */
+  pathForFile(file: File): string
+  start(
+    dir: string,
+    items: ImportRequestItem[],
+    options: { keepOriginals: boolean; knownHashes: string[] },
+  ): Promise<ImportJob[]>
+  onEvent(callback: (event: MediaEvent) => void): () => void
+  ffmpegStatus(): Promise<FfmpegStatus>
+  /** Adresse für die Vorschau im Editor */
+  previewUrl(dir: string, id: string): string
 }
 
 export interface WindowApi {
@@ -71,6 +136,7 @@ export interface PathwerkApi {
   platform: string
   versions: { electron: string; chrome: string; node: string }
   projects: ProjectsApi
+  media: MediaApi
   window: WindowApi
 }
 

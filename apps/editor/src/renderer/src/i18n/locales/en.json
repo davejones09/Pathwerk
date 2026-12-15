@@ -16,8 +16,8 @@
   },
   "welcome": {
     "title": "Welcome to Pathwerk",
-    "stage": "Stage 1a · Projects",
-    "intro": "Create a new project or open an existing one. Pages, media and logic follow in the next stages.",
+    "stage": "Stage 1 · Projects and media",
+    "intro": "Create a new project or open an existing one. Pages and logic follow in the next stages.",
     "newProject": "New project",
     "newProjectHint": "Create an empty game",
     "openProject": "Open project",
@@ -89,13 +89,21 @@
     "upToDate": "Everything saved",
     "autosave": "Auto-save every 2 minutes",
     "error": "Saving failed: {{reason}}",
-    "migrated": "The project was automatically converted to the current format (from version {{from}})."
+    "migrated": "The project was automatically converted to the current format (from version {{from}}).",
+    "missingMedia_one": "1 media file is missing",
+    "missingMedia_other": "{{count}} media files are missing"
   },
   "commands": {
     "renameProject": "Rename project",
     "setOrientation": "Change format",
     "setLanguages": "Change languages",
-    "setMainLanguage": "Change main language"
+    "setMainLanguage": "Change main language",
+    "importAsset": "Import media",
+    "renameAsset": "Rename media",
+    "moveAsset": "Change category",
+    "setAssetLicense": "Change licence",
+    "deleteAsset": "Delete media",
+    "setAssetKind": "Switch sound/music"
   },
   "backups": {
     "title": "Backups",
@@ -115,5 +123,59 @@
   "footer": {
     "version": "Version {{version}}",
     "accent": "Selection colour"
+  },
+  "media": {
+    "import": "Import …",
+    "importTitle": "Import media",
+    "importCount_one": "Import 1 file",
+    "importCount_other": "Import {{count}} files",
+    "category": "Category",
+    "categoryHint": "Files are named like “{{example}}”. Categories keep things tidy, e.g. portrait, hotels, ui.",
+    "keepOriginals": "Also keep the original files in the project (folder medien/_originale)",
+    "convertHint": "Images without transparency become JPEG (max. 2560 px), videos MP4 (max. 1080p), audio MP3. Your original files stay untouched.",
+    "unsupported": "Will be skipped",
+    "search": "Search …",
+    "empty": "No media yet. Click “Import …” or drag files here.",
+    "ffmpegMissing": "Audio and video cannot be converted right now because FFmpeg is missing. Run “npm run ffmpeg” in the terminal and restart Pathwerk.",
+    "clearJobs": "Clear list",
+    "play": "Play",
+    "stop": "Stop",
+    "backToProject": "Project settings",
+    "name": "Name",
+    "license": "Licence / source",
+    "file": "File",
+    "original": "Original",
+    "size": "Size",
+    "dimensions": "Dimensions",
+    "transparent": "with transparency",
+    "duration": "Duration",
+    "renameHint": "Name and category define file name and folder. The file moves on the next save – references stay intact.",
+    "delete": "Delete",
+    "deleteConfirm": "Remove this media file from the project? It goes to the folder medien/_geloescht and can be brought back with Undo.",
+    "kind": {
+      "image": "Image",
+      "sound": "Sound",
+      "music": "Music",
+      "video": "Video"
+    },
+    "filter": {
+      "all": "All",
+      "image": "Images",
+      "sound": "Sounds",
+      "music": "Music",
+      "video": "Videos"
+    },
+    "status": {
+      "done": "Imported",
+      "doneConverted": "Imported and converted",
+      "duplicate": "Already there – skipped"
+    },
+    "error": {
+      "unsupported": "File type not supported",
+      "ffmpeg-missing": "FFmpeg missing – cannot convert audio/video",
+      "convert-failed": "Conversion failed",
+      "read-failed": "File not readable"
+    },
+    "audioKind": "Type"
   }
 }

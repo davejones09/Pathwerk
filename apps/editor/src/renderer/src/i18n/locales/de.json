@@ -16,8 +16,8 @@
   },
   "welcome": {
     "title": "Willkommen bei Pathwerk",
-    "stage": "Etappe 1a · Projekte",
-    "intro": "Leg ein neues Projekt an oder öffne ein vorhandenes. Seiten, Medien und Logik kommen in den nächsten Etappen dazu.",
+    "stage": "Etappe 1 · Projekte und Medien",
+    "intro": "Leg ein neues Projekt an oder öffne ein vorhandenes. Seiten und Logik kommen in den nächsten Etappen dazu.",
     "newProject": "Neues Projekt",
     "newProjectHint": "Leeres Spiel anlegen",
     "openProject": "Projekt öffnen",
@@ -89,13 +89,21 @@
     "upToDate": "Alles gespeichert",
     "autosave": "Auto-Speichern alle 2 Minuten",
     "error": "Speichern fehlgeschlagen: {{reason}}",
-    "migrated": "Das Projekt wurde automatisch auf das aktuelle Format umgestellt (von Version {{from}})."
+    "migrated": "Das Projekt wurde automatisch auf das aktuelle Format umgestellt (von Version {{from}}).",
+    "missingMedia_one": "1 Mediendatei fehlt",
+    "missingMedia_other": "{{count}} Mediendateien fehlen"
   },
   "commands": {
     "renameProject": "Projektname ändern",
     "setOrientation": "Format ändern",
     "setLanguages": "Sprachen ändern",
-    "setMainLanguage": "Hauptsprache ändern"
+    "setMainLanguage": "Hauptsprache ändern",
+    "importAsset": "Medium importieren",
+    "renameAsset": "Medium umbenennen",
+    "moveAsset": "Kategorie ändern",
+    "setAssetLicense": "Lizenz ändern",
+    "deleteAsset": "Medium löschen",
+    "setAssetKind": "Sound/Musik umstellen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -115,5 +123,59 @@
   "footer": {
     "version": "Version {{version}}",
     "accent": "Auswahlfarbe"
+  },
+  "media": {
+    "import": "Importieren …",
+    "importTitle": "Medien importieren",
+    "importCount_one": "1 Datei importieren",
+    "importCount_other": "{{count}} Dateien importieren",
+    "category": "Kategorie",
+    "categoryHint": "Dateien werden benannt wie „{{example}}“. Kategorien halten Ordnung, z. B. portrait, hotels, ui.",
+    "keepOriginals": "Originaldateien zusätzlich im Projekt aufbewahren (Ordner medien/_originale)",
+    "convertHint": "Bilder ohne Transparenz werden zu JPEG (max. 2560 px), Videos zu MP4 (max. 1080p), Ton zu MP3. Deine Originaldateien bleiben unverändert.",
+    "unsupported": "Wird übersprungen",
+    "search": "Suchen …",
+    "empty": "Noch keine Medien. Klicke auf „Importieren …“ oder zieh Dateien hierher.",
+    "ffmpegMissing": "Ton und Video können gerade nicht umgewandelt werden, weil FFmpeg fehlt. Im schwarzen Fenster „npm run ffmpeg“ eingeben und Pathwerk neu starten.",
+    "clearJobs": "Liste leeren",
+    "play": "Abspielen",
+    "stop": "Stoppen",
+    "backToProject": "Projekt-Einstellungen",
+    "name": "Name",
+    "license": "Lizenz / Quelle",
+    "file": "Datei",
+    "original": "Original",
+    "size": "Größe",
+    "dimensions": "Maße",
+    "transparent": "mit Transparenz",
+    "duration": "Dauer",
+    "renameHint": "Name und Kategorie bestimmen Dateiname und Ordner. Die Datei zieht beim nächsten Speichern um – Verweise bleiben erhalten.",
+    "delete": "Löschen",
+    "deleteConfirm": "Dieses Medium aus dem Projekt entfernen? Die Datei kommt in den Ordner medien/_geloescht und lässt sich mit Rückgängig zurückholen.",
+    "kind": {
+      "image": "Bild",
+      "sound": "Sound",
+      "music": "Musik",
+      "video": "Video"
+    },
+    "filter": {
+      "all": "Alle",
+      "image": "Bilder",
+      "sound": "Sounds",
+      "music": "Musik",
+      "video": "Videos"
+    },
+    "status": {
+      "done": "Importiert",
+      "doneConverted": "Importiert und umgewandelt",
+      "duplicate": "Schon vorhanden – übersprungen"
+    },
+    "error": {
+      "unsupported": "Dateiart wird nicht unterstützt",
+      "ffmpeg-missing": "FFmpeg fehlt – Ton/Video nicht umwandelbar",
+      "convert-failed": "Umwandlung fehlgeschlagen",
+      "read-failed": "Datei nicht lesbar"
+    },
+    "audioKind": "Art"
   }
 }

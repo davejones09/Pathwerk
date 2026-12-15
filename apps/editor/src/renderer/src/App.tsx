@@ -38,6 +38,12 @@ export function App(): React.JSX.Element {
     window.pathwerk?.window.setTitle(title)
   }, [project, dirty])
 
+  // Meldungen vom Medien-Import (Fortschritt, fertig, doppelt, Fehler)
+  useEffect(
+    () => window.pathwerk?.media.onEvent((event) => useProject.getState().handleMediaEvent(event)),
+    [],
+  )
+
   // Fenster schließen mit ungespeicherten Änderungen → nachfragen
   useEffect(() => window.pathwerk?.window.onCloseRequested(() => setPending('close-window')), [])
 
