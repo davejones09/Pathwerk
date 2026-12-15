@@ -2334,3 +2334,32 @@ select.needs-target {
   gap: 6px;
   margin: 4px 0;
 }
+
+/* Bildlaufleiste der Arbeitsfläche (lange Seiten) */
+.v-scrollbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  background: var(--pw-surface);
+  border-left: 1px solid var(--pw-border);
+  z-index: 20;
+  cursor: pointer;
+}
+
+.v-scrollbar-thumb {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border-radius: 6px;
+  background: var(--pw-text-muted);
+  opacity: 0.7;
+  cursor: grab;
+}
+
+.v-scrollbar-thumb:hover,
+.v-scrollbar-thumb:active {
+  background: var(--pw-accent);
+  opacity: 1;
+}

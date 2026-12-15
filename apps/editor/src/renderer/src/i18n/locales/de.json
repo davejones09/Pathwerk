@@ -265,7 +265,8 @@
     "distributeV": "Vertikal verteilen (ab 3)",
     "group": "Gruppieren",
     "ungroup": "Gruppe lösen",
-    "preview": "Vorschau"
+    "preview": "Vorschau",
+    "scrollHint": "Seite hoch/runter schieben – auch mit Umschalt + Mausrad oder Bild↑/Bild↓"
   },
   "elements": {
     "text": "Text",

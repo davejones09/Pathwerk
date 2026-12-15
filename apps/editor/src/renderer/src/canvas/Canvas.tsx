@@ -428,6 +428,14 @@ export function Canvas(): React.JSX.Element {
       const sel = page.elements.filter((el) => ui.selectedIds.includes(el.id))
       const movable = sel.filter((el) => !el.locked)
 
+      if (e.key === 'PageDown' || e.key === 'PageUp') {
+        // Bild↓/Bild↑: einen halben Bildschirm weiter (lange Seiten)
+        e.preventDefault()
+        const { zoom: z, pan: p, setView } = useEditorUi.getState()
+        const h = viewport.current?.clientHeight ?? 600
+        setView(z, { x: p.x, y: p.y + (e.key === 'PageDown' ? -h / 2 : h / 2) })
+        return
+      }
       if (e.key.startsWith('Arrow') && movable.length > 0) {
         e.preventDefault()
         const step = e.shiftKey ? 10 : 1
@@ -738,6 +746,12 @@ export function Canvas(): React.JSX.Element {
         onDrop={onDrop}
         data-testid="canvas"
       >
+        <VerticalScrollbar
+          contentHeight={board.height * zoom}
+          panY={pan.y}
+          viewport={viewport}
+          onScroll={(y) => ui.setView(zoom, { x: pan.x, y })}
+        />
         <div
           className="stage"
           style={{
@@ -1019,4 +1033,79 @@ function AnchorLines({
 function handlesFor(el: PageElement): typeof HANDLES {
   const auto = el.type === 'text' && (el.props as unknown as TextProps).autoHeight
   return auto ? HANDLES.filter((h) => h === 'e' || h === 'w') : HANDLES
+}
+
+const SCROLL_MARGIN = 32
+
+/**
+ * Bildlaufleiste rechts – erscheint, sobald die Seite (beim aktuellen Zoom) höher ist als der
+ * sichtbare Bereich. Ziehen am Balken oder Klick in die Leiste schiebt die Seite.
+ */
+function VerticalScrollbar({
+  contentHeight,
+  panY,
+  viewport,
+  onScroll,
+}: {
+  contentHeight: number
+  panY: number
+  viewport: React.RefObject<HTMLDivElement | null>
+  onScroll: (panY: number) => void
+}): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const [height, setHeight] = useState(0)
+  const drag = useRef<{ startY: number; startPan: number } | null>(null)
+
+  useEffect(() => {
+    const el = viewport.current
+    if (!el) return
+    const update = (): void => setHeight(el.clientHeight)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [viewport])
+
+  const total = contentHeight + SCROLL_MARGIN * 2
+  if (height === 0 || total <= height) return null
+  const range = total - height
+  // panY = SCROLL_MARGIN → ganz oben, panY = height - contentHeight - SCROLL_MARGIN → ganz unten
+  const position = Math.min(1, Math.max(0, (SCROLL_MARGIN - panY) / range))
+  const thumb = Math.max(40, (height / total) * height)
+  const top = position * (height - thumb)
+  const toPan = (pos: number): number => SCROLL_MARGIN - Math.min(1, Math.max(0, pos)) * range
+
+  return (
+    <div
+      className="v-scrollbar"
+      title={t('canvas.scrollHint')}
+      data-testid="canvas-scrollbar"
+      onPointerDown={(e) => {
+        e.stopPropagation()
+        if (e.target !== e.currentTarget) return
+        // Klick in die Leiste: Balken springt dorthin
+        const rect = e.currentTarget.getBoundingClientRect()
+        onScroll(toPan((e.clientY - rect.top - thumb / 2) / (height - thumb)))
+      }}
+    >
+      <div
+        className="v-scrollbar-thumb"
+        style={{ top, height: thumb }}
+        data-testid="canvas-scrollbar-thumb"
+        onPointerDown={(e) => {
+          e.stopPropagation()
+          e.currentTarget.setPointerCapture(e.pointerId)
+          drag.current = { startY: e.clientY, startPan: panY }
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current
+          if (!d) return
+          const moved = (e.clientY - d.startY) / (height - thumb)
+          onScroll(Math.min(SCROLL_MARGIN, Math.max(toPan(1), d.startPan - moved * range)))
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+      />
+    </div>
+  )
 }

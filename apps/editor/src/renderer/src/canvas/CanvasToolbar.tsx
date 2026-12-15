@@ -313,6 +313,7 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
         className="tool"
         onClick={props.onFit}
         title={`${t('help.fit')} (Ctrl+0)`}
+        data-testid="fit"
       >
         {t('canvas.fit')}
       </button>

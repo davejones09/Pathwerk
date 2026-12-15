@@ -265,7 +265,8 @@
     "distributeV": "Distribute vertically (3+)",
     "group": "Group",
     "ungroup": "Ungroup",
-    "preview": "Preview"
+    "preview": "Preview",
+    "scrollHint": "Move the page up/down – also Shift + mouse wheel or Page Up/Down"
   },
   "elements": {
     "text": "Text",

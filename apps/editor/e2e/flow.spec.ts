@@ -148,7 +148,11 @@ test('▶ Testen im eigenen Fenster, Änderungen kommen live an', async () => {
   await renamePage(0, 'Empfang')
   await expect(testWindow.getByTestId('test-page-name')).toHaveText('Empfang')
 
-  await testWindow.getByTestId('test-close').click()
+  // Das Fenster schließt sich beim Klick – dass Playwright danach meckert, ist erwartet
+  await testWindow
+    .getByTestId('test-close')
+    .click({ noWaitAfter: true })
+    .catch(() => undefined)
   await expect.poll(() => app.windows().length).toBe(1)
   await page.keyboard.press('Control+s')
   await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
@@ -243,7 +247,11 @@ test('Lange Seite: im Editor ganz sichtbar, im Test wird gescrollt', async () =>
     client: el.clientHeight,
   }))
   expect(scroll).toBeGreaterThan(client * 2.5)
-  await testWindow.getByTestId('test-close').click()
+  // Das Fenster schließt sich beim Klick – dass Playwright danach meckert, ist erwartet
+  await testWindow
+    .getByTestId('test-close')
+    .click({ noWaitAfter: true })
+    .catch(() => undefined)
   await expect.poll(() => app.windows().length).toBe(1)
 
   await page.keyboard.press('Control+s')
@@ -258,4 +266,25 @@ test('Lange Seite: im Editor ganz sichtbar, im Test wird gescrollt', async () =>
   const text = start.elements.find((e: { type: string }) => e.type === 'text')
   expect(text.props.autoHeight).toBe(true)
   expect(text.frame.height).toBeGreaterThan(470)
+})
+
+test('Lange Seite im Editor: Bildlaufleiste und Bild↓ schieben die Seite', async () => {
+  await page.getByTestId('fit').click()
+  const panY = (): Promise<number> =>
+    page.evaluate(() => {
+      const t = (document.querySelector('.stage') as HTMLElement).style.transform
+      return Number(/translate\([^,]+,\s*(-?[\d.]+)px\)/.exec(t)![1])
+    })
+  await expect(page.getByTestId('canvas-scrollbar')).toBeVisible()
+  const before = await panY()
+  const thumb = (await page.getByTestId('canvas-scrollbar-thumb').boundingBox())!
+  await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + 200, { steps: 5 })
+  await page.mouse.up()
+  const afterDrag = await panY()
+  expect(afterDrag).toBeLessThan(before - 100)
+  await page.getByTestId('canvas').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('PageDown')
+  expect(await panY()).toBeLessThan(afterDrag)
 })

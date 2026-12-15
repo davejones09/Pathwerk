@@ -265,7 +265,8 @@
     "distributeV": "Distribuir verticalmente (3+)",
     "group": "Agrupar",
     "ungroup": "Desagrupar",
-    "preview": "Vista previa"
+    "preview": "Vista previa",
+    "scrollHint": "Mover la página arriba/abajo; también Mayús + rueda o Re Pág/Av Pág"
   },
   "elements": {
     "text": "Texto",
