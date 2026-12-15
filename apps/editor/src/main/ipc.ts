@@ -74,7 +74,7 @@ export function registerIpc(appState: AppStateStore): void {
       const project = createProject(req)
       const dir = await createProjectOnDisk(req.parentDir, project)
       await appState.setLastFolder(req.parentDir)
-      return opened(dir, { project, media: createMediaRegistry(), migratedFrom: null })
+      return opened(dir, { project, media: createMediaRegistry(), pages: [], migratedFrom: null })
     }),
   )
 

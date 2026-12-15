@@ -67,7 +67,8 @@ test('Neues Projekt anlegen, bearbeiten, rückgängig machen und speichern', asy
     expect.arrayContaining(['projekt.json', 'seiten', 'medien', '.backups']),
   )
 
-  // Umbenennen → Rückgängig → Wiederholen
+  // Umbenennen → Rückgängig → Wiederholen (Projekteinstellungen stehen im Reiter „Projekt“)
+  await page.getByTestId('project-tab').click()
   const nameField = page.getByTestId('property-name')
   await nameField.fill('Auslöser')
   await nameField.press('Enter')
@@ -101,6 +102,7 @@ test('Neues Projekt anlegen, bearbeiten, rückgängig machen und speichern', asy
 
 test('Ungespeicherte Änderungen: Nachfrage beim Schließen des Projekts', async () => {
   await page.getByTestId('recent-project').first().click()
+  await page.getByTestId('project-tab').click()
   await page.getByTestId('orientation-portrait').check()
   await page.getByTestId('close-project').click()
   await expect(page.getByTestId('unsaved-dialog')).toBeVisible()

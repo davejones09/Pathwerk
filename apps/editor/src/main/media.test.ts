@@ -204,6 +204,7 @@ describe('Dateien beim Speichern einsortieren', () => {
     let data: ProjectData = {
       project: createProject({ name: 'Sortieren' }),
       media: createMediaRegistry(),
+      pages: [],
     }
     data = h.execute(data, addAsset(data, imported.asset))
     const save = () => withMediaLock(dir, () => reconcileMedia(dir, data.media))
@@ -229,7 +230,11 @@ describe('Dateien beim Speichern einsortieren', () => {
 
   it('meldet fehlende Dateien, statt abzubrechen', async () => {
     const dir = await createProjectOnDisk(base, createProject({ name: 'Fehlt' }))
-    const data = { project: createProject({ name: 'Fehlt' }), media: createMediaRegistry() }
+    const data = {
+      project: createProject({ name: 'Fehlt' }),
+      media: createMediaRegistry(),
+      pages: [],
+    }
     const ghost = addAsset(data, {
       id: 'ast_000000000000' as never,
       kind: 'image',

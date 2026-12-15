@@ -1,5 +1,6 @@
 import type { Command } from './commands'
 import { assignFile, cleanMediaName, type MediaAsset, type MediaRegistry } from './media'
+import type { Page } from './pages'
 import type { Project } from './project'
 import type { Id } from './ids'
 
@@ -10,6 +11,8 @@ import type { Id } from './ids'
 export interface ProjectData {
   project: Project
   media: MediaRegistry
+  /** Seiten in der Reihenfolge der Seitenliste (wird beim Speichern zu `project.pageOrder`) */
+  pages: Page[]
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */

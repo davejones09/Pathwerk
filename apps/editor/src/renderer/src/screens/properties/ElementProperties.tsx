@@ -1,0 +1,233 @@
+import {
+  deleteElements,
+  getElementType,
+  updateElements,
+  updatePage,
+  type BackgroundFit,
+  type ElementChange,
+} from '@pathwerk/core'
+import { createElement } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ColorField, NumberField, Row, TextField } from '../../components/Fields'
+import { useEditorUi } from '../../store/editor-ui'
+import { useProject } from '../../store/project'
+import { getInspector } from './inspectors'
+
+/** Eigenschaften der ausgewählten Elemente (Position, Größe … plus die Felder der jeweiligen Art). */
+export function ElementProperties(): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const { data, execute } = useProject()
+  const ui = useEditorUi()
+  const page = data?.pages.find((p) => p.id === ui.currentPageId)
+  const selected = page?.elements.filter((e) => ui.selectedIds.includes(e.id)) ?? []
+  if (!data || !page || selected.length === 0) return null
+
+  const updateAll = (change: ElementChange, labelKey = 'commands.updateElement'): void => {
+    execute(
+      updateElements(
+        data,
+        page.id,
+        selected.map((e) => ({ id: e.id, change })),
+        labelKey,
+      ),
+    )
+  }
+  const remove = (): void => {
+    execute(
+      deleteElements(
+        data,
+        page.id,
+        selected.map((e) => e.id),
+      ),
+    )
+    ui.select([])
+  }
+
+  if (selected.length > 1) {
+    return (
+      <div className="form compact">
+        <h3>{t('inspector.multiple', { count: selected.length })}</h3>
+        <NumberField
+          label={t('inspector.opacity')}
+          value={Math.round((selected[0]!.opacity ?? 1) * 100)}
+          min={0}
+          max={100}
+          suffix="%"
+          onCommit={(v) => updateAll({ opacity: v / 100 })}
+        />
+        <button type="button" className="btn" onClick={remove}>
+          {t('inspector.delete')}
+        </button>
+      </div>
+    )
+  }
+
+  const el = selected[0]!
+  const f = el.frame
+  const Inspector = getInspector(el.type)
+  const update = (change: ElementChange, labelKey?: string): void => {
+    execute(updateElements(data, page.id, [{ id: el.id, change }], labelKey))
+  }
+  const frame = (change: Partial<typeof f>, labelKey = 'commands.moveElement'): void =>
+    update({ frame: change }, labelKey)
+
+  return (
+    <div className="form compact" data-testid="element-properties">
+      <h3>{t(getElementType(el.type)?.labelKey ?? 'elements.unknown')}</h3>
+      <TextField
+        label={t('inspector.name')}
+        value={el.name}
+        onCommit={(name) => name.trim() && update({ name }, 'commands.renameElement')}
+      />
+      <Row>
+        <NumberField
+          label="X"
+          value={f.x}
+          suffix="px"
+          onCommit={(x) => frame({ x })}
+          testId="prop-x"
+        />
+        <NumberField
+          label="Y"
+          value={f.y}
+          suffix="px"
+          onCommit={(y) => frame({ y })}
+          testId="prop-y"
+        />
+      </Row>
+      <Row>
+        <NumberField
+          label={t('inspector.width')}
+          value={f.width}
+          min={8}
+          suffix="px"
+          onCommit={(width) => frame({ width }, 'commands.resizeElement')}
+          testId="prop-width"
+        />
+        <NumberField
+          label={t('inspector.height')}
+          value={f.height}
+          min={8}
+          suffix="px"
+          onCommit={(height) => frame({ height }, 'commands.resizeElement')}
+        />
+      </Row>
+      <Row>
+        <NumberField
+          label={t('inspector.rotation')}
+          value={f.rotation}
+          min={-180}
+          max={180}
+          suffix="°"
+          onCommit={(rotation) => frame({ rotation }, 'commands.rotateElement')}
+        />
+        <NumberField
+          label={t('inspector.opacity')}
+          value={Math.round(el.opacity * 100)}
+          min={0}
+          max={100}
+          suffix="%"
+          onCommit={(v) => update({ opacity: v / 100 })}
+        />
+      </Row>
+      {Inspector ? createElement(Inspector, { element: el, update }) : null}
+      <button type="button" className="btn" onClick={remove} data-testid="delete-element">
+        {t('inspector.delete')}
+      </button>
+    </div>
+  )
+}
+
+/** Eigenschaften der aktuellen Seite, wenn nichts ausgewählt ist. */
+export function PageProperties(): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const { data, dir, execute } = useProject()
+  const pageId = useEditorUi((s) => s.currentPageId)
+  const page = data?.pages.find((p) => p.id === pageId)
+  if (!data || !page) return <p className="muted">{t('pages.noneSelected')}</p>
+  const images = data.media.assets.filter((a) => a.kind === 'image')
+  const folders = [...new Set(data.pages.map((p) => p.folder).filter(Boolean))]
+  const bgAsset = images.find((a) => a.id === page.background.assetId)
+
+  return (
+    <div className="form compact" data-testid="page-properties">
+      <h3>{t('pages.page')}</h3>
+      <TextField
+        label={t('inspector.name')}
+        value={page.name}
+        testId="page-name"
+        onCommit={(name) => execute(updatePage(data, page.id, { name }, 'commands.renamePage'))}
+      />
+      <TextField
+        label={t('pages.folder')}
+        value={page.folder}
+        list="page-folders-props"
+        placeholder={t('pages.folderPlaceholder')}
+        onCommit={(folder) => execute(updatePage(data, page.id, { folder }, 'commands.movePage'))}
+      />
+      <datalist id="page-folders-props">
+        {folders.map((f) => (
+          <option key={f} value={f} />
+        ))}
+      </datalist>
+      <ColorField
+        label={t('pages.backgroundColor')}
+        value={page.background.color}
+        onCommit={(color) =>
+          execute(updatePage(data, page.id, { background: { color } }, 'commands.pageBackground'))
+        }
+      />
+      <label className="field">
+        <span>{t('pages.backgroundImage')}</span>
+        <select
+          value={page.background.assetId ?? ''}
+          onChange={(e) =>
+            execute(
+              updatePage(
+                data,
+                page.id,
+                { background: { assetId: (e.target.value || null) as never } },
+                'commands.pageBackground',
+              ),
+            )
+          }
+          data-testid="background-image"
+        >
+          <option value="">{t('inspector.noImage')}</option>
+          {images.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name} ({a.category})
+            </option>
+          ))}
+        </select>
+      </label>
+      {bgAsset && dir && (
+        <>
+          <div className="thumb inspector-thumb">
+            <img src={window.pathwerk?.media.previewUrl(dir, bgAsset.id)} alt="" />
+          </div>
+          <label className="field">
+            <span>{t('inspector.fit')}</span>
+            <select
+              value={page.background.fit}
+              onChange={(e) =>
+                execute(
+                  updatePage(
+                    data,
+                    page.id,
+                    { background: { fit: e.target.value as BackgroundFit } },
+                    'commands.pageBackground',
+                  ),
+                )
+              }
+            >
+              <option value="cover">{t('inspector.fit_cover')}</option>
+              <option value="contain">{t('inspector.fit_contain')}</option>
+            </select>
+          </label>
+        </>
+      )}
+      <small className="muted">{t('pages.hint')}</small>
+    </div>
+  )
+}

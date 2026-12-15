@@ -2,6 +2,7 @@ import type { MediaKind } from '@pathwerk/core'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FfmpegStatus, PickedFile } from '../../../../preload/api'
+import { ASSET_DRAG_TYPE } from '../../lib/dnd'
 import { useProject } from '../../store/project'
 import { ImportDialog } from './ImportDialog'
 import { MediaThumb } from './MediaThumb'
@@ -64,6 +65,7 @@ export function MediaPanel(): React.JSX.Element | null {
     <div
       className={dragOver ? 'media-panel drag-over' : 'media-panel'}
       onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes('Files')) return
         e.preventDefault()
         setDragOver(true)
       }}
@@ -139,7 +141,12 @@ export function MediaPanel(): React.JSX.Element | null {
                 e.stopPropagation()
                 selectAsset(asset.id)
               }}
-              title={asset.file}
+              title={asset.kind === 'image' ? `${asset.file}\n${t('media.dragHint')}` : asset.file}
+              draggable={asset.kind === 'image'}
+              onDragStart={(e) => {
+                e.dataTransfer.setData(ASSET_DRAG_TYPE, asset.id)
+                e.dataTransfer.effectAllowed = 'copy'
+              }}
               data-testid="asset-card"
             >
               <MediaThumb asset={asset} dir={dir} />

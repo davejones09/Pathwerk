@@ -1,0 +1,91 @@
+import type { Id, Language, PageElement } from '@pathwerk/core'
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+
+/** Zustand der Bearbeitung, der nicht ins Projekt gespeichert wird (aktuelle Seite, Auswahl, Ansicht). */
+interface EditorUiState {
+  currentPageId: Id | null
+  selectedIds: Id[]
+  /** Element, dessen Text gerade direkt auf der Seite bearbeitet wird */
+  editingTextId: Id | null
+  /** Sprache, in der die Seite angezeigt und bearbeitet wird – `null` = Hauptsprache des Projekts */
+  contentLanguage: Language | null
+  zoom: number
+  pan: { x: number; y: number }
+  /** Wird beim nächsten Zeichnen auf „Einpassen“ gesetzt */
+  fitRequest: number
+  clipboard: PageElement[]
+  collapsedFolders: string[]
+  rightTab: 'properties' | 'project'
+  // Gemerkte Vorlieben
+  showGrid: boolean
+  snap: boolean
+  gridSize: number
+
+  setPage(id: Id | null): void
+  select(ids: Id[]): void
+  setEditingText(id: Id | null): void
+  setContentLanguage(lang: Language | null): void
+  setView(zoom: number, pan: { x: number; y: number }): void
+  requestFit(): void
+  setClipboard(elements: PageElement[]): void
+  toggleFolder(folder: string): void
+  setRightTab(tab: 'properties' | 'project'): void
+  setGrid(change: Partial<Pick<EditorUiState, 'showGrid' | 'snap' | 'gridSize'>>): void
+  reset(): void
+}
+
+export const ZOOM_MIN = 0.05
+export const ZOOM_MAX = 4
+
+export const useEditorUi = create<EditorUiState>()(
+  persist(
+    (set) => ({
+      currentPageId: null,
+      selectedIds: [],
+      editingTextId: null,
+      contentLanguage: null,
+      zoom: 0.5,
+      pan: { x: 0, y: 0 },
+      fitRequest: 0,
+      clipboard: [],
+      collapsedFolders: [],
+      rightTab: 'properties',
+      showGrid: false,
+      snap: true,
+      gridSize: 40,
+
+      setPage: (id) => set({ currentPageId: id, selectedIds: [], editingTextId: null }),
+      select: (ids) => set({ selectedIds: ids, editingTextId: null, rightTab: 'properties' }),
+      setEditingText: (id) => set({ editingTextId: id }),
+      setContentLanguage: (lang) => set({ contentLanguage: lang }),
+      setView: (zoom, pan) => set({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom)), pan }),
+      requestFit: () => set((s) => ({ fitRequest: s.fitRequest + 1 })),
+      setClipboard: (elements) => set({ clipboard: elements }),
+      toggleFolder: (folder) =>
+        set((s) => ({
+          collapsedFolders: s.collapsedFolders.includes(folder)
+            ? s.collapsedFolders.filter((f) => f !== folder)
+            : [...s.collapsedFolders, folder],
+        })),
+      setRightTab: (tab) => set({ rightTab: tab }),
+      setGrid: (change) => set(change),
+      reset: () =>
+        set((s) => ({
+          currentPageId: null,
+          selectedIds: [],
+          editingTextId: null,
+          contentLanguage: null,
+          fitRequest: s.fitRequest + 1,
+          collapsedFolders: [],
+          rightTab: 'properties',
+        })),
+    }),
+    {
+      name: 'pathwerk.editor',
+      storage: createJSONStorage(() => localStorage),
+      version: 1,
+      partialize: (s) => ({ showGrid: s.showGrid, snap: s.snap, gridSize: s.gridSize }),
+    },
+  ),
+)

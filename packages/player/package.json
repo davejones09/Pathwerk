@@ -2,11 +2,28 @@
   "name": "@pathwerk/player",
   "version": "0.0.1",
   "private": true,
-  "description": "Spielt Pathwerk-Projekte ab – in der Vorschau, im Browser und in exportierten Spielen",
+  "description": "Spielt Pathwerk-Projekte ab \u2013 in der Vorschau, im Browser und in exportierten Spielen",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
-    "@pathwerk/core": "0.0.1"
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/merriweather": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/pacifico": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "@fontsource/roboto-mono": "^5.3.1",
+    "@fontsource/roboto-slab": "^5.3.1",
+    "@pathwerk/core": "0.0.1",
+    "react": "^19.3.1"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./fonts": "./src/fonts.ts"
   }
 }

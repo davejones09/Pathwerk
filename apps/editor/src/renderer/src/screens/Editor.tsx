@@ -1,5 +1,4 @@
 import {
-  ARTBOARD,
   ORIENTATIONS,
   SUPPORTED_LANGUAGES,
   isLanguage,
@@ -9,11 +8,16 @@ import {
   setOrientation,
   type Language,
 } from '@pathwerk/core'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES } from '../i18n'
 import { formatTime } from '../lib/format'
+import { Canvas } from '../canvas/Canvas'
+import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
+import { LayerList, PageList } from './PagesPanel'
+import { ElementProperties, PageProperties } from './properties/ElementProperties'
+import './properties/inspectors'
 import { AssetProperties } from './media/AssetProperties'
 import { MediaPanel } from './media/MediaPanel'
 
@@ -111,7 +115,6 @@ function ProjectProperties(): React.JSX.Element | null {
 
   return (
     <div className="form compact">
-      <h3>{t('editor.projectSettings')}</h3>
       <label className="field">
         <span>{t('editor.projectName')}</span>
         {/* key: nach Rückgängig zeigt das Feld wieder den aktuellen Namen */}
@@ -198,34 +201,56 @@ function ProjectProperties(): React.JSX.Element | null {
 
 export function Editor(): React.JSX.Element | null {
   const { t } = useTranslation()
-  const project = useProject((s) => s.project)
+  const data = useProject((s) => s.data)
   const assetSelected = useProject((s) => s.selectedAssetId !== null)
+  const { currentPageId, selectedIds, setPage, rightTab, setRightTab } = useEditorUi()
   const [tab, setTab] = useState<BottomTab>('media')
-  if (!project) return null
-  const board = ARTBOARD[project.orientation]
+
+  // Aktuelle Seite gibt es nicht (mehr)? Dann die erste nehmen.
+  const pages = data?.pages
+  useEffect(() => {
+    if (!pages) return
+    if (!currentPageId || !pages.some((p) => p.id === currentPageId)) setPage(pages[0]?.id ?? null)
+  }, [pages, currentPageId, setPage])
+
+  if (!data) return null
   const activeTab = BOTTOM_TABS.find((b) => b.id === tab) ?? BOTTOM_TABS[0]!
+
+  let properties: React.JSX.Element
+  if (assetSelected) properties = <AssetProperties />
+  else if (selectedIds.length > 0) properties = <ElementProperties />
+  else properties = <PageProperties />
 
   return (
     <main className="editor" data-testid="editor">
       <aside className="panel pages">
-        <h3>{t('editor.pages')}</h3>
-        <p className="muted">{t('editor.pagesEmpty')}</p>
+        <PageList />
+        <LayerList />
       </aside>
 
-      <section className="canvas-area">
-        <div
-          className={`artboard ${project.orientation}`}
-          data-testid="artboard"
-          style={{ aspectRatio: `${board.width} / ${board.height}` }}
-        >
-          <strong>{t('editor.artboard', { width: board.width, height: board.height })}</strong>
-          <span>{t('editor.artboardHint')}</span>
-        </div>
-      </section>
+      <Canvas />
 
       <aside className="panel properties">
-        <h3 className="panel-title">{t('editor.properties')}</h3>
-        {assetSelected ? <AssetProperties /> : <ProjectProperties />}
+        <div className="tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={rightTab === 'properties'}
+            onClick={() => setRightTab('properties')}
+          >
+            {t('editor.properties')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={rightTab === 'project'}
+            onClick={() => setRightTab('project')}
+            data-testid="project-tab"
+          >
+            {t('editor.projectSettings')}
+          </button>
+        </div>
+        {rightTab === 'project' ? <ProjectProperties /> : properties}
       </aside>
 
       <section className="panel bottom">

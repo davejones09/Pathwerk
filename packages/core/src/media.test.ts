@@ -142,7 +142,11 @@ describe('Umwandlungs-Regeln', () => {
 })
 
 describe('Medien-Befehle', () => {
-  const start: ProjectData = { project: createProject({ name: 'X' }), media: createMediaRegistry() }
+  const start: ProjectData = {
+    project: createProject({ name: 'X' }),
+    media: createMediaRegistry(),
+    pages: [],
+  }
 
   it('importieren, umbenennen, verschieben, löschen – alles rückgängig machbar', () => {
     const h = new CommandHistory<ProjectData>()

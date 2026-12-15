@@ -10,6 +10,7 @@ import {
   type ProjectData,
 } from '@pathwerk/core'
 import { create } from 'zustand'
+import { useEditorUi } from './editor-ui'
 import type {
   ImportErrorCode,
   ImportRequestItem,
@@ -117,11 +118,12 @@ export const useProject = create<ProjectState>()((set, get) => {
     selectedAssetId: null,
     jobs: [],
 
-    openSession({ dir, project, media, migratedFrom }) {
+    openSession({ dir, project, media, pages, migratedFrom }) {
       history.clear()
+      useEditorUi.getState().reset()
       set({
         dir,
-        ...withData({ project, media }),
+        ...withData({ project, media, pages }),
         migratedFrom,
         saveStatus: 'idle',
         saveError: null,
@@ -136,6 +138,7 @@ export const useProject = create<ProjectState>()((set, get) => {
 
     closeSession() {
       history.clear()
+      useEditorUi.getState().reset()
       set({
         dir: null,
         ...withData(null),
@@ -196,6 +199,7 @@ export const useProject = create<ProjectState>()((set, get) => {
 
     selectAsset(id) {
       set({ selectedAssetId: id })
+      if (id) useEditorUi.getState().select([])
     },
 
     async startImport(items, keepOriginals) {

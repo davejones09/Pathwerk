@@ -1,4 +1,4 @@
-import { FORMAT_VERSION, type VersionedFile } from './format'
+import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import { isId, type Id } from './ids'
 import { safeFileStem } from './naming'
 
@@ -52,7 +52,7 @@ export interface MediaRegistry extends VersionedFile {
 }
 
 export function createMediaRegistry(): MediaRegistry {
-  return { formatVersion: FORMAT_VERSION, assets: [] }
+  return { formatVersion: FORMAT_VERSIONS.media, assets: [] }
 }
 
 const KIND_FOLDERS: Record<MediaKind, string> = {
@@ -148,7 +148,7 @@ export function validateMediaRegistry(data: unknown): string[] {
   if (typeof data !== 'object' || data === null) return ['not-an-object']
   const r = data as Record<string, unknown>
   const errors: string[] = []
-  if (r['formatVersion'] !== FORMAT_VERSION) errors.push('formatVersion')
+  if (r['formatVersion'] !== FORMAT_VERSIONS.media) errors.push('formatVersion')
   if (!Array.isArray(r['assets'])) return [...errors, 'assets']
   const ids = new Set<string>()
   r['assets'].forEach((a: unknown, i) => {

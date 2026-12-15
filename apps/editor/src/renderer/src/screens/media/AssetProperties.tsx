@@ -1,4 +1,10 @@
-import { categoriesOf, removeAsset, renameAsset, setAssetLicense } from '@pathwerk/core'
+import {
+  categoriesOf,
+  pagesUsingAsset,
+  removeAsset,
+  renameAsset,
+  setAssetLicense,
+} from '@pathwerk/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatBytes } from '../../lib/format'
@@ -126,10 +132,23 @@ export function AssetProperties(): React.JSX.Element | null {
         )}
       </dl>
       <small className="muted">{t('media.renameHint')}</small>
+      {(() => {
+        const used = pagesUsingAsset(data.pages, asset.id)
+        return (
+          <small className={used.length > 0 ? 'message small' : 'muted'} data-testid="asset-usage">
+            {used.length > 0
+              ? t('media.usedOn', { count: used.length, pages: used.map((p) => p.name).join(', ') })
+              : t('media.unused')}
+          </small>
+        )
+      })()}
 
       {confirmDelete ? (
         <div className="confirm-box">
           <p>{t('media.deleteConfirm')}</p>
+          {pagesUsingAsset(data.pages, asset.id).length > 0 && (
+            <p>{t('media.deleteUsedWarning')}</p>
+          )}
           <div className="row">
             <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
               {t('common.cancel')}

@@ -1,0 +1,731 @@
+import {
+  ARTBOARD,
+  addElements,
+  createElement,
+  deleteElements,
+  reorderIds,
+  setElementOrder,
+  uniqueName,
+  updateElements,
+  createId,
+  type Frame,
+  type Id,
+  type MediaAsset,
+  type OrderMove,
+  type PageElement,
+  type TextProps,
+} from '@pathwerk/core'
+import {
+  ElementView,
+  PageBackgroundView,
+  textBoxStyle,
+  textStyle,
+  type RenderContext,
+} from '@pathwerk/player'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ASSET_DRAG_TYPE } from '../lib/dnd'
+import { useEditorUi } from '../store/editor-ui'
+import { useProject } from '../store/project'
+import { CanvasToolbar } from './CanvasToolbar'
+import {
+  HANDLES,
+  boundsOf,
+  fitSize,
+  intersects,
+  normalizeBox,
+  resizeFrame,
+  rotationFor,
+  snapMove,
+  snapTargets,
+  snapValue,
+  type Box,
+  type Handle,
+  type Point,
+} from './geometry'
+
+type Interaction =
+  | { kind: 'move'; start: Point; frames: Map<Id, Frame>; box: Box; moved: boolean }
+  | { kind: 'resize'; id: Id; handle: Handle; frame: Frame }
+  | { kind: 'rotate'; id: Id; frame: Frame }
+  | { kind: 'marquee'; start: Point; additive: boolean; base: Id[] }
+  | { kind: 'pan'; start: Point; pan: Point }
+
+interface Draft {
+  frames: Map<Id, Frame>
+  guides: { vertical: number[]; horizontal: number[] }
+  marquee: Box | null
+}
+
+const NO_DRAFT: Draft = {
+  frames: new Map(),
+  guides: { vertical: [], horizontal: [] },
+  marquee: null,
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null
+  return !!el?.closest('input, textarea, select, [contenteditable="true"]')
+}
+
+/** Kopie mit neuen IDs (zum Einfügen und Verdoppeln). */
+function cloneElements(elements: PageElement[], offset: number): PageElement[] {
+  return elements.map((e) => ({
+    ...structuredClone(e),
+    id: createId('element'),
+    frame: { ...e.frame, x: e.frame.x + offset, y: e.frame.y + offset },
+  }))
+}
+
+export function Canvas(): React.JSX.Element {
+  const { t } = useTranslation()
+  const { dir, data, execute } = useProject()
+  const ui = useEditorUi()
+  const viewport = useRef<HTMLDivElement>(null)
+  const interaction = useRef<Interaction | null>(null)
+  const spaceDown = useRef(false)
+  const [draft, setDraft] = useState<Draft>(NO_DRAFT)
+  const [panning, setPanning] = useState(false)
+  const [spaceHeld, setSpaceHeld] = useState(false)
+
+  const project = data?.project
+  const page = data?.pages.find((p) => p.id === ui.currentPageId) ?? null
+  const orientation = project?.orientation ?? 'landscape'
+  const board = ARTBOARD[orientation]
+  const language = ui.contentLanguage ?? project?.mainLanguage ?? 'de'
+  const { zoom, pan } = ui
+
+  const assets = useMemo(
+    () => new Map(data?.media.assets.map((a) => [a.id as string, a]) ?? []),
+    [data?.media],
+  )
+
+  const context: RenderContext = useMemo(
+    () => ({
+      language,
+      fallbackLanguage: project?.mainLanguage ?? 'de',
+      orientation,
+      mode: 'editor',
+      resolveAsset: (id) =>
+        dir && assets.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null,
+      placeholders: { text: t('canvas.textPlaceholder'), image: t('canvas.imagePlaceholder') },
+    }),
+    [language, project?.mainLanguage, orientation, dir, assets, t],
+  )
+
+  // ---------------------------------------------------------------------------
+  // Ansicht: Einpassen und Zoomen
+  // ---------------------------------------------------------------------------
+
+  const fit = useCallback(() => {
+    const el = viewport.current
+    if (!el) return
+    const { width, height } = el.getBoundingClientRect()
+    if (width === 0 || height === 0) return
+    const z = Math.min((width - 64) / board.width, (height - 64) / board.height)
+    ui.setView(z, { x: (width - board.width * z) / 2, y: (height - board.height * z) / 2 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board.width, board.height])
+
+  useEffect(() => {
+    fit()
+  }, [fit, ui.fitRequest, page?.id])
+
+  useEffect(() => {
+    const el = viewport.current
+    if (!el) return
+    const observer = new ResizeObserver(() => fit())
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [fit])
+
+  // Mausrad zoomt – der Punkt unter der Maus bleibt stehen
+  useEffect(() => {
+    const el = viewport.current
+    if (!el) return
+    const onWheel = (e: WheelEvent): void => {
+      e.preventDefault()
+      const rect = el.getBoundingClientRect()
+      const cursor = { x: e.clientX - rect.left, y: e.clientY - rect.top }
+      const { zoom: z, pan: p, setView } = useEditorUi.getState()
+      const next = Math.min(4, Math.max(0.05, z * Math.pow(1.0015, -e.deltaY)))
+      setView(next, {
+        x: cursor.x - ((cursor.x - p.x) * next) / z,
+        y: cursor.y - ((cursor.y - p.y) * next) / z,
+      })
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
+
+  const toBoard = useCallback(
+    (clientX: number, clientY: number): Point => {
+      const rect = viewport.current!.getBoundingClientRect()
+      return { x: (clientX - rect.left - pan.x) / zoom, y: (clientY - rect.top - pan.y) / zoom }
+    },
+    [pan, zoom],
+  )
+
+  // ---------------------------------------------------------------------------
+  // Befehle
+  // ---------------------------------------------------------------------------
+
+  const selected = useMemo(
+    () => (page ? page.elements.filter((e) => ui.selectedIds.includes(e.id)) : []),
+    [page, ui.selectedIds],
+  )
+
+  const commitFrames = useCallback(
+    (frames: Map<Id, Frame>, labelKey: string) => {
+      if (!data || !page || frames.size === 0) return
+      execute(
+        updateElements(
+          data,
+          page.id,
+          [...frames].map(([id, frame]) => ({ id, change: { frame } })),
+          labelKey,
+        ),
+      )
+    },
+    [data, page, execute],
+  )
+
+  const addNew = useCallback(
+    (elements: PageElement[], labelKey?: string) => {
+      if (!data || !page) return
+      execute(addElements(data, page.id, elements, labelKey))
+      ui.select(elements.map((e) => e.id))
+      useProject.getState().selectAsset(null)
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, page, execute],
+  )
+
+  const addText = useCallback(() => {
+    if (!page || !project) return
+    const el = createElement(
+      'text',
+      { language, orientation },
+      {
+        name: uniqueName(
+          t('elements.text'),
+          page.elements.map((e) => e.name),
+        ),
+      },
+    )
+    addNew([el])
+    ui.setEditingText(el.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, project, language, orientation, addNew, t])
+
+  const addImage = useCallback(
+    (asset: MediaAsset, center?: Point) => {
+      if (!page) return
+      const size = fitSize({ width: asset.width ?? 640, height: asset.height ?? 360 }, board)
+      const el = createElement(
+        'image',
+        { language, orientation },
+        {
+          name: uniqueName(
+            asset.name,
+            page.elements.map((e) => e.name),
+          ),
+          size,
+          ...(center ? { center } : {}),
+        },
+      )
+      addNew([{ ...el, props: { ...el.props, assetId: asset.id } }])
+    },
+    [page, board, language, orientation, addNew],
+  )
+
+  const reorder = useCallback(
+    (move: OrderMove) => {
+      if (!data || !page || ui.selectedIds.length === 0) return
+      const order = page.elements.map((e) => e.id)
+      execute(setElementOrder(data, page.id, reorderIds(order, ui.selectedIds, move)))
+    },
+    [data, page, ui.selectedIds, execute],
+  )
+
+  // ---------------------------------------------------------------------------
+  // Tastatur: Pfeile, Entf, Kopieren/Einfügen, Ebenen, Zoom
+  // ---------------------------------------------------------------------------
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (isTyping(e.target) || document.querySelector('.modal-backdrop')) return
+      if (e.code === 'Space') {
+        spaceDown.current = true
+        setSpaceHeld(true)
+        e.preventDefault()
+        return
+      }
+      if (!data || !page) return
+      const mod = e.ctrlKey || e.metaKey
+      const key = e.key.toLowerCase()
+      const sel = page.elements.filter((el) => ui.selectedIds.includes(el.id))
+      const movable = sel.filter((el) => !el.locked)
+
+      if (e.key.startsWith('Arrow') && movable.length > 0) {
+        e.preventDefault()
+        const step = e.shiftKey ? 10 : 1
+        const dx = key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0
+        const dy = key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0
+        commitFrames(
+          new Map(
+            movable.map((el) => [el.id, { ...el.frame, x: el.frame.x + dx, y: el.frame.y + dy }]),
+          ),
+          'commands.moveElement',
+        )
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel.length > 0) {
+        e.preventDefault()
+        execute(
+          deleteElements(
+            data,
+            page.id,
+            sel.map((el) => el.id),
+          ),
+        )
+        ui.select([])
+      } else if (e.key === 'Escape') {
+        ui.select([])
+      } else if (mod && key === 'a') {
+        e.preventDefault()
+        ui.select(page.elements.filter((el) => !el.locked && !el.hidden).map((el) => el.id))
+      } else if (mod && (key === 'c' || key === 'x') && sel.length > 0) {
+        e.preventDefault()
+        ui.setClipboard(structuredClone(sel))
+        if (key === 'x') {
+          execute(
+            deleteElements(
+              data,
+              page.id,
+              sel.map((el) => el.id),
+            ),
+          )
+          ui.select([])
+        }
+      } else if (mod && key === 'v' && ui.clipboard.length > 0) {
+        e.preventDefault()
+        const samePage = ui.clipboard.every((c) => page.elements.some((el) => el.id === c.id))
+        addNew(cloneElements(ui.clipboard, samePage ? 20 : 0), 'commands.pasteElements')
+      } else if (mod && key === 'd' && sel.length > 0) {
+        e.preventDefault()
+        addNew(cloneElements(sel, 20), 'commands.duplicateElements')
+      } else if (mod && (e.code === 'BracketRight' || e.code === 'BracketLeft')) {
+        // Taste statt Zeichen prüfen – mit Umschalt wird aus „[“ sonst „{“
+        e.preventDefault()
+        const forward = e.code === 'BracketRight'
+        reorder(e.shiftKey ? (forward ? 'front' : 'back') : forward ? 'forward' : 'backward')
+      } else if (mod && key === '0') {
+        e.preventDefault()
+        fit()
+      } else if (mod && (key === '+' || key === '=' || key === '-')) {
+        e.preventDefault()
+        const el = viewport.current!.getBoundingClientRect()
+        const c = { x: el.width / 2, y: el.height / 2 }
+        const next = Math.min(4, Math.max(0.05, zoom * (key === '-' ? 1 / 1.25 : 1.25)))
+        ui.setView(next, {
+          x: c.x - ((c.x - pan.x) * next) / zoom,
+          y: c.y - ((c.y - pan.y) * next) / zoom,
+        })
+      }
+    }
+    const onKeyUp = (e: KeyboardEvent): void => {
+      if (e.code === 'Space') {
+        spaceDown.current = false
+        setSpaceHeld(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    data,
+    page,
+    ui.selectedIds,
+    ui.clipboard,
+    commitFrames,
+    addNew,
+    reorder,
+    fit,
+    zoom,
+    pan,
+    execute,
+  ])
+
+  // ---------------------------------------------------------------------------
+  // Maus: Auswählen, Verschieben, Größe, Drehen, Rahmen ziehen, Ansicht schieben
+  // ---------------------------------------------------------------------------
+
+  const threshold = 8 / zoom
+  const grid = ui.showGrid && ui.snap ? ui.gridSize : null
+
+  function onPointerDown(e: React.PointerEvent): void {
+    if (!page || e.button === 2) return
+    const target = e.target as HTMLElement
+    if (target.closest('textarea')) return
+    viewport.current?.setPointerCapture(e.pointerId)
+    const point = toBoard(e.clientX, e.clientY)
+
+    if (e.button === 1 || spaceDown.current) {
+      interaction.current = { kind: 'pan', start: { x: e.clientX, y: e.clientY }, pan }
+      setPanning(true)
+      return
+    }
+    const handle = target.closest<HTMLElement>('[data-handle]')?.dataset['handle']
+    const single = selected.length === 1 ? selected[0] : undefined
+    if (handle && single && !single.locked) {
+      interaction.current =
+        handle === 'rotate'
+          ? { kind: 'rotate', id: single.id, frame: single.frame }
+          : { kind: 'resize', id: single.id, handle: handle as Handle, frame: single.frame }
+      return
+    }
+
+    const hitId = target.closest<HTMLElement>('[data-element-id]')?.dataset['elementId'] as
+      Id | undefined
+    const hit = page.elements.find((el) => el.id === hitId && !el.locked)
+    if (ui.editingTextId && hitId !== ui.editingTextId) ui.setEditingText(null)
+
+    if (hit) {
+      useProject.getState().selectAsset(null)
+      const additive = e.shiftKey || e.ctrlKey || e.metaKey
+      let ids = ui.selectedIds
+      if (additive)
+        ids = ids.includes(hit.id) ? ids.filter((id) => id !== hit.id) : [...ids, hit.id]
+      else if (!ids.includes(hit.id)) ids = [hit.id]
+      ui.select(ids)
+      const moving = page.elements.filter((el) => ids.includes(el.id) && !el.locked)
+      if (moving.length > 0 && ids.includes(hit.id)) {
+        interaction.current = {
+          kind: 'move',
+          start: point,
+          frames: new Map(moving.map((el) => [el.id, el.frame])),
+          box: boundsOf(moving.map((el) => el.frame))!,
+          moved: false,
+        }
+      }
+      return
+    }
+    const additive = e.shiftKey || e.ctrlKey || e.metaKey
+    if (!additive) ui.select([])
+    interaction.current = {
+      kind: 'marquee',
+      start: point,
+      additive,
+      base: additive ? ui.selectedIds : [],
+    }
+  }
+
+  function onPointerMove(e: React.PointerEvent): void {
+    const it = interaction.current
+    if (!it || !page) return
+    if (it.kind === 'pan') {
+      ui.setView(zoom, {
+        x: it.pan.x + e.clientX - it.start.x,
+        y: it.pan.y + e.clientY - it.start.y,
+      })
+      return
+    }
+    const point = toBoard(e.clientX, e.clientY)
+    const others = page.elements
+      .filter((el) => !el.hidden && !ui.selectedIds.includes(el.id))
+      .map((el) => el.frame)
+    const targets = ui.snap ? snapTargets(board, others) : { xs: [], ys: [] }
+
+    if (it.kind === 'move') {
+      const rawDx = point.x - it.start.x
+      const rawDy = point.y - it.start.y
+      if (!it.moved && Math.hypot(rawDx, rawDy) < 3 / zoom) return
+      it.moved = true
+      const snap = ui.snap
+        ? snapMove(it.box, rawDx, rawDy, targets, threshold, grid)
+        : { dx: Math.round(rawDx), dy: Math.round(rawDy), guides: NO_DRAFT.guides }
+      const frames = new Map<Id, Frame>()
+      for (const [id, f] of it.frames) frames.set(id, { ...f, x: f.x + snap.dx, y: f.y + snap.dy })
+      setDraft({ frames, guides: snap.guides, marquee: null })
+    } else if (it.kind === 'resize') {
+      const guides = { vertical: [] as number[], horizontal: [] as number[] }
+      let p = point
+      // Einrasten nur bei ungedrehten Elementen – sonst wäre es eher verwirrend
+      if (ui.snap && it.frame.rotation === 0) {
+        const sx =
+          it.handle.includes('e') || it.handle.includes('w')
+            ? snapValue(p.x, targets.xs, threshold, grid)
+            : null
+        const sy =
+          it.handle.includes('n') || it.handle.includes('s')
+            ? snapValue(p.y, targets.ys, threshold, grid)
+            : null
+        p = { x: sx?.value ?? p.x, y: sy?.value ?? p.y }
+        if (sx?.guide != null) guides.vertical.push(sx.guide)
+        if (sy?.guide != null) guides.horizontal.push(sy.guide)
+      }
+      setDraft({
+        frames: new Map([[it.id, resizeFrame(it.frame, it.handle, p, e.shiftKey)]]),
+        guides,
+        marquee: null,
+      })
+    } else if (it.kind === 'rotate') {
+      setDraft({
+        frames: new Map([
+          [it.id, { ...it.frame, rotation: rotationFor(it.frame, point, e.shiftKey) }],
+        ]),
+        guides: NO_DRAFT.guides,
+        marquee: null,
+      })
+    } else if (it.kind === 'marquee') {
+      const box = normalizeBox(it.start, point)
+      setDraft({ ...NO_DRAFT, marquee: box })
+      const inside = page.elements
+        .filter((el) => !el.locked && !el.hidden && intersects(box, boundsOf([el.frame])!))
+        .map((el) => el.id)
+      ui.select([...new Set([...it.base, ...inside])])
+    }
+  }
+
+  function onPointerUp(): void {
+    const it = interaction.current
+    interaction.current = null
+    setPanning(false)
+    if (it && draft.frames.size > 0) {
+      const label =
+        it.kind === 'resize'
+          ? 'commands.resizeElement'
+          : it.kind === 'rotate'
+            ? 'commands.rotateElement'
+            : 'commands.moveElement'
+      commitFrames(draft.frames, label)
+    }
+    setDraft(NO_DRAFT)
+  }
+
+  function onDoubleClick(e: React.MouseEvent): void {
+    const id = (e.target as HTMLElement).closest<HTMLElement>('[data-element-id]')?.dataset[
+      'elementId'
+    ]
+    const el = page?.elements.find((x) => x.id === id)
+    if (el?.type === 'text' && !el.locked) {
+      ui.select([el.id])
+      ui.setEditingText(el.id)
+    }
+  }
+
+  function onDrop(e: React.DragEvent): void {
+    const id = e.dataTransfer.getData(ASSET_DRAG_TYPE)
+    const asset = assets.get(id)
+    if (!asset || asset.kind !== 'image') return
+    e.preventDefault()
+    addImage(asset, toBoard(e.clientX, e.clientY))
+  }
+
+  // ---------------------------------------------------------------------------
+
+  if (!page || !data) {
+    return (
+      <section className="canvas-area empty">
+        <p className="muted">{t('canvas.noPage')}</p>
+      </section>
+    )
+  }
+
+  const frameOf = (el: PageElement): Frame => draft.frames.get(el.id) ?? el.frame
+  const single = selected.length === 1 ? selected[0] : undefined
+  const handleSize = 10 / zoom
+  const line = 1 / zoom
+
+  return (
+    <section className="canvas-area">
+      <CanvasToolbar
+        onAddText={addText}
+        onAddImage={(a) => addImage(a)}
+        onFit={fit}
+        onReorder={reorder}
+        hasSelection={selected.length > 0}
+      />
+      <div
+        ref={viewport}
+        className={panning || spaceHeld ? 'viewport panning' : 'viewport'}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onDoubleClick={onDoubleClick}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes(ASSET_DRAG_TYPE)) e.preventDefault()
+        }}
+        onDrop={onDrop}
+        data-testid="canvas"
+      >
+        <div
+          className="stage"
+          style={{
+            width: board.width,
+            height: board.height,
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          }}
+        >
+          <div
+            className="board"
+            data-testid="board"
+            style={{ width: board.width, height: board.height }}
+          >
+            <PageBackgroundView page={page} context={context} />
+            {page.elements.map((el) => (
+              <ElementView key={el.id} element={{ ...el, frame: frameOf(el) }} context={context}>
+                {ui.editingTextId === el.id && el.type === 'text' ? (
+                  <TextEditor
+                    element={el as unknown as PageElement<TextProps>}
+                    language={language}
+                  />
+                ) : undefined}
+              </ElementView>
+            ))}
+            {ui.showGrid && (
+              <div
+                className="grid-overlay"
+                style={{
+                  backgroundSize: `${ui.gridSize}px ${ui.gridSize}px`,
+                  backgroundImage: `linear-gradient(to right, var(--pw-grid) ${line}px, transparent ${line}px), linear-gradient(to bottom, var(--pw-grid) ${line}px, transparent ${line}px)`,
+                }}
+              />
+            )}
+          </div>
+
+          {/* Auswahl, Anfasser und Hilfslinien liegen über der Seite (nicht abgeschnitten) */}
+          <div className="overlay" style={{ width: board.width, height: board.height }}>
+            {selected.map((el) => {
+              const f = frameOf(el)
+              return (
+                <div
+                  key={el.id}
+                  className={el.locked ? 'selection locked' : 'selection'}
+                  data-testid="selection"
+                  style={{
+                    left: f.x,
+                    top: f.y,
+                    width: f.width,
+                    height: f.height,
+                    transform: f.rotation ? `rotate(${f.rotation}deg)` : undefined,
+                    borderWidth: 2 * line,
+                  }}
+                >
+                  {single === el && !el.locked && ui.editingTextId !== el.id && (
+                    <>
+                      {HANDLES.map((h) => (
+                        <span
+                          key={h}
+                          className={`handle ${h}`}
+                          data-handle={h}
+                          style={{
+                            width: handleSize,
+                            height: handleSize,
+                            margin: -handleSize / 2,
+                            borderWidth: line * 1.5,
+                          }}
+                        />
+                      ))}
+                      <span
+                        className="handle rotate"
+                        data-handle="rotate"
+                        title={t('canvas.rotate')}
+                        style={{
+                          width: handleSize * 1.2,
+                          height: handleSize * 1.2,
+                          top: -28 / zoom,
+                          marginLeft: (-handleSize * 1.2) / 2,
+                          borderWidth: line * 1.5,
+                        }}
+                      />
+                    </>
+                  )}
+                </div>
+              )
+            })}
+            {draft.guides.vertical.map((x) => (
+              <div
+                key={`v${x}`}
+                className="guide"
+                style={{ left: x, top: -4000, width: line, height: 8000 + board.height }}
+              />
+            ))}
+            {draft.guides.horizontal.map((y) => (
+              <div
+                key={`h${y}`}
+                className="guide"
+                style={{ top: y, left: -4000, height: line, width: 8000 + board.width }}
+              />
+            ))}
+            {draft.marquee && (
+              <div
+                className="marquee"
+                style={{
+                  left: draft.marquee.x,
+                  top: draft.marquee.y,
+                  width: draft.marquee.width,
+                  height: draft.marquee.height,
+                  borderWidth: line,
+                }}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Text direkt auf der Seite bearbeiten. Übernehmen beim Verlassen oder mit Esc / Strg+Enter. */
+function TextEditor({
+  element,
+  language,
+}: {
+  element: PageElement<TextProps>
+  language: string
+}): React.JSX.Element {
+  const { data, execute } = useProject()
+  const pageId = useEditorUi((s) => s.currentPageId)
+  const setEditing = useEditorUi((s) => s.setEditingText)
+  const p = element.props
+  const initial = (p.text as Record<string, string | undefined>)[language] ?? ''
+
+  function commit(value: string): void {
+    setEditing(null)
+    if (!data || !pageId || value === initial) return
+    execute(
+      updateElements(
+        data,
+        pageId,
+        [{ id: element.id, change: { props: { text: { ...p.text, [language]: value } } } }],
+        'commands.editText',
+      ),
+    )
+  }
+
+  return (
+    <div style={textBoxStyle(p)}>
+      <textarea
+        autoFocus
+        className="text-editor"
+        defaultValue={initial}
+        data-testid="text-editor"
+        style={{ ...textStyle(p), width: '100%', height: '100%' }}
+        onFocus={(e) => e.currentTarget.select()}
+        onPointerDown={(e) => e.stopPropagation()}
+        onBlur={(e) => commit(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
+            e.preventDefault()
+            e.currentTarget.blur()
+          }
+        }}
+      />
+    </div>
+  )
+}

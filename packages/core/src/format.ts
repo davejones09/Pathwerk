@@ -2,7 +2,17 @@
  * Grundregel 5: Jede Projektdatei trägt eine Versionsnummer.
  * Wird das Format geändert, wird diese Zahl erhöht und eine Migration geschrieben.
  */
-export const FORMAT_VERSION = 1
+export const FORMAT_VERSIONS = {
+  /** projekt.json – Version 2: Seitenreihenfolge `pageOrder` (Etappe 2) */
+  project: 2,
+  /** medien.json */
+  media: 1,
+  /** seiten/<id>.json */
+  page: 1,
+} as const
+
+/** Version des Projektformats (projekt.json). */
+export const FORMAT_VERSION = FORMAT_VERSIONS.project
 
 export interface VersionedFile {
   formatVersion: number
@@ -15,13 +25,13 @@ export type FormatCheck =
   | { status: 'invalid' }
 
 /** Prüft, ob eine geladene Datei zur aktuellen Pathwerk-Version passt. */
-export function checkFormat(data: unknown): FormatCheck {
+export function checkFormat(data: unknown, current: number = FORMAT_VERSION): FormatCheck {
   if (typeof data !== 'object' || data === null) return { status: 'invalid' }
   const version = (data as Partial<VersionedFile>).formatVersion
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     return { status: 'invalid' }
   }
-  if (version === FORMAT_VERSION) return { status: 'current' }
-  if (version < FORMAT_VERSION) return { status: 'needs-migration', from: version }
+  if (version === current) return { status: 'current' }
+  if (version < current) return { status: 'needs-migration', from: version }
   return { status: 'too-new', version }
 }

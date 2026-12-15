@@ -4,6 +4,7 @@ import type {
   MediaKind,
   MediaRegistry,
   Orientation,
+  Page,
   Project,
   ProjectData,
   SourceKind,
@@ -48,6 +49,7 @@ export interface OpenedProject {
   dir: string
   project: Project
   media: MediaRegistry
+  pages: Page[]
   migratedFrom: number | null
 }
 

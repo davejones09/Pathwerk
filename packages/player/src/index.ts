@@ -1,8 +1,11 @@
 import { FORMAT_VERSION } from '@pathwerk/core'
 
+export * from './render'
+
 /**
  * Der Player spielt ab Etappe 3 echte Projekte ab.
- * In Etappe 0 meldet er nur, welches Speicherformat er versteht.
+ * Seit Etappe 2 zeichnet er Seiten und Elemente – im Editor und später im Spiel.
+ * Schriften: `import '@pathwerk/player/fonts'` (nur dort, wo CSS geladen werden kann).
  */
 export interface PlayerInfo {
   name: string

@@ -1,0 +1,135 @@
+import { FORMAT_VERSIONS, type VersionedFile } from './format'
+import { createId, isId, type Id } from './ids'
+import { getElementType, type ElementContext, type Frame, type PageElement } from './elements'
+import { ARTBOARD, type Orientation } from './project'
+
+/** Eine Seite des Spiels – gespeichert als `seiten/<id>.json`. */
+
+export const PAGES_FOLDER = 'seiten'
+
+export type BackgroundFit = 'cover' | 'contain'
+
+export interface PageBackground {
+  color: string
+  assetId: Id | null
+  fit: BackgroundFit
+}
+
+export interface Page extends VersionedFile {
+  id: Id
+  name: string
+  /** Ordner in der Seitenliste, z. B. „Stadt“ – leer = kein Ordner */
+  folder: string
+  background: PageBackground
+  /** Reihenfolge = Stapel: das erste Element liegt ganz hinten */
+  elements: PageElement[]
+  /**
+   * Zweite Anordnung für das andere Format (Hoch/Quer). Datenmodell schon da,
+   * Bearbeitung kommt in Etappe 7. Pro Element nur Position/Größe.
+   */
+  alternateLayout: { orientation: Orientation; frames: Record<string, Frame> } | null
+}
+
+export function createPage(name: string, folder = ''): Page {
+  return {
+    formatVersion: FORMAT_VERSIONS.page,
+    id: createId('page'),
+    name: name.trim(),
+    folder: folder.trim(),
+    background: { color: '#202227', assetId: null, fit: 'cover' },
+    elements: [],
+    alternateLayout: null,
+  }
+}
+
+/** Neues Element einer Art, mittig auf der Arbeitsfläche (oder an einer Wunschstelle). */
+export function createElement(
+  type: string,
+  context: ElementContext,
+  options: {
+    name: string
+    center?: { x: number; y: number }
+    size?: { width: number; height: number }
+  },
+): PageElement {
+  const definition = getElementType(type)
+  if (!definition) throw new Error(`Unbekannte Element-Art: ${type}`)
+  const board = ARTBOARD[context.orientation]
+  const size = options.size ?? definition.defaultSize(context)
+  const center = options.center ?? { x: board.width / 2, y: board.height / 2 }
+  return {
+    id: createId('element'),
+    type,
+    name: options.name,
+    frame: {
+      x: Math.round(center.x - size.width / 2),
+      y: Math.round(center.y - size.height / 2),
+      width: Math.round(size.width),
+      height: Math.round(size.height),
+      rotation: 0,
+    },
+    opacity: 1,
+    hidden: false,
+    locked: false,
+    props: definition.createProps(context) as Record<string, unknown>,
+  }
+}
+
+/** Ein frischer Name, der in der Liste noch nicht vorkommt: „Seite 3“, „Text 2“ … */
+export function uniqueName(base: string, existing: readonly string[]): string {
+  const taken = new Set(existing)
+  if (!taken.has(base)) return base
+  for (let n = 2; ; n++) if (!taken.has(`${base} ${n}`)) return `${base} ${n}`
+}
+
+const isNum = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v)
+
+export function validatePage(data: unknown): string[] {
+  if (typeof data !== 'object' || data === null) return ['not-an-object']
+  const p = data as Record<string, unknown>
+  const errors: string[] = []
+  if (p['formatVersion'] !== FORMAT_VERSIONS.page) errors.push('formatVersion')
+  if (!isId(p['id'], 'page')) errors.push('id')
+  if (typeof p['name'] !== 'string') errors.push('name')
+  if (typeof p['folder'] !== 'string') errors.push('folder')
+  const bg = p['background'] as Partial<PageBackground> | undefined
+  if (!bg || typeof bg.color !== 'string' || (bg.assetId !== null && !isId(bg.assetId, 'asset'))) {
+    errors.push('background')
+  }
+  if (!Array.isArray(p['elements'])) return [...errors, 'elements']
+  const ids = new Set<string>()
+  p['elements'].forEach((raw: unknown, i) => {
+    const el = raw as Partial<PageElement> | null
+    const f = el?.frame
+    const definition = el ? getElementType(String(el.type)) : undefined
+    if (
+      !el ||
+      !isId(el.id, 'element') ||
+      ids.has(el.id) ||
+      !definition ||
+      !f ||
+      ![f.x, f.y, f.width, f.height, f.rotation].every(isNum) ||
+      definition.validateProps(el.props).length > 0
+    ) {
+      errors.push(`elements[${i}]`)
+    } else {
+      ids.add(el.id)
+    }
+  })
+  return errors
+}
+
+/** Alle Medien, die eine Seite benutzt (Hintergrund + Elemente). */
+export function pageAssetIds(page: Page): Id[] {
+  const ids = new Set<Id>()
+  if (page.background.assetId) ids.add(page.background.assetId)
+  for (const el of page.elements) {
+    for (const id of getElementType(el.type)?.assetIds(el.props) ?? []) ids.add(id)
+  }
+  return [...ids]
+}
+
+/** Auf welchen Seiten wird ein Medium benutzt? */
+export function pagesUsingAsset(pages: readonly Page[], assetId: Id): Page[] {
+  return pages.filter((p) => pageAssetIds(p).includes(assetId))
+}

@@ -48,6 +48,8 @@ export interface Project extends VersionedFile {
   orientation: Orientation
   /** Erste Seite des Spiels – wird ab Etappe 3 gesetzt. */
   startPageId: Id | null
+  /** Reihenfolge der Seiten in der Seitenliste (Version 2) */
+  pageOrder: Id[]
   createdAt: string
   updatedAt: string
 }
@@ -76,6 +78,7 @@ export function createProject(input: NewProjectInput, now: Date = new Date()): P
     mainLanguage,
     orientation: input.orientation ?? 'landscape',
     startPageId: null,
+    pageOrder: [],
     createdAt: timestamp,
     updatedAt: timestamp,
   }
@@ -100,6 +103,9 @@ export function validateProject(data: unknown): string[] {
   }
   if (!ORIENTATIONS.includes(p['orientation'] as Orientation)) errors.push('orientation')
   if (p['startPageId'] !== null && !isId(p['startPageId'], 'page')) errors.push('startPageId')
+  if (!Array.isArray(p['pageOrder']) || !p['pageOrder'].every((id) => isId(id, 'page'))) {
+    errors.push('pageOrder')
+  }
   if (typeof p['createdAt'] !== 'string') errors.push('createdAt')
   if (typeof p['updatedAt'] !== 'string') errors.push('updatedAt')
   return errors

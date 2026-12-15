@@ -1,7 +1,14 @@
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createMediaRegistry, createProject, toProjectJson, type Project } from '@pathwerk/core'
+import {
+  createElement,
+  createMediaRegistry,
+  createPage,
+  createProject,
+  toProjectJson,
+  type Project,
+} from '@pathwerk/core'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   createProjectOnDisk,
@@ -24,7 +31,7 @@ afterEach(async () => {
 })
 
 const at = (minute: number): Date => new Date(2026, 11, 15, 10, minute, 0)
-const data = (project: Project) => ({ project, media: createMediaRegistry() })
+const data = (project: Project) => ({ project, media: createMediaRegistry(), pages: [] })
 
 describe('Projekt anlegen und öffnen', () => {
   it('legt Ordnerstruktur und projekt.json an', async () => {
@@ -131,5 +138,37 @@ describe('Projekte aus Etappe 1a', () => {
     const dir = await createProjectOnDisk(base, createProject({ name: 'Alt' }))
     await rm(join(dir, 'medien.json'))
     expect((await readProject(dir)).media.assets).toEqual([])
+  })
+})
+
+describe('Seiten speichern', () => {
+  it('schreibt eine Datei pro Seite, merkt sich die Reihenfolge und räumt gelöschte auf', async () => {
+    const project = createProject({ name: 'Seiten' })
+    const dir = await createProjectOnDisk(base, project)
+    const a = createPage('Start')
+    const b = createPage('Studio')
+    b.elements.push(
+      createElement('text', { language: 'de', orientation: 'landscape' }, { name: 'Titel' }),
+    )
+    await saveProject(dir, { project, media: createMediaRegistry(), pages: [b, a] }, at(1))
+
+    const loaded = await readProject(dir)
+    expect(loaded.pages.map((p) => p.name)).toEqual(['Studio', 'Start'])
+    expect(loaded.pages[0]?.elements[0]?.name).toBe('Titel')
+    expect(loaded.project.pageOrder).toEqual([b.id, a.id])
+
+    await saveProject(dir, { ...loaded, pages: [a] }, at(2))
+    expect(await readdir(join(dir, 'seiten'))).toEqual([`${a.id}.json`])
+  })
+
+  it('öffnet Projekte im alten Format (Version 1) und stellt sie um', async () => {
+    const dir = await createProjectOnDisk(base, createProject({ name: 'Version 1' }))
+    const raw = JSON.parse(await readFile(join(dir, 'projekt.json'), 'utf8'))
+    delete raw.pageOrder
+    raw.formatVersion = 1
+    await writeFile(join(dir, 'projekt.json'), toProjectJson(raw))
+    const loaded = await readProject(dir)
+    expect(loaded.migratedFrom).toBe(1)
+    expect(loaded.project.pageOrder).toEqual([])
   })
 })

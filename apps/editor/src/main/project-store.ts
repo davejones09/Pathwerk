@@ -12,6 +12,10 @@ import {
 } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import {
+  PAGES_FOLDER,
+  validatePage,
+  type Page,
+  FORMAT_VERSIONS,
   createMediaRegistry,
   MEDIA_FILE,
   validateMediaRegistry,
@@ -106,10 +110,48 @@ export async function readProject(dir: string): Promise<LoadedProject> {
     throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
   }
   if (validateProject(result.data).length > 0) throw new ProjectError('invalid')
+  const project = result.data as unknown as Project
   return {
-    project: result.data as unknown as Project,
+    project,
     media: await readMedia(dir),
+    pages: await readPages(dir, project.pageOrder),
     migratedFrom: result.migratedFrom,
+  }
+}
+
+/** Alle Seiten lesen, in der gespeicherten Reihenfolge. Seiten ohne Platz in der Liste kommen ans Ende. */
+async function readPages(dir: string, order: readonly string[]): Promise<Page[]> {
+  const folder = join(dir, PAGES_FOLDER)
+  if (!(await exists(folder))) return []
+  const pages: Page[] = []
+  for (const name of (await readdir(folder)).filter((n) => n.endsWith('.json')).sort()) {
+    let raw: unknown
+    try {
+      raw = JSON.parse(await readFile(join(folder, name), 'utf8'))
+    } catch {
+      throw new ProjectError('invalid')
+    }
+    const result = migrateFile(raw, [], FORMAT_VERSIONS.page)
+    if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
+    if (validatePage(result.data).length > 0) throw new ProjectError('invalid')
+    pages.push(result.data as unknown as Page)
+  }
+  const rank = (p: Page): number => {
+    const i = order.indexOf(p.id)
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i
+  }
+  return pages.sort((a, b) => rank(a) - rank(b))
+}
+
+/** Jede Seite als eigene Datei; Dateien gelöschter Seiten werden entfernt (sie liegen ja in der Sicherung). */
+async function writePages(dir: string, pages: readonly Page[]): Promise<void> {
+  const folder = join(dir, PAGES_FOLDER)
+  await mkdir(folder, { recursive: true })
+  const wanted = new Set(pages.map((p) => `${p.id}.json`))
+  for (const page of pages)
+    await writeFileSafely(join(folder, `${page.id}.json`), toProjectJson(page))
+  for (const name of await readdir(folder)) {
+    if (name.endsWith('.json') && !wanted.has(name)) await rm(join(folder, name), { force: true })
   }
 }
 
@@ -123,7 +165,7 @@ async function readMedia(dir: string): Promise<MediaRegistry> {
   } catch {
     throw new ProjectError('invalid')
   }
-  const result = migrateFile(raw, [])
+  const result = migrateFile(raw, [], FORMAT_VERSIONS.media)
   if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
   if (validateMediaRegistry(result.data).length > 0) throw new ProjectError('invalid')
   return result.data as unknown as MediaRegistry
@@ -185,14 +227,23 @@ export async function saveProject(
   now: Date = new Date(),
   beforeWrite?: (media: MediaRegistry) => Promise<void>,
 ): Promise<Project> {
-  if (validateProject(data.project).length > 0 || validateMediaRegistry(data.media).length > 0) {
+  const saved: Project = {
+    ...data.project,
+    pageOrder: data.pages.map((p) => p.id),
+    updatedAt: now.toISOString(),
+  }
+  if (
+    validateProject(saved).length > 0 ||
+    validateMediaRegistry(data.media).length > 0 ||
+    data.pages.some((p) => validatePage(p).length > 0)
+  ) {
     throw new ProjectError('invalid')
   }
-  const saved: Project = { ...data.project, updatedAt: now.toISOString() }
   try {
     await createBackup(dir, now)
     if (beforeWrite) await beforeWrite(data.media)
     await writeFileSafely(join(dir, MEDIA_FILE), toProjectJson(data.media))
+    await writePages(dir, data.pages)
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
     await pruneBackups(dir, now)
   } catch (error) {

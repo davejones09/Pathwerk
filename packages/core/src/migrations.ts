@@ -11,8 +11,14 @@ export interface Migration {
   migrate(data: Record<string, unknown>): Record<string, unknown>
 }
 
-/** Alle Migrationen für projekt.json. Noch leer, weil es erst Version 1 gibt. */
-export const PROJECT_MIGRATIONS: readonly Migration[] = []
+/** Alle Migrationen für projekt.json. */
+export const PROJECT_MIGRATIONS: readonly Migration[] = [
+  {
+    from: 1,
+    description: 'Etappe 2: Seitenreihenfolge ergänzt',
+    migrate: (data) => ({ ...data, pageOrder: [] }),
+  },
+]
 
 export type MigrationResult =
   | { ok: true; data: Record<string, unknown>; migratedFrom: number | null }
@@ -25,7 +31,7 @@ export function migrateFile(
   migrations: readonly Migration[] = PROJECT_MIGRATIONS,
   target: number = FORMAT_VERSION,
 ): MigrationResult {
-  const check = checkFormat(input)
+  const check = checkFormat(input, target)
   if (check.status === 'invalid') return { ok: false, reason: 'invalid' }
 
   let data = { ...(input as Record<string, unknown>) }
