@@ -62,13 +62,23 @@ export function Help({ text }: { text: string }): React.JSX.Element {
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => !pinned && setOpen(false)}
     >
-      <button
-        type="button"
+      {/* Kein <button>: In einem <label> würde sonst jeder Klick auf die Zeile das „?“ auslösen */}
+      <span
+        role="button"
+        tabIndex={0}
         className="help-button"
         aria-label={t('help.what')}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
         data-testid="help"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            e.stopPropagation()
+            setPinned((v) => !v)
+            setOpen(true)
+          }
+        }}
         onClick={(e) => {
           // Klick im Feld-Beschriftungstext soll nicht das Feld aktivieren
           e.preventDefault()
@@ -78,7 +88,7 @@ export function Help({ text }: { text: string }): React.JSX.Element {
         }}
       >
         ?
-      </button>
+      </span>
       {open &&
         createPortal(
           <span

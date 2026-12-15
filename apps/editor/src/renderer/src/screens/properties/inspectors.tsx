@@ -87,24 +87,22 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
           ))}
         </select>
       </label>
-      <Row>
-        <NumberField
-          label={t('inspector.fontSize')}
-          help={t('help.fontSize')}
-          value={p.fontSize}
-          min={1}
-          max={2000}
-          suffix="px"
-          onCommit={(v) => set({ fontSize: v })}
-          testId="font-size"
-        />
-        <ColorField
-          label={t('inspector.color')}
-          help={t('help.color')}
-          value={p.color}
-          onCommit={(v) => set({ color: v })}
-        />
-      </Row>
+      <NumberField
+        label={t('inspector.fontSize')}
+        help={t('help.fontSize')}
+        value={p.fontSize}
+        min={1}
+        max={2000}
+        suffix="px"
+        onCommit={(v) => set({ fontSize: v })}
+        testId="font-size"
+      />
+      <ColorField
+        label={t('inspector.color')}
+        help={t('help.color')}
+        value={p.color}
+        onCommit={(v) => set({ color: v })}
+      />
       <Toggles<'bold' | 'italic' | 'shadow'>
         label={t('inspector.style')}
         help={t('help.textStyle')}
@@ -171,7 +169,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
         <Help text={t('help.textBackground')} />
       </label>
       {p.backgroundColor !== null && (
-        <Row>
+        <>
           <ColorField
             label={t('inspector.backgroundColor')}
             help={t('help.backgroundColor')}
@@ -187,7 +185,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
             suffix="px"
             onCommit={(v) => set({ borderRadius: v })}
           />
-        </Row>
+        </>
       )}
     </>
   )

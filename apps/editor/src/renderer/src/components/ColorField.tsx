@@ -160,7 +160,7 @@ export function ColorField({
               }}
               onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             />
-            <small>%</small>
+            <small>% {t('colors.alphaHint')}</small>
           </label>
         )}
         <button
@@ -175,7 +175,6 @@ export function ColorField({
           ▦
         </button>
       </div>
-      {alpha && <small className="muted">{t('colors.alphaHint')}</small>}
       {recent.length > 0 && (
         <div className="swatches" aria-label={t('colors.recent')} data-testid="recent-colors">
           {recent.map((c) => (

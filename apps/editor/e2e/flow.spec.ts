@@ -185,3 +185,15 @@ test('Farben: Deckkraft nur für den Hintergrund, zuletzt benutzt, Bibliothek', 
   expect(colors.libraries[0].colors).toHaveLength(1)
   expect(colors.libraries[0].colors[0].value).toMatch(/^#[0-9a-f]{6}80$/)
 })
+
+test('Klick neben das „?“ öffnet keine Erklärung, Klick aufs „?“ schon', async () => {
+  await page.getByTestId('center-page').click()
+  await page.getByTestId('layer').first().click()
+  const field = page.getByTestId('element-properties').locator('label.field').first()
+  const box = (await field.boundingBox())!
+  await page.mouse.click(box.x + box.width - 10, box.y + 8)
+  await expect(page.getByTestId('help-text')).toBeHidden()
+  await field.getByTestId('help').click()
+  await expect(page.getByTestId('help-text')).toBeVisible()
+  await page.keyboard.press('Escape')
+})
