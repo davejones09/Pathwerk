@@ -1,0 +1,226 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--pw-bg);
+  color: var(--pw-text);
+  font-family: var(--pw-font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--pw-focus-ring);
+}
+
+.app {
+  display: grid;
+  grid-template-rows: 52px 1fr 36px;
+  height: 100%;
+}
+
+/* Kopfleiste */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--pw-space-4);
+  background: var(--pw-surface);
+  border-bottom: 1px solid var(--pw-border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-4);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+  color: var(--pw-text-muted);
+  font-size: 12px;
+}
+
+select {
+  background: var(--pw-surface-raised);
+  color: var(--pw-text);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-s);
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--pw-surface-raised);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-s);
+  padding: 2px;
+}
+
+.segmented button {
+  background: transparent;
+  color: var(--pw-text-muted);
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--pw-accent);
+  color: #fff;
+}
+
+/* Willkommen */
+.welcome {
+  display: grid;
+  place-items: center;
+  padding: var(--pw-space-8);
+  overflow: auto;
+}
+
+.welcome-card {
+  width: min(720px, 100%);
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-l);
+  box-shadow: var(--pw-shadow);
+  padding: var(--pw-space-8);
+}
+
+.stage-badge {
+  display: inline-block;
+  background: var(--pw-accent-soft);
+  color: var(--pw-accent);
+  border: 1px solid var(--pw-accent);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.welcome-card h1 {
+  margin: var(--pw-space-3) 0 var(--pw-space-1);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tagline {
+  margin: 0 0 var(--pw-space-4);
+  color: var(--pw-text-muted);
+  font-size: 15px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--pw-space-3);
+  margin: var(--pw-space-6) 0;
+}
+
+.button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 200px;
+  background: var(--pw-surface-raised);
+  color: var(--pw-text);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-m);
+  padding: var(--pw-space-3) var(--pw-space-4);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.button.primary {
+  border-color: var(--pw-accent);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button small {
+  color: var(--pw-text-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.roadmap h2 {
+  margin: 0 0 var(--pw-space-2);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pw-text-muted);
+}
+
+.roadmap ul {
+  margin: 0;
+  padding-left: var(--pw-space-6);
+}
+
+.roadmap li::marker {
+  color: var(--pw-accent);
+}
+
+/* Fußleiste */
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--pw-space-4);
+  background: var(--pw-surface);
+  border-top: 1px solid var(--pw-border);
+  color: var(--pw-text-muted);
+  font-size: 12px;
+}
+
+.accent-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
+
+.accent-sample::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--pw-accent);
+}

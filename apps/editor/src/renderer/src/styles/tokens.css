@@ -1,0 +1,44 @@
+/* Design-Tokens – alle Farben nur über diese Variablen verwenden (CLAUDE.md, Abschnitt 7) */
+:root,
+[data-theme='dark'] {
+  --pw-bg: #16171a;
+  --pw-surface: #202227;
+  --pw-surface-raised: #2a2d33;
+  --pw-border: #33363d;
+  --pw-text: #e8e6e3;
+  --pw-text-muted: #9a9ca3;
+  --pw-accent: #c25a12;
+  --pw-accent-hover: #d96a1d;
+  --pw-accent-soft: rgb(194 90 18 / 18%);
+  --pw-focus-ring: 0 0 0 2px var(--pw-bg), 0 0 0 4px var(--pw-accent);
+  --pw-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --pw-bg: #f4f4f2;
+  --pw-surface: #ffffff;
+  --pw-surface-raised: #fafaf8;
+  --pw-border: #deddd8;
+  --pw-text: #1d1d1f;
+  --pw-text-muted: #6b6b70;
+  --pw-accent: #c25a12;
+  --pw-accent-hover: #a94c0d;
+  --pw-accent-soft: rgb(194 90 18 / 12%);
+  --pw-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  color-scheme: light;
+}
+
+:root {
+  --pw-radius-s: 6px;
+  --pw-radius-m: 10px;
+  --pw-radius-l: 16px;
+  --pw-space-1: 4px;
+  --pw-space-2: 8px;
+  --pw-space-3: 12px;
+  --pw-space-4: 16px;
+  --pw-space-6: 24px;
+  --pw-space-8: 32px;
+  --pw-font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --pw-font-mono: 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+}

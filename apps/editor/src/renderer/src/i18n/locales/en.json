@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "Pathwerk",
+    "tagline": "Build interactive games and stories – no coding required."
+  },
+  "settings": {
+    "language": "Language",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light"
+  },
+  "welcome": {
+    "title": "Welcome to Pathwerk",
+    "stage": "Stage 0 · Foundation",
+    "intro": "The foundation is in place. Projects, pages, the node editor and much more will follow in the next stages.",
+    "newProject": "New project",
+    "openProject": "Open project",
+    "comingSoon": "Coming in stage 1",
+    "roadmapTitle": "Up next",
+    "roadmap1": "Create, open and save projects",
+    "roadmap2": "Import images, sounds and videos – named and converted automatically",
+    "roadmap3": "Undo and automatic backups"
+  },
+  "footer": {
+    "version": "Version {{version}}",
+    "accent": "Selection colour"
+  }
+}

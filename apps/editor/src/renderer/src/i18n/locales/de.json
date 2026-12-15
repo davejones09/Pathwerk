@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "Pathwerk",
+    "tagline": "Interaktive Spiele und Geschichten bauen – ganz ohne Programmieren."
+  },
+  "settings": {
+    "language": "Sprache",
+    "theme": "Design",
+    "themeDark": "Dunkel",
+    "themeLight": "Hell"
+  },
+  "welcome": {
+    "title": "Willkommen bei Pathwerk",
+    "stage": "Etappe 0 · Grundgerüst",
+    "intro": "Das Grundgerüst steht. In den nächsten Etappen kommen Projekte, Seiten, der Node-Editor und vieles mehr dazu.",
+    "newProject": "Neues Projekt",
+    "openProject": "Projekt öffnen",
+    "comingSoon": "Kommt in Etappe 1",
+    "roadmapTitle": "Als Nächstes",
+    "roadmap1": "Projekte anlegen, öffnen und speichern",
+    "roadmap2": "Bilder, Sounds und Videos importieren – automatisch benannt und umgewandelt",
+    "roadmap3": "Rückgängig machen und automatische Backups"
+  },
+  "footer": {
+    "version": "Version {{version}}",
+    "accent": "Auswahlfarbe"
+  }
+}

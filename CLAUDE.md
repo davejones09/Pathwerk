@@ -220,7 +220,7 @@ Weitere Ideen gehören in `docs/IDEEN.md`.
 
 ## 11. Aktueller Stand
 
-- **Etappe:** 0 – noch nicht begonnen
-- **Zuletzt erledigt:** –
-- **Nächster Schritt:** Etappe 0 planen und umsetzen
-- **Offene Punkte:** –
+- **Etappe:** 0 – umgesetzt, wartet auf Test durch David
+- **Zuletzt erledigt:** Monorepo (`packages/core`, `packages/player`, `apps/editor`), Electron + React + TypeScript, electron-vite, i18n DE/EN/ES, Design-Tokens dunkel/hell mit Orange `#C25A12`, Startbildschirm mit Sprach- und Design-Umschalter (wird gespeichert), Grundtypen im Kern (IDs mit Präfix, übersetzbare Texte, `FORMAT_VERSION` = 1), Vitest (15 Tests), Playwright-Electron-Test (3 Tests), ESLint 10 + Prettier, GitHub Actions „Prüfung“, README mit Startanleitung
+- **Nächster Schritt:** David installiert Node.js + GitHub Desktop, startet Pathwerk (`npm install`, `npm run dev`) und bestätigt Etappe 0; danach Etappe 1 planen
+- **Offene Punkte:** Electron lädt sein Programm beim ersten Start einmalig herunter (ca. 100 MB) – ist normal. Englische/spanische Texte sind übersetzt, aber noch nicht muttersprachlich geprüft.

@@ -1,0 +1,12 @@
+{
+  "name": "@pathwerk/player",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Spielt Pathwerk-Projekte ab – in der Vorschau, im Browser und in exportierten Spielen",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@pathwerk/core": "0.0.1"
+  }
+}

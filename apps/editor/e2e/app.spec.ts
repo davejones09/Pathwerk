@@ -1,0 +1,55 @@
+import { resolve } from 'node:path'
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test'
+
+let app: ElectronApplication
+let page: Page
+
+test.beforeAll(async () => {
+  app = await electron.launch({ args: [resolve(__dirname, '..')] })
+  page = await app.firstWindow()
+  await page.waitForSelector('[data-testid="welcome-title"]')
+  // Mit sauberen Einstellungen starten
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.waitForSelector('[data-testid="welcome-title"]')
+})
+
+test.afterAll(async () => {
+  await app.close()
+})
+
+test('Pathwerk startet im dunklen Design', async () => {
+  expect(await page.title()).toBe('Pathwerk')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  expect(background).toBe('rgb(22, 23, 26)')
+})
+
+test('Design lässt sich umschalten und bleibt gespeichert', async () => {
+  await page.getByTestId('theme-light').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.getByTestId('theme-dark').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('Sprache lässt sich zwischen Deutsch, Englisch und Spanisch umschalten', async () => {
+  const title = page.getByTestId('welcome-title')
+  const select = page.getByTestId('language-select')
+  await select.selectOption('de')
+  await expect(title).toHaveText('Willkommen bei Pathwerk')
+  await select.selectOption('en')
+  await expect(title).toHaveText('Welcome to Pathwerk')
+  await select.selectOption('es')
+  await expect(title).toHaveText('Bienvenido a Pathwerk')
+  await page.reload()
+  await expect(page.getByTestId('welcome-title')).toHaveText('Bienvenido a Pathwerk')
+  await page.getByTestId('language-select').selectOption('de')
+})
