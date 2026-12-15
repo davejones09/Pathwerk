@@ -17,7 +17,7 @@
   "welcome": {
     "title": "Welcome to Pathwerk",
     "stage": "Stage 2 · Page editor",
-    "intro": "Create a new project or open an existing one. Design pages with images and texts – connections and logic follow in the next stages.",
+    "intro": "Create a new project or open an existing one. Design pages, connect them in the flow and try your game with ▶ Test.",
     "newProject": "New project",
     "newProjectHint": "Create an empty game",
     "openProject": "Open project",
@@ -66,7 +66,12 @@
     "check": "Check",
     "export": "Export",
     "backups": "Backups",
-    "closeProject": "Close project"
+    "closeProject": "Close project",
+    "testHint": "Try the game in its own window – from the game start. Changes in the editor appear in the test window right away.",
+    "testOptions": "Where should the test start?",
+    "testFromStart": "▶ From game start (Ctrl+F5)",
+    "testFromCurrent": "▶ From this page (Ctrl+Shift+F5)",
+    "checkHint": "Looks for problems in the flow: buttons without a target, pages nobody can reach, missing start page."
   },
   "editor": {
     "pages": "Pages",
@@ -133,7 +138,16 @@
     "alignElements": "Align",
     "distributeElements": "Distribute",
     "group": "Group",
-    "ungroup": "Ungroup"
+    "ungroup": "Ungroup",
+    "connectButton": "Connect button",
+    "disconnectButton": "Remove connection",
+    "moveFlowNode": "Move in flow",
+    "setStartPage": "Set start page",
+    "addColorLibrary": "Create colour library",
+    "removeColorLibrary": "Delete colour library",
+    "changeColorLibrary": "Change colour library",
+    "renameColorLibrary": "Rename colour library",
+    "addColorToLibrary": "Add colour to library"
   },
   "backups": {
     "title": "Backups",
@@ -364,7 +378,10 @@
     "anchor_end_center": "bottom centre",
     "anchor_end_end": "bottom right",
     "anchorTryWide": "View on widescreen",
-    "anchorTryNarrow": "View on 4:3"
+    "anchorTryNarrow": "View on 4:3",
+    "target": "Target",
+    "noTarget": "– No target –",
+    "targetMissing": "The target page was deleted. Please choose a new target."
   },
   "preview": {
     "title": "Preview",
@@ -440,6 +457,66 @@
     "group": "Combine several elements: they are then selected and moved together.",
     "grid": "Shows a grid. With \"Snap\", elements jump to the grid lines when moved.",
     "snap": "Elements snap to edges, centres and other elements when moved (pink guides).",
-    "preview": "Shows the page as the player sees it – with playing videos and clickable buttons."
+    "preview": "Shows the page as the player sees it – with playing videos and clickable buttons.",
+    "center_page": "Edit only the page (like PowerPoint).",
+    "center_flow": "Show only the flow: which page leads where.",
+    "center_split": "Page and flow side by side.",
+    "buttonTarget": "Where this button leads in the game. Pick the target here or drag a line from the button's anchor to a page in the flow – both do the same. “No target”: the button does nothing and is reported when checking.",
+    "colorLibraries": "Your own colour palettes, e.g. your game's colours. “This project only” is saved in the project folder (farben.json), “All projects” inside Pathwerk – available in every project. ▦ next to any colour field opens the libraries."
+  },
+  "flow": {
+    "view": "Centre view",
+    "mode_page": "Page",
+    "mode_flow": "Flow",
+    "mode_split": "Both",
+    "start": "Game start",
+    "startBadge": "Start",
+    "noButtons": "No buttons",
+    "anchorOpen": "This button doesn't lead anywhere yet. Drag a line from the dot on the right to a page.",
+    "anchorBroken": "The target page no longer exists. Connect the button again.",
+    "empty": "No pages yet. Create a page on the left – it shows up here as a box."
+  },
+  "test": {
+    "loading": "Loading test …",
+    "back": "Back",
+    "backHint": "To the previous page – only while testing, not in the finished game.",
+    "restart": "Restart",
+    "restartHint": "Start the test again from the beginning.",
+    "fullscreen": "Full screen",
+    "close": "Close",
+    "noPage": "No page to show",
+    "deadEnd": "This button has no target yet."
+  },
+  "check": {
+    "title": "Check",
+    "allGood": "All good! {{count}} pages, all reachable, every button has a target. Start: {{start}}",
+    "intro_one": "Found 1 thing:",
+    "intro_other": "Found {{count}} things:",
+    "noPages": "The project has no pages yet.",
+    "noStartPage": "There's no start page. In the flow, drag a line from “Game start” to a page.",
+    "buttonWithoutTarget": "Button “{{button}}” on “{{page}}” has no target.",
+    "targetMissing": "Button “{{button}}” on “{{page}}” points to a deleted page.",
+    "unreachablePage": "Page “{{page}}” can't be reached from the game start.",
+    "clickHint": "Click an entry to jump there. ⛔ blocks testing, ⚠ is just a hint."
+  },
+  "colors": {
+    "libraries": "Colour libraries",
+    "recent": "Recently used",
+    "alphaTitle": "Opacity of this colour in % (0 = see-through, 100 = solid). Only affects this colour, not the whole element.",
+    "alphaHint": "Opacity",
+    "noLibraries": "No colour library yet. Create one under “Project” on the right.",
+    "scopeGlobal": "All projects",
+    "scopeProject": "This project only",
+    "addCurrent": "+ current colour",
+    "emptyLibrary": "empty",
+    "manageHint": "Manage libraries: “Project” tab on the right.",
+    "libraryName": "Library name",
+    "deleteLibrary": "Delete library",
+    "scope": "Applies to",
+    "colorName": "Colour name",
+    "removeColor": "Remove colour",
+    "addColor": "Add colour",
+    "newLibraryPlaceholder": "e.g. Studio colours",
+    "createLibrary": "Create library"
   }
 }

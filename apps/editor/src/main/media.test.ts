@@ -3,6 +3,8 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  createColorFile,
+  createFlowLayout,
   CommandHistory,
   addAsset,
   createMediaRegistry,
@@ -205,6 +207,8 @@ describe('Dateien beim Speichern einsortieren', () => {
       project: createProject({ name: 'Sortieren' }),
       media: createMediaRegistry(),
       pages: [],
+      colors: createColorFile(),
+      flow: createFlowLayout(),
     }
     data = h.execute(data, addAsset(data, imported.asset))
     const save = () => withMediaLock(dir, () => reconcileMedia(dir, data.media))
@@ -234,6 +238,8 @@ describe('Dateien beim Speichern einsortieren', () => {
       project: createProject({ name: 'Fehlt' }),
       media: createMediaRegistry(),
       pages: [],
+      colors: createColorFile(),
+      flow: createFlowLayout(),
     }
     const ghost = addAsset(data, {
       id: 'ast_000000000000' as never,

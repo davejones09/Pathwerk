@@ -22,7 +22,11 @@ interface EditorUiState {
   previewOpen: boolean
   /** Bildschirmformat, mit dem die Vorschau öffnet */
   previewScreen: string
+  /** Bereich, der zuletzt angeklickt wurde – Tastenkürzel wirken nur dort */
+  activeArea: 'canvas' | 'flow'
   // Gemerkte Vorlieben
+  /** Mitte: nur Seite, nur Ablauf oder beides nebeneinander */
+  centerMode: 'page' | 'flow' | 'split'
   showGrid: boolean
   snap: boolean
   gridSize: number
@@ -38,6 +42,8 @@ interface EditorUiState {
   setRightTab(tab: 'properties' | 'project'): void
   setButtonPreview(id: Id, state: ButtonState): void
   setPreviewOpen(open: boolean, screen?: string): void
+  setActiveArea(area: 'canvas' | 'flow'): void
+  setCenterMode(mode: 'page' | 'flow' | 'split'): void
   setGrid(change: Partial<Pick<EditorUiState, 'showGrid' | 'snap' | 'gridSize'>>): void
   reset(): void
 }
@@ -61,6 +67,8 @@ export const useEditorUi = create<EditorUiState>()(
       buttonPreview: {},
       previewOpen: false,
       previewScreen: 'board',
+      activeArea: 'canvas',
+      centerMode: 'page',
       showGrid: false,
       snap: true,
       gridSize: 40,
@@ -83,6 +91,9 @@ export const useEditorUi = create<EditorUiState>()(
         set((s) => ({ buttonPreview: { ...s.buttonPreview, [id]: state } })),
       setPreviewOpen: (open, screen) =>
         set((s) => ({ previewOpen: open, previewScreen: screen ?? s.previewScreen })),
+      setActiveArea: (area) => set({ activeArea: area }),
+      setCenterMode: (mode) =>
+        set({ centerMode: mode, activeArea: mode === 'flow' ? 'flow' : 'canvas' }),
       setGrid: (change) => set(change),
       reset: () =>
         set((s) => ({
@@ -101,7 +112,12 @@ export const useEditorUi = create<EditorUiState>()(
       name: 'pathwerk.editor',
       storage: createJSONStorage(() => localStorage),
       version: 1,
-      partialize: (s) => ({ showGrid: s.showGrid, snap: s.snap, gridSize: s.gridSize }),
+      partialize: (s) => ({
+        showGrid: s.showGrid,
+        snap: s.snap,
+        gridSize: s.gridSize,
+        centerMode: s.centerMode,
+      }),
     },
   ),
 )

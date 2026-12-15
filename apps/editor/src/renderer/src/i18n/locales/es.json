@@ -17,7 +17,7 @@
   "welcome": {
     "title": "Bienvenido a Pathwerk",
     "stage": "Etapa 2 · Editor de páginas",
-    "intro": "Crea un proyecto nuevo o abre uno existente. Diseña páginas con imágenes y textos; las conexiones y la lógica llegarán en las próximas etapas.",
+    "intro": "Crea un proyecto nuevo o abre uno existente. Diseña páginas, conéctalas en el flujo y prueba tu juego con ▶ Probar.",
     "newProject": "Nuevo proyecto",
     "newProjectHint": "Crear un juego vacío",
     "openProject": "Abrir proyecto",
@@ -66,7 +66,12 @@
     "check": "Comprobar",
     "export": "Exportar",
     "backups": "Copias de seguridad",
-    "closeProject": "Cerrar proyecto"
+    "closeProject": "Cerrar proyecto",
+    "testHint": "Probar el juego en su propia ventana, desde el inicio. Los cambios del editor aparecen al instante.",
+    "testOptions": "¿Dónde empieza la prueba?",
+    "testFromStart": "▶ Desde el inicio (Ctrl+F5)",
+    "testFromCurrent": "▶ Desde esta página (Ctrl+Mayús+F5)",
+    "checkHint": "Busca errores en el flujo: botones sin destino, páginas inalcanzables, falta la página de inicio."
   },
   "editor": {
     "pages": "Páginas",
@@ -133,7 +138,16 @@
     "alignElements": "Alinear",
     "distributeElements": "Distribuir",
     "group": "Agrupar",
-    "ungroup": "Desagrupar"
+    "ungroup": "Desagrupar",
+    "connectButton": "Conectar botón",
+    "disconnectButton": "Quitar conexión",
+    "moveFlowNode": "Mover en el flujo",
+    "setStartPage": "Definir página de inicio",
+    "addColorLibrary": "Crear biblioteca de colores",
+    "removeColorLibrary": "Eliminar biblioteca de colores",
+    "changeColorLibrary": "Cambiar biblioteca de colores",
+    "renameColorLibrary": "Renombrar biblioteca de colores",
+    "addColorToLibrary": "Añadir color a la biblioteca"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -364,7 +378,10 @@
     "anchor_end_center": "abajo centro",
     "anchor_end_end": "abajo derecha",
     "anchorTryWide": "Ver en panorámica",
-    "anchorTryNarrow": "Ver en 4:3"
+    "anchorTryNarrow": "Ver en 4:3",
+    "target": "Destino",
+    "noTarget": "– Sin destino –",
+    "targetMissing": "La página de destino se eliminó. Elige un destino nuevo."
   },
   "preview": {
     "title": "Vista previa",
@@ -440,6 +457,66 @@
     "group": "Unir varios elementos: se seleccionan y mueven juntos.",
     "grid": "Muestra una cuadrícula. Con «Ajustar», los elementos saltan a sus líneas al moverlos.",
     "snap": "Los elementos se ajustan a bordes, centros y otros elementos al moverlos (guías rosas).",
-    "preview": "Muestra la página como la ve el jugador, con vídeos y botones activos."
+    "preview": "Muestra la página como la ve el jugador, con vídeos y botones activos.",
+    "center_page": "Editar solo la página (como en PowerPoint).",
+    "center_flow": "Mostrar solo el flujo: qué página lleva a dónde.",
+    "center_split": "Página y flujo lado a lado.",
+    "buttonTarget": "A dónde lleva este botón en el juego. Elige el destino aquí o arrastra una línea desde el ancla del botón en el flujo; ambos hacen lo mismo. «Sin destino»: el botón no hace nada y se marca al comprobar.",
+    "colorLibraries": "Tus propias paletas, p. ej. los colores de tu juego. «Solo este proyecto» se guarda en la carpeta del proyecto (farben.json); «Todos los proyectos», en Pathwerk, disponible en cada proyecto. ▦ junto a un campo de color abre las bibliotecas."
+  },
+  "flow": {
+    "view": "Vista central",
+    "mode_page": "Página",
+    "mode_flow": "Flujo",
+    "mode_split": "Ambos",
+    "start": "Inicio del juego",
+    "startBadge": "Inicio",
+    "noButtons": "Sin botones",
+    "anchorOpen": "Este botón aún no lleva a ningún sitio. Arrastra una línea desde el punto derecho hasta una página.",
+    "anchorBroken": "La página de destino ya no existe. Vuelve a conectar el botón.",
+    "empty": "Aún no hay páginas. Crea una a la izquierda y aparecerá aquí."
+  },
+  "test": {
+    "loading": "Cargando prueba …",
+    "back": "Atrás",
+    "backHint": "A la página anterior; solo en la prueba, no en el juego final.",
+    "restart": "Reiniciar",
+    "restartHint": "Empezar la prueba de nuevo.",
+    "fullscreen": "Pantalla completa",
+    "close": "Cerrar",
+    "noPage": "No hay página que mostrar",
+    "deadEnd": "Este botón aún no tiene destino."
+  },
+  "check": {
+    "title": "Comprobar",
+    "allGood": "¡Todo bien! {{count}} páginas, todas alcanzables, todos los botones tienen destino. Inicio: {{start}}",
+    "intro_one": "Se encontró 1 cosa:",
+    "intro_other": "Se encontraron {{count}} cosas:",
+    "noPages": "El proyecto aún no tiene páginas.",
+    "noStartPage": "No hay página de inicio. En el flujo, arrastra una línea desde «Inicio del juego» hasta una página.",
+    "buttonWithoutTarget": "El botón «{{button}}» en «{{page}}» no tiene destino.",
+    "targetMissing": "El botón «{{button}}» en «{{page}}» apunta a una página eliminada.",
+    "unreachablePage": "La página «{{page}}» no se puede alcanzar desde el inicio.",
+    "clickHint": "Haz clic en una entrada para ir allí. ⛔ impide probar, ⚠ es solo un aviso."
+  },
+  "colors": {
+    "libraries": "Bibliotecas de colores",
+    "recent": "Usados recientemente",
+    "alphaTitle": "Opacidad de este color en % (0 = transparente, 100 = opaco). Solo afecta a este color, no a todo el elemento.",
+    "alphaHint": "Opacidad",
+    "noLibraries": "Aún no hay bibliotecas. Crea una en «Proyecto», a la derecha.",
+    "scopeGlobal": "Todos los proyectos",
+    "scopeProject": "Solo este proyecto",
+    "addCurrent": "+ color actual",
+    "emptyLibrary": "vacía",
+    "manageHint": "Gestionar bibliotecas: pestaña «Proyecto» a la derecha.",
+    "libraryName": "Nombre de la biblioteca",
+    "deleteLibrary": "Eliminar biblioteca",
+    "scope": "Se aplica a",
+    "colorName": "Nombre del color",
+    "removeColor": "Quitar color",
+    "addColor": "Añadir color",
+    "newLibraryPlaceholder": "p. ej. Colores del estudio",
+    "createLibrary": "Crear biblioteca"
   }
 }

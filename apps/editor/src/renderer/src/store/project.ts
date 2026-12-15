@@ -118,12 +118,12 @@ export const useProject = create<ProjectState>()((set, get) => {
     selectedAssetId: null,
     jobs: [],
 
-    openSession({ dir, project, media, pages, migratedFrom }) {
+    openSession({ dir, project, media, pages, colors, flow, migratedFrom }) {
       history.clear()
       useEditorUi.getState().reset()
       set({
         dir,
-        ...withData({ project, media, pages }),
+        ...withData({ project, media, pages, colors, flow }),
         migratedFrom,
         saveStatus: 'idle',
         saveError: null,

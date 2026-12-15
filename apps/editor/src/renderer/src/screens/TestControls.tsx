@@ -1,0 +1,219 @@
+import { checkFlow, effectiveStartPage, resolveText, type FlowIssue, type Id } from '@pathwerk/core'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Modal } from '../components/Modal'
+import { Popover } from '../components/Popover'
+import { useEditorUi } from '../store/editor-ui'
+import { useProject } from '../store/project'
+
+/** Nur echte Fehler halten ▶ Testen auf – „unerreichbare Seite“ ist bloß ein Hinweis. */
+const BLOCKING: FlowIssue['kind'][] = ['noPages', 'noStartPage']
+
+function useLiveTestUpdates(): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(false)
+  useEffect(() => window.pathwerk?.test.onClosed(() => setOpen(false)), [])
+  // Solange getestet wird: jede Änderung ans Test-Fenster schicken
+  useEffect(() => {
+    if (!open) return
+    return useProject.subscribe((s, prev) => {
+      if (s.data && s.data !== prev.data) window.pathwerk?.test.update(s.data)
+    })
+  }, [open])
+  return [open, setOpen]
+}
+
+/** ▶ Testen (mit Auswahl „ab Spielstart / ab dieser Seite“) und Prüfen. */
+export function TestControls(): React.JSX.Element {
+  const { t } = useTranslation()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [checkOpen, setCheckOpen] = useState(false)
+  const menuAnchor = useRef<HTMLButtonElement>(null)
+  const [live, setLive] = useLiveTestUpdates()
+  const startRef = useRef<(from: 'start' | 'current') => void>(() => undefined)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (
+        e.key === 'F5' &&
+        (e.ctrlKey || e.metaKey) &&
+        !document.querySelector('.modal-backdrop')
+      ) {
+        e.preventDefault()
+        startRef.current(e.shiftKey ? 'current' : 'start')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  function start(from: 'start' | 'current'): void {
+    setMenuOpen(false)
+    const { data, dir } = useProject.getState()
+    if (!data || !dir) return
+    const issues = checkFlow(data).filter((i) => BLOCKING.includes(i.kind))
+    const currentPageId = useEditorUi.getState().currentPageId
+    if (from === 'start' && issues.length > 0) {
+      setCheckOpen(true)
+      return
+    }
+    if (from === 'current' && !currentPageId) return
+    void window.pathwerk?.test
+      .open({ dir, data, startPageId: from === 'current' ? currentPageId : null })
+      .then(() => setLive(true))
+  }
+
+  useEffect(() => {
+    startRef.current = start
+  })
+
+  return (
+    <>
+      <span className="split-button">
+        <button
+          type="button"
+          className={live ? 'tool play active' : 'tool play'}
+          onClick={() => start('start')}
+          title={`${t('toolbar.testHint')} (Strg+F5)`}
+          data-testid="test-start"
+        >
+          <span aria-hidden="true">▶</span> {t('toolbar.test')}
+        </button>
+        <button
+          ref={menuAnchor}
+          type="button"
+          className="tool play caret"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-label={t('toolbar.testOptions')}
+          title={t('toolbar.testOptions')}
+          data-testid="test-menu"
+        >
+          ▾
+        </button>
+      </span>
+      {menuOpen && (
+        <Popover
+          anchor={menuAnchor}
+          onClose={() => setMenuOpen(false)}
+          width={260}
+          testId="test-options"
+        >
+          <button type="button" className="menu-item" onClick={() => start('start')}>
+            {t('toolbar.testFromStart')}
+          </button>
+          <button
+            type="button"
+            className="menu-item"
+            onClick={() => start('current')}
+            disabled={!useEditorUi.getState().currentPageId}
+            data-testid="test-from-current"
+          >
+            {t('toolbar.testFromCurrent')}
+          </button>
+        </Popover>
+      )}
+      <button
+        type="button"
+        className="tool"
+        onClick={() => setCheckOpen(true)}
+        title={t('toolbar.checkHint')}
+        data-testid="check"
+      >
+        {t('toolbar.check')}
+      </button>
+      {checkOpen && <CheckDialog onClose={() => setCheckOpen(false)} />}
+    </>
+  )
+}
+
+function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const data = useProject((s) => s.data)
+  const { setPage, select, setCenterMode, centerMode, contentLanguage } = useEditorUi()
+  if (!data) return null
+  const issues = checkFlow(data)
+  const language = contentLanguage ?? data.project.mainLanguage
+  const pageName = (id: Id): string => data.pages.find((p) => p.id === id)?.name ?? '?'
+  // Buttons heißen im Dialog so, wie sie beschriftet sind – das erkennt man am leichtesten
+  const elementName = (pageId: Id, id: Id): string => {
+    const el = data.pages.find((p) => p.id === pageId)?.elements.find((e) => e.id === id)
+    if (!el) return '?'
+    const label = (el.props as { label?: unknown }).label
+    const text =
+      label && typeof label === 'object'
+        ? resolveText(label as never, language, data.project.mainLanguage)
+        : ''
+    return text || el.name
+  }
+  const start = effectiveStartPage(data)
+
+  function jump(issue: FlowIssue): void {
+    if (issue.kind === 'noStartPage' || issue.kind === 'noPages') {
+      if (centerMode === 'page') setCenterMode('split')
+    } else {
+      setPage(issue.pageId)
+      if (centerMode === 'flow') setCenterMode('split')
+      if ('elementId' in issue) select([issue.elementId])
+    }
+    onClose()
+  }
+
+  function text(issue: FlowIssue): string {
+    switch (issue.kind) {
+      case 'noPages':
+        return t('check.noPages')
+      case 'noStartPage':
+        return t('check.noStartPage')
+      case 'buttonWithoutTarget':
+        return t('check.buttonWithoutTarget', {
+          button: elementName(issue.pageId, issue.elementId),
+          page: pageName(issue.pageId),
+        })
+      case 'targetMissing':
+        return t('check.targetMissing', {
+          button: elementName(issue.pageId, issue.elementId),
+          page: pageName(issue.pageId),
+        })
+      case 'unreachablePage':
+        return t('check.unreachablePage', { page: pageName(issue.pageId) })
+    }
+  }
+
+  return (
+    <Modal
+      title={t('check.title')}
+      onClose={onClose}
+      testId="check-dialog"
+      footer={
+        <button type="button" className="btn primary" onClick={onClose}>
+          {t('common.close')}
+        </button>
+      }
+    >
+      {issues.length === 0 ? (
+        <p className="message success" data-testid="check-ok">
+          {t('check.allGood', { count: data.pages.length, start: start ? start.name : '' })}
+        </p>
+      ) : (
+        <>
+          <p className="muted">{t('check.intro', { count: issues.length })}</p>
+          <ul className="check-list">
+            {issues.map((issue, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  className={BLOCKING.includes(issue.kind) ? 'check-issue error' : 'check-issue'}
+                  onClick={() => jump(issue)}
+                  data-testid="check-issue"
+                >
+                  <span aria-hidden="true">{BLOCKING.includes(issue.kind) ? '⛔' : '⚠'}</span>{' '}
+                  {text(issue)}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="small-text muted">{t('check.clickHint')}</p>
+        </>
+      )}
+    </Modal>
+  )
+}

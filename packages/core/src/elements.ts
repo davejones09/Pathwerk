@@ -193,6 +193,8 @@ export interface ButtonLook {
 
 export interface ButtonProps {
   label: LocalizedText
+  /** Wohin der Button führt (Etappe 3) – `null` = noch nicht verbunden */
+  target: { kind: 'page'; pageId: Id } | null
   fontFamily: string
   fontSize: number
   bold: boolean
@@ -266,6 +268,7 @@ registerElementType<ButtonProps>({
   defaultSize: () => ({ width: 420, height: 110 }),
   createProps: () => ({
     label: {},
+    target: null,
     fontFamily: 'Inter',
     fontSize: 44,
     bold: true,
@@ -289,6 +292,12 @@ registerElementType<ButtonProps>({
     if (!p) return ['props']
     const errors: string[] = []
     if (typeof p.label !== 'object' || p.label === null) errors.push('label')
+    if (
+      p.target !== null &&
+      !(typeof p.target === 'object' && p.target?.kind === 'page' && isId(p.target.pageId, 'page'))
+    ) {
+      errors.push('target')
+    }
     if (typeof p.fontFamily !== 'string') errors.push('fontFamily')
     if (!isNum(p.fontSize, 1, 2000)) errors.push('fontSize')
     if (!isNum(p.borderWidth, 0, 200) || !isNum(p.borderRadius, 0)) errors.push('border')

@@ -2,8 +2,9 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  createColorLibrary,
+  emptyProjectData,
   createElement,
-  createMediaRegistry,
   createPage,
   createProject,
   toProjectJson,
@@ -31,7 +32,7 @@ afterEach(async () => {
 })
 
 const at = (minute: number): Date => new Date(2026, 11, 15, 10, minute, 0)
-const data = (project: Project) => ({ project, media: createMediaRegistry(), pages: [] })
+const data = (project: Project) => emptyProjectData(project)
 
 describe('Projekt anlegen und öffnen', () => {
   it('legt Ordnerstruktur und projekt.json an', async () => {
@@ -150,7 +151,7 @@ describe('Seiten speichern', () => {
     b.elements.push(
       createElement('text', { language: 'de', orientation: 'landscape' }, { name: 'Titel' }),
     )
-    await saveProject(dir, { project, media: createMediaRegistry(), pages: [b, a] }, at(1))
+    await saveProject(dir, { ...emptyProjectData(project), pages: [b, a] }, at(1))
 
     const loaded = await readProject(dir)
     expect(loaded.pages.map((p) => p.name)).toEqual(['Studio', 'Start'])
@@ -170,5 +171,27 @@ describe('Seiten speichern', () => {
     const loaded = await readProject(dir)
     expect(loaded.migratedFrom).toBe(1)
     expect(loaded.project.pageOrder).toEqual([])
+  })
+})
+
+describe('Farben und Ablauf', () => {
+  it('werden gespeichert und wieder gelesen; fehlen sie (ältere Projekte), sind sie leer', async () => {
+    const project = createProject({ name: 'Ablauf' })
+    const dir = await createProjectOnDisk(base, project)
+    expect((await readProject(dir)).flow.positions).toEqual({})
+    const page = createPage('Start')
+    const data = {
+      ...emptyProjectData(project),
+      pages: [page],
+      flow: { ...emptyProjectData(project).flow, positions: { [page.id]: { x: 400, y: 80 } } },
+      colors: {
+        formatVersion: 1,
+        libraries: [createColorLibrary('Auslöser', [{ name: 'Orange', value: '#c25a12' }])],
+      },
+    }
+    await saveProject(dir, data, at(1))
+    const loaded = await readProject(dir)
+    expect(loaded.flow.positions[page.id]).toEqual({ x: 400, y: 80 })
+    expect(loaded.colors.libraries[0]?.colors[0]?.value).toBe('#c25a12')
   })
 })

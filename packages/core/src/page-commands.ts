@@ -24,9 +24,19 @@ export function addPage(
     apply: (state) => {
       const pages = [...state.pages]
       pages.splice(Math.min(index, pages.length), 0, page)
-      return { ...state, pages }
+      // Gibt es noch keine Startseite, wird die neue Seite automatisch Startseite
+      const hasStart = state.pages.some((p) => p.id === state.project.startPageId)
+      const project = hasStart ? state.project : { ...state.project, startPageId: page.id }
+      return { ...state, project, pages }
     },
-    revert: (state) => ({ ...state, pages: state.pages.filter((p) => p.id !== page.id) }),
+    revert: (state) => ({
+      ...state,
+      project:
+        state.project.startPageId === page.id
+          ? { ...state.project, startPageId: data.project.startPageId }
+          : state.project,
+      pages: state.pages.filter((p) => p.id !== page.id),
+    }),
   }
 }
 

@@ -1,3 +1,5 @@
+import { createColorFile } from './colors'
+import { createFlowLayout } from './flow'
 import { describe, expect, it } from 'vitest'
 import { CommandHistory } from './commands'
 import { createId } from './ids'
@@ -146,6 +148,8 @@ describe('Medien-Befehle', () => {
     project: createProject({ name: 'X' }),
     media: createMediaRegistry(),
     pages: [],
+    colors: createColorFile(),
+    flow: createFlowLayout(),
   }
 
   it('importieren, umbenennen, verschieben, löschen – alles rückgängig machbar', () => {

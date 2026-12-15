@@ -1,6 +1,7 @@
 import { FORMAT_VERSION } from '@pathwerk/core'
 
 export * from './render'
+export * from './game'
 
 /**
  * Der Player spielt ab Etappe 3 echte Projekte ab.

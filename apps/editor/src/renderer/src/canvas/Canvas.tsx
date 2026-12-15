@@ -359,11 +359,12 @@ export function Canvas(): React.JSX.Element {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (isTyping(e.target) || document.querySelector('.modal-backdrop, .preview')) return
-      if (e.key === 'F5') {
+      if (e.key === 'F5' && !e.ctrlKey && !e.metaKey) {
         e.preventDefault()
         ui.setPreviewOpen(true)
         return
       }
+      if (useEditorUi.getState().activeArea !== 'canvas') return
       if (e.code === 'Space') {
         spaceDown.current = true
         setSpaceHeld(true)
@@ -479,6 +480,7 @@ export function Canvas(): React.JSX.Element {
   const grid = ui.showGrid && ui.snap ? ui.gridSize : null
 
   function onPointerDown(e: React.PointerEvent): void {
+    ui.setActiveArea('canvas')
     if (!page || e.button === 2) return
     const target = e.target as HTMLElement
     if (target.closest('textarea')) return

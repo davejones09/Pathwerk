@@ -62,4 +62,16 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       })),
     }),
   },
+  {
+    from: 2,
+    description: 'Etappe 3: Buttons bekommen ein Ziel (noch nicht verbunden)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        el['type'] === 'button'
+          ? { ...el, props: { target: null, ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
+    }),
+  },
 ]

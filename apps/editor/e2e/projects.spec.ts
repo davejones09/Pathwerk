@@ -41,7 +41,9 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
-  await app?.close()
+  // Hart beenden – sonst hält die Nachfrage „Ungespeicherte Änderungen“ nach einem Fehler den Test auf
+  await app?.evaluate(({ app }) => app.exit(0)).catch(() => undefined)
+  await app?.close().catch(() => undefined)
   await rm(workDir, { recursive: true, force: true })
   await rm(userData, { recursive: true, force: true })
 })

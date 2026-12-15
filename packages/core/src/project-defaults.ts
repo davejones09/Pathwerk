@@ -1,0 +1,16 @@
+import { createColorFile } from './colors'
+import { createFlowLayout } from './flow'
+import { createMediaRegistry } from './media'
+import type { Project } from './project'
+import type { ProjectData } from './project-data'
+
+/** Alles, was ein frisches Projekt braucht – leere Medien, keine Seiten, leere Farben, leerer Ablauf. */
+export function emptyProjectData(project: Project): ProjectData {
+  return {
+    project,
+    media: createMediaRegistry(),
+    pages: [],
+    colors: createColorFile(),
+    flow: createFlowLayout(),
+  }
+}

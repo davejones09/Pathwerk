@@ -1,3 +1,5 @@
+import { createColorFile } from './colors'
+import { createFlowLayout } from './flow'
 import { describe, expect, it } from 'vitest'
 import { CommandHistory } from './commands'
 import { BUILTIN_FONTS, fontStack, getElementType } from './elements'
@@ -31,6 +33,8 @@ const empty = (): ProjectData => ({
   project: createProject({ name: 'X' }),
   media: createMediaRegistry(),
   pages: [],
+  colors: createColorFile(),
+  flow: createFlowLayout(),
 })
 
 describe('Seiten und Elemente anlegen', () => {

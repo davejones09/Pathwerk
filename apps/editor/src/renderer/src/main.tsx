@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { TestWindow } from './screens/TestWindow'
 import { initI18n } from './i18n'
 import { useSettings } from './store/settings'
 import '@pathwerk/player/fonts'
@@ -15,7 +16,5 @@ const root = document.getElementById('root')
 if (!root) throw new Error('Element #root fehlt in index.html')
 
 createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+  <StrictMode>{window.location.hash === '#test' ? <TestWindow /> : <App />}</StrictMode>,
 )

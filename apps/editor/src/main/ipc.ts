@@ -1,6 +1,6 @@
 import { homedir } from 'node:os'
 import { BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron'
-import { createMediaRegistry, createProject, type ProjectData } from '@pathwerk/core'
+import { createProject, emptyProjectData, type ProjectData } from '@pathwerk/core'
 import type { NewProjectRequest, OpenedProject, ProjectErrorCode, Result } from '../preload/api'
 import type { AppStateStore } from './app-state'
 import { reconcileMedia, withMediaLock } from './media-files'
@@ -74,7 +74,7 @@ export function registerIpc(appState: AppStateStore): void {
       const project = createProject(req)
       const dir = await createProjectOnDisk(req.parentDir, project)
       await appState.setLastFolder(req.parentDir)
-      return opened(dir, { project, media: createMediaRegistry(), pages: [], migratedFrom: null })
+      return opened(dir, { ...emptyProjectData(project), migratedFrom: null })
     }),
   )
 

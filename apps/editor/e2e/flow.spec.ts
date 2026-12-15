@@ -1,0 +1,187 @@
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test'
+
+test.describe.configure({ mode: 'serial' })
+
+let workDir: string
+let userData: string
+let app: ElectronApplication
+let page: Page
+let projectDir: string
+
+test.beforeAll(async () => {
+  workDir = await mkdtemp(join(tmpdir(), 'pathwerk-e2e-ablauf-'))
+  userData = await mkdtemp(join(tmpdir(), 'pathwerk-userdata-'))
+  app = await electron.launch({
+    args: [resolve(__dirname, '..')],
+    env: { ...process.env, PATHWERK_E2E_FOLDER: workDir, PATHWERK_USER_DATA: userData },
+  })
+  page = await app.firstWindow()
+  page.setDefaultTimeout(10_000)
+  await page.waitForSelector('[data-testid="welcome-title"]')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'pathwerk.settings',
+      JSON.stringify({ state: { language: 'de', theme: 'dark' }, version: 1 }),
+    ),
+  )
+  await page.reload()
+  await page.getByTestId('new-project').click()
+  await page.getByTestId('project-name').fill('Ablauftest')
+  await page.getByTestId('choose-folder').click()
+  await page.getByTestId('create-project').click()
+  await expect(page.getByTestId('editor')).toBeVisible()
+  projectDir = join(workDir, 'Ablauftest')
+})
+
+test.afterAll(async () => {
+  // Hart beenden – sonst hält die Nachfrage „Ungespeicherte Änderungen“ nach einem Fehler den Test auf
+  await app?.evaluate(({ app }) => app.exit(0)).catch(() => undefined)
+  await app?.close().catch(() => undefined)
+  for (const dir of [workDir, userData]) await rm(dir, { recursive: true, force: true })
+})
+
+async function renamePage(index: number, name: string): Promise<void> {
+  await page.getByTestId('page-item').nth(index).dblclick()
+  const input = page.getByTestId('page-item').nth(index).locator('input')
+  await input.fill(name)
+  await input.press('Enter')
+}
+
+test('Seiten erscheinen im Ablauf, Buttons werden zu Ankern', async () => {
+  await page.getByTestId('add-page').click()
+  await renamePage(0, 'Start')
+  await page.getByTestId('add-button').click()
+  await page.getByTestId('label-de').fill('Ins Studio')
+  await page.getByTestId('label-de').press('Enter')
+  await page.getByTestId('add-page').click()
+  await renamePage(1, 'Studio')
+
+  await page.getByTestId('center-split').click()
+  await expect(page.getByTestId('flow-editor')).toBeVisible()
+  await expect(page.getByTestId('canvas')).toBeVisible()
+  await expect(page.getByTestId('flow-node')).toHaveCount(2)
+  await expect(page.getByTestId('flow-start')).toBeVisible()
+  // Erste Seite ist automatisch Startseite; der Button hat noch kein Ziel → rot
+  await expect(page.getByTestId('flow-node').first()).toContainText('Start')
+  await expect(page.getByTestId('flow-anchor')).toHaveClass(/open/)
+
+  // Prüfen meldet den Button ohne Ziel
+  await page.getByTestId('check').click()
+  await expect(page.getByTestId('check-dialog')).toContainText('Ins Studio')
+  await expect(page.getByTestId('check-dialog')).toContainText('nicht erreichbar')
+  await page.getByTestId('check-issue').first().click()
+  await expect(page.getByTestId('check-dialog')).toBeHidden()
+  await expect(page.getByTestId('button-target')).toBeVisible()
+})
+
+test('Button mit der Maus verbinden, rückgängig, per Auswahl verbinden', async () => {
+  const handle = page.getByTestId('flow-anchor').locator('.react-flow__handle')
+  const target = page.getByTestId('flow-node').nth(1)
+  const from = (await handle.boundingBox())!
+  const to = (await target.boundingBox())!
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  // Mitten auf der Zielseite loslassen – man muss den Eingang nicht genau treffen
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 15 })
+  await page.mouse.up()
+  await expect(page.getByTestId('flow-anchor')).toHaveClass(/ok/)
+  await expect(page.locator('.react-flow__edge')).toHaveCount(2)
+
+  await page.getByTestId('undo').click()
+  await expect(page.getByTestId('flow-anchor')).toHaveClass(/open/)
+
+  // Dasselbe über das Feld „Ziel“ im Button
+  await page.getByTestId('center-page').click()
+  await page.getByTestId('page-item').first().click()
+  await page.getByTestId('layer').first().click()
+  const options = await page.getByTestId('button-target').locator('option').allTextContents()
+  expect(options).toContain('Studio')
+  await page.getByTestId('button-target').selectOption({ label: 'Studio' })
+  await page.getByTestId('center-flow').click()
+  await expect(page.getByTestId('flow-anchor')).toHaveClass(/ok/)
+
+  await page.getByTestId('check').click()
+  await expect(page.getByTestId('check-ok')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+  const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
+  expect(project.startPageId).toMatch(/^pag_/)
+  const flow = JSON.parse(await readFile(join(projectDir, 'ablauf.json'), 'utf8'))
+  expect(flow.formatVersion).toBe(1)
+  const files = await readdir(join(projectDir, 'seiten'))
+  const pages = await Promise.all(
+    files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))),
+  )
+  const start = pages.find((p) => p.name === 'Start')
+  const studio = pages.find((p) => p.name === 'Studio')
+  expect(start.formatVersion).toBe(3)
+  expect(start.elements[0].props.target).toEqual({ kind: 'page', pageId: studio.id })
+})
+
+test('▶ Testen im eigenen Fenster, Änderungen kommen live an', async () => {
+  const [testWindow] = await Promise.all([
+    app.waitForEvent('window'),
+    page.getByTestId('test-start').click(),
+  ])
+  await expect(testWindow.getByTestId('test-window')).toBeVisible()
+  await expect(testWindow.getByTestId('test-page-name')).toHaveText('Start')
+  await testWindow.getByText('Ins Studio').click()
+  await expect(testWindow.getByTestId('test-page-name')).toHaveText('Studio')
+  await testWindow.getByTestId('test-back').click()
+  await expect(testWindow.getByTestId('test-page-name')).toHaveText('Start')
+
+  // Im Editor umbenennen → im Test-Fenster sofort sichtbar
+  await page.getByTestId('center-page').click()
+  await renamePage(0, 'Empfang')
+  await expect(testWindow.getByTestId('test-page-name')).toHaveText('Empfang')
+
+  await testWindow.getByTestId('test-close').click()
+  await expect.poll(() => app.windows().length).toBe(1)
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+})
+
+test('Farben: Deckkraft nur für den Hintergrund, zuletzt benutzt, Bibliothek', async () => {
+  await page.getByTestId('center-page').click()
+  await page.getByTestId('page-item').first().click()
+  await page.getByTestId('layer').first().click()
+  const alpha = page.getByTestId('element-properties').getByTestId('color-alpha').first()
+  await alpha.fill('50')
+  await alpha.press('Enter')
+  await expect(page.getByTestId('recent-colors').first()).toBeVisible()
+
+  // Bibliothek anlegen (nur dieses Projekt) und die aktuelle Farbe hineinlegen
+  await page.getByTestId('project-tab').click()
+  await page.getByTestId('new-library-name').fill('Studio-Farben')
+  await page.getByTestId('create-library').click()
+  await expect(page.getByTestId('library-card')).toHaveCount(1)
+  await page.getByRole('tab', { name: 'Eigenschaften' }).click()
+  await page.getByTestId('element-properties').getByTestId('open-color-libraries').first().click()
+  await expect(page.getByTestId('color-library-popover')).toContainText('Studio-Farben')
+  await page.getByTestId('add-current-color').first().click()
+  await page.keyboard.press('Escape')
+
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+  const files = await readdir(join(projectDir, 'seiten'))
+  const pages = await Promise.all(
+    files.map(async (f) => readFile(join(projectDir, 'seiten', f), 'utf8')),
+  )
+  // 50 % Deckkraft = Alpha 80 (hex) am Ende der Farbe
+  expect(pages.join('')).toMatch(/"#[0-9a-f]{6}80"/)
+  const colors = JSON.parse(await readFile(join(projectDir, 'farben.json'), 'utf8'))
+  expect(colors.libraries[0].name).toBe('Studio-Farben')
+  expect(colors.libraries[0].colors).toHaveLength(1)
+  expect(colors.libraries[0].colors[0].value).toMatch(/^#[0-9a-f]{6}80$/)
+})

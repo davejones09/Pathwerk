@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
-import type { MediaEvent, PathwerkApi } from './api'
+import type { MediaEvent, PathwerkApi, TestSession } from './api'
 
 // Nur ausgewählte Funktionen an die Oberfläche weitergeben (kein direkter Node-Zugriff)
 const api: PathwerkApi = {
@@ -35,6 +35,28 @@ const api: PathwerkApi = {
     },
     ffmpegStatus: () => ipcRenderer.invoke('media:ffmpeg-status'),
     previewUrl: (dir, id) => `pwmedia://asset/${id}?dir=${encodeURIComponent(dir)}`,
+  },
+  test: {
+    open: (session) => ipcRenderer.invoke('test:open', session),
+    update: (data) => ipcRenderer.send('test:update', data),
+    init: () => ipcRenderer.invoke('test:init'),
+    onData: (callback) => {
+      const listener = (_e: unknown, data: Parameters<typeof callback>[0]): void => callback(data)
+      ipcRenderer.on('test:data', listener)
+      return () => ipcRenderer.off('test:data', listener)
+    },
+    onRestart: (callback) => {
+      const listener = (_e: unknown, session: TestSession): void => callback(session)
+      ipcRenderer.on('test:restart', listener)
+      return () => ipcRenderer.off('test:restart', listener)
+    },
+    onClosed: (callback) => {
+      const listener = (): void => callback()
+      ipcRenderer.on('test:closed', listener)
+      return () => ipcRenderer.off('test:closed', listener)
+    },
+    close: () => ipcRenderer.send('test:close'),
+    toggleFullscreen: () => ipcRenderer.send('test:fullscreen'),
   },
   window: {
     setDirty: (dirty) => ipcRenderer.send('window:set-dirty', dirty),

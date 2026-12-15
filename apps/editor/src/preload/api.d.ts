@@ -1,4 +1,7 @@
 import type {
+  ColorFile,
+  FlowLayout,
+  Id,
   Language,
   MediaAsset,
   MediaKind,
@@ -50,6 +53,8 @@ export interface OpenedProject {
   project: Project
   media: MediaRegistry
   pages: Page[]
+  colors: ColorFile
+  flow: FlowLayout
   migratedFrom: number | null
 }
 
@@ -124,6 +129,28 @@ export interface MediaApi {
   previewUrl(dir: string, id: string): string
 }
 
+export interface TestSession {
+  dir: string
+  data: ProjectData
+  /** Ab welcher Seite getestet wird – `null` = ab Spielstart */
+  startPageId: Id | null
+}
+
+export interface TestApi {
+  /** Test-Fenster öffnen (oder neu starten, falls schon offen) */
+  open(session: TestSession): Promise<void>
+  /** Aktuellen Stand aus dem Editor nachreichen */
+  update(data: ProjectData): void
+  /** Im Test-Fenster: Anfangsdaten holen */
+  init(): Promise<TestSession | null>
+  onData(callback: (data: ProjectData) => void): () => void
+  onRestart(callback: (session: TestSession) => void): () => void
+  /** Im Editor: Test-Fenster wurde geschlossen */
+  onClosed(callback: () => void): () => void
+  close(): void
+  toggleFullscreen(): void
+}
+
 export interface WindowApi {
   /** Sagt dem Fenster, ob es ungespeicherte Änderungen gibt (fürs Schließen). */
   setDirty(dirty: boolean): void
@@ -139,6 +166,7 @@ export interface PathwerkApi {
   versions: { electron: string; chrome: string; node: string }
   projects: ProjectsApi
   media: MediaApi
+  test: TestApi
   window: WindowApi
 }
 

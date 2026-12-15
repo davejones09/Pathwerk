@@ -12,6 +12,12 @@ import {
 } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import {
+  COLORS_FILE,
+  FLOW_FILE,
+  createColorFile,
+  createFlowLayout,
+  validateColorFile,
+  validateFlowLayout,
   PAGES_FOLDER,
   PAGE_MIGRATIONS,
   validatePage,
@@ -116,8 +122,44 @@ export async function readProject(dir: string): Promise<LoadedProject> {
     project,
     media: await readMedia(dir),
     pages: await readPages(dir, project.pageOrder),
+    colors: await readOptionalFile(
+      dir,
+      COLORS_FILE,
+      FORMAT_VERSIONS.colors,
+      validateColorFile,
+      createColorFile,
+    ),
+    flow: await readOptionalFile(
+      dir,
+      FLOW_FILE,
+      FORMAT_VERSIONS.flow,
+      validateFlowLayout,
+      createFlowLayout,
+    ),
     migratedFrom: result.migratedFrom,
   }
+}
+
+/** Datei, die ältere Projekte noch nicht haben (z. B. farben.json, ablauf.json): fehlt sie, gilt der leere Anfangszustand. */
+async function readOptionalFile<T>(
+  dir: string,
+  name: string,
+  version: number,
+  validate: (data: unknown) => string[],
+  create: () => T,
+): Promise<T> {
+  const file = join(dir, name)
+  if (!(await exists(file))) return create()
+  let raw: unknown
+  try {
+    raw = JSON.parse(await readFile(file, 'utf8'))
+  } catch {
+    throw new ProjectError('invalid')
+  }
+  const result = migrateFile(raw, [], version)
+  if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
+  if (validate(result.data).length > 0) throw new ProjectError('invalid')
+  return result.data as unknown as T
 }
 
 /** Alle Seiten lesen, in der gespeicherten Reihenfolge. Seiten ohne Platz in der Liste kommen ans Ende. */
@@ -236,7 +278,9 @@ export async function saveProject(
   if (
     validateProject(saved).length > 0 ||
     validateMediaRegistry(data.media).length > 0 ||
-    data.pages.some((p) => validatePage(p).length > 0)
+    data.pages.some((p) => validatePage(p).length > 0) ||
+    validateColorFile(data.colors).length > 0 ||
+    validateFlowLayout(data.flow).length > 0
   ) {
     throw new ProjectError('invalid')
   }
@@ -245,6 +289,8 @@ export async function saveProject(
     if (beforeWrite) await beforeWrite(data.media)
     await writeFileSafely(join(dir, MEDIA_FILE), toProjectJson(data.media))
     await writePages(dir, data.pages)
+    await writeFileSafely(join(dir, COLORS_FILE), toProjectJson(data.colors))
+    await writeFileSafely(join(dir, FLOW_FILE), toProjectJson(data.flow))
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
     await pruneBackups(dir, now)
   } catch (error) {

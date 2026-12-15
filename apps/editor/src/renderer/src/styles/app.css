@@ -1795,3 +1795,520 @@ kbd {
   line-height: 1.2;
   font-size: 12px;
 }
+
+/* ---------- Etappe 3.0: Farben ---------- */
+.message.success {
+  border-color: var(--pw-success);
+  background: var(--pw-success-soft);
+}
+
+.small-text {
+  font-size: 12px;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--pw-border);
+  margin: var(--pw-space-4) 0;
+}
+
+/* Farbfeld mit Karomuster, damit Durchsichtigkeit sichtbar wird */
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--pw-radius-s);
+  border: 1px solid var(--pw-border);
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  background: conic-gradient(
+      var(--pw-checker) 25%,
+      transparent 0 50%,
+      var(--pw-checker) 0 75%,
+      transparent 0
+    )
+    0 0 / 8px 8px;
+  flex: none;
+}
+
+.swatch > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.swatch:hover {
+  outline: 2px solid var(--pw-accent);
+  outline-offset: 1px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.color-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.color-field .color-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-field input[type='color'] {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-s);
+  background: transparent;
+  flex: none;
+}
+
+.color-field .hex {
+  width: 92px;
+  font-family: ui-monospace, monospace;
+}
+
+.color-field .alpha {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.color-field .alpha input {
+  width: 56px;
+}
+
+.library-button {
+  border: 1px solid var(--pw-border);
+  background: var(--pw-surface-raised);
+  color: var(--pw-text);
+  border-radius: var(--pw-radius-s);
+  height: 28px;
+  min-width: 28px;
+  cursor: pointer;
+}
+
+.library-button:hover {
+  border-color: var(--pw-accent);
+}
+
+.popover {
+  position: fixed;
+  z-index: 1000;
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-m);
+  box-shadow: var(--pw-shadow);
+  padding: var(--pw-space-3);
+  max-height: 60vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-2);
+}
+
+.library-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pw-space-2);
+  font-size: 12px;
+  color: var(--pw-text-muted);
+}
+
+.library-card {
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-m);
+  padding: var(--pw-space-2);
+  margin-bottom: var(--pw-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-2);
+}
+
+.library-colors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-colors li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.library-colors input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.new-library {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.new-library input[type='text'] {
+  flex: 1;
+  min-width: 120px;
+}
+
+.menu-item {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--pw-text);
+  padding: 6px 8px;
+  border-radius: var(--pw-radius-s);
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-item:hover:not(:disabled) {
+  background: var(--pw-accent-soft);
+}
+
+.menu-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+select.needs-target {
+  border-color: var(--pw-danger);
+}
+
+/* ---------- Etappe 3a: Ablauf ---------- */
+.center-area {
+  grid-area: canvas;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.center-switch {
+  display: flex;
+  gap: 2px;
+  padding: 4px var(--pw-space-2);
+  border-bottom: 1px solid var(--pw-border);
+  background: var(--pw-surface);
+}
+
+.center-switch button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--pw-text-muted);
+  border-radius: var(--pw-radius-s);
+  padding: 3px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.center-switch button[aria-selected='true'] {
+  color: var(--pw-text);
+  border-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+}
+
+.center-content {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+
+.center-content > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mode-split .center-content > .canvas-area {
+  border-right: 1px solid var(--pw-border);
+}
+
+.flow-area {
+  position: relative;
+  min-height: 0;
+  background: var(--pw-bg);
+}
+
+.flow-area .react-flow {
+  --xy-background-color: var(--pw-bg);
+  --xy-background-pattern-color: var(--pw-grid);
+  --xy-edge-stroke: var(--pw-text-muted);
+  --xy-edge-stroke-selected: var(--pw-accent);
+  --xy-edge-stroke-width: 2;
+  --xy-connectionline-stroke: var(--pw-accent);
+  --xy-controls-button-background-color: var(--pw-surface);
+  --xy-controls-button-background-color-hover: var(--pw-surface-raised);
+  --xy-controls-button-color: var(--pw-text);
+  --xy-controls-button-border-color: var(--pw-border);
+  --xy-node-boxshadow-selected: none;
+}
+
+.flow-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: var(--pw-space-5, 24px);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.flow-node {
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-m);
+  box-shadow: var(--pw-shadow);
+  color: var(--pw-text);
+  width: 240px;
+  padding: 8px 10px 10px;
+  font-size: 12px;
+}
+
+.flow-node.current {
+  border-color: var(--pw-text-muted);
+}
+
+.flow-node.selected {
+  border-color: var(--pw-accent);
+  box-shadow:
+    0 0 0 2px var(--pw-accent-soft),
+    var(--pw-shadow);
+}
+
+.flow-node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.flow-node-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flow-badge {
+  background: var(--pw-accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.flow-thumb {
+  overflow: hidden;
+  border-radius: var(--pw-radius-s);
+  background: var(--pw-preview-bg);
+  pointer-events: none;
+}
+
+.flow-empty {
+  display: block;
+  margin-top: 6px;
+  color: var(--pw-text-muted);
+}
+
+.flow-anchors {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flow-anchor {
+  position: relative;
+  padding: 3px 14px 3px 8px;
+  border-radius: var(--pw-radius-s);
+  background: var(--pw-surface-raised);
+  border: 1px solid var(--pw-border);
+}
+
+.flow-anchor > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flow-anchor.open,
+.flow-anchor.broken {
+  border-color: var(--pw-danger);
+  background: var(--pw-danger-soft);
+}
+
+/* Anker: rechts am Knoten, links der Eingang */
+.react-flow .flow-handle {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--pw-surface);
+  background: var(--pw-text-muted);
+}
+
+.react-flow .flow-anchor .flow-handle.out {
+  right: -18px;
+}
+
+.react-flow .flow-handle.ok {
+  background: var(--pw-accent);
+}
+
+.react-flow .flow-handle.open,
+.react-flow .flow-handle.broken {
+  background: var(--pw-danger);
+}
+
+.react-flow .flow-handle.in {
+  width: 14px;
+  height: 14px;
+  background: var(--pw-text);
+}
+
+.flow-start {
+  background: var(--pw-accent);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 10px 22px;
+  box-shadow: var(--pw-shadow);
+}
+
+.flow-start.selected {
+  outline: 2px solid var(--pw-text);
+  outline-offset: 2px;
+}
+
+.react-flow .flow-edge.start path {
+  stroke: var(--pw-accent);
+  stroke-dasharray: 6 4;
+}
+
+/* ---------- Etappe 3b: Testen & Prüfen ---------- */
+.split-button {
+  display: inline-flex;
+}
+
+.split-button .tool.play:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.split-button .tool.caret {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  padding: 5px 6px;
+}
+
+.tool.play.active {
+  border-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+}
+
+.check-list {
+  list-style: none;
+  margin: var(--pw-space-2) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.check-issue {
+  width: 100%;
+  text-align: left;
+  background: var(--pw-surface-raised);
+  border: 1px solid var(--pw-border);
+  border-left: 3px solid var(--pw-accent);
+  border-radius: var(--pw-radius-s);
+  color: var(--pw-text);
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.check-issue.error {
+  border-left-color: var(--pw-danger);
+}
+
+.check-issue:hover {
+  border-color: var(--pw-accent);
+}
+
+.test-window {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: var(--pw-text);
+  overflow: hidden;
+}
+
+.test-window.loading,
+.test-empty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+
+.test-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--pw-space-2);
+  background: var(--pw-surface);
+  border-bottom: 1px solid var(--pw-border);
+  flex: none;
+}
+
+.test-page {
+  flex: 1;
+  text-align: center;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.test-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}

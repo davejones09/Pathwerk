@@ -2,7 +2,7 @@
   "name": "@pathwerk/editor",
   "version": "0.0.1",
   "private": true,
-  "description": "Pathwerk \u2013 der Editor (Electron + React)",
+  "description": "Pathwerk – der Editor (Electron + React)",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -12,6 +12,7 @@
   "dependencies": {
     "@pathwerk/core": "0.0.1",
     "@pathwerk/player": "0.0.1",
+    "@xyflow/react": "^13.1.0",
     "i18next": "^27.2.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

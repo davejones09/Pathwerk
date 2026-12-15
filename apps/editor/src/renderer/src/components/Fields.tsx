@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { Help } from './Help'
 
 /** Eingabefelder, die erst beim Verlassen (oder Enter) übernehmen – ein Rückgängig-Schritt pro Änderung. */
@@ -108,60 +108,7 @@ export function TextField({
   )
 }
 
-export function ColorField({
-  label,
-  help,
-  value,
-  onCommit,
-}: {
-  help?: string
-  label: string
-  value: string
-  onCommit: (value: string) => void
-}): React.JSX.Element {
-  const picker = useRef<HTMLInputElement>(null)
-  const latest = useRef(onCommit)
-  useEffect(() => {
-    latest.current = onCommit
-  })
-
-  // Der Farbwähler meldet beim Ziehen viele Werte („input“) – übernommen wird erst beim Schließen („change“)
-  useEffect(() => {
-    const el = picker.current
-    if (!el) return
-    const onChange = (): void => {
-      if (el.value.toLowerCase() !== value.slice(0, 7).toLowerCase())
-        latest.current(el.value.toLowerCase())
-    }
-    el.addEventListener('change', onChange)
-    return () => el.removeEventListener('change', onChange)
-  }, [value])
-
-  return (
-    <label className="field">
-      <span className="field-label">
-        {label}
-        {help && <Help text={help} />}
-      </span>
-      <div className="color-row">
-        <input ref={picker} key={`c${value}`} type="color" defaultValue={value.slice(0, 7)} />
-        <input
-          key={`t${value}`}
-          type="text"
-          className="hex"
-          defaultValue={value}
-          onBlur={(e) => {
-            const v = e.target.value.trim()
-            if (/^#[0-9a-f]{6}$/i.test(v) && v.toLowerCase() !== value.toLowerCase())
-              onCommit(v.toLowerCase())
-            else e.target.value = value
-          }}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        />
-      </div>
-    </label>
-  )
-}
+export { ColorField } from './ColorField'
 
 export function Toggles<T extends string>({
   label,

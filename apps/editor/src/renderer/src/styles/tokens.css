@@ -18,6 +18,9 @@
   --pw-preview-bg: #0b0c0e;
   --pw-danger: #d9534f;
   --pw-danger-soft: rgb(217 83 79 / 15%);
+  --pw-success: #4caf6e;
+  --pw-success-soft: rgb(76 175 110 / 15%);
+  --pw-checker: #3a3d44;
   color-scheme: dark;
 }
 
@@ -38,6 +41,9 @@
   --pw-preview-bg: #2a2b2f;
   --pw-danger: #b3261e;
   --pw-danger-soft: rgb(179 38 30 / 10%);
+  --pw-success: #2e7d4a;
+  --pw-success-soft: rgb(46 125 74 / 10%);
+  --pw-checker: #d6d6d2;
   color-scheme: light;
 }
 

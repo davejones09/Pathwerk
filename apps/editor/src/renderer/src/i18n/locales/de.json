@@ -17,7 +17,7 @@
   "welcome": {
     "title": "Willkommen bei Pathwerk",
     "stage": "Etappe 2 · Seiten-Editor",
-    "intro": "Leg ein neues Projekt an oder öffne ein vorhandenes. Gestalte Seiten mit Bildern und Texten – Verbindungen und Logik kommen in den nächsten Etappen.",
+    "intro": "Leg ein neues Projekt an oder öffne ein vorhandenes. Gestalte Seiten, verbinde sie im Ablauf und probiere dein Spiel mit ▶ Testen aus.",
     "newProject": "Neues Projekt",
     "newProjectHint": "Leeres Spiel anlegen",
     "openProject": "Projekt öffnen",
@@ -66,7 +66,12 @@
     "check": "Prüfen",
     "export": "Exportieren",
     "backups": "Sicherungen",
-    "closeProject": "Projekt schließen"
+    "closeProject": "Projekt schließen",
+    "testHint": "Spiel in einem eigenen Fenster ausprobieren – ab dem Spielstart. Änderungen im Editor kommen sofort im Test-Fenster an.",
+    "testOptions": "Wo soll der Test beginnen?",
+    "testFromStart": "▶ Ab Spielstart (Strg+F5)",
+    "testFromCurrent": "▶ Ab dieser Seite (Strg+Umschalt+F5)",
+    "checkHint": "Sucht Fehler im Ablauf: Buttons ohne Ziel, Seiten, die man nie erreicht, fehlende Startseite."
   },
   "editor": {
     "pages": "Seiten",
@@ -133,7 +138,16 @@
     "alignElements": "Ausrichten",
     "distributeElements": "Verteilen",
     "group": "Gruppieren",
-    "ungroup": "Gruppe lösen"
+    "ungroup": "Gruppe lösen",
+    "connectButton": "Button verbinden",
+    "disconnectButton": "Verbindung lösen",
+    "moveFlowNode": "Im Ablauf verschieben",
+    "setStartPage": "Startseite festlegen",
+    "addColorLibrary": "Farbbibliothek anlegen",
+    "removeColorLibrary": "Farbbibliothek löschen",
+    "changeColorLibrary": "Farbbibliothek ändern",
+    "renameColorLibrary": "Farbbibliothek umbenennen",
+    "addColorToLibrary": "Farbe zur Bibliothek"
   },
   "backups": {
     "title": "Sicherungen",
@@ -364,7 +378,10 @@
     "anchor_end_center": "unten Mitte",
     "anchor_end_end": "unten rechts",
     "anchorTryWide": "Auf Breitbild ansehen",
-    "anchorTryNarrow": "Auf 4:3 ansehen"
+    "anchorTryNarrow": "Auf 4:3 ansehen",
+    "target": "Ziel",
+    "noTarget": "– Kein Ziel –",
+    "targetMissing": "Die Zielseite wurde gelöscht. Bitte neues Ziel wählen."
   },
   "preview": {
     "title": "Vorschau",
@@ -440,6 +457,66 @@
     "group": "Mehrere Elemente zusammenfassen: Sie werden dann gemeinsam ausgewählt und verschoben.",
     "grid": "Blendet ein Raster ein. Mit „Einrasten“ springen Elemente beim Verschieben auf die Rasterlinien.",
     "snap": "Elemente rasten beim Verschieben an Rändern, Mitten und anderen Elementen ein (pinke Hilfslinien).",
-    "preview": "Zeigt die Seite so, wie der Spieler sie sieht – mit laufenden Videos und klickbaren Buttons."
+    "preview": "Zeigt die Seite so, wie der Spieler sie sieht – mit laufenden Videos und klickbaren Buttons.",
+    "center_page": "Nur die Seite bearbeiten (wie in PowerPoint).",
+    "center_flow": "Nur den Ablauf zeigen: welche Seite wohin führt.",
+    "center_split": "Seite und Ablauf nebeneinander.",
+    "buttonTarget": "Wohin dieser Button im Spiel führt. Du kannst das Ziel hier auswählen oder im Ablauf eine Linie vom Anker des Buttons zu einer Seite ziehen – beides ist dasselbe. „Kein Ziel“: Der Button macht im Spiel nichts und wird beim Prüfen rot gemeldet.",
+    "colorLibraries": "Eigene Farbpaletten, z. B. die Farben deines Spiels. „Nur dieses Projekt“ wird im Projektordner gespeichert (farben.json), „Alle Projekte“ in Pathwerk selbst – dann hast du die Farben in jedem Projekt. An jedem Farbfeld öffnet ▦ die Bibliotheken."
+  },
+  "flow": {
+    "view": "Ansicht der Mitte",
+    "mode_page": "Seite",
+    "mode_flow": "Ablauf",
+    "mode_split": "Beides",
+    "start": "Spielstart",
+    "startBadge": "Start",
+    "noButtons": "Keine Buttons",
+    "anchorOpen": "Dieser Button führt noch nirgendwohin. Ziehe vom Punkt rechts eine Linie auf eine Seite.",
+    "anchorBroken": "Die Zielseite gibt es nicht mehr. Verbinde den Button neu.",
+    "empty": "Noch keine Seiten. Lege links eine Seite an – sie erscheint hier als Kasten."
+  },
+  "test": {
+    "loading": "Test wird geladen …",
+    "back": "Zurück",
+    "backHint": "Zur vorherigen Seite – nur im Test, nicht im fertigen Spiel.",
+    "restart": "Neustart",
+    "restartHint": "Test von vorne beginnen.",
+    "fullscreen": "Vollbild",
+    "close": "Beenden",
+    "noPage": "Keine Seite zum Anzeigen",
+    "deadEnd": "Dieser Button hat noch kein Ziel."
+  },
+  "check": {
+    "title": "Prüfen",
+    "allGood": "Alles in Ordnung! {{count}} Seiten, alle erreichbar, alle Buttons haben ein Ziel. Start: {{start}}",
+    "intro_one": "1 Sache gefunden:",
+    "intro_other": "{{count}} Sachen gefunden:",
+    "noPages": "Das Projekt hat noch keine Seiten.",
+    "noStartPage": "Es gibt keine Startseite. Ziehe im Ablauf vom „Spielstart“ eine Linie auf eine Seite.",
+    "buttonWithoutTarget": "Button „{{button}}“ auf „{{page}}“ hat kein Ziel.",
+    "targetMissing": "Button „{{button}}“ auf „{{page}}“ zeigt auf eine gelöschte Seite.",
+    "unreachablePage": "Seite „{{page}}“ ist vom Spielstart aus nicht erreichbar.",
+    "clickHint": "Klick auf einen Eintrag springt zur Stelle. ⛔ verhindert den Test, ⚠ ist nur ein Hinweis."
+  },
+  "colors": {
+    "libraries": "Farbbibliotheken",
+    "recent": "Zuletzt benutzt",
+    "alphaTitle": "Deckkraft dieser Farbe in % (0 = durchsichtig, 100 = voll). Gilt nur für diese Farbe, nicht für das ganze Element.",
+    "alphaHint": "Deckkraft",
+    "noLibraries": "Noch keine Farbbibliothek. Lege rechts unter „Projekt“ eine an.",
+    "scopeGlobal": "Alle Projekte",
+    "scopeProject": "Nur dieses Projekt",
+    "addCurrent": "+ aktuelle Farbe",
+    "emptyLibrary": "leer",
+    "manageHint": "Bibliotheken verwalten: rechts im Reiter „Projekt“.",
+    "libraryName": "Name der Bibliothek",
+    "deleteLibrary": "Bibliothek löschen",
+    "scope": "Gilt für",
+    "colorName": "Name der Farbe",
+    "removeColor": "Farbe entfernen",
+    "addColor": "Farbe hinzufügen",
+    "newLibraryPlaceholder": "z. B. Studio-Farben",
+    "createLibrary": "Bibliothek anlegen"
   }
 }

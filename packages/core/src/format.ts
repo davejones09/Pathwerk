@@ -7,8 +7,12 @@ export const FORMAT_VERSIONS = {
   project: 2,
   /** medien.json */
   media: 1,
-  /** seiten/<id>.json – Version 2: Verankerung `anchor` und Gruppe `groupId` je Element (Etappe 2b) */
-  page: 2,
+  /** seiten/<id>.json – Version 2: Verankerung und Gruppe (Etappe 2b); Version 3: Button-Ziel `target` (Etappe 3) */
+  page: 3,
+  /** farben.json – Farbbibliotheken des Projekts (Etappe 3) */
+  colors: 1,
+  /** ablauf.json – Positionen im Node-Editor (Etappe 3) */
+  flow: 1,
 } as const
 
 /** Version des Projektformats (projekt.json). */

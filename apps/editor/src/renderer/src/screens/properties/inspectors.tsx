@@ -165,7 +165,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
         <input
           type="checkbox"
           checked={p.backgroundColor !== null}
-          onChange={(e) => set({ backgroundColor: e.target.checked ? '#000000' : null })}
+          onChange={(e) => set({ backgroundColor: e.target.checked ? '#000000b3' : null })}
         />
         {t('inspector.background')}
         <Help text={t('help.textBackground')} />
@@ -176,6 +176,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
             label={t('inspector.backgroundColor')}
             help={t('help.backgroundColor')}
             value={p.backgroundColor}
+            alpha
             onCommit={(v) => set({ backgroundColor: v })}
           />
           <NumberField
@@ -272,6 +273,7 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
 function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): React.JSX.Element {
   const { t } = useTranslation()
   const { project, media } = useProject()
+  const pages = useProject((s) => s.data?.pages ?? [])
   const preview = useEditorUi((s) => s.buttonPreview[element.id] ?? 'normal')
   const setPreview = useEditorUi((s) => s.setButtonPreview)
   const p = element.props
@@ -303,6 +305,34 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           onCommit={(v) => set({ label: { ...p.label, [lang]: v } }, 'commands.editText')}
         />
       ))}
+      <label className="field">
+        <FieldLabel text={t('inspector.target')} help={t('help.buttonTarget')} />
+        <select
+          value={p.target?.pageId ?? ''}
+          onChange={(e) =>
+            update(
+              {
+                props: { target: e.target.value ? { kind: 'page', pageId: e.target.value } : null },
+              },
+              e.target.value ? 'commands.connectButton' : 'commands.disconnectButton',
+            )
+          }
+          className={
+            p.target && pages.some((pg) => pg.id === p.target?.pageId) ? '' : 'needs-target'
+          }
+          data-testid="button-target"
+        >
+          <option value="">{t('inspector.noTarget')}</option>
+          {pages.map((pg) => (
+            <option key={pg.id} value={pg.id}>
+              {pg.folder ? `${pg.folder} / ${pg.name}` : pg.name}
+            </option>
+          ))}
+        </select>
+        {p.target && !pages.some((pg) => pg.id === p.target?.pageId) && (
+          <small className="message warning small">{t('inspector.targetMissing')}</small>
+        )}
+      </label>
       <label className="field">
         <FieldLabel text={t('inspector.font')} help={t('help.font')} />
         <select
@@ -373,6 +403,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           label={t('inspector.backgroundColor')}
           help={t('help.backgroundColor')}
           value={look.backgroundColor}
+          alpha
           inherit={inherit}
           allowNone={isNormal}
           onChange={(v) => setLook(preview, { backgroundColor: v })}
@@ -389,6 +420,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
             label={t('inspector.borderColor')}
             help={t('help.borderColor')}
             value={look.borderColor}
+            alpha
             inherit={inherit}
             onChange={(v) => setLook(preview, { borderColor: v })}
           />
@@ -438,6 +470,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
 function OptionalColor({
   label,
   help,
+  alpha = false,
   value,
   inherit,
   allowNone = false,
@@ -445,6 +478,8 @@ function OptionalColor({
 }: {
   label: string
   help?: string
+  /** Deckkraft-Regler anzeigen */
+  alpha?: boolean
   value: string | null
   inherit: string
   allowNone?: boolean
@@ -465,7 +500,7 @@ function OptionalColor({
         )}
         {help && <Help text={help} />}
       </label>
-      {value !== null && <ColorField label="" value={value} onCommit={onChange} />}
+      {value !== null && <ColorField label="" value={value} alpha={alpha} onCommit={onChange} />}
     </div>
   )
 }

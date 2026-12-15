@@ -3,6 +3,7 @@ import { app, BrowserWindow, shell } from 'electron'
 import { AppStateStore } from './app-state'
 import { guardClose, registerIpc } from './ipc'
 import { registerMediaIpc, registerMediaScheme } from './media-ipc'
+import { closeTestWindow, registerTestIpc } from './test-window'
 
 // Hintergrundfarbe vor dem ersten Zeichnen = dunkles Design (kein weißes Aufblitzen)
 const DARK_BACKGROUND = '#16171A'
@@ -27,6 +28,8 @@ function createMainWindow(): BrowserWindow {
 
   window.once('ready-to-show', () => window.show())
   guardClose(window)
+  // Mit dem Editor schließt auch das Test-Fenster
+  window.on('closed', () => closeTestWindow())
 
   // Links nach außen im normalen Browser öffnen, nie im Pathwerk-Fenster
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -55,6 +58,7 @@ void app.whenReady().then(async () => {
   await appState.load()
   registerIpc(appState)
   registerMediaIpc()
+  registerTestIpc()
   createMainWindow()
   app.on('activate', () => {
     // macOS: Fenster neu öffnen, wenn man auf das Dock-Symbol klickt

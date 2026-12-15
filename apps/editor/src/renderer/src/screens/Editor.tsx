@@ -14,8 +14,11 @@ import { FieldLabel } from '../components/Help'
 import { LANGUAGE_NAMES } from '../i18n'
 import { formatTime } from '../lib/format'
 import { Canvas } from '../canvas/Canvas'
+import { FlowEditor } from '../flow/FlowEditor'
+import { TestControls } from './TestControls'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
+import { ColorLibraries } from './ColorLibraries'
 import { LayerList, PageList } from './PagesPanel'
 import { PreviewDialog } from './PreviewDialog'
 import { ElementProperties, PageProperties } from './properties/ElementProperties'
@@ -76,12 +79,7 @@ export function EditorToolbar({
         {t('toolbar.save')}
       </button>
       <span className="tool-separator" />
-      <button type="button" className="tool play" disabled title={later('3')}>
-        <span aria-hidden="true">▶</span> {t('toolbar.test')}
-      </button>
-      <button type="button" className="tool" disabled title={later('4')}>
-        {t('toolbar.check')}
-      </button>
+      <TestControls />
       <button type="button" className="tool" disabled title={later('7')}>
         {t('toolbar.export')}
       </button>
@@ -201,6 +199,8 @@ function ProjectProperties(): React.JSX.Element | null {
           {t('editor.showInFolder')}
         </button>
       </div>
+      <hr className="divider" />
+      <ColorLibraries />
     </div>
   )
 }
@@ -209,7 +209,16 @@ export function Editor(): React.JSX.Element | null {
   const { t } = useTranslation()
   const data = useProject((s) => s.data)
   const assetSelected = useProject((s) => s.selectedAssetId !== null)
-  const { currentPageId, selectedIds, setPage, rightTab, setRightTab, previewOpen } = useEditorUi()
+  const {
+    currentPageId,
+    selectedIds,
+    setPage,
+    rightTab,
+    setRightTab,
+    previewOpen,
+    centerMode,
+    setCenterMode,
+  } = useEditorUi()
   const [tab, setTab] = useState<BottomTab>('media')
 
   // Aktuelle Seite gibt es nicht (mehr)? Dann die erste nehmen.
@@ -234,7 +243,27 @@ export function Editor(): React.JSX.Element | null {
         <LayerList />
       </aside>
 
-      <Canvas />
+      <section className={`center-area mode-${centerMode}`}>
+        <div className="center-switch" role="tablist" aria-label={t('flow.view')}>
+          {(['page', 'flow', 'split'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={centerMode === m}
+              onClick={() => setCenterMode(m)}
+              data-testid={`center-${m}`}
+              title={t(`help.center_${m}`)}
+            >
+              {t(`flow.mode_${m}`)}
+            </button>
+          ))}
+        </div>
+        <div className="center-content">
+          {centerMode !== 'flow' && <Canvas />}
+          {centerMode !== 'page' && <FlowEditor />}
+        </div>
+      </section>
 
       <aside className="panel properties">
         <div className="tabs" role="tablist">
