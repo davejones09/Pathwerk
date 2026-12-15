@@ -1,0 +1,43 @@
+import { checkFormat, FORMAT_VERSION } from './format'
+
+/**
+ * Grundregel 5: Ändert sich das Speicherformat, kommt hier eine Migration dazu,
+ * die alte Dateien automatisch beim Öffnen auf den neuen Stand bringt.
+ * Jede Migration hebt genau eine Version an (from → from + 1).
+ */
+export interface Migration {
+  from: number
+  description: string
+  migrate(data: Record<string, unknown>): Record<string, unknown>
+}
+
+/** Alle Migrationen für projekt.json. Noch leer, weil es erst Version 1 gibt. */
+export const PROJECT_MIGRATIONS: readonly Migration[] = []
+
+export type MigrationResult =
+  | { ok: true; data: Record<string, unknown>; migratedFrom: number | null }
+  | { ok: false; reason: 'invalid' }
+  | { ok: false; reason: 'too-new'; version: number }
+  | { ok: false; reason: 'missing-migration'; from: number }
+
+export function migrateFile(
+  input: unknown,
+  migrations: readonly Migration[] = PROJECT_MIGRATIONS,
+  target: number = FORMAT_VERSION,
+): MigrationResult {
+  const check = checkFormat(input)
+  if (check.status === 'invalid') return { ok: false, reason: 'invalid' }
+
+  let data = { ...(input as Record<string, unknown>) }
+  let version = data['formatVersion'] as number
+  if (version > target) return { ok: false, reason: 'too-new', version }
+
+  const startVersion = version
+  while (version < target) {
+    const step = migrations.find((m) => m.from === version)
+    if (!step) return { ok: false, reason: 'missing-migration', from: version }
+    data = { ...step.migrate(data), formatVersion: version + 1 }
+    version += 1
+  }
+  return { ok: true, data, migratedFrom: startVersion === target ? null : startVersion }
+}

@@ -1,0 +1,121 @@
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createProject, toProjectJson } from '@pathwerk/core'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  createProjectOnDisk,
+  freeDiskSpace,
+  listBackups,
+  listProjectJsonFiles,
+  ProjectError,
+  readProject,
+  restoreBackup,
+  saveProject,
+} from './project-store'
+
+let base: string
+
+beforeEach(async () => {
+  base = await mkdtemp(join(tmpdir(), 'pathwerk-test-'))
+})
+afterEach(async () => {
+  await rm(base, { recursive: true, force: true })
+})
+
+const at = (minute: number): Date => new Date(2026, 11, 15, 10, minute, 0)
+
+describe('Projekt anlegen und öffnen', () => {
+  it('legt Ordnerstruktur und projekt.json an', async () => {
+    const project = createProject({ name: 'Auslöser Mini' })
+    const dir = await createProjectOnDisk(base, project)
+    expect(dir).toBe(join(base, 'Ausloeser Mini'))
+    const folders = await readdir(dir)
+    expect(folders).toEqual(
+      expect.arrayContaining(['projekt.json', 'seiten', 'medien', '.backups', 'regeln']),
+    )
+    const loaded = await readProject(dir)
+    expect(loaded.project).toEqual(project)
+    expect(loaded.migratedFrom).toBeNull()
+  })
+
+  it('überschreibt keinen vorhandenen Ordner mit Inhalt', async () => {
+    await mkdir(join(base, 'Spiel'))
+    await writeFile(join(base, 'Spiel', 'notiz.txt'), 'x')
+    await expect(createProjectOnDisk(base, createProject({ name: 'Spiel' }))).rejects.toEqual(
+      new ProjectError('folder-exists'),
+    )
+  })
+
+  it('erkennt Ordner ohne Projekt und kaputte oder zu neue Dateien', async () => {
+    await expect(readProject(base)).rejects.toHaveProperty('code', 'not-a-project')
+    await writeFile(join(base, 'projekt.json'), '{ kaputt')
+    await expect(readProject(base)).rejects.toHaveProperty('code', 'invalid')
+    await writeFile(join(base, 'projekt.json'), toProjectJson({ formatVersion: 99 }))
+    await expect(readProject(base)).rejects.toHaveProperty('code', 'too-new')
+  })
+})
+
+describe('Speichern und Sicherungen', () => {
+  it('sichert vor jedem Speichern den alten Stand', async () => {
+    const project = createProject({ name: 'Spiel' })
+    const dir = await createProjectOnDisk(base, project)
+
+    await saveProject(dir, { ...project, name: 'Version 2' }, at(1))
+    await saveProject(dir, { ...project, name: 'Version 3' }, at(2))
+
+    expect((await readProject(dir)).project.name).toBe('Version 3')
+    expect(await listBackups(dir)).toEqual(['2026-12-15_10-02-00', '2026-12-15_10-01-00'])
+    const backup = JSON.parse(
+      await readFile(join(dir, '.backups', '2026-12-15_10-02-00', 'projekt.json'), 'utf8'),
+    )
+    expect(backup.name).toBe('Version 2')
+  })
+
+  it('setzt beim Speichern den Zeitpunkt', async () => {
+    const dir = await createProjectOnDisk(base, createProject({ name: 'Spiel' }))
+    const saved = await saveProject(dir, (await readProject(dir)).project, at(5))
+    expect(saved.updatedAt).toBe(at(5).toISOString())
+  })
+
+  it('stellt eine Sicherung wieder her und sichert vorher den aktuellen Stand', async () => {
+    const project = createProject({ name: 'Spiel' })
+    const dir = await createProjectOnDisk(base, project)
+    await saveProject(dir, { ...project, name: 'Neu' }, at(1)) // Sicherung enthält „Spiel“
+
+    const restored = await restoreBackup(dir, '2026-12-15_10-01-00', at(2))
+    expect(restored.project.name).toBe('Spiel')
+    // Der Stand „Neu“ liegt jetzt selbst in einer Sicherung
+    expect(await listBackups(dir)).toContain('2026-12-15_10-02-00')
+  })
+
+  it('hält höchstens 20 Sicherungen vom selben Tag', async () => {
+    const project = createProject({ name: 'Spiel' })
+    const dir = await createProjectOnDisk(base, project)
+    for (let i = 1; i <= 24; i++) await saveProject(dir, { ...project, name: `V${i}` }, at(i))
+    expect(await listBackups(dir)).toHaveLength(20)
+  })
+
+  it('lehnt unbekannte Sicherungen ab', async () => {
+    const dir = await createProjectOnDisk(base, createProject({ name: 'Spiel' }))
+    await expect(restoreBackup(dir, '../../etwas', at(1))).rejects.toHaveProperty(
+      'code',
+      'backup-not-found',
+    )
+  })
+
+  it('sichert keine Medien', async () => {
+    const dir = await createProjectOnDisk(base, createProject({ name: 'Spiel' }))
+    await writeFile(join(dir, 'medien', 'liste.json'), '{}')
+    await writeFile(join(dir, 'seiten', 'pag_1.json'), '{}')
+    expect(await listProjectJsonFiles(dir)).toEqual(['projekt.json', join('seiten', 'pag_1.json')])
+  })
+})
+
+describe('freeDiskSpace', () => {
+  it('liefert eine Zahl, auch für noch nicht vorhandene Unterordner', async () => {
+    const free = await freeDiskSpace(join(base, 'gibt', 'es', 'nicht'))
+    expect(typeof free).toBe('number')
+    expect(free).toBeGreaterThan(0)
+  })
+})

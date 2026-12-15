@@ -1,5 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, shell } from 'electron'
+import { AppStateStore } from './app-state'
+import { guardClose, registerIpc } from './ipc'
 
 // Hintergrundfarbe vor dem ersten Zeichnen = dunkles Design (kein weißes Aufblitzen)
 const DARK_BACKGROUND = '#16171A'
@@ -23,6 +25,7 @@ function createMainWindow(): BrowserWindow {
   })
 
   window.once('ready-to-show', () => window.show())
+  guardClose(window)
 
   // Links nach außen im normalen Browser öffnen, nie im Pathwerk-Fenster
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -39,7 +42,14 @@ function createMainWindow(): BrowserWindow {
   return window
 }
 
-void app.whenReady().then(() => {
+// Für automatische Tests: eigener, leerer Daten-Ordner
+const testUserData = process.env['PATHWERK_USER_DATA']
+if (testUserData) app.setPath('userData', testUserData)
+
+void app.whenReady().then(async () => {
+  const appState = new AppStateStore(app.getPath('userData'))
+  await appState.load()
+  registerIpc(appState)
   createMainWindow()
   app.on('activate', () => {
     // macOS: Fenster neu öffnen, wenn man auf das Dock-Symbol klickt

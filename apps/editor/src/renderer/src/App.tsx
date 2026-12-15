@@ -1,50 +1,26 @@
-import { SUPPORTED_LANGUAGES, isLanguage } from '@pathwerk/core'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LANGUAGE_NAMES } from './i18n'
-import { useSettings, type Theme } from './store/settings'
+import { TopBar } from './components/TopBar'
+import { useAutosave, useEditorShortcuts } from './hooks/useEditorShortcuts'
+import { BackupsDialog } from './screens/BackupsDialog'
+import { Editor, EditorStatus, EditorToolbar } from './screens/Editor'
+import { StartScreen } from './screens/StartScreen'
+import { UnsavedDialog } from './screens/UnsavedDialog'
+import { useProject } from './store/project'
+import { useSettings } from './store/settings'
 
 const APP_VERSION = '0.0.1'
-const THEMES: Theme[] = ['dark', 'light']
 
-function Logo(): React.JSX.Element {
-  // Zwei Seiten, verbunden über einen Anker – das Grundprinzip von Pathwerk
-  return (
-    <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <rect
-        x="1.5"
-        y="4"
-        width="8"
-        height="10"
-        rx="2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <rect
-        x="14.5"
-        y="10"
-        width="8"
-        height="10"
-        rx="2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M9.5 9 C 13 9, 11 15, 14.5 15"
-        fill="none"
-        stroke="var(--pw-accent)"
-        strokeWidth="1.8"
-      />
-      <circle cx="9.5" cy="9" r="1.8" fill="var(--pw-accent)" />
-    </svg>
-  )
-}
+/** Was nach „Speichern / Nicht speichern“ passieren soll. */
+type PendingAction = 'close-project' | 'close-window' | null
 
 export function App(): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const { language, theme, setLanguage, setTheme } = useSettings()
+  const { language, theme } = useSettings()
+  const { project, dirty, migratedFrom, openSession, closeSession } = useProject()
+  const [pending, setPending] = useState<PendingAction>(null)
+  const [showBackups, setShowBackups] = useState(false)
+  const isEditing = project !== null
 
   useEffect(() => {
     document.documentElement.dataset['theme'] = theme
@@ -55,82 +31,60 @@ export function App(): React.JSX.Element {
     document.documentElement.lang = language
   }, [language, i18n])
 
+  // Fenstertitel: Projektname, Punkt bei ungespeicherten Änderungen
+  useEffect(() => {
+    const title = project ? `${project.name}${dirty ? ' •' : ''} – Pathwerk` : 'Pathwerk'
+    document.title = title
+    window.pathwerk?.window.setTitle(title)
+  }, [project, dirty])
+
+  // Fenster schließen mit ungespeicherten Änderungen → nachfragen
+  useEffect(() => window.pathwerk?.window.onCloseRequested(() => setPending('close-window')), [])
+
+  useEditorShortcuts(isEditing && pending === null)
+  useAutosave(isEditing)
+
+  function proceed(): void {
+    const action = pending
+    setPending(null)
+    if (action === 'close-window') {
+      window.pathwerk?.window.closeNow()
+    } else if (action === 'close-project') {
+      closeSession()
+    }
+  }
+
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <Logo />
-          <span>{t('app.name')}</span>
-        </div>
-        <div className="topbar-controls">
-          <label className="control">
-            {t('settings.language')}
-            <select
-              data-testid="language-select"
-              value={language}
-              onChange={(e) => {
-                if (isLanguage(e.target.value)) setLanguage(e.target.value)
-              }}
-            >
-              {SUPPORTED_LANGUAGES.map((lang) => (
-                <option key={lang} value={lang}>
-                  {LANGUAGE_NAMES[lang]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="control">
-            <span id="theme-label">{t('settings.theme')}</span>
-            <div className="segmented" role="group" aria-labelledby="theme-label">
-              {THEMES.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  data-testid={`theme-${value}`}
-                  aria-pressed={theme === value}
-                  onClick={() => setTheme(value)}
-                >
-                  {t(value === 'dark' ? 'settings.themeDark' : 'settings.themeLight')}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </header>
+      <TopBar title={project?.name}>
+        {isEditing && (
+          <EditorToolbar
+            onShowBackups={() => setShowBackups(true)}
+            onCloseProject={() => (dirty ? setPending('close-project') : closeSession())}
+          />
+        )}
+      </TopBar>
 
-      <main className="welcome">
-        <section className="welcome-card">
-          <span className="stage-badge">{t('welcome.stage')}</span>
-          <h1 data-testid="welcome-title">{t('welcome.title')}</h1>
-          <p className="tagline">{t('app.tagline')}</p>
-          <p>{t('welcome.intro')}</p>
-
-          <div className="actions">
-            <button type="button" className="button primary" disabled>
-              {t('welcome.newProject')}
-              <small>{t('welcome.comingSoon')}</small>
-            </button>
-            <button type="button" className="button" disabled>
-              {t('welcome.openProject')}
-              <small>{t('welcome.comingSoon')}</small>
-            </button>
-          </div>
-
-          <div className="roadmap">
-            <h2>{t('welcome.roadmapTitle')}</h2>
-            <ul>
-              <li>{t('welcome.roadmap1')}</li>
-              <li>{t('welcome.roadmap2')}</li>
-              <li>{t('welcome.roadmap3')}</li>
-            </ul>
-          </div>
-        </section>
-      </main>
+      {isEditing ? <Editor /> : <StartScreen onOpened={openSession} />}
 
       <footer className="statusbar">
-        <span>{t('footer.version', { version: APP_VERSION })}</span>
-        <span className="accent-sample">{t('footer.accent')}</span>
+        {isEditing ? (
+          <EditorStatus />
+        ) : (
+          <>
+            <span>{t('footer.version', { version: APP_VERSION })}</span>
+            <span className="accent-sample">{t('footer.accent')}</span>
+          </>
+        )}
       </footer>
+
+      {isEditing && migratedFrom !== null && (
+        <div className="toast" role="status">
+          {t('status.migrated', { from: migratedFrom })}
+        </div>
+      )}
+      {showBackups && <BackupsDialog onClose={() => setShowBackups(false)} />}
+      {pending && <UnsavedDialog onProceed={proceed} onCancel={() => setPending(null)} />}
     </div>
   )
 }

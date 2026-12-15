@@ -9,17 +9,108 @@
     "themeDark": "Dunkel",
     "themeLight": "Hell"
   },
+  "common": {
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "comingInStage": "Kommt in Etappe {{stage}}"
+  },
   "welcome": {
     "title": "Willkommen bei Pathwerk",
-    "stage": "Etappe 0 · Grundgerüst",
-    "intro": "Das Grundgerüst steht. In den nächsten Etappen kommen Projekte, Seiten, der Node-Editor und vieles mehr dazu.",
+    "stage": "Etappe 1a · Projekte",
+    "intro": "Leg ein neues Projekt an oder öffne ein vorhandenes. Seiten, Medien und Logik kommen in den nächsten Etappen dazu.",
     "newProject": "Neues Projekt",
+    "newProjectHint": "Leeres Spiel anlegen",
     "openProject": "Projekt öffnen",
-    "comingSoon": "Kommt in Etappe 1",
-    "roadmapTitle": "Als Nächstes",
-    "roadmap1": "Projekte anlegen, öffnen und speichern",
-    "roadmap2": "Bilder, Sounds und Videos importieren – automatisch benannt und umgewandelt",
-    "roadmap3": "Rückgängig machen und automatische Backups"
+    "openProjectHint": "Projektordner auswählen",
+    "recentTitle": "Zuletzt geöffnet",
+    "recentEmpty": "Noch keine Projekte geöffnet.",
+    "recentMissing": "Nicht mehr gefunden",
+    "recentRemove": "Aus der Liste entfernen"
+  },
+  "newProject": {
+    "title": "Neues Projekt",
+    "name": "Name des Spiels",
+    "namePlaceholder": "z. B. Auslöser",
+    "location": "Speicherort",
+    "choose": "Ordner wählen …",
+    "change": "Ändern …",
+    "locationHint": "Wähle am besten ein Laufwerk mit viel freiem Platz – Bilder und Videos brauchen Speicher.",
+    "freeSpace": "Frei auf diesem Laufwerk: {{size}}",
+    "lowSpace": "Nur noch {{size}} frei. Für Spiele mit vielen Bildern und Videos empfehlen wir mindestens 5 GB.",
+    "targetFolder": "Das Projekt wird angelegt in:",
+    "mainLanguage": "Hauptsprache",
+    "mainLanguageHint": "In dieser Sprache schreibst du deine Texte.",
+    "languages": "Weitere Sprachen im Spiel",
+    "orientation": "Format",
+    "landscape": "Querformat (1920 × 1080)",
+    "portrait": "Hochformat (1080 × 1920)",
+    "create": "Projekt anlegen"
+  },
+  "errors": {
+    "folder-exists": "Dort gibt es schon einen Ordner mit diesem Namen, der nicht leer ist. Wähle einen anderen Namen oder Speicherort.",
+    "not-a-project": "In diesem Ordner liegt kein Pathwerk-Projekt (projekt.json fehlt).",
+    "invalid": "Die Projektdatei ist beschädigt. Unter „Sicherungen“ findest du ältere Stände.",
+    "too-new": "Dieses Projekt wurde mit einer neueren Pathwerk-Version erstellt. Bitte aktualisiere Pathwerk.",
+    "missing-migration": "Dieses Projekt hat ein altes Format, das nicht mehr umgewandelt werden kann.",
+    "backup-not-found": "Diese Sicherung gibt es nicht mehr.",
+    "write-failed": "Konnte nicht speichern. Ist das Laufwerk voll oder schreibgeschützt?",
+    "unknown": "Unbekannter Fehler."
+  },
+  "toolbar": {
+    "undo": "Rückgängig",
+    "undoWhat": "Rückgängig: {{what}}",
+    "redo": "Wiederholen",
+    "redoWhat": "Wiederholen: {{what}}",
+    "save": "Speichern",
+    "test": "Testen",
+    "check": "Prüfen",
+    "export": "Exportieren",
+    "backups": "Sicherungen",
+    "closeProject": "Projekt schließen"
+  },
+  "editor": {
+    "pages": "Seiten",
+    "pagesEmpty": "Seiten kommen in Etappe 2.",
+    "artboard": "Arbeitsfläche {{width}} × {{height}}",
+    "artboardHint": "Hier gestaltest du ab Etappe 2 deine Seiten.",
+    "properties": "Eigenschaften",
+    "projectSettings": "Projekt",
+    "projectName": "Name",
+    "folder": "Ordner",
+    "showInFolder": "Ordner öffnen",
+    "media": "Medien",
+    "variables": "Variablen",
+    "tables": "Tabellen"
+  },
+  "status": {
+    "saved": "Gespeichert um {{time}}",
+    "unsaved": "Ungespeicherte Änderungen",
+    "saving": "Speichert …",
+    "upToDate": "Alles gespeichert",
+    "autosave": "Auto-Speichern alle 2 Minuten",
+    "error": "Speichern fehlgeschlagen: {{reason}}",
+    "migrated": "Das Projekt wurde automatisch auf das aktuelle Format umgestellt (von Version {{from}})."
+  },
+  "commands": {
+    "renameProject": "Projektname ändern",
+    "setOrientation": "Format ändern",
+    "setLanguages": "Sprachen ändern",
+    "setMainLanguage": "Hauptsprache ändern"
+  },
+  "backups": {
+    "title": "Sicherungen",
+    "intro": "Pathwerk sichert vor jedem Speichern den alten Stand: die letzten 20 Stände und zusätzlich den letzten Stand jedes Tages (30 Tage lang).",
+    "empty": "Noch keine Sicherungen – die erste entsteht beim nächsten Speichern.",
+    "restore": "Wiederherstellen",
+    "confirm": "Stand vom {{date}} wiederherstellen? Dein aktueller Stand wird vorher selbst gesichert.",
+    "restored": "Stand vom {{date}} wiederhergestellt.",
+    "saveFirst": "Du hast ungespeicherte Änderungen. Speichere zuerst, damit sie beim Wiederherstellen nicht verloren gehen."
+  },
+  "unsaved": {
+    "title": "Ungespeicherte Änderungen",
+    "text": "Möchtest du die Änderungen an „{{name}}“ speichern?",
+    "save": "Speichern",
+    "discard": "Nicht speichern"
   },
   "footer": {
     "version": "Version {{version}}",

@@ -12,6 +12,9 @@
   --pw-accent-soft: rgb(194 90 18 / 18%);
   --pw-focus-ring: 0 0 0 2px var(--pw-bg), 0 0 0 4px var(--pw-accent);
   --pw-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  --pw-overlay: rgb(0 0 0 / 55%);
+  --pw-danger: #d9534f;
+  --pw-danger-soft: rgb(217 83 79 / 15%);
   color-scheme: dark;
 }
 
@@ -26,6 +29,9 @@
   --pw-accent-hover: #a94c0d;
   --pw-accent-soft: rgb(194 90 18 / 12%);
   --pw-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  --pw-overlay: rgb(0 0 0 / 30%);
+  --pw-danger: #b3261e;
+  --pw-danger-soft: rgb(179 38 30 / 10%);
   color-scheme: light;
 }
 

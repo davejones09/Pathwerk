@@ -9,17 +9,108 @@
     "themeDark": "Oscuro",
     "themeLight": "Claro"
   },
+  "common": {
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "comingInStage": "Llega en la etapa {{stage}}"
+  },
   "welcome": {
     "title": "Bienvenido a Pathwerk",
-    "stage": "Etapa 0 · Base",
-    "intro": "La base ya está lista. En las próximas etapas llegarán los proyectos, las páginas, el editor de nodos y mucho más.",
+    "stage": "Etapa 1a · Proyectos",
+    "intro": "Crea un proyecto nuevo o abre uno existente. Las páginas, los medios y la lógica llegarán en las próximas etapas.",
     "newProject": "Nuevo proyecto",
+    "newProjectHint": "Crear un juego vacío",
     "openProject": "Abrir proyecto",
-    "comingSoon": "Llega en la etapa 1",
-    "roadmapTitle": "Próximamente",
-    "roadmap1": "Crear, abrir y guardar proyectos",
-    "roadmap2": "Importar imágenes, sonidos y vídeos, con nombre y conversión automáticos",
-    "roadmap3": "Deshacer y copias de seguridad automáticas"
+    "openProjectHint": "Elegir una carpeta de proyecto",
+    "recentTitle": "Abiertos recientemente",
+    "recentEmpty": "Todavía no se ha abierto ningún proyecto.",
+    "recentMissing": "Ya no se encuentra",
+    "recentRemove": "Quitar de la lista"
+  },
+  "newProject": {
+    "title": "Nuevo proyecto",
+    "name": "Nombre del juego",
+    "namePlaceholder": "p. ej. Disparador",
+    "location": "Ubicación",
+    "choose": "Elegir carpeta …",
+    "change": "Cambiar …",
+    "locationHint": "Elige una unidad con mucho espacio libre: las imágenes y los vídeos ocupan sitio.",
+    "freeSpace": "Libre en esta unidad: {{size}}",
+    "lowSpace": "Solo quedan {{size}} libres. Para juegos con muchas imágenes y vídeos recomendamos al menos 5 GB.",
+    "targetFolder": "El proyecto se creará en:",
+    "mainLanguage": "Idioma principal",
+    "mainLanguageHint": "El idioma en el que escribes tus textos.",
+    "languages": "Otros idiomas del juego",
+    "orientation": "Formato",
+    "landscape": "Horizontal (1920 × 1080)",
+    "portrait": "Vertical (1080 × 1920)",
+    "create": "Crear proyecto"
+  },
+  "errors": {
+    "folder-exists": "Ya existe allí una carpeta con este nombre que no está vacía. Elige otro nombre u otra ubicación.",
+    "not-a-project": "Esta carpeta no contiene un proyecto de Pathwerk (falta projekt.json).",
+    "invalid": "El archivo del proyecto está dañado. En «Copias de seguridad» encontrarás versiones anteriores.",
+    "too-new": "Este proyecto se creó con una versión más reciente de Pathwerk. Actualiza Pathwerk.",
+    "missing-migration": "Este proyecto usa un formato antiguo que ya no se puede convertir.",
+    "backup-not-found": "Esta copia de seguridad ya no existe.",
+    "write-failed": "No se pudo guardar. ¿La unidad está llena o protegida contra escritura?",
+    "unknown": "Error desconocido."
+  },
+  "toolbar": {
+    "undo": "Deshacer",
+    "undoWhat": "Deshacer: {{what}}",
+    "redo": "Rehacer",
+    "redoWhat": "Rehacer: {{what}}",
+    "save": "Guardar",
+    "test": "Probar",
+    "check": "Comprobar",
+    "export": "Exportar",
+    "backups": "Copias de seguridad",
+    "closeProject": "Cerrar proyecto"
+  },
+  "editor": {
+    "pages": "Páginas",
+    "pagesEmpty": "Las páginas llegan en la etapa 2.",
+    "artboard": "Mesa de trabajo {{width}} × {{height}}",
+    "artboardHint": "A partir de la etapa 2 diseñarás aquí tus páginas.",
+    "properties": "Propiedades",
+    "projectSettings": "Proyecto",
+    "projectName": "Nombre",
+    "folder": "Carpeta",
+    "showInFolder": "Abrir carpeta",
+    "media": "Medios",
+    "variables": "Variables",
+    "tables": "Tablas"
+  },
+  "status": {
+    "saved": "Guardado a las {{time}}",
+    "unsaved": "Cambios sin guardar",
+    "saving": "Guardando …",
+    "upToDate": "Todo guardado",
+    "autosave": "Guardado automático cada 2 minutos",
+    "error": "Error al guardar: {{reason}}",
+    "migrated": "El proyecto se convirtió automáticamente al formato actual (desde la versión {{from}})."
+  },
+  "commands": {
+    "renameProject": "Cambiar nombre del proyecto",
+    "setOrientation": "Cambiar formato",
+    "setLanguages": "Cambiar idiomas",
+    "setMainLanguage": "Cambiar idioma principal"
+  },
+  "backups": {
+    "title": "Copias de seguridad",
+    "intro": "Antes de cada guardado, Pathwerk guarda el estado anterior: las últimas 20 versiones y además la última versión de cada día (durante 30 días).",
+    "empty": "Aún no hay copias: la primera se crea al guardar la próxima vez.",
+    "restore": "Restaurar",
+    "confirm": "¿Restaurar la versión del {{date}}? Antes se guarda una copia de tu estado actual.",
+    "restored": "Versión del {{date}} restaurada.",
+    "saveFirst": "Tienes cambios sin guardar. Guarda primero para no perderlos al restaurar."
+  },
+  "unsaved": {
+    "title": "Cambios sin guardar",
+    "text": "¿Quieres guardar los cambios en «{{name}}»?",
+    "save": "Guardar",
+    "discard": "No guardar"
   },
   "footer": {
     "version": "Versión {{version}}",

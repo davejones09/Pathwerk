@@ -1,0 +1,213 @@
+import { constants } from 'node:fs'
+import {
+  access,
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  statfs,
+  writeFile,
+} from 'node:fs/promises'
+import { dirname, join, relative } from 'node:path'
+import {
+  BACKUP_EXCLUDED_FOLDERS,
+  backupName,
+  backupsToDelete,
+  migrateFile,
+  PROJECT_FILE,
+  PROJECT_FOLDERS,
+  projectFolderName,
+  sortBackups,
+  toProjectJson,
+  validateProject,
+  type Project,
+} from '@pathwerk/core'
+
+/**
+ * Alles, was Projekte auf der Festplatte betrifft: anlegen, öffnen, speichern, Sicherungen.
+ * Ohne Electron – deshalb direkt mit Vitest testbar.
+ */
+
+export type ProjectErrorCode =
+  | 'folder-exists'
+  | 'not-a-project'
+  | 'invalid'
+  | 'too-new'
+  | 'missing-migration'
+  | 'backup-not-found'
+  | 'write-failed'
+
+export class ProjectError extends Error {
+  constructor(public readonly code: ProjectErrorCode) {
+    super(code)
+  }
+}
+
+const BACKUP_DIR = '.backups'
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await access(path, constants.F_OK)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Erst in eine Hilfsdatei schreiben, dann umbenennen – so bleibt bei Absturz keine halbe Datei zurück. */
+async function writeFileSafely(path: string, content: string): Promise<void> {
+  await mkdir(dirname(path), { recursive: true })
+  const temp = `${path}.tmp`
+  await writeFile(temp, content, 'utf8')
+  await rename(temp, path)
+}
+
+/** Ordner, in dem das Projekt angelegt würde (für die Vorschau im Dialog). */
+export function projectDirFor(parentDir: string, name: string): string {
+  return join(parentDir, projectFolderName(name))
+}
+
+export async function createProjectOnDisk(parentDir: string, project: Project): Promise<string> {
+  const dir = projectDirFor(parentDir, project.name)
+  if (await exists(dir)) {
+    const content = await readdir(dir)
+    if (content.length > 0) throw new ProjectError('folder-exists')
+  }
+  for (const folder of PROJECT_FOLDERS) await mkdir(join(dir, folder), { recursive: true })
+  await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(project))
+  return dir
+}
+
+export interface LoadedProject {
+  project: Project
+  /** Version, von der automatisch umgewandelt wurde – `null`, wenn nichts zu tun war. */
+  migratedFrom: number | null
+}
+
+export async function readProject(dir: string): Promise<LoadedProject> {
+  const file = join(dir, PROJECT_FILE)
+  if (!(await exists(file))) throw new ProjectError('not-a-project')
+  let raw: unknown
+  try {
+    raw = JSON.parse(await readFile(file, 'utf8'))
+  } catch {
+    throw new ProjectError('invalid')
+  }
+  const result = migrateFile(raw)
+  if (!result.ok) {
+    throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
+  }
+  if (validateProject(result.data).length > 0) throw new ProjectError('invalid')
+  return { project: result.data as unknown as Project, migratedFrom: result.migratedFrom }
+}
+
+/** Alle JSON-Dateien des Projekts (ohne Medien und ohne Sicherungen), relativ zum Projektordner. */
+export async function listProjectJsonFiles(dir: string): Promise<string[]> {
+  const result: string[] = []
+  async function walk(current: string): Promise<void> {
+    for (const entry of await readdir(current, { withFileTypes: true })) {
+      const full = join(current, entry.name)
+      const rel = relative(dir, full)
+      if (entry.isDirectory()) {
+        if ((BACKUP_EXCLUDED_FOLDERS as readonly string[]).includes(rel)) continue
+        await walk(full)
+      } else if (entry.isFile() && entry.name.endsWith('.json')) {
+        result.push(rel)
+      }
+    }
+  }
+  await walk(dir)
+  return result.sort()
+}
+
+/** Legt eine Sicherung des aktuellen Stands an. Gibt den Namen zurück (oder `null`, wenn es nichts zu sichern gab). */
+export async function createBackup(dir: string, now: Date = new Date()): Promise<string | null> {
+  const files = await listProjectJsonFiles(dir)
+  if (files.length === 0) return null
+  let name = backupName(now)
+  for (let i = 2; await exists(join(dir, BACKUP_DIR, name)); i++) name = `${backupName(now)}_${i}`
+  const target = join(dir, BACKUP_DIR, name)
+  for (const file of files) {
+    await mkdir(dirname(join(target, file)), { recursive: true })
+    await copyFile(join(dir, file), join(target, file))
+  }
+  return name
+}
+
+export async function listBackups(dir: string): Promise<string[]> {
+  const folder = join(dir, BACKUP_DIR)
+  if (!(await exists(folder))) return []
+  const entries = await readdir(folder, { withFileTypes: true })
+  return sortBackups(entries.filter((e) => e.isDirectory()).map((e) => e.name))
+}
+
+export async function pruneBackups(dir: string, now: Date = new Date()): Promise<void> {
+  for (const name of backupsToDelete(await listBackups(dir), now)) {
+    await rm(join(dir, BACKUP_DIR, name), { recursive: true, force: true })
+  }
+}
+
+/** Speichert das Projekt. Vorher wird der alte Stand gesichert. */
+export async function saveProject(
+  dir: string,
+  project: Project,
+  now: Date = new Date(),
+): Promise<Project> {
+  const saved: Project = { ...project, updatedAt: now.toISOString() }
+  try {
+    await createBackup(dir, now)
+    await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
+    await pruneBackups(dir, now)
+  } catch (error) {
+    if (error instanceof ProjectError) throw error
+    throw new ProjectError('write-failed')
+  }
+  return saved
+}
+
+/**
+ * Stellt eine Sicherung wieder her. Der aktuelle Stand wird vorher selbst gesichert,
+ * damit auch das Wiederherstellen rückgängig gemacht werden kann.
+ */
+export async function restoreBackup(
+  dir: string,
+  name: string,
+  now: Date = new Date(),
+): Promise<LoadedProject> {
+  const source = join(dir, BACKUP_DIR, name)
+  if (!(await listBackups(dir)).includes(name) || !(await exists(source))) {
+    throw new ProjectError('backup-not-found')
+  }
+  await createBackup(dir, now)
+  const backupFiles = await listProjectJsonFiles(source)
+  for (const file of await listProjectJsonFiles(dir)) {
+    if (!backupFiles.includes(file)) await rm(join(dir, file), { force: true })
+  }
+  for (const file of backupFiles) {
+    await mkdir(dirname(join(dir, file)), { recursive: true })
+    await copyFile(join(source, file), join(dir, file))
+  }
+  return readProject(dir)
+}
+
+/** Freier Speicherplatz des Laufwerks (in Bytes). Geht nach oben, bis ein Ordner existiert. */
+export async function freeDiskSpace(path: string): Promise<number | null> {
+  let current = path
+  for (;;) {
+    if (await exists(current)) {
+      try {
+        const info = await statfs(current)
+        return Number(info.bavail) * Number(info.bsize)
+      } catch {
+        return null
+      }
+    }
+    const parent = dirname(current)
+    if (parent === current) return null
+    current = parent
+  }
+}
+
+export { exists as pathExists }

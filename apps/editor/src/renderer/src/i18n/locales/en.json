@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Pathwerk",
-    "tagline": "Build interactive games and stories – no coding required."
+    "tagline": "Build interactive games and stories – no programming needed."
   },
   "settings": {
     "language": "Language",
@@ -9,17 +9,108 @@
     "themeDark": "Dark",
     "themeLight": "Light"
   },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "comingInStage": "Coming in stage {{stage}}"
+  },
   "welcome": {
     "title": "Welcome to Pathwerk",
-    "stage": "Stage 0 · Foundation",
-    "intro": "The foundation is in place. Projects, pages, the node editor and much more will follow in the next stages.",
+    "stage": "Stage 1a · Projects",
+    "intro": "Create a new project or open an existing one. Pages, media and logic follow in the next stages.",
     "newProject": "New project",
+    "newProjectHint": "Create an empty game",
     "openProject": "Open project",
-    "comingSoon": "Coming in stage 1",
-    "roadmapTitle": "Up next",
-    "roadmap1": "Create, open and save projects",
-    "roadmap2": "Import images, sounds and videos – named and converted automatically",
-    "roadmap3": "Undo and automatic backups"
+    "openProjectHint": "Choose a project folder",
+    "recentTitle": "Recently opened",
+    "recentEmpty": "No projects opened yet.",
+    "recentMissing": "Not found anymore",
+    "recentRemove": "Remove from list"
+  },
+  "newProject": {
+    "title": "New project",
+    "name": "Game name",
+    "namePlaceholder": "e.g. Shutter",
+    "location": "Location",
+    "choose": "Choose folder …",
+    "change": "Change …",
+    "locationHint": "Pick a drive with plenty of free space – images and videos need room.",
+    "freeSpace": "Free on this drive: {{size}}",
+    "lowSpace": "Only {{size}} free. For games with many images and videos we recommend at least 5 GB.",
+    "targetFolder": "The project will be created in:",
+    "mainLanguage": "Main language",
+    "mainLanguageHint": "The language you write your texts in.",
+    "languages": "Additional game languages",
+    "orientation": "Format",
+    "landscape": "Landscape (1920 × 1080)",
+    "portrait": "Portrait (1080 × 1920)",
+    "create": "Create project"
+  },
+  "errors": {
+    "folder-exists": "A non-empty folder with this name already exists there. Choose another name or location.",
+    "not-a-project": "This folder does not contain a Pathwerk project (projekt.json is missing).",
+    "invalid": "The project file is damaged. You can find older versions under “Backups”.",
+    "too-new": "This project was made with a newer version of Pathwerk. Please update Pathwerk.",
+    "missing-migration": "This project uses an old format that can no longer be converted.",
+    "backup-not-found": "This backup no longer exists.",
+    "write-failed": "Could not save. Is the drive full or write-protected?",
+    "unknown": "Unknown error."
+  },
+  "toolbar": {
+    "undo": "Undo",
+    "undoWhat": "Undo: {{what}}",
+    "redo": "Redo",
+    "redoWhat": "Redo: {{what}}",
+    "save": "Save",
+    "test": "Test",
+    "check": "Check",
+    "export": "Export",
+    "backups": "Backups",
+    "closeProject": "Close project"
+  },
+  "editor": {
+    "pages": "Pages",
+    "pagesEmpty": "Pages arrive in stage 2.",
+    "artboard": "Artboard {{width}} × {{height}}",
+    "artboardHint": "From stage 2 on you design your pages here.",
+    "properties": "Properties",
+    "projectSettings": "Project",
+    "projectName": "Name",
+    "folder": "Folder",
+    "showInFolder": "Open folder",
+    "media": "Media",
+    "variables": "Variables",
+    "tables": "Tables"
+  },
+  "status": {
+    "saved": "Saved at {{time}}",
+    "unsaved": "Unsaved changes",
+    "saving": "Saving …",
+    "upToDate": "Everything saved",
+    "autosave": "Auto-save every 2 minutes",
+    "error": "Saving failed: {{reason}}",
+    "migrated": "The project was automatically converted to the current format (from version {{from}})."
+  },
+  "commands": {
+    "renameProject": "Rename project",
+    "setOrientation": "Change format",
+    "setLanguages": "Change languages",
+    "setMainLanguage": "Change main language"
+  },
+  "backups": {
+    "title": "Backups",
+    "intro": "Before every save Pathwerk backs up the previous state: the last 20 versions plus the last version of each day (for 30 days).",
+    "empty": "No backups yet – the first one is created on the next save.",
+    "restore": "Restore",
+    "confirm": "Restore the version from {{date}}? Your current state is backed up first.",
+    "restored": "Restored the version from {{date}}.",
+    "saveFirst": "You have unsaved changes. Save first so they are not lost when restoring."
+  },
+  "unsaved": {
+    "title": "Unsaved changes",
+    "text": "Do you want to save the changes to “{{name}}”?",
+    "save": "Save",
+    "discard": "Don't save"
   },
   "footer": {
     "version": "Version {{version}}",

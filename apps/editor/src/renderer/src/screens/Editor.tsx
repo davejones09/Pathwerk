@@ -1,0 +1,271 @@
+import {
+  ARTBOARD,
+  ORIENTATIONS,
+  SUPPORTED_LANGUAGES,
+  isLanguage,
+  renameProject,
+  setLanguages,
+  setMainLanguage,
+  setOrientation,
+  type Language,
+} from '@pathwerk/core'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { LANGUAGE_NAMES } from '../i18n'
+import { formatTime } from '../lib/format'
+import { useProject } from '../store/project'
+
+type BottomTab = 'media' | 'variables' | 'tables'
+const BOTTOM_TABS: { id: BottomTab; stage: string }[] = [
+  { id: 'media', stage: '1b' },
+  { id: 'variables', stage: '4' },
+  { id: 'tables', stage: '6' },
+]
+
+/** Werkzeugleiste in der Kopfzeile. */
+export function EditorToolbar({
+  onShowBackups,
+  onCloseProject,
+}: {
+  onShowBackups: () => void
+  onCloseProject: () => void
+}): React.JSX.Element {
+  const { t } = useTranslation()
+  const { canUndo, canRedo, undoLabelKey, redoLabelKey, undo, redo, save, dirty, saveStatus } =
+    useProject()
+  const later = (stage: string): string => t('common.comingInStage', { stage })
+
+  return (
+    <div className="toolbar" role="toolbar">
+      <button
+        type="button"
+        className="tool"
+        disabled={!canUndo}
+        onClick={undo}
+        title={undoLabelKey ? t('toolbar.undoWhat', { what: t(undoLabelKey) }) : t('toolbar.undo')}
+        data-testid="undo"
+      >
+        <span aria-hidden="true">↶</span> {t('toolbar.undo')}
+      </button>
+      <button
+        type="button"
+        className="tool"
+        disabled={!canRedo}
+        onClick={redo}
+        title={redoLabelKey ? t('toolbar.redoWhat', { what: t(redoLabelKey) }) : t('toolbar.redo')}
+        data-testid="redo"
+      >
+        <span aria-hidden="true">↷</span> {t('toolbar.redo')}
+      </button>
+      <button
+        type="button"
+        className={dirty ? 'tool attention' : 'tool'}
+        onClick={() => void save()}
+        disabled={saveStatus === 'saving'}
+        title={`${t('toolbar.save')} (Ctrl+S)`}
+        data-testid="save"
+      >
+        {t('toolbar.save')}
+      </button>
+      <span className="tool-separator" />
+      <button type="button" className="tool play" disabled title={later('3')}>
+        <span aria-hidden="true">▶</span> {t('toolbar.test')}
+      </button>
+      <button type="button" className="tool" disabled title={later('4')}>
+        {t('toolbar.check')}
+      </button>
+      <button type="button" className="tool" disabled title={later('7')}>
+        {t('toolbar.export')}
+      </button>
+      <span className="tool-separator" />
+      <button type="button" className="tool" onClick={onShowBackups} data-testid="show-backups">
+        {t('toolbar.backups')}
+      </button>
+      <button type="button" className="tool" onClick={onCloseProject} data-testid="close-project">
+        {t('toolbar.closeProject')}
+      </button>
+    </div>
+  )
+}
+
+function ProjectProperties(): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const { project, dir, execute } = useProject()
+  if (!project) return null
+
+  function commitName(value: string): void {
+    if (project && value.trim() !== '' && value.trim() !== project.name) {
+      execute(renameProject(project, value))
+    }
+  }
+
+  function toggleLanguage(lang: Language): void {
+    if (!project) return
+    const next = project.languages.includes(lang)
+      ? project.languages.filter((l) => l !== lang)
+      : [...project.languages, lang]
+    execute(setLanguages(project, next))
+  }
+
+  return (
+    <div className="form compact">
+      <h3>{t('editor.projectSettings')}</h3>
+      <label className="field">
+        <span>{t('editor.projectName')}</span>
+        {/* key: nach Rückgängig zeigt das Feld wieder den aktuellen Namen */}
+        <input
+          key={project.name}
+          type="text"
+          defaultValue={project.name}
+          maxLength={80}
+          data-testid="property-name"
+          onBlur={(e) => {
+            if (e.target.value.trim() === '') e.target.value = project.name
+            else commitName(e.target.value)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+            if (e.key === 'Escape') {
+              e.currentTarget.value = project.name
+              e.currentTarget.blur()
+            }
+          }}
+        />
+      </label>
+
+      <label className="field">
+        <span>{t('newProject.mainLanguage')}</span>
+        <select
+          value={project.mainLanguage}
+          onChange={(e) => {
+            if (isLanguage(e.target.value)) execute(setMainLanguage(project, e.target.value))
+          }}
+        >
+          {SUPPORTED_LANGUAGES.map((lang) => (
+            <option key={lang} value={lang}>
+              {LANGUAGE_NAMES[lang]}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <fieldset className="field">
+        <legend>{t('newProject.languages')}</legend>
+        {SUPPORTED_LANGUAGES.filter((l) => l !== project.mainLanguage).map((lang) => (
+          <label key={lang} className="check">
+            <input
+              type="checkbox"
+              checked={project.languages.includes(lang)}
+              onChange={() => toggleLanguage(lang)}
+            />
+            {LANGUAGE_NAMES[lang]}
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="field">
+        <legend>{t('newProject.orientation')}</legend>
+        {ORIENTATIONS.map((o) => (
+          <label key={o} className="check">
+            <input
+              type="radio"
+              name="project-orientation"
+              checked={project.orientation === o}
+              onChange={() => execute(setOrientation(project, o))}
+              data-testid={`orientation-${o}`}
+            />
+            {t(`newProject.${o}`)}
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="field">
+        <span>{t('editor.folder')}</span>
+        <code className="path small">{dir}</code>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => dir && void window.pathwerk?.projects.showInFolder(dir)}
+        >
+          {t('editor.showInFolder')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export function Editor(): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const project = useProject((s) => s.project)
+  const [tab, setTab] = useState<BottomTab>('media')
+  if (!project) return null
+  const board = ARTBOARD[project.orientation]
+  const activeTab = BOTTOM_TABS.find((b) => b.id === tab) ?? BOTTOM_TABS[0]!
+
+  return (
+    <main className="editor" data-testid="editor">
+      <aside className="panel pages">
+        <h3>{t('editor.pages')}</h3>
+        <p className="muted">{t('editor.pagesEmpty')}</p>
+      </aside>
+
+      <section className="canvas-area">
+        <div
+          className={`artboard ${project.orientation}`}
+          data-testid="artboard"
+          style={{ aspectRatio: `${board.width} / ${board.height}` }}
+        >
+          <strong>{t('editor.artboard', { width: board.width, height: board.height })}</strong>
+          <span>{t('editor.artboardHint')}</span>
+        </div>
+      </section>
+
+      <aside className="panel properties">
+        <h3 className="panel-title">{t('editor.properties')}</h3>
+        <ProjectProperties />
+      </aside>
+
+      <section className="panel bottom">
+        <div className="tabs" role="tablist">
+          {BOTTOM_TABS.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === b.id}
+              onClick={() => setTab(b.id)}
+            >
+              {t(`editor.${b.id}`)}
+            </button>
+          ))}
+        </div>
+        <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
+      </section>
+    </main>
+  )
+}
+
+export function EditorStatus(): React.JSX.Element {
+  const { t, i18n } = useTranslation()
+  const { dirty, saveStatus, saveError, lastSavedAt } = useProject()
+
+  let text: string
+  if (saveStatus === 'saving') text = t('status.saving')
+  else if (saveStatus === 'error')
+    text = t('status.error', { reason: t(`errors.${saveError ?? 'unknown'}`) })
+  else if (dirty) text = t('status.unsaved')
+  else if (lastSavedAt) text = t('status.saved', { time: formatTime(lastSavedAt, i18n.language) })
+  else text = t('status.upToDate')
+
+  return (
+    <>
+      <span
+        data-testid="save-status"
+        className={saveStatus === 'error' ? 'status-error' : dirty ? 'status-dirty' : ''}
+      >
+        {text}
+      </span>
+      <span>{t('status.autosave')}</span>
+    </>
+  )
+}
