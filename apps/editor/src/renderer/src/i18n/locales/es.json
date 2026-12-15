@@ -147,7 +147,9 @@
     "removeColorLibrary": "Eliminar biblioteca de colores",
     "changeColorLibrary": "Cambiar biblioteca de colores",
     "renameColorLibrary": "Renombrar biblioteca de colores",
-    "addColorToLibrary": "Añadir color a la biblioteca"
+    "addColorToLibrary": "Añadir color a la biblioteca",
+    "pageHeight": "Cambiar altura de página",
+    "fitTextHeight": "Ajustar altura del texto"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -289,7 +291,12 @@
     "folder": "Carpeta",
     "backgroundColor": "Color de fondo",
     "backgroundImage": "Imagen de fondo",
-    "hint": "Consejo: arrastra imágenes desde la pestaña Medios a la página. Doble clic en un texto para editarlo."
+    "hint": "Consejo: arrastra imágenes desde la pestaña Medios a la página. Doble clic en un texto para editarlo.",
+    "height": "Altura de la página",
+    "addScreen": "+ 1 pantalla",
+    "oneScreen": "Volver a 1 pantalla",
+    "heightInScreens_one": "= {{count}} pantalla",
+    "heightInScreens_other": "= {{count}} pantallas"
   },
   "layers": {
     "title": "Capas",
@@ -381,7 +388,8 @@
     "anchorTryNarrow": "Ver en 4:3",
     "target": "Destino",
     "noTarget": "– Sin destino –",
-    "targetMissing": "La página de destino se eliminó. Elige un destino nuevo."
+    "targetMissing": "La página de destino se eliminó. Elige un destino nuevo.",
+    "autoHeight": "La altura se ajusta al texto"
   },
   "preview": {
     "title": "Vista previa",
@@ -462,7 +470,9 @@
     "center_flow": "Mostrar solo el flujo: qué página lleva a dónde.",
     "center_split": "Página y flujo lado a lado.",
     "buttonTarget": "A dónde lleva este botón en el juego. Elige el destino aquí o arrastra una línea desde el ancla del botón en el flujo; ambos hacen lo mismo. «Sin destino»: el botón no hace nada y se marca al comprobar.",
-    "colorLibraries": "Tus propias paletas, p. ej. los colores de tu juego. «Solo este proyecto» se guarda en la carpeta del proyecto (farben.json); «Todos los proyectos», en Pathwerk, disponible en cada proyecto. ▦ junto a un campo de color abre las bibliotecas."
+    "colorLibraries": "Tus propias paletas, p. ej. los colores de tu juego. «Solo este proyecto» se guarda en la carpeta del proyecto (farben.json); «Todos los proyectos», en Pathwerk, disponible en cada proyecto. ▦ junto a un campo de color abre las bibliotecas.",
+    "autoHeight": "Activado: el cuadro crece con el texto, nada se corta, ni siquiera con traducciones más largas. Solo ajustas el ancho. Desactivado: altura fija; el texto sobrante se corta, pero puedes alinearlo arriba, al centro o abajo.",
+    "pageHeight": "Lo larga que es la página. {{screen}} px = una pantalla exacta. Más = la página es más larga y en el juego se desplaza hacia abajo (como una web). Los vídeos con inicio automático empiezan al aparecer. En el editor, líneas naranjas marcan el final de cada pantalla; Mayús + rueda del ratón mueve la página."
   },
   "flow": {
     "view": "Vista central",

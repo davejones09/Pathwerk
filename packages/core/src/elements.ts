@@ -112,6 +112,8 @@ export interface TextProps {
   padding: number
   borderRadius: number
   shadow: boolean
+  /** Höhe passt sich dem Text an (wächst nach unten mit) – sonst feste Höhe */
+  autoHeight: boolean
 }
 
 const isColor = (v: unknown): boolean =>
@@ -154,6 +156,7 @@ registerElementType<TextProps>({
     padding: 0,
     borderRadius: 0,
     shadow: false,
+    autoHeight: true,
   }),
   validateProps(props) {
     const p = props as Partial<TextProps> | null
@@ -168,6 +171,7 @@ registerElementType<TextProps>({
     if (!['top', 'middle', 'bottom'].includes(p.verticalAlign as string))
       errors.push('verticalAlign')
     if (!isNum(p.lineHeight, 0.5, 5)) errors.push('lineHeight')
+    if (typeof p.autoHeight !== 'boolean') errors.push('autoHeight')
     return errors
   },
   assetIds: () => [],

@@ -1,7 +1,7 @@
 import {
   ARTBOARD,
+  pageSize,
   anchoredFrame,
-  extraSpace,
   fontStack,
   resolveButtonLook,
   type ButtonProps,
@@ -15,7 +15,7 @@ import {
   type PageElement,
   type TextProps,
 } from '@pathwerk/core'
-import { useState, type CSSProperties, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ComponentType } from 'react'
 
 /**
  * Zeichnet Seiten und Elemente. Wird im Editor, in der Vorschau und im exportierten Spiel benutzt –
@@ -226,25 +226,49 @@ function ButtonRenderer({ element, context }: ElementRendererProps<ButtonProps>)
 function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
   const p = element.props
   const url = p.assetId ? context.resolveAsset(p.assetId) : null
+  const playing = context.mode === 'play'
+  const ref = useRef<HTMLVideoElement>(null)
+  const autoplay = playing && p.autoplay
+
+  // Außerhalb des Spiels immer stumm und angehalten – auch falls der Browser `muted` nicht übernimmt
+  useEffect(() => {
+    const el = ref.current
+    if (el && !playing) {
+      el.muted = true
+      el.pause()
+    }
+  }, [playing, url])
+
+  // Autostart erst, wenn das Video ins Bild kommt (lange Seiten); weggescrollt → Pause
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !autoplay) return
+    if (typeof IntersectionObserver === 'undefined') {
+      void el.play().catch(() => undefined)
+      return
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) void el.play().catch(() => undefined)
+        else el.pause()
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [autoplay, url])
+
   if (!url) {
     return context.mode === 'editor' ? (
       <div style={placeholderStyle()}>{context.placeholders?.video ?? '▶'}</div>
     ) : null
   }
-  const playing = context.mode === 'play'
   return (
     <video
+      ref={ref}
       src={url}
-      // Außerhalb des Spiels immer stumm und angehalten – auch falls der Browser `muted` nicht übernimmt
-      ref={(el) => {
-        if (el && !playing) {
-          el.muted = true
-          el.pause()
-        }
-      }}
       // Im Editor und in Vorschaubildern nur das erste Bild zeigen, im Spiel nach den Einstellungen abspielen
       preload={playing ? 'auto' : 'metadata'}
-      autoPlay={playing && p.autoplay}
       loop={playing && p.loop}
       muted={!playing || p.muted}
       controls={playing && p.controls}
@@ -253,6 +277,7 @@ function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
       disablePictureInPicture
       onContextMenu={(e) => e.preventDefault()}
       playsInline
+      data-autoplay={autoplay ? 'true' : undefined}
       style={{
         width: '100%',
         height: '100%',
@@ -282,6 +307,9 @@ export function ElementView({
 }) {
   const Renderer = renderers.get(element.type) as ComponentType<ElementRendererProps> | undefined
   const { x, y, width, height, rotation } = element.frame
+  // Mitwachsende Texte: Höhe ergibt sich aus dem Inhalt (auch bei längeren Übersetzungen)
+  const autoHeight =
+    element.type === 'text' && (element.props as { autoHeight?: boolean }).autoHeight === true
   return (
     <div
       data-element-id={element.id}
@@ -290,7 +318,7 @@ export function ElementView({
         left: x,
         top: y,
         width,
-        height,
+        height: autoHeight ? 'auto' : height,
         transform: rotation ? `rotate(${rotation}deg)` : undefined,
         opacity: element.opacity,
         display: element.hidden ? 'none' : undefined,
@@ -321,16 +349,32 @@ export function PageBackgroundView({ page, context }: { page: Page; context: Ren
 /**
  * Größe der gezeigten Fläche (in Pixeln der Arbeitsfläche). Ohne `screen` genau die Arbeitsfläche;
  * mit `screen` füllt die Seite den Bildschirm, und verankerte Elemente wandern an die Ränder.
+ * Lange Seiten (`page.height`) werden im selben Maßstab wie normale Seiten gezeigt – der Rest wird gescrollt.
  */
-export function pageLayout(orientation: Orientation, screen?: { width: number; height: number }) {
-  const board = ARTBOARD[orientation]
-  const extra = screen ? extraSpace(board, screen) : { x: 0, y: 0, scale: 1 }
+export function pageLayout(
+  orientation: Orientation,
+  screen?: { width: number; height: number },
+  page?: Pick<Page, 'height'> | null,
+) {
+  const board = pageSize(page, orientation)
+  const screenBoard = ARTBOARD[orientation]
+  let extra = { x: 0, y: 0, scale: 1 }
+  if (screen) {
+    const scale = Math.min(screen.width / screenBoard.width, screen.height / screenBoard.height)
+    extra = {
+      x: screen.width / scale - board.width,
+      y: Math.max(0, screen.height / scale - board.height),
+      scale,
+    }
+  }
   return {
     board,
     extra,
     width: board.width + extra.x,
     height: board.height + extra.y,
     scale: extra.scale,
+    /** true = Seite ist länger als der Bildschirm, im Spiel wird gescrollt */
+    scrolls: board.height > screenBoard.height,
   }
 }
 
@@ -345,7 +389,7 @@ export function PageView({
   /** Bildschirmgröße zum Füllen (Verankerung); weglassen = nur die Arbeitsfläche */
   screen?: { width: number; height: number }
 }) {
-  const { board, extra, width, height } = pageLayout(context.orientation, screen)
+  const { board, extra, width, height } = pageLayout(context.orientation, screen, page)
   return (
     <div
       style={{ position: 'relative', width, height, overflow: 'hidden', userSelect: 'none' }}

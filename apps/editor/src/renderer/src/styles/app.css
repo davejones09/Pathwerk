@@ -2312,3 +2312,25 @@ select.needs-target {
   min-height: 0;
   display: flex;
 }
+
+/* Lange Seiten: gestrichelte Linie am Ende jedes Bildschirms */
+.screen-folds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 3px),
+    var(--pw-accent) calc(100% - 3px)
+  );
+  background-repeat: repeat-y;
+  opacity: 0.5;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+}

@@ -1,5 +1,6 @@
 import {
   ARTBOARD,
+  pageSize,
   addElements,
   alignFrames,
   distributeFrames,
@@ -26,7 +27,7 @@ import {
   textStyle,
   type RenderContext,
 } from '@pathwerk/player'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ASSET_DRAG_TYPE } from '../lib/dnd'
 import { useEditorUi } from '../store/editor-ui'
@@ -83,7 +84,7 @@ function cloneElements(elements: PageElement[], offset: number): PageElement[] {
 
 export function Canvas(): React.JSX.Element {
   const { t } = useTranslation()
-  const { dir, data, execute } = useProject()
+  const { dir, data, execute, amend } = useProject()
   const ui = useEditorUi()
   const viewport = useRef<HTMLDivElement>(null)
   const interaction = useRef<Interaction | null>(null)
@@ -95,7 +96,10 @@ export function Canvas(): React.JSX.Element {
   const project = data?.project
   const page = data?.pages.find((p) => p.id === ui.currentPageId) ?? null
   const orientation = project?.orientation ?? 'landscape'
-  const board = ARTBOARD[orientation]
+  // Lange Seiten sind höher als ein Bildschirm
+  const board = pageSize(page, orientation)
+  const screenHeight = ARTBOARD[orientation].height
+  const boardRef = useRef<HTMLDivElement>(null)
   const language = ui.contentLanguage ?? project?.mainLanguage ?? 'de'
   const { zoom, pan } = ui
 
@@ -132,10 +136,15 @@ export function Canvas(): React.JSX.Element {
     if (!el) return
     const { width, height } = el.getBoundingClientRect()
     if (width === 0 || height === 0) return
-    const z = Math.min((width - 64) / board.width, (height - 64) / board.height)
-    ui.setView(z, { x: (width - board.width * z) / 2, y: (height - board.height * z) / 2 })
+    // Lange Seiten: so einpassen, dass ein Bildschirm-Abschnitt passt, oben beginnend
+    const z = Math.min((width - 64) / board.width, (height - 64) / screenHeight)
+    const tall = board.height > screenHeight
+    ui.setView(z, {
+      x: (width - board.width * z) / 2,
+      y: tall ? 32 : (height - board.height * z) / 2,
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [board.width, board.height])
+  }, [board.width, board.height, screenHeight])
 
   useEffect(() => {
     fit()
@@ -155,6 +164,13 @@ export function Canvas(): React.JSX.Element {
     if (!el) return
     const onWheel = (e: WheelEvent): void => {
       e.preventDefault()
+      // Umschalt + Mausrad: hoch/runter schieben (praktisch bei langen Seiten)
+      if (e.shiftKey) {
+        const { zoom: z, pan: p, setView } = useEditorUi.getState()
+        const delta = e.deltaY || e.deltaX
+        setView(z, { x: p.x, y: p.y - delta })
+        return
+      }
       const rect = el.getBoundingClientRect()
       const cursor = { x: e.clientX - rect.left, y: e.clientY - rect.top }
       const { zoom: z, pan: p, setView } = useEditorUi.getState()
@@ -179,6 +195,41 @@ export function Canvas(): React.JSX.Element {
   // ---------------------------------------------------------------------------
   // Befehle
   // ---------------------------------------------------------------------------
+
+  // Mitwachsende Texte: tatsächliche Höhe messen und speichern (hängt sich an den letzten Schritt an)
+  const measureAutoHeights = useCallback(() => {
+    const root = boardRef.current
+    const current = useProject.getState().data
+    const pageNow = current?.pages.find((p) => p.id === ui.currentPageId)
+    if (!root || !current || !pageNow) return
+    const changes: { id: Id; change: { frame: Partial<Frame> } }[] = []
+    for (const el of pageNow.elements) {
+      if (el.type !== 'text' || !(el.props as unknown as TextProps).autoHeight || el.hidden)
+        continue
+      const node = root.querySelector<HTMLElement>(`[data-element-id="${el.id}"]`)
+      if (!node) continue
+      const height = Math.max(1, Math.round(node.offsetHeight))
+      if (Math.abs(height - el.frame.height) >= 1)
+        changes.push({ id: el.id, change: { frame: { height } } })
+    }
+    if (changes.length > 0)
+      amend(updateElements(current, pageNow.id, changes, 'commands.fitTextHeight'))
+  }, [amend, ui.currentPageId])
+
+  useLayoutEffect(() => {
+    if (draft.frames.size === 0 && !ui.editingTextId) measureAutoHeights()
+  })
+
+  // Schriften laden nach → Höhen ändern sich noch einmal
+  useEffect(() => {
+    const root = boardRef.current
+    if (!root || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      if (!useEditorUi.getState().editingTextId) measureAutoHeights()
+    })
+    root.querySelectorAll('[data-element-id]').forEach((n) => observer.observe(n))
+    return () => observer.disconnect()
+  }, [page, measureAutoHeights])
 
   const selected = useMemo(
     () => (page ? page.elements.filter((e) => ui.selectedIds.includes(e.id)) : []),
@@ -696,6 +747,7 @@ export function Canvas(): React.JSX.Element {
           }}
         >
           <div
+            ref={boardRef}
             className="board"
             data-testid="board"
             style={{ width: board.width, height: board.height }}
@@ -711,6 +763,10 @@ export function Canvas(): React.JSX.Element {
                 ) : undefined}
               </ElementView>
             ))}
+            {board.height > screenHeight && (
+              // Gestrichelte Linien: hier endet jeweils ein Bildschirm
+              <div className="screen-folds" style={{ backgroundSize: `100% ${screenHeight}px` }} />
+            )}
             {ui.showGrid && (
               <div
                 className="grid-overlay"
@@ -742,7 +798,7 @@ export function Canvas(): React.JSX.Element {
                 >
                   {single === el && !el.locked && ui.editingTextId !== el.id && (
                     <>
-                      {HANDLES.map((h) => (
+                      {handlesFor(el).map((h) => (
                         <span
                           key={h}
                           className={`handle ${h}`}
@@ -863,7 +919,14 @@ function TextEditor({
         className="text-editor"
         defaultValue={initial}
         data-testid="text-editor"
-        style={{ ...textStyle(p), width: '100%', height: '100%' }}
+        style={{
+          ...textStyle(p),
+          width: '100%',
+          // Mitwachsend: Eingabefeld wächst beim Tippen mit
+          ...(p.autoHeight
+            ? ({ height: 'auto', fieldSizing: 'content', resize: 'none' } as React.CSSProperties)
+            : { height: '100%' }),
+        }}
         onFocus={(e) => e.currentTarget.select()}
         onPointerDown={(e) => e.stopPropagation()}
         onBlur={(e) => commit(e.currentTarget.value)}
@@ -950,4 +1013,10 @@ function AnchorLines({
   if (vt === 'end' || vt === 'stretch') v('b', b.y + b.height, board.height, board.height)
   if (vt === 'center') v('m', cy, board.height / 2, board.height / 2)
   return <>{lines}</>
+}
+
+/** Mitwachsende Texte: nur Breite ziehen (die Höhe ergibt sich aus dem Text). */
+function handlesFor(el: PageElement): typeof HANDLES {
+  const auto = el.type === 'text' && (el.props as unknown as TextProps).autoHeight
+  return auto ? HANDLES.filter((h) => h === 'e' || h === 'w') : HANDLES
 }

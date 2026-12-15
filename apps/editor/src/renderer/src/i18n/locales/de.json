@@ -147,7 +147,9 @@
     "removeColorLibrary": "Farbbibliothek löschen",
     "changeColorLibrary": "Farbbibliothek ändern",
     "renameColorLibrary": "Farbbibliothek umbenennen",
-    "addColorToLibrary": "Farbe zur Bibliothek"
+    "addColorToLibrary": "Farbe zur Bibliothek",
+    "pageHeight": "Seitenhöhe ändern",
+    "fitTextHeight": "Texthöhe anpassen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -289,7 +291,12 @@
     "folder": "Ordner",
     "backgroundColor": "Hintergrundfarbe",
     "backgroundImage": "Hintergrundbild",
-    "hint": "Tipp: Bilder aus dem Medien-Reiter einfach auf die Seite ziehen. Doppelklick auf einen Text bearbeitet ihn."
+    "hint": "Tipp: Bilder aus dem Medien-Reiter einfach auf die Seite ziehen. Doppelklick auf einen Text bearbeitet ihn.",
+    "height": "Seitenhöhe",
+    "addScreen": "+ 1 Bildschirm",
+    "oneScreen": "Zurück auf 1 Bildschirm",
+    "heightInScreens_one": "= {{count}} Bildschirm",
+    "heightInScreens_other": "= {{count}} Bildschirme lang"
   },
   "layers": {
     "title": "Ebenen",
@@ -381,7 +388,8 @@
     "anchorTryNarrow": "Auf 4:3 ansehen",
     "target": "Ziel",
     "noTarget": "– Kein Ziel –",
-    "targetMissing": "Die Zielseite wurde gelöscht. Bitte neues Ziel wählen."
+    "targetMissing": "Die Zielseite wurde gelöscht. Bitte neues Ziel wählen.",
+    "autoHeight": "Höhe passt sich dem Text an"
   },
   "preview": {
     "title": "Vorschau",
@@ -462,7 +470,9 @@
     "center_flow": "Nur den Ablauf zeigen: welche Seite wohin führt.",
     "center_split": "Seite und Ablauf nebeneinander.",
     "buttonTarget": "Wohin dieser Button im Spiel führt. Du kannst das Ziel hier auswählen oder im Ablauf eine Linie vom Anker des Buttons zu einer Seite ziehen – beides ist dasselbe. „Kein Ziel“: Der Button macht im Spiel nichts und wird beim Prüfen rot gemeldet.",
-    "colorLibraries": "Eigene Farbpaletten, z. B. die Farben deines Spiels. „Nur dieses Projekt“ wird im Projektordner gespeichert (farben.json), „Alle Projekte“ in Pathwerk selbst – dann hast du die Farben in jedem Projekt. An jedem Farbfeld öffnet ▦ die Bibliotheken."
+    "colorLibraries": "Eigene Farbpaletten, z. B. die Farben deines Spiels. „Nur dieses Projekt“ wird im Projektordner gespeichert (farben.json), „Alle Projekte“ in Pathwerk selbst – dann hast du die Farben in jedem Projekt. An jedem Farbfeld öffnet ▦ die Bibliotheken.",
+    "autoHeight": "An: Der Kasten wird automatisch so hoch wie der Text – nichts wird abgeschnitten, auch nicht bei längeren Übersetzungen. Du ziehst nur die Breite. Aus: feste Höhe, zu langer Text wird unten abgeschnitten, dafür kannst du ihn oben, mittig oder unten ausrichten.",
+    "pageHeight": "Wie lang die Seite ist. {{screen}} px = genau ein Bildschirm. Mehr = die Seite ist länger, im Spiel scrollt man nach unten (wie eine Webseite). Videos mit Autostart starten erst, wenn sie ins Bild kommen. Im Editor zeigen orange Linien, wo ein Bildschirm endet; Umschalt + Mausrad schiebt die Seite hoch und runter."
   },
   "flow": {
     "view": "Ansicht der Mitte",

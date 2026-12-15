@@ -147,7 +147,9 @@
     "removeColorLibrary": "Delete colour library",
     "changeColorLibrary": "Change colour library",
     "renameColorLibrary": "Rename colour library",
-    "addColorToLibrary": "Add colour to library"
+    "addColorToLibrary": "Add colour to library",
+    "pageHeight": "Change page height",
+    "fitTextHeight": "Fit text height"
   },
   "backups": {
     "title": "Backups",
@@ -289,7 +291,12 @@
     "folder": "Folder",
     "backgroundColor": "Background colour",
     "backgroundImage": "Background image",
-    "hint": "Tip: drag images from the Media tab onto the page. Double-click a text to edit it."
+    "hint": "Tip: drag images from the Media tab onto the page. Double-click a text to edit it.",
+    "height": "Page height",
+    "addScreen": "+ 1 screen",
+    "oneScreen": "Back to 1 screen",
+    "heightInScreens_one": "= {{count}} screen",
+    "heightInScreens_other": "= {{count}} screens long"
   },
   "layers": {
     "title": "Layers",
@@ -381,7 +388,8 @@
     "anchorTryNarrow": "View on 4:3",
     "target": "Target",
     "noTarget": "– No target –",
-    "targetMissing": "The target page was deleted. Please choose a new target."
+    "targetMissing": "The target page was deleted. Please choose a new target.",
+    "autoHeight": "Height follows the text"
   },
   "preview": {
     "title": "Preview",
@@ -462,7 +470,9 @@
     "center_flow": "Show only the flow: which page leads where.",
     "center_split": "Page and flow side by side.",
     "buttonTarget": "Where this button leads in the game. Pick the target here or drag a line from the button's anchor to a page in the flow – both do the same. “No target”: the button does nothing and is reported when checking.",
-    "colorLibraries": "Your own colour palettes, e.g. your game's colours. “This project only” is saved in the project folder (farben.json), “All projects” inside Pathwerk – available in every project. ▦ next to any colour field opens the libraries."
+    "colorLibraries": "Your own colour palettes, e.g. your game's colours. “This project only” is saved in the project folder (farben.json), “All projects” inside Pathwerk – available in every project. ▦ next to any colour field opens the libraries.",
+    "autoHeight": "On: the box grows to fit the text – nothing gets cut off, even with longer translations. You only drag the width. Off: fixed height, overflowing text is cut off, but you can align it top, middle or bottom.",
+    "pageHeight": "How long the page is. {{screen}} px = exactly one screen. More = the page is longer and players scroll down (like a web page). Autoplay videos only start when they come into view. In the editor, orange lines show where a screen ends; Shift + mouse wheel moves the page up and down."
   },
   "flow": {
     "view": "Centre view",

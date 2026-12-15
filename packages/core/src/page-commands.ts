@@ -40,7 +40,7 @@ export function addPage(
   }
 }
 
-export type PageChange = Partial<Pick<Page, 'name' | 'folder'>> & {
+export type PageChange = Partial<Pick<Page, 'name' | 'folder' | 'height'>> & {
   background?: Partial<PageBackground>
 }
 
@@ -56,6 +56,7 @@ export function updatePage(
     ...before,
     ...(change.name !== undefined ? { name: change.name.trim() || before.name } : {}),
     ...(change.folder !== undefined ? { folder: change.folder.trim() } : {}),
+    ...(change.height !== undefined ? { height: change.height } : {}),
     background: { ...before.background, ...change.background },
   }
   if (JSON.stringify(after) === JSON.stringify(before)) return null

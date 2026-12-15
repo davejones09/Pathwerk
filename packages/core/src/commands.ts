@@ -32,6 +32,30 @@ export class CommandHistory<S> {
     return next
   }
 
+  /**
+   * Eine automatische Folge-Änderung (z. B. Texthöhe nach dem Tippen angepasst) an den letzten
+   * Schritt anhängen – ein Strg+Z nimmt dann beides zurück. Ohne letzten Schritt wird sie ein
+   * eigener Schritt. Wiederholen-Liste bleibt erhalten.
+   */
+  amend(state: S, command: Command<S>): S {
+    const next = command.apply(state)
+    const last = this.done.pop()
+    if (!last) {
+      this.done.push({ seq: this.nextSeq++, command })
+      return next
+    }
+    const previous = last.command
+    this.done.push({
+      seq: this.nextSeq++,
+      command: {
+        labelKey: previous.labelKey,
+        apply: (s) => command.apply(previous.apply(s)),
+        revert: (s) => previous.revert(command.revert(s)),
+      },
+    })
+    return next
+  }
+
   undo(state: S): S {
     const entry = this.done.pop()
     if (!entry) return state

@@ -74,4 +74,17 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 3,
+    description: 'Etappe 3: Seiten können länger sein (scrollen), Texte wachsen mit',
+    migrate: (data) => ({
+      ...data,
+      height: null,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        el['type'] === 'text'
+          ? { ...el, props: { autoHeight: true, ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
+    }),
+  },
 ]

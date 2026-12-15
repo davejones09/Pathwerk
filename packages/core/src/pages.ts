@@ -36,6 +36,24 @@ export interface Page extends VersionedFile {
    * Bearbeitung kommt in Etappe 7. Pro Element nur Position/Größe.
    */
   alternateLayout: { orientation: Orientation; frames: Record<string, Frame> } | null
+  /**
+   * Länge der Seite in Pixeln, wenn sie länger als ein Bildschirm ist (im Spiel wird gescrollt).
+   * `null` = genau ein Bildschirm (1080 quer bzw. 1920 hoch).
+   */
+  height: number | null
+}
+
+/** Größte erlaubte Seitenlänge (10 Bildschirme quer). */
+export const MAX_PAGE_HEIGHT = 10800
+
+/** Größe der Arbeitsfläche dieser Seite – bei langen Seiten höher als ein Bildschirm. */
+export function pageSize(
+  page: Pick<Page, 'height'> | null | undefined,
+  orientation: Orientation,
+): { width: number; height: number } {
+  const board = ARTBOARD[orientation]
+  const height = page?.height ? Math.max(board.height, page.height) : board.height
+  return { width: board.width, height }
 }
 
 export function createPage(name: string, folder = ''): Page {
@@ -47,6 +65,7 @@ export function createPage(name: string, folder = ''): Page {
     background: { color: '#202227', assetId: null, fit: 'cover' },
     elements: [],
     alternateLayout: null,
+    height: null,
   }
 }
 
@@ -106,6 +125,11 @@ export function validatePage(data: unknown): string[] {
   if (!bg || typeof bg.color !== 'string' || (bg.assetId !== null && !isId(bg.assetId, 'asset'))) {
     errors.push('background')
   }
+  if (
+    p['height'] !== null &&
+    !(typeof p['height'] === 'number' && p['height'] > 0 && p['height'] <= MAX_PAGE_HEIGHT)
+  )
+    errors.push('height')
   if (!Array.isArray(p['elements'])) return [...errors, 'elements']
   const ids = new Set<string>()
   p['elements'].forEach((raw: unknown, i) => {

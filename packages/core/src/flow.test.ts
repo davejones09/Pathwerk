@@ -26,8 +26,8 @@ import {
 } from './flow'
 import { createId } from './ids'
 import { PAGE_MIGRATIONS, migrateFile } from './migrations'
-import { addElements, addPage } from './page-commands'
-import { createElement, createPage, validatePage } from './pages'
+import { addElements, addPage, updatePage } from './page-commands'
+import { MAX_PAGE_HEIGHT, createElement, createPage, pageSize, validatePage } from './pages'
 import { createProject } from './project'
 import { emptyProjectData } from './project-defaults'
 import type { ProjectData } from './project-data'
@@ -213,5 +213,64 @@ describe('Startseite automatisch', () => {
     d = cmd1.revert(cmd2.revert(d))
     expect(d.project.startPageId).toBeNull()
     expect(d.pages).toHaveLength(0)
+  })
+})
+
+describe('Lange Seiten und mitwachsende Texte', () => {
+  it('Migration 3 → 4: Seitenhöhe leer, Texte wachsen mit', () => {
+    const page = createPage('Alt')
+    const text = createElement('text', ctx, { name: 'T' })
+    const { autoHeight: _a, ...oldProps } = text.props as Record<string, unknown>
+    void _a
+    const { height: _h, ...oldPage } = page
+    void _h
+    const old = { ...oldPage, formatVersion: 3, elements: [{ ...text, props: oldProps }] }
+    const result = migrateFile(old, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(validatePage(result.data)).toEqual([])
+    expect(result.data['height']).toBeNull()
+    expect(
+      (result.data['elements'] as { props: { autoHeight?: unknown } }[])[0]!.props.autoHeight,
+    ).toBe(true)
+  })
+
+  it('pageSize: nie kürzer als ein Bildschirm, ungültige Höhen werden abgelehnt', () => {
+    expect(pageSize(createPage('A'), 'landscape')).toEqual({ width: 1920, height: 1080 })
+    expect(pageSize({ height: 3000 }, 'landscape')).toEqual({ width: 1920, height: 3000 })
+    expect(pageSize({ height: 500 }, 'portrait')).toEqual({ width: 1080, height: 1920 })
+    expect(validatePage({ ...createPage('A'), height: MAX_PAGE_HEIGHT + 1 })).toEqual(['height'])
+  })
+
+  it('Seitenhöhe ändern ist ein Befehl', () => {
+    let d = emptyProjectData(createProject({ name: 'T' }))
+    const page = createPage('Lang')
+    d = addPage(d, page).apply(d)
+    const cmd = updatePage(d, page.id, { height: 3240 })!
+    const after = cmd.apply(d)
+    expect(after.pages[0]!.height).toBe(3240)
+    expect(cmd.revert(after).pages[0]!.height).toBeNull()
+  })
+
+  it('amend hängt eine Folge-Änderung an den letzten Schritt an', () => {
+    const history = new CommandHistory<number>()
+    const add = (n: number) => ({
+      labelKey: `+${n}`,
+      apply: (s: number) => s + n,
+      revert: (s: number) => s - n,
+    })
+    let s = history.execute(0, add(1))
+    s = history.amend(s, add(10))
+    expect(s).toBe(11)
+    expect(history.undoLabelKey).toBe('+1')
+    s = history.undo(s)
+    expect(s).toBe(0)
+    expect(history.canUndo).toBe(false)
+    s = history.redo(s)
+    expect(s).toBe(11)
+    // Ohne vorherigen Schritt wird die Änderung ein eigener Schritt
+    const empty = new CommandHistory<number>()
+    expect(empty.amend(5, add(2))).toBe(7)
+    expect(empty.canUndo).toBe(true)
   })
 })

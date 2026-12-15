@@ -10,6 +10,8 @@ import {
 } from '@playwright/test'
 
 test.describe.configure({ mode: 'serial' })
+// Aktuelles Seitenformat (steigt mit neuen Funktionen)
+const FORMAT_PAGE = 4
 
 let workDir: string
 let userData: string
@@ -125,7 +127,7 @@ test('Button mit der Maus verbinden, rückgängig, per Auswahl verbinden', async
   )
   const start = pages.find((p) => p.name === 'Start')
   const studio = pages.find((p) => p.name === 'Studio')
-  expect(start.formatVersion).toBe(3)
+  expect(start.formatVersion).toBe(FORMAT_PAGE)
   expect(start.elements[0].props.target).toEqual({ kind: 'page', pageId: studio.id })
 })
 
@@ -196,4 +198,64 @@ test('Klick neben das „?“ öffnet keine Erklärung, Klick aufs „?“ schon
   await field.getByTestId('help').click()
   await expect(page.getByTestId('help-text')).toBeVisible()
   await page.keyboard.press('Escape')
+})
+
+test('Text wächst mit, ein Strg+Z nimmt Text und Höhe zurück', async () => {
+  await page.getByTestId('center-page').click()
+  await page.getByTestId('add-text').click()
+  await page.getByTestId('text-editor').fill('Zeile 1\nZeile 2\nZeile 3\nZeile 4\nZeile 5\nZeile 6')
+  await page.keyboard.press('Escape')
+  const selection = page.getByTestId('selection')
+  const zoom = await page.evaluate(() => {
+    const t = (document.querySelector('.stage') as HTMLElement).style.transform
+    return Number(/scale\(([\d.]+)\)/.exec(t)![1])
+  })
+  // 6 Zeilen × 64 px × 1,25 = 480 px statt der anfänglichen 160 px
+  await expect
+    .poll(async () => ((await selection.boundingBox())!.height / zoom) | 0)
+    .toBeGreaterThan(470)
+  // Bei mitwachsenden Texten gibt es nur Griffe links und rechts
+  await expect(page.locator('.selection .handle.s')).toHaveCount(0)
+  await expect(page.locator('.selection .handle.e')).toHaveCount(1)
+  await page.getByTestId('undo').click()
+  await expect(page.getByTestId('board')).not.toContainText('Zeile 6')
+  await page.getByTestId('redo').click()
+  await expect(page.getByTestId('board')).toContainText('Zeile 6')
+})
+
+test('Lange Seite: im Editor ganz sichtbar, im Test wird gescrollt', async () => {
+  await page.getByTestId('canvas').click({ position: { x: 5, y: 5 } })
+  await expect(page.getByTestId('page-height')).toHaveValue('1080')
+  await page.getByTestId('page-height-add').click()
+  await page.getByTestId('page-height-add').click()
+  await expect(page.getByTestId('page-height')).toHaveValue('3240')
+  await expect(page.getByTestId('board')).toHaveCSS('height', '3240px')
+  await expect(page.locator('.screen-folds')).toHaveCount(1)
+
+  const [testWindow] = await Promise.all([
+    app.waitForEvent('window'),
+    page.getByTestId('test-start').click(),
+  ])
+  const scroller = testWindow.getByTestId('game-scroll')
+  await expect(scroller).toBeVisible()
+  const { scroll, client } = await scroller.evaluate((el) => ({
+    scroll: el.scrollHeight,
+    client: el.clientHeight,
+  }))
+  expect(scroll).toBeGreaterThan(client * 2.5)
+  await testWindow.getByTestId('test-close').click()
+  await expect.poll(() => app.windows().length).toBe(1)
+
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+  const files = await readdir(join(projectDir, 'seiten'))
+  const pages = await Promise.all(
+    files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))),
+  )
+  const start = pages.find((p) => p.name === 'Empfang')
+  expect(start.formatVersion).toBe(FORMAT_PAGE)
+  expect(start.height).toBe(3240)
+  const text = start.elements.find((e: { type: string }) => e.type === 'text')
+  expect(text.props.autoHeight).toBe(true)
+  expect(text.frame.height).toBeGreaterThan(470)
 })

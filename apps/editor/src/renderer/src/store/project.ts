@@ -55,6 +55,8 @@ interface ProjectState {
   openSession(opened: OpenedProject): void
   closeSession(): void
   execute(command: Command<ProjectData> | null): void
+  /** Automatische Folge-Änderung an den letzten Schritt anhängen (z. B. Texthöhe) */
+  amend(command: Command<ProjectData> | null): void
   executeOnProject(command: Command<Project>): void
   undo(): void
   redo(): void
@@ -153,6 +155,12 @@ export const useProject = create<ProjectState>()((set, get) => {
       const { data } = get()
       if (!data || !command) return
       apply(history.execute(data, command))
+    },
+
+    amend(command) {
+      const { data } = get()
+      if (!data || !command) return
+      apply(history.amend(data, command))
     },
 
     executeOnProject(command) {

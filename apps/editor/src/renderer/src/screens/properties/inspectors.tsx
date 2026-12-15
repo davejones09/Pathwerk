@@ -129,17 +129,30 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
         ]}
         onChange={(v) => set({ align: v })}
       />
-      <Toggles<VerticalAlign>
-        label={t('inspector.verticalAlign')}
-        help={t('help.verticalAlign')}
-        value={p.verticalAlign}
-        options={[
-          { value: 'top', label: '⤒', title: t('inspector.top') },
-          { value: 'middle', label: '↕', title: t('inspector.middle') },
-          { value: 'bottom', label: '⤓', title: t('inspector.bottom') },
-        ]}
-        onChange={(v) => set({ verticalAlign: v })}
-      />
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={p.autoHeight}
+          onChange={(e) => set({ autoHeight: e.target.checked })}
+          data-testid="text-auto-height"
+        />
+        {t('inspector.autoHeight')}
+        <Help text={t('help.autoHeight')} />
+      </label>
+      {/* Senkrechte Ausrichtung braucht eine feste Höhe – beim Mitwachsen passt der Kasten immer genau */}
+      {!p.autoHeight && (
+        <Toggles<VerticalAlign>
+          label={t('inspector.verticalAlign')}
+          help={t('help.verticalAlign')}
+          value={p.verticalAlign}
+          options={[
+            { value: 'top', label: '⤒', title: t('inspector.top') },
+            { value: 'middle', label: '↕', title: t('inspector.middle') },
+            { value: 'bottom', label: '⤓', title: t('inspector.bottom') },
+          ]}
+          onChange={(v) => set({ verticalAlign: v })}
+        />
+      )}
       <Row>
         <NumberField
           label={t('inspector.lineHeight')}

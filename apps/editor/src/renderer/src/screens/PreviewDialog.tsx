@@ -94,7 +94,7 @@ export function PreviewDialog(): React.JSX.Element | null {
   const [rw, rh] = ratio ?? [board.width, board.height]
   const fit = Math.min(area.width / rw, area.height / rh)
   const screen = { width: rw * fit, height: rh * fit }
-  const layout = pageLayout(data.project.orientation, ratio ? screen : undefined)
+  const layout = pageLayout(data.project.orientation, ratio ? screen : undefined, page)
   const scale = screen.width / layout.width
 
   return (
@@ -159,19 +159,28 @@ export function PreviewDialog(): React.JSX.Element | null {
       </div>
       <div className="preview-stage">
         <div
+          key={page.id}
           className="preview-screen"
-          style={{ width: screen.width, height: screen.height }}
+          // Lange Seiten: im Bildschirm scrollen wie im Spiel
+          style={{
+            width: screen.width,
+            height: screen.height,
+            overflowY: layout.scrolls ? 'auto' : 'hidden',
+            overflowX: 'hidden',
+          }}
           data-testid="preview-screen-box"
         >
-          <div
-            style={{
-              transform: `scale(${scale})`,
-              transformOrigin: '0 0',
-              width: layout.width,
-              height: layout.height,
-            }}
-          >
-            <PageView page={page} context={context} {...(ratio ? { screen } : {})} />
+          <div style={{ width: layout.width * scale, height: layout.height * scale }}>
+            <div
+              style={{
+                transform: `scale(${scale})`,
+                transformOrigin: '0 0',
+                width: layout.width,
+                height: layout.height,
+              }}
+            >
+              <PageView page={page} context={context} {...(ratio ? { screen } : {})} />
+            </div>
           </div>
         </div>
       </div>

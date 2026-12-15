@@ -45,23 +45,37 @@ export function GameView({
       else onStateChange(next)
     },
   }
-  const layout = pageLayout(data.project.orientation, screen)
-  const scale = screen.width / layout.width
+  const layout = pageLayout(data.project.orientation, screen, page)
+  const scale = layout.scale
   return (
     <div
-      style={{ width: screen.width, height: screen.height, overflow: 'hidden', background: '#000' }}
+      // key: neue Seite beginnt oben
+      key={page.id}
+      style={{
+        width: screen.width,
+        height: screen.height,
+        overflowX: 'hidden',
+        overflowY: layout.scrolls ? 'auto' : 'hidden',
+        background: '#000',
+      }}
       data-page-id={page.id}
+      data-testid="game-scroll"
     >
       <div
-        style={{
-          width: layout.width,
-          height: layout.height,
-          transform: `scale(${scale})`,
-          transformOrigin: '0 0',
-        }}
+        style={{ width: layout.width * scale, height: layout.height * scale, position: 'relative' }}
       >
-        {/* key: beim Seitenwechsel alles frisch aufbauen (Videos starten neu, Button-Zustände zurücksetzen) */}
-        <PageView key={page.id} page={page} context={context} screen={screen} />
+        <div
+          style={{
+            position: 'absolute',
+            width: layout.width,
+            height: layout.height,
+            transform: `scale(${scale})`,
+            transformOrigin: '0 0',
+          }}
+        >
+          {/* key: beim Seitenwechsel alles frisch aufbauen (Videos starten neu, Button-Zustände zurücksetzen) */}
+          <PageView key={page.id} page={page} context={context} screen={screen} />
+        </div>
       </div>
     </div>
   )

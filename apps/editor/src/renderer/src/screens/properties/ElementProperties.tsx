@@ -1,5 +1,8 @@
 import {
+  ARTBOARD,
+  MAX_PAGE_HEIGHT,
   type AnchorMode,
+  type Page,
   deleteElements,
   getElementType,
   updateElements,
@@ -268,6 +271,7 @@ export function PageProperties(): React.JSX.Element | null {
           <option key={f} value={f} />
         ))}
       </datalist>
+      <PageHeightField page={page} />
       <ColorField
         label={t('pages.backgroundColor')}
         help={t('help.pageBackgroundColor')}
@@ -328,5 +332,57 @@ export function PageProperties(): React.JSX.Element | null {
       )}
       <small className="muted">{t('pages.hint')}</small>
     </div>
+  )
+}
+
+/** Seitenhöhe: länger als ein Bildschirm → im Spiel wird gescrollt. */
+function PageHeightField({ page }: { page: Page }): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const { data, execute } = useProject()
+  if (!data) return null
+  const screen = ARTBOARD[data.project.orientation].height
+  const height = page.height ?? screen
+  const commit = (v: number): void => {
+    const next = Math.min(MAX_PAGE_HEIGHT, Math.max(screen, Math.round(v)))
+    execute(
+      updatePage(data, page.id, { height: next <= screen ? null : next }, 'commands.pageHeight'),
+    )
+  }
+  return (
+    <>
+      <NumberField
+        label={t('pages.height')}
+        help={t('help.pageHeight', { screen })}
+        value={height}
+        min={screen}
+        max={MAX_PAGE_HEIGHT}
+        step={100}
+        suffix="px"
+        onCommit={commit}
+        testId="page-height"
+      />
+      <div className="button-row">
+        <button
+          type="button"
+          className="btn small"
+          onClick={() => commit(height + screen)}
+          disabled={height + screen > MAX_PAGE_HEIGHT}
+          data-testid="page-height-add"
+        >
+          {t('pages.addScreen')}
+        </button>
+        <button
+          type="button"
+          className="btn small"
+          onClick={() => commit(screen)}
+          disabled={height <= screen}
+        >
+          {t('pages.oneScreen')}
+        </button>
+      </div>
+      <small className="muted small-text">
+        {t('pages.heightInScreens', { count: Math.round((height / screen) * 10) / 10 })}
+      </small>
+    </>
   )
 }
