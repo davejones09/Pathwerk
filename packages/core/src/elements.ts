@@ -231,7 +231,8 @@ export interface ButtonLook {
 export interface ButtonProps {
   label: LocalizedText
   /** Wohin der Button führt (Etappe 3) – `null` = noch nicht verbunden */
-  target: { kind: 'page'; pageId: Id } | null
+  /** Wohin der Button führt: Seite oder Logik-Knoten (Etappe 4d) */
+  target: { kind: 'page'; pageId: Id } | { kind: 'node'; nodeId: Id } | null
   /** Klickbar nur, wenn diese Bedingung stimmt (leer = immer) */
   enabledIf: string
   /** Wenn die Bedingung nicht stimmt: ausgegraut (mit Hinweis) oder ganz ausgeblendet */
@@ -343,7 +344,11 @@ registerElementType<ButtonProps>({
     if (typeof p.label !== 'object' || p.label === null) errors.push('label')
     if (
       p.target !== null &&
-      !(typeof p.target === 'object' && p.target?.kind === 'page' && isId(p.target.pageId, 'page'))
+      !(
+        typeof p.target === 'object' &&
+        ((p.target?.kind === 'page' && isId(p.target.pageId, 'page')) ||
+          (p.target?.kind === 'node' && isId(p.target.nodeId, 'node')))
+      )
     ) {
       errors.push('target')
     }

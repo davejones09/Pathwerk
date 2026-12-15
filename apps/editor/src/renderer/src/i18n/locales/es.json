@@ -12,7 +12,8 @@
   "common": {
     "cancel": "Cancelar",
     "close": "Cerrar",
-    "comingInStage": "Llega en la etapa {{stage}}"
+    "comingInStage": "Llega en la etapa {{stage}}",
+    "remove": "Quitar"
   },
   "welcome": {
     "title": "Bienvenido a Pathwerk",
@@ -164,7 +165,10 @@
     "calendarSettings": "Cambiar calendario",
     "addEvent": "Crear evento",
     "updateEvent": "Cambiar evento",
-    "removeEvent": "Eliminar evento"
+    "removeEvent": "Eliminar evento",
+    "addNode": "Añadir caja lógica",
+    "updateNode": "Cambiar caja lógica",
+    "deleteNode": "Borrar caja lógica"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -525,7 +529,14 @@
     "eventRange": "Solo en este periodo. 0 = sin límite.",
     "eventActions": "Cambiar valores, mostrar un mensaje …, en orden, cuando ocurre el evento.",
     "eventGoto": "Opcional: tras el evento el juego salta a esta página, p. ej. «Balance mensual».",
-    "dateFormat": "Cómo se ve {fecha} en el juego. Elige una sugerencia o escribe tu patrón: D o DD = día (5 / 05), M o MM = mes en número, MMMM = nombre del mes (diciembre), MMM = corto (dic.), YYYY = año, YY = año con dos cifras, WWWW = día de la semana (lunes), WW = corto (lun.). Lo demás se queda igual. Sin W no aparece el día de la semana: añade {weekday} tú mismo sin que salga repetido."
+    "dateFormat": "Cómo se ve {fecha} en el juego. Elige una sugerencia o escribe tu patrón: D o DD = día (5 / 05), M o MM = mes en número, MMMM = nombre del mes (diciembre), MMM = corto (dic.), YYYY = año, YY = año con dos cifras, WWWW = día de la semana (lunes), WW = corto (lun.). Lo demás se queda igual. Sin W no aparece el día de la semana: añade {weekday} tú mismo sin que salga repetido.",
+    "nodeName": "TODO: Solo para ti en el editor.",
+    "nodeCondition": "TODO: Una fórmula verdadera o falsa.",
+    "nodeActions": "TODO: Estas acciones se ejecutan en orden.",
+    "nodeTime": "TODO: Cuánto tiempo de juego pasa.",
+    "nodeTimeBranch": "TODO: Divide el camino según el tiempo de juego.",
+    "nodeJump": "TODO: Lleva de forma invisible al punto de llegada.",
+    "nodeOutputs": "TODO: Adónde sigue el juego después de esta caja."
   },
   "flow": {
     "view": "Vista central",
@@ -538,7 +549,9 @@
     "anchorOpen": "Este botón aún no lleva a ningún sitio. Arrastra una línea desde el punto derecho hasta una página.",
     "anchorBroken": "La página de destino ya no existe. Vuelve a conectar el botón.",
     "empty": "Aún no hay páginas. Crea una a la izquierda y aparecerá aquí.",
-    "anchorStay": "No necesita destino: el botón ejecuta acciones y te quedas en la página."
+    "anchorStay": "No necesita destino: el botón ejecuta acciones y te quedas en la página.",
+    "pagesGroup": "Páginas",
+    "nodesGroup": "Cajas lógicas"
   },
   "test": {
     "loading": "Cargando prueba …",
@@ -561,7 +574,10 @@
     "buttonWithoutTarget": "El botón «{{button}}» en «{{page}}» no tiene destino.",
     "targetMissing": "El botón «{{button}}» en «{{page}}» apunta a una página eliminada.",
     "unreachablePage": "La página «{{page}}» no se puede alcanzar desde el inicio.",
-    "clickHint": "Haz clic en una entrada para ir allí. ⛔ impide probar, ⚠ es solo un aviso."
+    "clickHint": "Haz clic en una entrada para ir allí. ⛔ impide probar, ⚠ es solo un aviso.",
+    "nodeOutputOpen": "TODO: Caja lógica «{{node}}»: la salida «{{output}}» no lleva a ningún sitio.",
+    "nodeTargetMissing": "TODO: Caja lógica «{{node}}»: el destino de «{{output}}» ya no existe.",
+    "jumpWithoutLanding": "TODO: Un salto no tiene punto de llegada."
   },
   "colors": {
     "libraries": "Bibliotecas de colores",
@@ -724,5 +740,51 @@
       "once": "Una vez el día {{day}}"
     },
     "removeHint": "Eliminar «{{name}}» (deshacer con Ctrl+Z)"
+  },
+  "nodes": {
+    "add": "Caja lógica",
+    "addHint": "TODO: Añadir una caja lógica al flujo",
+    "condition": "Condición",
+    "actions": "Cambiar valores",
+    "time": "Avanzar el tiempo",
+    "back": "Volver",
+    "timeBranch": "Ramificar por tiempo",
+    "jump": "Salto",
+    "landing": "Punto de llegada",
+    "about": {
+      "condition": "TODO: Comprueba una fórmula: sí o no.",
+      "actions": "TODO: Cambia valores o muestra un mensaje.",
+      "time": "TODO: Hace pasar el tiempo de juego.",
+      "back": "TODO: Vuelve a la página anterior.",
+      "timeBranch": "TODO: Una salida por día, momento del día u horario.",
+      "jump": "TODO: Salta de forma invisible a un punto de llegada.",
+      "landing": "TODO: Aquí llegan los saltos."
+    },
+    "yes": "Sí",
+    "no": "No",
+    "next": "Seguir",
+    "otherwise": "Si no",
+    "outputs": "Salidas",
+    "stay": "– ninguna (quedarse en la página) –",
+    "remove": "Borrar caja",
+    "conditionLabel": "Condición",
+    "actionsLabel": "Qué pasa",
+    "timeLabel": "Cuánto tiempo pasa",
+    "backHint": "TODO: Esta caja vuelve a la página anterior.",
+    "calendarOff": "TODO: El tiempo de juego está desactivado.",
+    "branchBy": "Ramificar por",
+    "byWeekday": "Día de la semana",
+    "byDaypart": "Momento del día",
+    "byClock": "Hora",
+    "needsDayparts": "TODO: Solo con la unidad «días con momentos del día».",
+    "needsClock": "TODO: Solo con la unidad «hora».",
+    "from": "Desde",
+    "to": "Hasta",
+    "addRange": "+ Rango",
+    "landingLabel": "Llega a",
+    "noLanding": "– sin punto de llegada –",
+    "newLanding": "+ Nuevo punto de llegada",
+    "landingHint_one": "TODO: {{count}} salto lleva aquí.",
+    "landingHint_other": "TODO: {{count}} saltos llevan aquí."
   }
 }

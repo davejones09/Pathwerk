@@ -1,0 +1,528 @@
+import { mapActionFormulas, runActions, validateActions, type Action } from './actions'
+import { dayInfo, readTime, weekdayName, formatClock, type TimeAction } from './calendar'
+import type { Command } from './commands'
+import type { FormulaMapper } from './elements'
+import type { FlowTarget, Point } from './flow'
+import { FORMAT_VERSIONS, type VersionedFile } from './format'
+import { evaluateCondition } from './formula'
+import { resolveText, type Language } from './i18n'
+import { createId, isId, type Id } from './ids'
+import type { Page } from './pages'
+import type { ProjectData } from './project-data'
+import { gameEnvironment, registerFormulaWalker, type GameValues } from './variables'
+
+/**
+ * Logik-Knoten im Ablauf (Etappe 4d): Bedingung, Werte ändern, Zurück, Zeit vorspulen,
+ * Nach Zeit verzweigen, Absprung/Landepunkt (Springer). Jeder Knoten = `knoten/<id>.json`.
+ * Grundregel 10: Arten hängen sich über `registerNodeType` ein.
+ */
+
+export const NODES_FOLDER = 'knoten'
+
+export interface LogicNode extends VersionedFile {
+  id: Id
+  type: string
+  name: string
+  props: Record<string, unknown>
+  /** Ausgang → Ziel */
+  next: Record<string, FlowTarget>
+}
+
+export interface NodeOutput {
+  id: string
+  /** i18n-Schlüssel (Editor) … */
+  labelKey?: string
+  /** … oder fertiger Text (z. B. Name einer Tageszeit) */
+  text?: string
+}
+
+/** Ergebnis eines Schritts durch einen Knoten */
+export interface NodeStep {
+  values: GameValues
+  messages: string[]
+  /** Weiter über diesen Ausgang … */
+  output?: string | null
+  /** … oder direkt hierhin ('back' = vorherige Seite) */
+  then?: FlowTarget | 'back'
+}
+
+export interface NodeRunContext {
+  data: Pick<ProjectData, 'pages' | 'variables'> & Partial<ProjectData>
+  values: GameValues
+  messages: string[]
+  language: Language
+  fallbackLanguage: Language
+}
+
+export interface NodeDefinition<P = Record<string, unknown>> {
+  type: string
+  labelKey: string
+  icon: string
+  /** Hat einen Eingang (Landepunkte nicht – sie werden nur von Absprüngen erreicht) */
+  hasInput: boolean
+  create(data: ProjectData): P
+  validate(props: unknown): boolean
+  outputs(props: P, data: Partial<ProjectData>, language: Language): NodeOutput[]
+  mapFormulas?(props: P, map: FormulaMapper): P
+  run(props: P, ctx: NodeRunContext): NodeStep
+}
+
+const registry = new Map<string, NodeDefinition>()
+
+export function registerNodeType<P>(definition: NodeDefinition<P>): void {
+  registry.set(definition.type, definition as unknown as NodeDefinition)
+}
+
+export function getNodeType(type: string): NodeDefinition | undefined {
+  return registry.get(type)
+}
+
+export function nodeTypes(): string[] {
+  return [...registry.keys()]
+}
+
+export function nodeOutputs(
+  node: LogicNode,
+  data: Partial<ProjectData>,
+  language: Language = 'de',
+): NodeOutput[] {
+  return getNodeType(node.type)?.outputs(node.props as never, data, language) ?? []
+}
+
+export function isFlowTarget(value: unknown): value is FlowTarget {
+  if (value === null) return true
+  const t = value as { kind?: unknown; pageId?: unknown; nodeId?: unknown }
+  if (!t || typeof t !== 'object') return false
+  if (t.kind === 'page') return isId(t.pageId, 'page')
+  if (t.kind === 'node') return isId(t.nodeId, 'node')
+  return false
+}
+
+/** Seiten-ID oder Knoten-ID → Ziel */
+export function targetFromId(id: Id | null): FlowTarget {
+  if (!id) return null
+  return isId(id, 'node') ? { kind: 'node', nodeId: id } : { kind: 'page', pageId: id }
+}
+
+export function targetId(target: FlowTarget): Id | null {
+  if (!target) return null
+  return target.kind === 'page' ? target.pageId : target.nodeId
+}
+
+export function createNode(data: ProjectData, type: string, name: string): LogicNode {
+  const definition = getNodeType(type)
+  if (!definition) throw new Error(`unknown node type ${type}`)
+  return {
+    formatVersion: FORMAT_VERSIONS.node,
+    id: createId('node'),
+    type,
+    name,
+    props: definition.create(data) as Record<string, unknown>,
+    next: {},
+  }
+}
+
+export function validateNode(data: unknown): string[] {
+  const n = data as Partial<LogicNode> | null
+  if (!n || typeof n !== 'object') return ['not-an-object']
+  const errors: string[] = []
+  if (n.formatVersion !== FORMAT_VERSIONS.node) errors.push('formatVersion')
+  if (!isId(n.id, 'node')) errors.push('id')
+  if (typeof n.name !== 'string') errors.push('name')
+  const definition = typeof n.type === 'string' ? getNodeType(n.type) : undefined
+  if (!definition) errors.push('type')
+  else if (!definition.validate(n.props)) errors.push('props')
+  if (!n.next || typeof n.next !== 'object' || !Object.values(n.next).every(isFlowTarget))
+    errors.push('next')
+  return errors
+}
+
+// ---------------------------------------------------------------------------
+// Eingebaute Knoten
+// ---------------------------------------------------------------------------
+
+export interface ConditionNodeProps {
+  condition: string
+}
+
+registerNodeType<ConditionNodeProps>({
+  type: 'condition',
+  labelKey: 'nodes.condition',
+  icon: '◆',
+  hasInput: true,
+  create: () => ({ condition: '' }),
+  validate: (p) => typeof (p as ConditionNodeProps)?.condition === 'string',
+  outputs: () => [
+    { id: 'yes', labelKey: 'nodes.yes' },
+    { id: 'no', labelKey: 'nodes.no' },
+  ],
+  mapFormulas: (p, map) => {
+    const condition = map(p.condition, 'expression', 'condition')
+    return condition === p.condition ? p : { ...p, condition }
+  },
+  run: (p, ctx) => ({
+    values: ctx.values,
+    messages: ctx.messages,
+    output: evaluateCondition(p.condition, gameEnvironment(ctx.data, ctx.values)) ? 'yes' : 'no',
+  }),
+})
+
+export interface ActionsNodeProps {
+  actions: Action[]
+}
+
+function runNodeActions(actions: Action[], ctx: NodeRunContext): NodeStep {
+  const rt = runActions(actions, {
+    data: ctx.data,
+    values: ctx.values,
+    messages: ctx.messages,
+    language: ctx.language,
+    fallbackLanguage: ctx.fallbackLanguage,
+  })
+  // Ein Ereignis (durch Zeit vorspulen) möchte auf eine Seite springen
+  if (rt.goto && ctx.data.pages.some((p) => p.id === rt.goto))
+    return {
+      values: rt.values,
+      messages: rt.messages,
+      then: { kind: 'page', pageId: rt.goto },
+    }
+  return { values: rt.values, messages: rt.messages, output: 'out' }
+}
+
+const OUT: NodeOutput[] = [{ id: 'out', labelKey: 'nodes.next' }]
+
+registerNodeType<ActionsNodeProps>({
+  type: 'actions',
+  labelKey: 'nodes.actions',
+  icon: '✎',
+  hasInput: true,
+  create: () => ({ actions: [{ type: 'change', formula: '' }] }),
+  validate: (p) => validateActions((p as ActionsNodeProps)?.actions),
+  outputs: () => OUT,
+  mapFormulas: (p, map) => {
+    const actions = mapActionFormulas(p.actions, map, 'actions')
+    return actions === p.actions ? p : { ...p, actions }
+  },
+  run: (p, ctx) => runNodeActions(p.actions, ctx),
+})
+
+export interface TimeNodeProps {
+  action: TimeAction
+}
+
+registerNodeType<TimeNodeProps>({
+  type: 'time',
+  labelKey: 'nodes.time',
+  icon: '⏩',
+  hasInput: true,
+  create: () => ({
+    action: { type: 'time', mode: 'nextDay', amount: 1, unit: 'days', target: 0 },
+  }),
+  validate: (p) => validateActions([(p as TimeNodeProps)?.action]),
+  outputs: () => OUT,
+  run: (p, ctx) => runNodeActions([p.action], ctx),
+})
+
+registerNodeType<Record<string, never>>({
+  type: 'back',
+  labelKey: 'nodes.back',
+  icon: '↩',
+  hasInput: true,
+  create: () => ({}),
+  validate: (p) => typeof p === 'object' && p !== null,
+  outputs: () => [],
+  run: (_p, ctx) => ({ values: ctx.values, messages: ctx.messages, then: 'back' }),
+})
+
+export interface ClockRange {
+  /** Minuten nach Mitternacht; von ≤ Uhrzeit < bis (über Mitternacht erlaubt) */
+  from: number
+  to: number
+}
+
+export interface TimeBranchProps {
+  by: 'daypart' | 'weekday' | 'clock'
+  ranges: ClockRange[]
+}
+
+export function inClockRange(minute: number, r: ClockRange): boolean {
+  return r.from <= r.to ? minute >= r.from && minute < r.to : minute >= r.from || minute < r.to
+}
+
+registerNodeType<TimeBranchProps>({
+  type: 'timeBranch',
+  labelKey: 'nodes.timeBranch',
+  icon: '🕑',
+  hasInput: true,
+  create: (data) => ({
+    by:
+      data.calendar.settings.unit === 'dayparts'
+        ? 'daypart'
+        : data.calendar.settings.unit === 'clock'
+          ? 'clock'
+          : 'weekday',
+    ranges: [
+      { from: 6 * 60, to: 12 * 60 },
+      { from: 12 * 60, to: 18 * 60 },
+    ],
+  }),
+  validate: (p) => {
+    const b = p as TimeBranchProps
+    return (
+      !!b &&
+      ['daypart', 'weekday', 'clock'].includes(b.by) &&
+      Array.isArray(b.ranges) &&
+      b.ranges.every((r) => typeof r.from === 'number' && typeof r.to === 'number')
+    )
+  },
+  outputs: (p, data, language) => {
+    if (p.by === 'weekday')
+      return [0, 1, 2, 3, 4, 5, 6].map((d) => ({
+        id: `w${d}`,
+        text: weekdayName(d, language),
+      }))
+    if (p.by === 'daypart') {
+      const parts = data.calendar?.settings.dayparts ?? []
+      const main = data.project?.mainLanguage ?? language
+      return parts.map((part, i) => ({ id: `p${i}`, text: resolveText(part, language, main) }))
+    }
+    return [
+      ...p.ranges.map((r, i) => ({
+        id: `r${i}`,
+        text: `${formatClock(r.from)} – ${formatClock(r.to)}`,
+      })),
+      { id: 'else', labelKey: 'nodes.otherwise' },
+    ]
+  },
+  run: (p, ctx) => {
+    const step = { values: ctx.values, messages: ctx.messages }
+    const settings = ctx.data.calendar?.settings
+    if (!settings?.enabled) return { ...step, output: null }
+    const now = readTime(ctx.values, settings)
+    if (p.by === 'weekday') return { ...step, output: `w${dayInfo(settings, now.day).weekday}` }
+    if (p.by === 'daypart')
+      return { ...step, output: settings.unit === 'dayparts' ? `p${now.slot}` : null }
+    if (settings.unit !== 'clock') return { ...step, output: 'else' }
+    const index = p.ranges.findIndex((r) => inClockRange(now.slot, r))
+    return { ...step, output: index === -1 ? 'else' : `r${index}` }
+  },
+})
+
+/** Absprung: führt unsichtbar zu einem Landepunkt (gegen Linien-Wirrwarr) */
+export interface JumpNodeProps {
+  landingId: Id | null
+}
+
+registerNodeType<JumpNodeProps>({
+  type: 'jump',
+  labelKey: 'nodes.jump',
+  icon: '↗',
+  hasInput: true,
+  create: () => ({ landingId: null }),
+  validate: (p) => {
+    const id = (p as JumpNodeProps)?.landingId
+    return id === null || isId(id, 'node')
+  },
+  outputs: () => [],
+  run: (p, ctx) => ({
+    values: ctx.values,
+    messages: ctx.messages,
+    then: p.landingId ? { kind: 'node', nodeId: p.landingId } : null,
+  }),
+})
+
+registerNodeType<Record<string, never>>({
+  type: 'landing',
+  labelKey: 'nodes.landing',
+  icon: '⤓',
+  hasInput: false,
+  create: () => ({}),
+  validate: (p) => typeof p === 'object' && p !== null,
+  outputs: () => OUT,
+  run: (_p, ctx) => ({ values: ctx.values, messages: ctx.messages, output: 'out' }),
+})
+
+// Formeln in Knoten (Umbenennen, Prüfen, Übersicht)
+registerFormulaWalker((data, map) => {
+  if (!data.nodes) return data
+  let changed = false
+  const nodes = data.nodes.map((node) => {
+    const definition = getNodeType(node.type)
+    if (!definition?.mapFormulas) return node
+    const props = definition.mapFormulas(node.props as never, (src, kind, where) =>
+      map(src, kind, { kind: 'node', id: node.id, where }),
+    )
+    if (props === node.props) return node
+    changed = true
+    return { ...node, props }
+  })
+  return changed ? { ...data, nodes } : data
+})
+
+// ---------------------------------------------------------------------------
+// Befehle
+// ---------------------------------------------------------------------------
+
+/** Ersetzt geänderte Seiten/Knoten anhand ihrer ID (andere bleiben, wie sie gerade sind). */
+function replaceById<T extends { id: Id }>(list: T[], changed: readonly T[]): T[] {
+  if (changed.length === 0) return list
+  const map = new Map(changed.map((x) => [x.id, x]))
+  return list.map((x) => map.get(x.id) ?? x)
+}
+
+export function addNode(data: ProjectData, node: LogicNode, position: Point): Command<ProjectData> {
+  const p = { x: Math.round(position.x), y: Math.round(position.y) }
+  return {
+    labelKey: 'commands.addNode',
+    apply: (state) => ({
+      ...state,
+      nodes: [...state.nodes, node],
+      flow: { ...state.flow, positions: { ...state.flow.positions, [node.id]: p } },
+    }),
+    revert: (state) => {
+      const positions = { ...state.flow.positions }
+      delete positions[node.id]
+      return {
+        ...state,
+        nodes: state.nodes.filter((n) => n.id !== node.id),
+        flow: { ...state.flow, positions },
+      }
+    },
+  }
+}
+
+export interface NodeChange {
+  name?: string
+  props?: Record<string, unknown>
+}
+
+export function updateNode(
+  data: ProjectData,
+  id: Id,
+  change: NodeChange,
+): Command<ProjectData> | null {
+  const before = data.nodes.find((n) => n.id === id)
+  if (!before) return null
+  const after: LogicNode = {
+    ...before,
+    ...(change.name !== undefined ? { name: change.name } : {}),
+    ...(change.props ? { props: { ...before.props, ...change.props } } : {}),
+  }
+  if (JSON.stringify(after) === JSON.stringify(before)) return null
+  return {
+    labelKey: 'commands.updateNode',
+    apply: (state) => ({ ...state, nodes: replaceById(state.nodes, [after]) }),
+    revert: (state) => ({ ...state, nodes: replaceById(state.nodes, [before]) }),
+  }
+}
+
+export function setNodeOutput(
+  data: ProjectData,
+  nodeId: Id,
+  output: string,
+  target: FlowTarget,
+): Command<ProjectData> | null {
+  const before = data.nodes.find((n) => n.id === nodeId)
+  if (!before) return null
+  if (JSON.stringify(before.next[output] ?? null) === JSON.stringify(target)) return null
+  const after: LogicNode = { ...before, next: { ...before.next, [output]: target } }
+  return {
+    labelKey: target ? 'commands.connectButton' : 'commands.disconnectButton',
+    apply: (state) => ({ ...state, nodes: replaceById(state.nodes, [after]) }),
+    revert: (state) => ({ ...state, nodes: replaceById(state.nodes, [before]) }),
+  }
+}
+
+const pointsTo = (t: unknown, ids: Set<string>): boolean =>
+  isFlowTarget(t) && t !== null && t.kind === 'node' && ids.has(t.nodeId)
+
+/** Knoten löschen. Buttons und Knoten, die dorthin führten, verlieren ihr Ziel (Rückgängig stellt alles wieder her). */
+export function removeNodes(data: ProjectData, ids: readonly Id[]): Command<ProjectData> | null {
+  const gone = new Set<string>(ids.filter((id) => data.nodes.some((n) => n.id === id)))
+  if (gone.size === 0) return null
+  const removed = data.nodes.map((n, index) => ({ n, index })).filter(({ n }) => gone.has(n.id))
+  const positions = Object.fromEntries(
+    [...gone].filter((id) => data.flow.positions[id]).map((id) => [id, data.flow.positions[id]!]),
+  )
+
+  // Verweise aufräumen
+  const pagesBefore: Page[] = []
+  const pagesAfter: Page[] = []
+  for (const page of data.pages) {
+    let changed = false
+    const elements = page.elements.map((el) => {
+      const target = (el.props as { target?: unknown }).target
+      if (el.type !== 'button' || !pointsTo(target, gone)) return el
+      changed = true
+      return { ...el, props: { ...el.props, target: null } }
+    })
+    if (changed) {
+      pagesBefore.push(page)
+      pagesAfter.push({ ...page, elements })
+    }
+  }
+  const nodesBefore: LogicNode[] = []
+  const nodesAfter: LogicNode[] = []
+  for (const node of data.nodes) {
+    if (gone.has(node.id)) continue
+    let next = node.next
+    for (const [key, t] of Object.entries(node.next))
+      if (pointsTo(t, gone)) next = { ...next, [key]: null }
+    let props = node.props
+    if (node.type === 'jump' && gone.has(String(props['landingId'])))
+      props = { ...props, landingId: null }
+    if (next !== node.next || props !== node.props) {
+      nodesBefore.push(node)
+      nodesAfter.push({ ...node, next, props })
+    }
+  }
+
+  return {
+    labelKey: 'commands.deleteNode',
+    apply: (state) => {
+      const pos = { ...state.flow.positions }
+      for (const id of gone) delete pos[id]
+      return {
+        ...state,
+        pages: replaceById(state.pages, pagesAfter),
+        nodes: replaceById(
+          state.nodes.filter((n) => !gone.has(n.id)),
+          nodesAfter,
+        ),
+        flow: { ...state.flow, positions: pos },
+      }
+    },
+    revert: (state) => {
+      const nodes = replaceById(state.nodes, nodesBefore)
+      for (const { n, index } of removed) nodes.splice(Math.min(index, nodes.length), 0, n)
+      return {
+        ...state,
+        pages: replaceById(state.pages, pagesBefore),
+        nodes,
+        flow: { ...state.flow, positions: { ...state.flow.positions, ...positions } },
+      }
+    },
+  }
+}
+
+/** Neuen Landepunkt anlegen und den Absprung gleich damit verbinden (ein Rückgängig-Schritt). */
+export function addLandingFor(
+  data: ProjectData,
+  jumpId: Id,
+  name: string,
+  position: Point,
+): Command<ProjectData> | null {
+  const jump = data.nodes.find((n) => n.id === jumpId && n.type === 'jump')
+  if (!jump) return null
+  const landing = createNode(data, 'landing', name)
+  const add = addNode(data, landing, position)
+  const after: LogicNode = { ...jump, props: { ...jump.props, landingId: landing.id } }
+  return {
+    labelKey: 'commands.addNode',
+    apply: (state) => {
+      const s = add.apply(state)
+      return { ...s, nodes: replaceById(s.nodes, [after]) }
+    },
+    revert: (state) => add.revert({ ...state, nodes: replaceById(state.nodes, [jump]) }),
+  }
+}

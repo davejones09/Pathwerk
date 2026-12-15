@@ -1,0 +1,303 @@
+import {
+  addLandingFor,
+  formatClock,
+  getNodeType,
+  nodeOutputs,
+  parseClock,
+  removeNodes,
+  setNodeOutput,
+  targetFromId,
+  updateNode,
+  type Action,
+  type ClockRange,
+  type Id,
+  type LogicNode,
+  type NodeOutput,
+  type TimeBranchProps,
+} from '@pathwerk/core'
+import { createElement as h, useCallback, type ComponentType } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ActionsEditor, getActionEditor } from '../components/ActionsEditor'
+import { TextField, Toggles } from '../components/Fields'
+import { FormulaField } from '../components/FormulaField'
+import { FieldLabel } from '../components/Help'
+import { TargetSelect } from '../components/TargetSelect'
+import { useEditorUi } from '../store/editor-ui'
+import { useProject } from '../store/project'
+
+/** Eingabe für eine Knoten-Art – Grundregel 10: neue Arten hängen sich hier ein. */
+export type NodeInspector = ComponentType<{
+  node: LogicNode
+  change: (props: Record<string, unknown>) => void
+}>
+
+const inspectors = new Map<string, NodeInspector>()
+
+export function registerNodeInspector(type: string, inspector: NodeInspector): void {
+  inspectors.set(type, inspector)
+}
+
+/** Beschriftung eines Ausgangs (Ja, Nein, Weiter, Montag, Morgen, 8:00 – 12:00 …) */
+export function useOutputLabel(): (o: NodeOutput) => string {
+  const { t } = useTranslation()
+  return useCallback((o: NodeOutput) => o.text ?? (o.labelKey ? t(o.labelKey) : o.id), [t])
+}
+
+/** Name, unter dem ein Knoten angezeigt wird (Absprünge heißen wie ihr Landepunkt) */
+export function nodeTitle(node: LogicNode, nodes: readonly LogicNode[]): string {
+  if (node.type !== 'jump') return node.name
+  const landing = nodes.find((n) => n.id === node.props['landingId'])
+  return landing ? landing.name : ''
+}
+
+function CalendarOffWarning(): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const enabled = useProject((s) => s.data?.calendar.settings.enabled)
+  return enabled ? null : <p className="message warning small">{t('nodes.calendarOff')}</p>
+}
+
+registerNodeInspector('condition', function ConditionInspector({ node, change }) {
+  const { t } = useTranslation()
+  return h(FormulaField, {
+    label: t('nodes.conditionLabel'),
+    help: t('help.nodeCondition'),
+    value: String(node.props['condition'] ?? ''),
+    kind: 'expression',
+    placeholder: t('inspector.enabledIfPlaceholder'),
+    onCommit: (condition: string) => change({ condition }),
+    testId: 'node-condition',
+  })
+})
+
+registerNodeInspector('actions', function ActionsInspector({ node, change }) {
+  const { t } = useTranslation()
+  return h(ActionsEditor, {
+    actions: (node.props['actions'] as Action[]) ?? [],
+    onChange: (actions: Action[]) => change({ actions }),
+    label: t('nodes.actionsLabel'),
+    help: t('help.nodeActions'),
+  })
+})
+
+registerNodeInspector('time', function TimeInspector({ node, change }) {
+  const { t } = useTranslation()
+  const Editor = getActionEditor('time')
+  return h(
+    'div',
+    { className: 'field' },
+    h(FieldLabel, { text: t('nodes.timeLabel'), help: t('help.nodeTime') }),
+    h(CalendarOffWarning),
+    Editor &&
+      h(Editor, {
+        action: node.props['action'] as Action,
+        onChange: (action: Action) => change({ action }),
+        index: 0,
+      }),
+  )
+})
+
+registerNodeInspector('back', function BackInspector() {
+  const { t } = useTranslation()
+  return h('p', { className: 'muted small-text' }, t('nodes.backHint'))
+})
+
+registerNodeInspector('timeBranch', function TimeBranchInspector({ node, change }) {
+  const { t } = useTranslation()
+  const unit = useProject((s) => s.data?.calendar.settings.unit)
+  const p = node.props as unknown as TimeBranchProps
+  const setRange = (i: number, r: ClockRange): void =>
+    change({ ranges: p.ranges.map((x, j) => (j === i ? r : x)) })
+  return h(
+    'div',
+    null,
+    h(CalendarOffWarning),
+    h(Toggles<TimeBranchProps['by']>, {
+      label: t('nodes.branchBy'),
+      help: t('help.nodeTimeBranch'),
+      value: p.by,
+      options: [
+        { value: 'weekday', label: t('nodes.byWeekday') },
+        { value: 'daypart', label: t('nodes.byDaypart') },
+        { value: 'clock', label: t('nodes.byClock') },
+      ],
+      onChange: (by) => change({ by }),
+    }),
+    p.by === 'daypart' &&
+      unit !== 'dayparts' &&
+      h('p', { className: 'message warning small' }, t('nodes.needsDayparts')),
+    p.by === 'clock' &&
+      unit !== 'clock' &&
+      h('p', { className: 'message warning small' }, t('nodes.needsClock')),
+    p.by === 'clock' &&
+      h(
+        'div',
+        { className: 'node-ranges' },
+        p.ranges.map((r, i) =>
+          h(
+            'div',
+            { key: i, className: 'node-range', 'data-testid': 'node-range' },
+            h(TextField, {
+              label: t('nodes.from'),
+              value: formatClock(r.from),
+              testId: `range-from-${i}`,
+              onCommit: (v: string) => {
+                const m = parseClock(v)
+                if (m !== null) setRange(i, { ...r, from: m })
+              },
+            }),
+            h(TextField, {
+              label: t('nodes.to'),
+              value: formatClock(r.to),
+              testId: `range-to-${i}`,
+              onCommit: (v: string) => {
+                const m = parseClock(v)
+                if (m !== null) setRange(i, { ...r, to: m })
+              },
+            }),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'btn small icon',
+                title: t('common.remove'),
+                'aria-label': t('common.remove'),
+                onClick: () => change({ ranges: p.ranges.filter((_, j) => j !== i) }),
+              },
+              '✕',
+            ),
+          ),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'btn small',
+            'data-testid': 'add-range',
+            onClick: () => {
+              const last = p.ranges.at(-1)
+              const from = last ? last.to : 8 * 60
+              change({ ranges: [...p.ranges, { from, to: Math.min(from + 240, 1439) }] })
+            },
+          },
+          t('nodes.addRange'),
+        ),
+      ),
+  )
+})
+
+registerNodeInspector('jump', function JumpInspector({ node, change }) {
+  const { t } = useTranslation()
+  const { data, execute } = useProject()
+  if (!data) return null
+  const landings = data.nodes.filter((n) => n.type === 'landing')
+  return h(
+    'label',
+    { className: 'field' },
+    h(FieldLabel, { text: t('nodes.landingLabel'), help: t('help.nodeJump') }),
+    h(
+      'select',
+      {
+        value: String(node.props['landingId'] ?? ''),
+        className: node.props['landingId'] ? '' : 'needs-target',
+        'data-testid': 'jump-landing',
+        onChange: (e: React.ChangeEvent<HTMLSelectElement>) => {
+          if (e.target.value === '__new') {
+            // Neuen Landepunkt gleich mit anlegen – heißt wie der Absprung
+            const pos = data.flow.positions[node.id] ?? { x: 0, y: 0 }
+            execute(
+              addLandingFor(data, node.id, `${t('nodes.landing')} ${landings.length + 1}`, {
+                x: pos.x + 360,
+                y: pos.y,
+              }),
+            )
+            return
+          }
+          change({ landingId: e.target.value || null })
+        },
+      },
+      h('option', { value: '' }, t('nodes.noLanding')),
+      landings.map((l) => h('option', { key: l.id, value: l.id }, l.name)),
+      h('option', { value: '__new' }, t('nodes.newLanding')),
+    ),
+  )
+})
+
+registerNodeInspector('landing', function LandingInspector({ node }) {
+  const { t } = useTranslation()
+  const count = useProject(
+    (s) =>
+      s.data?.nodes.filter((n) => n.type === 'jump' && n.props['landingId'] === node.id).length ??
+      0,
+  )
+  return h('p', { className: 'muted small-text' }, t('nodes.landingHint', { count }))
+})
+
+/** Rechte Leiste, wenn im Ablauf ein Logik-Kasten ausgewählt ist */
+export function NodeProperties({ id }: { id: Id }): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const { data, execute } = useProject()
+  const contentLanguage = useEditorUi((s) => s.contentLanguage)
+  const selectNode = useEditorUi((s) => s.selectNode)
+  const outputLabel = useOutputLabel()
+  const node = data?.nodes.find((n) => n.id === id)
+  if (!data || !node) return null
+  const definition = getNodeType(node.type)
+  const Inspector = inspectors.get(node.type)
+  const language = contentLanguage ?? data.project.mainLanguage
+  const outputs = nodeOutputs(node, data, language)
+  const change = (props: Record<string, unknown>): void =>
+    execute(updateNode(useProject.getState().data!, id, { props }))
+
+  return (
+    <div className="form compact" data-testid="node-properties">
+      <h3>
+        <span aria-hidden="true">{definition?.icon}</span>{' '}
+        {definition ? t(definition.labelKey) : node.type}
+      </h3>
+      <p className="muted small-text">{t(`nodes.about.${node.type}`)}</p>
+      {node.type !== 'jump' && (
+        <TextField
+          label={t('inspector.name')}
+          help={t('help.nodeName')}
+          value={node.name}
+          testId="node-name"
+          onCommit={(name) => execute(updateNode(data, id, { name }))}
+        />
+      )}
+      {Inspector && h(Inspector, { node, change })}
+      {outputs.length > 0 && (
+        <div className="inspector-section" data-testid="node-outputs">
+          <FieldLabel text={t('nodes.outputs')} help={t('help.nodeOutputs')} />
+          {outputs.map((o) => (
+            <label className="field node-output" key={o.id}>
+              <span className="field-label">{outputLabel(o)}</span>
+              <TargetSelect
+                value={node.next[o.id] ?? null}
+                onChange={(target) =>
+                  execute(
+                    setNodeOutput(useProject.getState().data!, id, o.id, targetFromId(target)),
+                  )
+                }
+                highlightEmpty
+                excludeNodeId={id}
+                emptyLabel={t('nodes.stay')}
+                testId={`node-output-${o.id}`}
+              />
+            </label>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        className="btn small danger-outline"
+        data-testid="remove-node"
+        onClick={() => {
+          execute(removeNodes(data, [id]))
+          selectNode(null)
+        }}
+      >
+        🗑 {t('nodes.remove')}
+      </button>
+    </div>
+  )
+}

@@ -16,5 +16,6 @@ export function emptyProjectData(project: Project): ProjectData {
     flow: createFlowLayout(),
     variables: createVariableFile(),
     calendar: createCalendarFile(),
+    nodes: [],
   }
 }

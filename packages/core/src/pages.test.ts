@@ -39,6 +39,7 @@ const empty = (): ProjectData => ({
   flow: createFlowLayout(),
   variables: createVariableFile(),
   calendar: createCalendarFile(),
+  nodes: [],
 })
 
 describe('Seiten und Elemente anlegen', () => {

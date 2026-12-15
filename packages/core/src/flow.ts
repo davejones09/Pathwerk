@@ -1,7 +1,8 @@
 import { setFieldCommand, type Command } from './commands'
 import type { ButtonProps, PageElement } from './elements'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
-import { isId, type Id } from './ids'
+import type { Id } from './ids'
+import { getNodeType, isFlowTarget, targetFromId, type LogicNode } from './nodes'
 import { updateElements } from './page-commands'
 import type { Page } from './pages'
 import { onProject, type ProjectData } from './project-data'
@@ -108,12 +109,12 @@ export function moveFlowNodes(
 // Buttons und ihre Ziele
 // ---------------------------------------------------------------------------
 
-export type ButtonTarget = { kind: 'page'; pageId: Id } | null
+/** Ziel einer Verbindung: eine Seite oder ein Logik-Knoten */
+export type FlowTarget = { kind: 'page'; pageId: Id } | { kind: 'node'; nodeId: Id } | null
+export type ButtonTarget = FlowTarget
 
 export function isButtonTarget(value: unknown): value is ButtonTarget {
-  if (value === null) return true
-  const t = value as { kind?: unknown; pageId?: unknown }
-  return !!t && t.kind === 'page' && isId(t.pageId, 'page')
+  return isFlowTarget(value)
 }
 
 /** Alle Buttons einer Seite in Stapel-Reihenfolge von oben nach unten (wie man sie sieht). */
@@ -130,14 +131,15 @@ export function setButtonTarget(
   data: ProjectData,
   pageId: Id,
   elementId: Id,
-  targetPageId: Id | null,
+  /** Seiten- oder Knoten-ID (null = Verbindung lösen) */
+  targetId: Id | null,
 ): Command<ProjectData> | null {
-  const target: ButtonTarget = targetPageId ? { kind: 'page', pageId: targetPageId } : null
+  const target = targetFromId(targetId)
   return updateElements(
     data,
     pageId,
     [{ id: elementId, change: { props: { target } } }],
-    targetPageId ? 'commands.connectButton' : 'commands.disconnectButton',
+    targetId ? 'commands.connectButton' : 'commands.disconnectButton',
   )
 }
 
@@ -240,21 +242,59 @@ export function followButton(
     })
     next = { ...state, values: rt.values, messages: rt.messages }
     // Ein Ereignis (z. B. durch „Zeit vorspulen“) will auf eine bestimmte Seite
-    if (rt.goto && data.pages.some((p) => p.id === rt.goto)) {
+    if (rt.goto && data.pages.some((p) => p.id === rt.goto))
+      return enterTarget(data, next, { kind: 'page', pageId: rt.goto }, lang)
+  }
+  return enterTarget(data, next, buttonTarget(element), lang)
+}
+
+/** Höchstens so viele Logik-Knoten hintereinander (Schutz vor Endlos-Kreisen ohne Seite) */
+export const MAX_NODE_STEPS = 200
+
+/**
+ * Einem Ziel folgen: Seite → dorthin wechseln. Logik-Knoten → ausführen und dem passenden
+ * Ausgang weiter folgen (Bedingung, Zeit, Springer …). Führt der Weg ins Leere, bleibt man,
+ * wo man ist – die Werte-Änderungen unterwegs bleiben aber erhalten.
+ */
+export function enterTarget(
+  data: Pick<ProjectData, 'pages'> & Partial<ProjectData>,
+  state: GameState,
+  target: FlowTarget,
+  lang: PlayLanguage = { language: 'de', fallbackLanguage: 'de' },
+): GameState {
+  const variables = data.variables ?? EMPTY_VARIABLES
+  let current = state
+  let t = target
+  for (let step = 0; step < MAX_NODE_STEPS && t; step++) {
+    if (t.kind === 'page') {
+      const pageId = t.pageId
+      if (!data.pages.some((p) => p.id === pageId)) return current
       return {
-        ...next,
-        pageId: rt.goto,
-        history: next.pageId ? [...next.history, next.pageId] : next.history,
+        ...current,
+        pageId,
+        history: current.pageId ? [...current.history, current.pageId] : current.history,
       }
     }
+    const nodeId = t.nodeId
+    const node = data.nodes?.find((n) => n.id === nodeId)
+    const definition = node && getNodeType(node.type)
+    if (!node || !definition) return current
+    const result = definition.run(node.props as never, {
+      data: { ...data, variables },
+      values: current.values,
+      messages: current.messages,
+      ...lang,
+    })
+    current = { ...current, values: result.values, messages: result.messages }
+    if (result.then === 'back') return goBack(current)
+    t =
+      result.then !== undefined
+        ? result.then
+        : result.output
+          ? (node.next[result.output] ?? null)
+          : null
   }
-  const target = buttonTarget(element)
-  if (!target || !data.pages.some((p) => p.id === target.pageId)) return next
-  return {
-    ...next,
-    pageId: target.pageId,
-    history: next.pageId ? [...next.history, next.pageId] : next.history,
-  }
+  return current
 }
 
 /** Erste Meldung als gelesen markieren */
@@ -280,12 +320,31 @@ export type FlowIssue =
   | { kind: 'buttonWithoutTarget'; pageId: Id; elementId: Id }
   | { kind: 'targetMissing'; pageId: Id; elementId: Id }
   | { kind: 'unreachablePage'; pageId: Id }
+  | { kind: 'nodeOutputOpen'; nodeId: Id; output: string }
+  | { kind: 'nodeTargetMissing'; nodeId: Id; output: string }
+  | { kind: 'jumpWithoutLanding'; nodeId: Id }
+
+type CheckData = Pick<ProjectData, 'project' | 'pages'> &
+  Partial<Pick<ProjectData, 'nodes' | 'calendar'>>
+
+function targetExists(data: CheckData, t: FlowTarget): boolean {
+  if (!t) return false
+  if (t.kind === 'page') return data.pages.some((p) => p.id === t.pageId)
+  return (data.nodes ?? []).some((n) => n.id === t.nodeId)
+}
+
+/** Wohin ein Knoten weiterführen kann */
+function nodeTargets(node: LogicNode): FlowTarget[] {
+  const out: FlowTarget[] = Object.values(node.next)
+  if (node.type === 'jump') out.push(targetFromId((node.props['landingId'] as Id | null) ?? null))
+  return out
+}
 
 /** Findet Wege ins Leere und Seiten, die man nie erreicht. */
-export function checkFlow(data: Pick<ProjectData, 'project' | 'pages'>): FlowIssue[] {
+export function checkFlow(data: CheckData): FlowIssue[] {
   if (data.pages.length === 0) return [{ kind: 'noPages' }]
   const issues: FlowIssue[] = []
-  const ids = new Set<string>(data.pages.map((p) => p.id))
+  const nodes = data.nodes ?? []
   const start = effectiveStartPage(data)
   if (!start) issues.push({ kind: 'noStartPage' })
 
@@ -297,22 +356,47 @@ export function checkFlow(data: Pick<ProjectData, 'project' | 'pages'>): FlowIss
       if (!target) {
         if (!hasActions)
           issues.push({ kind: 'buttonWithoutTarget', pageId: page.id, elementId: button.id })
-      } else if (!ids.has(target.pageId))
+      } else if (!targetExists(data, target))
         issues.push({ kind: 'targetMissing', pageId: page.id, elementId: button.id })
     }
   }
+  for (const node of nodes) {
+    const definition = getNodeType(node.type)
+    if (!definition) continue
+    if (node.type === 'jump') {
+      const landing = node.props['landingId'] as Id | null
+      if (!landing || !nodes.some((n) => n.id === landing && n.type === 'landing'))
+        issues.push({ kind: 'jumpWithoutLanding', nodeId: node.id })
+    }
+    for (const output of definition.outputs(node.props as never, data, 'de')) {
+      const t = node.next[output.id] ?? null
+      if (!t) issues.push({ kind: 'nodeOutputOpen', nodeId: node.id, output: output.id })
+      else if (!targetExists(data, t))
+        issues.push({ kind: 'nodeTargetMissing', nodeId: node.id, output: output.id })
+    }
+  }
 
-  // Erreichbarkeit: von der Startseite aus allen Button-Zielen folgen
+  // Erreichbarkeit: von der Startseite aus allen Zielen folgen (auch durch Logik-Knoten)
   const reached = new Set<string>()
-  const queue: Page[] = start ? [start] : []
+  const queue: FlowTarget[] = start ? [{ kind: 'page', pageId: start.id }] : []
+  // Ereignisse im Kalender können ebenfalls auf Seiten springen
+  if (data.calendar?.settings.enabled)
+    for (const e of data.calendar.events)
+      if (e.enabled && e.goto) queue.push({ kind: 'page', pageId: e.goto })
   while (queue.length > 0) {
-    const page = queue.shift()!
-    if (reached.has(page.id)) continue
-    reached.add(page.id)
-    for (const button of pageButtons(page)) {
-      const target = buttonTarget(button as unknown as PageElement)
-      const next = target && data.pages.find((p) => p.id === target.pageId)
-      if (next && !reached.has(next.id)) queue.push(next)
+    const t = queue.shift()!
+    if (!t) continue
+    const id = t.kind === 'page' ? t.pageId : t.nodeId
+    if (reached.has(id)) continue
+    reached.add(id)
+    if (t.kind === 'page') {
+      const page = data.pages.find((p) => p.id === t.pageId)
+      if (page)
+        for (const button of pageButtons(page))
+          queue.push(buttonTarget(button as unknown as PageElement))
+    } else {
+      const node = nodes.find((n) => n.id === t.nodeId)
+      if (node) queue.push(...nodeTargets(node))
     }
   }
   if (start) {

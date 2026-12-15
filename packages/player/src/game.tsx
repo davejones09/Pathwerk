@@ -27,7 +27,7 @@ export function GameView({
   screen,
   onDeadEnd,
 }: {
-  data: Pick<ProjectData, 'project' | 'pages'> & Partial<Pick<ProjectData, 'variables'>>
+  data: Pick<ProjectData, 'project' | 'pages'> & Partial<ProjectData>
   state: GameState
   onStateChange: (state: GameState) => void
   resolveAsset: (id: string) => string | null

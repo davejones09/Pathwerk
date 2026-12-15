@@ -6,6 +6,8 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 interface EditorUiState {
   currentPageId: Id | null
   selectedIds: Id[]
+  /** Ausgewählter Logik-Kasten im Ablauf (zeigt seine Eigenschaften rechts) */
+  selectedNodeId: Id | null
   /** Element, dessen Text gerade direkt auf der Seite bearbeitet wird */
   editingTextId: Id | null
   /** Sprache, in der die Seite angezeigt und bearbeitet wird – `null` = Hauptsprache des Projekts */
@@ -33,6 +35,7 @@ interface EditorUiState {
 
   setPage(id: Id | null): void
   select(ids: Id[]): void
+  selectNode(id: Id | null): void
   setEditingText(id: Id | null): void
   setContentLanguage(lang: Language | null): void
   setView(zoom: number, pan: { x: number; y: number }): void
@@ -56,6 +59,7 @@ export const useEditorUi = create<EditorUiState>()(
     (set) => ({
       currentPageId: null,
       selectedIds: [],
+      selectedNodeId: null,
       editingTextId: null,
       contentLanguage: null,
       zoom: 0.5,
@@ -73,8 +77,17 @@ export const useEditorUi = create<EditorUiState>()(
       snap: true,
       gridSize: 40,
 
-      setPage: (id) => set({ currentPageId: id, selectedIds: [], editingTextId: null }),
-      select: (ids) => set({ selectedIds: ids, editingTextId: null, rightTab: 'properties' }),
+      setPage: (id) =>
+        set({ currentPageId: id, selectedIds: [], selectedNodeId: null, editingTextId: null }),
+      select: (ids) =>
+        set({
+          selectedIds: ids,
+          selectedNodeId: null,
+          editingTextId: null,
+          rightTab: 'properties',
+        }),
+      selectNode: (id) =>
+        set({ selectedNodeId: id, selectedIds: [], editingTextId: null, rightTab: 'properties' }),
       setEditingText: (id) => set({ editingTextId: id }),
       setContentLanguage: (lang) => set({ contentLanguage: lang }),
       setView: (zoom, pan) => set({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom)), pan }),
@@ -99,6 +112,7 @@ export const useEditorUi = create<EditorUiState>()(
         set((s) => ({
           currentPageId: null,
           selectedIds: [],
+          selectedNodeId: null,
           editingTextId: null,
           contentLanguage: null,
           fitRequest: s.fitRequest + 1,

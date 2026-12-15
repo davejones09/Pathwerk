@@ -107,6 +107,11 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       }),
     }),
   },
+  {
+    from: 5,
+    description: 'Etappe 4d: Button-Ziel darf auch ein Logik-Knoten sein (nichts umzubauen)',
+    migrate: (data) => data,
+  },
 ]
 
 /** kalender.json */

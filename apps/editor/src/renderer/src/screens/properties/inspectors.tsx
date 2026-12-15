@@ -7,6 +7,7 @@ import {
   BUILTIN_FONTS,
   IMAGE_FITS,
   fontStack,
+  targetFromId,
   type ElementChange,
   type ImageFit,
   type ImageProps,
@@ -19,6 +20,7 @@ import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionsEditor } from '../../components/ActionsEditor'
 import { FormulaField } from '../../components/FormulaField'
+import { TargetSelect } from '../../components/TargetSelect'
 import { FieldLabel, Help } from '../../components/Help'
 import { ColorField, NumberField, Row, TextField, Toggles } from '../../components/Fields'
 import { LANGUAGE_NAMES } from '../../i18n'
@@ -295,7 +297,6 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
 function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): React.JSX.Element {
   const { t } = useTranslation()
   const { project, media } = useProject()
-  const pages = useProject((s) => s.data?.pages ?? [])
   const preview = useEditorUi((s) => s.buttonPreview[element.id] ?? 'normal')
   const setPreview = useEditorUi((s) => s.setButtonPreview)
   const p = element.props
@@ -329,40 +330,19 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
       ))}
       <label className="field">
         <FieldLabel text={t('inspector.target')} help={t('help.buttonTarget')} />
-        <select
-          value={p.target?.pageId ?? ''}
-          onChange={(e) =>
+        <TargetSelect
+          value={p.target}
+          onChange={(id) =>
             update(
-              {
-                props: { target: e.target.value ? { kind: 'page', pageId: e.target.value } : null },
-              },
-              e.target.value ? 'commands.connectButton' : 'commands.disconnectButton',
+              { props: { target: targetFromId(id) } },
+              id ? 'commands.connectButton' : 'commands.disconnectButton',
             )
           }
           // Rot nur, wenn der Button gar nichts tut (kein Ziel, keine Aktionen) oder das Ziel fehlt
-          className={
-            p.target
-              ? pages.some((pg) => pg.id === p.target?.pageId)
-                ? ''
-                : 'needs-target'
-              : p.actions.length > 0
-                ? ''
-                : 'needs-target'
-          }
-          data-testid="button-target"
-        >
-          <option value="">
-            {p.actions.length > 0 ? t('inspector.stayOnPage') : t('inspector.noTarget')}
-          </option>
-          {pages.map((pg) => (
-            <option key={pg.id} value={pg.id}>
-              {pg.folder ? `${pg.folder} / ${pg.name}` : pg.name}
-            </option>
-          ))}
-        </select>
-        {p.target && !pages.some((pg) => pg.id === p.target?.pageId) && (
-          <small className="message warning small">{t('inspector.targetMissing')}</small>
-        )}
+          highlightEmpty={p.actions.length === 0}
+          emptyLabel={p.actions.length > 0 ? t('inspector.stayOnPage') : t('inspector.noTarget')}
+          testId="button-target"
+        />
       </label>
       <div className="inspector-section" data-testid="button-logic">
         <FormulaField

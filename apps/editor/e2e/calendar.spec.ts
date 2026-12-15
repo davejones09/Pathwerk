@@ -109,7 +109,10 @@ test('Miete jeden Montag, Schlafen-Button, eine Woche durchspielen', async () =>
   )
   await testWindow.getByTestId('game-message-ok').click()
   await expect(testWindow.getByTestId('test-clock')).toHaveText('Mo., 21.12.2026 · Morgen')
-  await testWindow.getByTestId('test-close').click({ noWaitAfter: true }).catch(() => undefined)
+  await testWindow
+    .getByTestId('test-close')
+    .click({ noWaitAfter: true })
+    .catch(() => undefined)
   await expect.poll(() => app.windows().length).toBe(1)
 
   await page.keyboard.press('Control+s')

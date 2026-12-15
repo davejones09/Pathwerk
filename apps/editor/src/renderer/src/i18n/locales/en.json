@@ -12,7 +12,8 @@
   "common": {
     "cancel": "Cancel",
     "close": "Close",
-    "comingInStage": "Coming in stage {{stage}}"
+    "comingInStage": "Coming in stage {{stage}}",
+    "remove": "Remove"
   },
   "welcome": {
     "title": "Welcome to Pathwerk",
@@ -164,7 +165,10 @@
     "calendarSettings": "Change calendar",
     "addEvent": "Add event",
     "updateEvent": "Change event",
-    "removeEvent": "Delete event"
+    "removeEvent": "Delete event",
+    "addNode": "Add logic box",
+    "updateNode": "Change logic box",
+    "deleteNode": "Delete logic box"
   },
   "backups": {
     "title": "Backups",
@@ -525,7 +529,14 @@
     "eventRange": "Only within this range. 0 = no limit.",
     "eventActions": "Change values, show a message … – in order, when the event happens.",
     "eventGoto": "Optional: after the event the game jumps to this page, e.g. “Monthly statement”.",
-    "dateFormat": "How {date} looks in the game. Pick a suggestion or write your own pattern: D or DD = day (5 / 05), M or MM = month number, MMMM = month name (December), MMM = short (Dec), YYYY = year, YY = two-digit year, WWWW = weekday (Monday), WW = short (Mon). Everything else stays as written. Without W the weekday isn’t included – add {weekday} yourself without it appearing twice."
+    "dateFormat": "How {date} looks in the game. Pick a suggestion or write your own pattern: D or DD = day (5 / 05), M or MM = month number, MMMM = month name (December), MMM = short (Dec), YYYY = year, YY = two-digit year, WWWW = weekday (Monday), WW = short (Mon). Everything else stays as written. Without W the weekday isn’t included – add {weekday} yourself without it appearing twice.",
+    "nodeName": "TODO: Only for you in the editor.",
+    "nodeCondition": "TODO: A formula that is true or false, e.g. money >= 500. True → “Yes”, otherwise “No”.",
+    "nodeActions": "TODO: These actions run in order, then the game continues via “Next”.",
+    "nodeTime": "TODO: This much game time passes. Recurring events in that time fire.",
+    "nodeTimeBranch": "TODO: Splits the path by the current game time.",
+    "nodeJump": "TODO: Leads invisibly to the chosen landing point.",
+    "nodeOutputs": "TODO: Where the game goes after this box."
   },
   "flow": {
     "view": "Centre view",
@@ -538,7 +549,9 @@
     "anchorOpen": "This button doesn't lead anywhere yet. Drag a line from the dot on the right to a page.",
     "anchorBroken": "The target page no longer exists. Connect the button again.",
     "empty": "No pages yet. Create a page on the left – it shows up here as a box.",
-    "anchorStay": "No target needed: the button runs actions and you stay on the page."
+    "anchorStay": "No target needed: the button runs actions and you stay on the page.",
+    "pagesGroup": "Pages",
+    "nodesGroup": "Logic boxes"
   },
   "test": {
     "loading": "Loading test …",
@@ -561,7 +574,10 @@
     "buttonWithoutTarget": "Button “{{button}}” on “{{page}}” has no target.",
     "targetMissing": "Button “{{button}}” on “{{page}}” points to a deleted page.",
     "unreachablePage": "Page “{{page}}” can't be reached from the game start.",
-    "clickHint": "Click an entry to jump there. ⛔ blocks testing, ⚠ is just a hint."
+    "clickHint": "Click an entry to jump there. ⛔ blocks testing, ⚠ is just a hint.",
+    "nodeOutputOpen": "Logic box “{{node}}”: output “{{output}}” leads nowhere – the game simply stays on the page.",
+    "nodeTargetMissing": "Logic box “{{node}}”: the target of “{{output}}” no longer exists.",
+    "jumpWithoutLanding": "A jump has no landing point."
   },
   "colors": {
     "libraries": "Colour libraries",
@@ -724,5 +740,51 @@
       "once": "Once on game day {{day}}"
     },
     "removeHint": "Delete “{{name}}” (undo with Ctrl+Z)"
+  },
+  "nodes": {
+    "add": "Logic box",
+    "addHint": "TODO: Add a logic box to the flow: condition, change values, time, jumps …",
+    "condition": "Condition",
+    "actions": "Change values",
+    "time": "Advance time",
+    "back": "Back",
+    "timeBranch": "Branch by time",
+    "jump": "Jump",
+    "landing": "Landing point",
+    "about": {
+      "condition": "TODO: Checks a formula and splits the path into yes and no.",
+      "actions": "TODO: Changes values or shows a message – then continues.",
+      "time": "TODO: Lets game time pass (calendar events fire).",
+      "back": "TODO: Returns to the page the player was on before.",
+      "timeBranch": "TODO: One output per weekday, time of day or clock range.",
+      "jump": "TODO: Jumps invisibly to a landing point – against line clutter.",
+      "landing": "TODO: Jumps arrive here. Several jumps may lead here."
+    },
+    "yes": "Yes",
+    "no": "No",
+    "next": "Next",
+    "otherwise": "Otherwise",
+    "outputs": "Outputs",
+    "stay": "– nowhere (stay on the page) –",
+    "remove": "Delete box",
+    "conditionLabel": "Condition",
+    "actionsLabel": "What happens",
+    "timeLabel": "How much time passes",
+    "backHint": "TODO: This box has no output: the game returns to the previous page.",
+    "calendarOff": "TODO: Game time is switched off. Turn it on in the “Project” tab.",
+    "branchBy": "Branch by",
+    "byWeekday": "Weekday",
+    "byDaypart": "Time of day",
+    "byClock": "Clock",
+    "needsDayparts": "TODO: Times of day only exist with the time unit “days with times of day”.",
+    "needsClock": "TODO: Clock times only exist with the time unit “clock”. Otherwise “Otherwise” is used.",
+    "from": "From",
+    "to": "To",
+    "addRange": "+ Range",
+    "landingLabel": "Lands at",
+    "noLanding": "– no landing point –",
+    "newLanding": "+ Create new landing point",
+    "landingHint_one": "TODO: {{count}} jump leads here.",
+    "landingHint_other": "TODO: {{count}} jumps lead here."
   }
 }

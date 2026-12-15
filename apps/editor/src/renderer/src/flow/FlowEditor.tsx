@@ -1,14 +1,25 @@
 import '@xyflow/react/dist/style.css'
 import {
   START_NODE,
+  addNode,
   buttonTarget,
+  createNode,
+  getNodeType,
+  isId,
   layoutPositions,
   moveFlowNodes,
+  nodeOutputs,
+  nodeTypes as logicNodeTypes,
   pageButtons,
+  removeNodes,
   resolveText,
   setButtonTarget,
+  setNodeOutput,
   setStartPage,
+  targetFromId,
+  targetId,
   type Id,
+  type LogicNode,
   type Page,
   type PageElement,
 } from '@pathwerk/core'
@@ -28,12 +39,15 @@ import {
   type Edge,
   type Node,
   type NodeProps,
+  useReactFlow,
 } from '@xyflow/react'
-import { memo, useCallback, useEffect, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 import { useSettings } from '../store/settings'
+import { Popover } from '../components/Popover'
+import { nodeTitle, useOutputLabel } from './NodeProperties'
 
 const THUMB_WIDTH = 220
 
@@ -42,7 +56,7 @@ type PageNodeData = {
   context: RenderContext
   isStart: boolean
   isCurrent: boolean
-  /** IDs aller Seiten – um Ziele zu erkennen, die es nicht mehr gibt */
+  /** IDs aller Seiten und Knoten – um Ziele zu erkennen, die es nicht mehr gibt */
   pageIds: Set<string>
   language: string
   mainLanguage: string
@@ -87,7 +101,7 @@ const PageNode = memo(function PageNode({ data, selected }: NodeProps<PageNodeTy
               ? hasActions
                 ? 'stay'
                 : 'open'
-              : pageIds.has(target.pageId)
+              : pageIds.has(targetId(target)!)
                 ? 'ok'
                 : 'broken'
             const label =
@@ -123,6 +137,94 @@ const PageNode = memo(function PageNode({ data, selected }: NodeProps<PageNodeTy
   )
 })
 
+type LogicNodeData = {
+  node: LogicNode
+  title: string
+  /** kurze Beschreibung, z. B. die Bedingung */
+  summary: string
+  outputs: { id: string; label: string; state: 'ok' | 'open' | 'broken' }[]
+  highlighted: boolean
+}
+type LogicNodeType = Node<LogicNodeData, 'logic'>
+
+/** Logik-Kasten: Eingang links (außer Landepunkt), je Ausgang ein Anker rechts. */
+const LogicNodeView = memo(function LogicNodeView({ data, selected }: NodeProps<LogicNodeType>) {
+  const { t } = useTranslation()
+  const { node, title, summary, outputs, highlighted } = data
+  const definition = getNodeType(node.type)
+  return (
+    <div
+      className={[
+        'flow-logic',
+        `type-${node.type}`,
+        selected && 'selected',
+        highlighted && 'linked',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      data-testid="flow-logic"
+      data-type={node.type}
+    >
+      {definition?.hasInput && (
+        <Handle type="target" position={Position.Left} id="in" className="flow-handle in" />
+      )}
+      <div className="flow-logic-head">
+        <span aria-hidden="true">{definition?.icon}</span>
+        <span>{definition ? t(definition.labelKey) : node.type}</span>
+      </div>
+      {title && <div className="flow-logic-title">{title}</div>}
+      {summary && <div className="flow-logic-summary">{summary}</div>}
+      {outputs.length > 0 && (
+        <ul className="flow-anchors">
+          {outputs.map((o) => (
+            <li key={o.id} className={`flow-anchor ${o.state}`} data-testid="flow-logic-output">
+              <span
+                title={
+                  o.state === 'open'
+                    ? t('flow.anchorOpen')
+                    : o.state === 'broken'
+                      ? t('flow.anchorBroken')
+                      : undefined
+                }
+              >
+                {o.label}
+              </span>
+              <Handle
+                type="source"
+                position={Position.Right}
+                id={o.id}
+                className={`flow-handle out ${o.state}`}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {/* Unsichtbare Punkte für die Springer-Linie (nicht zum Verbinden gedacht) */}
+      {node.type === 'jump' && (
+        <Handle
+          type="source"
+          position={Position.Right}
+          id="jump"
+          isConnectable={false}
+          className="flow-handle hidden-handle"
+        />
+      )}
+      {node.type === 'landing' && (
+        <Handle
+          type="target"
+          position={Position.Left}
+          id="landing"
+          isConnectable={false}
+          className="flow-handle hidden-handle"
+        />
+      )}
+      {node.type === 'jump' && !title && (
+        <small className="flow-empty warning">{t('nodes.noLanding')}</small>
+      )}
+    </div>
+  )
+})
+
 const StartNode = memo(function StartNode({ data, selected }: NodeProps<StartNodeType>) {
   const { t } = useTranslation()
   return (
@@ -138,14 +240,27 @@ const StartNode = memo(function StartNode({ data, selected }: NodeProps<StartNod
   )
 })
 
-const nodeTypes = { page: PageNode, start: StartNode }
+const nodeTypes = { page: PageNode, start: StartNode, logic: LogicNodeView }
 
 function FlowInner(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { dir, data, execute } = useProject()
   const theme = useSettings((s) => s.theme)
-  const { currentPageId, setPage, centerMode, setCenterMode, setActiveArea, contentLanguage } =
-    useEditorUi()
+  const {
+    currentPageId,
+    setPage,
+    centerMode,
+    setCenterMode,
+    setActiveArea,
+    contentLanguage,
+    selectedNodeId,
+    selectNode,
+  } = useEditorUi()
+  const outputLabel = useOutputLabel()
+  const flow = useReactFlow()
+  const areaRef = useRef<HTMLDivElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuAnchor = useRef<HTMLButtonElement>(null)
 
   const context = useMemo<RenderContext | null>(() => {
     if (!data || !dir) return null
@@ -165,6 +280,16 @@ function FlowInner(): React.JSX.Element | null {
     if (!data || !context) return { nodes: [] as Node[], edges: [] as Edge[] }
     const positions = layoutPositions(data.pages, data.flow)
     const pageIds = new Set<string>(data.pages.map((p) => p.id))
+    const targetIds = new Set<string>([...pageIds, ...data.nodes.map((n) => n.id)])
+    const language = context.language
+    const selectedLogic = data.nodes.find((n) => n.id === selectedNodeId)
+    // Springer: die unsichtbare Linie wird nur gezeigt, solange Absprung oder Landepunkt ausgewählt ist
+    const linked = new Set<string>()
+    if (selectedLogic?.type === 'jump' && selectedLogic.props['landingId'])
+      linked.add(String(selectedLogic.props['landingId']))
+    if (selectedLogic?.type === 'landing')
+      for (const n of data.nodes)
+        if (n.type === 'jump' && n.props['landingId'] === selectedLogic.id) linked.add(n.id)
     const startId =
       data.project.startPageId && pageIds.has(data.project.startPageId)
         ? data.project.startPageId
@@ -187,9 +312,31 @@ function FlowInner(): React.JSX.Element | null {
           context,
           isStart: page.id === startId,
           isCurrent: page.id === currentPageId,
-          pageIds,
+          pageIds: targetIds,
           language: context.language,
           mainLanguage: data.project.mainLanguage,
+        },
+      })),
+      ...data.nodes.map<LogicNodeType>((node) => ({
+        id: node.id,
+        type: 'logic',
+        position: data.flow.positions[node.id] ?? { x: 0, y: 0 },
+        deletable: true,
+        selected: node.id === selectedNodeId,
+        data: {
+          node,
+          title: nodeTitle(node, data.nodes),
+          summary: summaryOf(node),
+          outputs: nodeOutputs(node, data, language).map((o) => {
+            const target = node.next[o.id] ?? null
+            const id = targetId(target)
+            return {
+              id: o.id,
+              label: outputLabel(o),
+              state: !id ? 'open' : targetIds.has(id) ? 'ok' : 'broken',
+            }
+          }),
+          highlighted: linked.has(node.id),
         },
       })),
     ]
@@ -208,13 +355,13 @@ function FlowInner(): React.JSX.Element | null {
     }
     for (const page of data.pages) {
       for (const b of pageButtons(page)) {
-        const target = buttonTarget(b as unknown as PageElement)
-        if (target && pageIds.has(target.pageId)) {
+        const target = targetId(buttonTarget(b as unknown as PageElement))
+        if (target && targetIds.has(target)) {
           edges.push({
             id: `${page.id}:${b.id}`,
             source: page.id,
             sourceHandle: b.id,
-            target: target.pageId,
+            target,
             targetHandle: 'in',
             markerEnd: marker,
             className: 'flow-edge',
@@ -223,8 +370,40 @@ function FlowInner(): React.JSX.Element | null {
         }
       }
     }
+    for (const node of data.nodes) {
+      for (const [output, t] of Object.entries(node.next)) {
+        const target = targetId(t)
+        if (!target || !targetIds.has(target)) continue
+        edges.push({
+          id: `${node.id}:${output}`,
+          source: node.id,
+          sourceHandle: output,
+          target,
+          targetHandle: 'in',
+          markerEnd: marker,
+          className: 'flow-edge',
+        })
+      }
+      const landing = node.type === 'jump' ? String(node.props['landingId'] ?? '') : ''
+      if (landing && targetIds.has(landing)) {
+        const visible = node.id === selectedNodeId || landing === selectedNodeId
+        edges.push({
+          id: `${node.id}:jump`,
+          source: node.id,
+          sourceHandle: 'jump',
+          target: landing,
+          targetHandle: 'landing',
+          className: 'flow-edge jump',
+          hidden: !visible,
+          selectable: false,
+          deletable: false,
+          reconnectable: false,
+          animated: true,
+        })
+      }
+    }
     return { nodes, edges }
-  }, [data, context, currentPageId])
+  }, [data, context, currentPageId, selectedNodeId, outputLabel])
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(derived.nodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(derived.edges)
@@ -243,8 +422,15 @@ function FlowInner(): React.JSX.Element | null {
 
   const connect = useCallback(
     (c: Connection) => {
-      if (!data || !c.target || c.target === START_NODE) return
-      if (c.source === START_NODE) execute(setStartPage(data, c.target as Id))
+      if (!data || !c.target || c.target === START_NODE || c.target === c.source) return
+      const target = data.nodes.find((n) => n.id === c.target)
+      // Landepunkte erreicht man nur über Absprünge
+      if (target && !getNodeType(target.type)?.hasInput) return
+      if (c.source === START_NODE) {
+        // Das Spiel beginnt immer auf einer Seite
+        if (!target) execute(setStartPage(data, c.target as Id))
+      } else if (isId(c.source, 'node') && c.sourceHandle)
+        execute(setNodeOutput(data, c.source, c.sourceHandle, targetFromId(c.target as Id)))
       else if (c.sourceHandle)
         execute(setButtonTarget(data, c.source as Id, c.sourceHandle as Id, c.target as Id))
     },
@@ -256,6 +442,8 @@ function FlowInner(): React.JSX.Element | null {
       if (!data) return
       for (const edge of removed) {
         if (edge.source === START_NODE) execute(setStartPage(useProject.getState().data!, null))
+        else if (isId(edge.source, 'node') && edge.sourceHandle)
+          execute(setNodeOutput(useProject.getState().data!, edge.source, edge.sourceHandle, null))
         else if (edge.sourceHandle) {
           execute(
             setButtonTarget(
@@ -273,13 +461,74 @@ function FlowInner(): React.JSX.Element | null {
 
   if (!data) return null
 
+  /** Neuen Logik-Kasten in die Mitte der Ansicht setzen und gleich auswählen */
+  function add(type: string): void {
+    const current = useProject.getState().data!
+    const rect = areaRef.current?.getBoundingClientRect()
+    const center = rect
+      ? flow.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+      : { x: 0, y: 0 }
+    const count = current.nodes.filter((n) => n.type === type).length
+    const definition = getNodeType(type)!
+    const node = createNode(current, type, `${t(definition.labelKey)} ${count + 1}`)
+    // Nicht genau auf einen anderen Kasten setzen – sonst rückt er ein Stück nach unten
+    const taken = Object.values(current.flow.positions)
+    const p = { x: Math.round(center.x - 90), y: Math.round(center.y - 40) }
+    while (taken.some((q) => Math.abs(q.x - p.x) < 40 && Math.abs(q.y - p.y) < 40)) p.y += 90
+    execute(addNode(current, node, p))
+    selectNode(node.id)
+    setMenuOpen(false)
+  }
+
   return (
     <div
       className="flow-area"
+      ref={areaRef}
       onPointerDown={() => setActiveArea('flow')}
       data-testid="flow-editor"
     >
       {data.pages.length === 0 && <div className="flow-hint muted">{t('flow.empty')}</div>}
+      <div className="flow-toolbar">
+        <button
+          type="button"
+          ref={menuAnchor}
+          className="btn small"
+          onClick={() => setMenuOpen((o) => !o)}
+          data-testid="add-node"
+          title={t('nodes.addHint')}
+        >
+          + {t('nodes.add')}
+        </button>
+        {menuOpen && (
+          <Popover
+            anchor={menuAnchor}
+            onClose={() => setMenuOpen(false)}
+            width={300}
+            testId="add-node-menu"
+          >
+            {logicNodeTypes().map((type) => {
+              const d = getNodeType(type)!
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  className="menu-item node-menu-item"
+                  onClick={() => add(type)}
+                  data-testid={`add-node-${type}`}
+                >
+                  <span className="menu-icon" aria-hidden="true">
+                    {d.icon}
+                  </span>
+                  <span>
+                    <strong>{t(d.labelKey)}</strong>
+                    <small className="muted">{t(`nodes.about.${type}`)}</small>
+                  </span>
+                </button>
+              )
+            })}
+          </Popover>
+        )}
+      </div>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -293,6 +542,13 @@ function FlowInner(): React.JSX.Element | null {
         }}
         edgesReconnectable
         onEdgesDelete={removeEdges}
+        onNodesDelete={(removed) => {
+          const ids = removed.filter((n) => n.type === 'logic').map((n) => n.id as Id)
+          if (ids.length === 0) return
+          execute(removeNodes(useProject.getState().data!, ids))
+          selectNode(null)
+        }}
+        onPaneClick={() => selectNode(null)}
         onConnectEnd={(event, state) => {
           // Linie irgendwo auf einer Seite losgelassen (nicht genau am Eingang) → trotzdem verbinden
           if (state.isValid || !state.fromNode || !state.fromHandle) return
@@ -318,7 +574,10 @@ function FlowInner(): React.JSX.Element | null {
             ),
           )
         }
-        onNodeClick={(_e, node) => node.type === 'page' && setPage(node.id as Id)}
+        onNodeClick={(_e, node) => {
+          if (node.type === 'page') setPage(node.id as Id)
+          else if (node.type === 'logic') selectNode(node.id as Id)
+        }}
         onNodeDoubleClick={(_e, node) => {
           if (node.type !== 'page') return
           setPage(node.id as Id)
@@ -337,6 +596,19 @@ function FlowInner(): React.JSX.Element | null {
       </ReactFlow>
     </div>
   )
+}
+
+/** Kurze Beschreibung im Kasten (Bedingung, Anzahl Aktionen …) */
+function summaryOf(node: LogicNode): string {
+  if (node.type === 'condition') return String(node.props['condition'] ?? '')
+  if (node.type === 'actions') {
+    const actions = (node.props['actions'] as { type: string; formula?: string }[]) ?? []
+    return actions
+      .map((a) => (a.type === 'change' ? (a.formula ?? '') : ''))
+      .filter(Boolean)
+      .join(' · ')
+  }
+  return ''
 }
 
 /** Ablauf: Seiten als Knoten, Buttons als Anker, Verbindungen = wohin ein Button führt. */

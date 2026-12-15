@@ -2688,3 +2688,128 @@ input.invalid {
   white-space: nowrap;
   padding: 0 8px;
 }
+
+/* ---------- Etappe 4d: Logik-Kästen im Ablauf ---------- */
+.flow-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  display: flex;
+  gap: 6px;
+}
+
+.node-menu-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.node-menu-item small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.flow-logic {
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-left: 4px solid var(--pw-text-muted);
+  border-radius: var(--pw-radius-m);
+  box-shadow: var(--pw-shadow);
+  color: var(--pw-text);
+  min-width: 170px;
+  max-width: 230px;
+  padding: 7px 10px 9px;
+  font-size: 12px;
+}
+
+.flow-logic.type-condition,
+.flow-logic.type-timeBranch {
+  border-left-color: #7b5cd6;
+}
+
+.flow-logic.type-actions,
+.flow-logic.type-time {
+  border-left-color: #2f7fe0;
+}
+
+.flow-logic.type-jump,
+.flow-logic.type-landing {
+  border-left-color: var(--pw-accent);
+  border-radius: 999px 12px 12px 999px;
+}
+
+.flow-logic.type-landing {
+  border-radius: 12px 999px 999px 12px;
+}
+
+.flow-logic.selected,
+.flow-logic.linked {
+  border-color: var(--pw-accent);
+  box-shadow:
+    0 0 0 2px var(--pw-accent-soft),
+    var(--pw-shadow);
+}
+
+.flow-logic-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--pw-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.flow-logic-title {
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flow-logic-summary {
+  margin-top: 4px;
+  font-family: var(--pw-font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--pw-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flow-empty.warning {
+  color: var(--pw-danger);
+}
+
+.react-flow .flow-handle.hidden-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.react-flow .flow-edge.jump path {
+  stroke: var(--pw-accent);
+  stroke-dasharray: 4 6;
+}
+
+.node-ranges {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.node-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  align-items: end;
+}
+
+.node-output .field-label {
+  font-weight: 600;
+}

@@ -20,6 +20,10 @@ export function registerActionEditor(type: string, editor: ActionEditor): void {
   editors.set(type, editor)
 }
 
+export function getActionEditor(type: string): ActionEditor | undefined {
+  return editors.get(type)
+}
+
 function useLanguages(): Language[] {
   const project = useProject((s) => s.project)
   return project

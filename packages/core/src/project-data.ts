@@ -4,6 +4,7 @@ import type { ColorFile } from './colors'
 import type { FlowLayout } from './flow'
 import type { VariableFile } from './variables'
 import type { CalendarFile } from './calendar'
+import type { LogicNode } from './nodes'
 import type { Page } from './pages'
 import type { Project } from './project'
 import type { Id } from './ids'
@@ -25,6 +26,8 @@ export interface ProjectData {
   variables: VariableFile
   /** Spielzeit & Kalender (kalender.json) */
   calendar: CalendarFile
+  /** Logik-Knoten im Ablauf (knoten/<id>.json) */
+  nodes: LogicNode[]
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */

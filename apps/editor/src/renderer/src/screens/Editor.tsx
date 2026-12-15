@@ -23,6 +23,7 @@ import { LayerList, PageList } from './PagesPanel'
 import { PreviewDialog } from './PreviewDialog'
 import { ElementProperties, PageProperties } from './properties/ElementProperties'
 import './properties/inspectors'
+import { NodeProperties } from '../flow/NodeProperties'
 import { AssetProperties } from './media/AssetProperties'
 import { MediaPanel } from './media/MediaPanel'
 import { VariablesPanel } from './VariablesPanel'
@@ -217,6 +218,7 @@ export function Editor(): React.JSX.Element | null {
   const {
     currentPageId,
     selectedIds,
+    selectedNodeId,
     setPage,
     rightTab,
     setRightTab,
@@ -238,6 +240,8 @@ export function Editor(): React.JSX.Element | null {
 
   let properties: React.JSX.Element
   if (assetSelected) properties = <AssetProperties />
+  else if (selectedNodeId && data.nodes.some((n) => n.id === selectedNodeId))
+    properties = <NodeProperties id={selectedNodeId} />
   else if (selectedIds.length > 0) properties = <ElementProperties />
   else properties = <PageProperties />
 

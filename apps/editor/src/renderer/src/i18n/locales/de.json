@@ -12,7 +12,8 @@
   "common": {
     "cancel": "Abbrechen",
     "close": "Schließen",
-    "comingInStage": "Kommt in Etappe {{stage}}"
+    "comingInStage": "Kommt in Etappe {{stage}}",
+    "remove": "Entfernen"
   },
   "welcome": {
     "title": "Willkommen bei Pathwerk",
@@ -164,7 +165,10 @@
     "calendarSettings": "Kalender ändern",
     "addEvent": "Ereignis anlegen",
     "updateEvent": "Ereignis ändern",
-    "removeEvent": "Ereignis löschen"
+    "removeEvent": "Ereignis löschen",
+    "addNode": "Logik-Kasten hinzufügen",
+    "updateNode": "Logik-Kasten ändern",
+    "deleteNode": "Logik-Kasten löschen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -525,7 +529,14 @@
     "eventRange": "Nur in diesem Zeitraum. 0 = ohne Grenze.",
     "eventActions": "Werte ändern, Meldung zeigen … – der Reihe nach, sobald das Ereignis eintritt.",
     "eventGoto": "Optional: Nach dem Ereignis springt das Spiel auf diese Seite, z. B. „Monatsabrechnung“.",
-    "dateFormat": "Wie {datum} im Spiel aussieht. Wähle einen Vorschlag oder schreib dein eigenes Muster: T oder TT = Tag (5 / 05), M oder MM = Monat als Zahl, MMMM = Monatsname (Dezember), MMM = kurz (Dez.), JJJJ = Jahr, JJ = Jahr zweistellig, WWWW = Wochentag (Montag), WW = kurz (Mo.). Alles andere (Punkte, Kommas, Wörter) bleibt, wie es ist. Ohne W im Format steht der Wochentag nicht mit drin – dann kannst du {wochentag} selbst dazuschreiben, ohne dass er doppelt erscheint."
+    "dateFormat": "Wie {datum} im Spiel aussieht. Wähle einen Vorschlag oder schreib dein eigenes Muster: T oder TT = Tag (5 / 05), M oder MM = Monat als Zahl, MMMM = Monatsname (Dezember), MMM = kurz (Dez.), JJJJ = Jahr, JJ = Jahr zweistellig, WWWW = Wochentag (Montag), WW = kurz (Mo.). Alles andere (Punkte, Kommas, Wörter) bleibt, wie es ist. Ohne W im Format steht der Wochentag nicht mit drin – dann kannst du {wochentag} selbst dazuschreiben, ohne dass er doppelt erscheint.",
+    "nodeName": "Nur für dich im Editor – Spieler sehen den Namen nie. Bei Landepunkten erscheint der Name auch an allen Absprüngen, die dorthin führen.",
+    "nodeCondition": "Eine Formel, die wahr oder falsch ist, z. B. geld >= 500 oder tag > 7 und ruf >= 10. Ist sie wahr, geht es über „Ja“ weiter, sonst über „Nein“. Leer = immer „Ja“.",
+    "nodeActions": "Diese Aktionen laufen der Reihe nach, sobald das Spiel durch diesen Kasten kommt – z. B. geld -= 300 oder eine Meldung. Danach geht es über „Weiter“ weiter.",
+    "nodeTime": "So viel Spielzeit vergeht, wenn das Spiel durch diesen Kasten kommt. Wiederkehrende Ereignisse (z. B. Miete) in dieser Zeit werden ausgelöst.",
+    "nodeTimeBranch": "Teilt den Weg nach der aktuellen Spielzeit: je Wochentag, je Tageszeit oder nach Uhrzeit-Bereichen (z. B. 8:00 – 12:00). So baust du Tagesabläufe wie Morgen → Arbeit → Abend → nächster Tag – Kreise sind erlaubt, solange unterwegs eine Seite kommt.",
+    "nodeJump": "Statt einer langen Linie quer durch den Ablauf: Der Absprung führt unsichtbar zum gewählten Landepunkt. Die Linie erscheint nur gestrichelt, solange du Absprung oder Landepunkt auswählst.",
+    "nodeOutputs": "Wohin es nach diesem Kasten weitergeht: eine Seite oder ein weiterer Logik-Kasten. Du kannst das auch im Ablauf einstellen, indem du eine Linie vom Anker rechts zieht."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -538,7 +549,9 @@
     "anchorOpen": "Dieser Button führt noch nirgendwohin. Ziehe vom Punkt rechts eine Linie auf eine Seite.",
     "anchorBroken": "Die Zielseite gibt es nicht mehr. Verbinde den Button neu.",
     "empty": "Noch keine Seiten. Lege links eine Seite an – sie erscheint hier als Kasten.",
-    "anchorStay": "Kein Ziel nötig: Der Button führt Aktionen aus und man bleibt auf der Seite."
+    "anchorStay": "Kein Ziel nötig: Der Button führt Aktionen aus und man bleibt auf der Seite.",
+    "pagesGroup": "Seiten",
+    "nodesGroup": "Logik-Kästen"
   },
   "test": {
     "loading": "Test wird geladen …",
@@ -561,7 +574,10 @@
     "buttonWithoutTarget": "Button „{{button}}“ auf „{{page}}“ hat kein Ziel.",
     "targetMissing": "Button „{{button}}“ auf „{{page}}“ zeigt auf eine gelöschte Seite.",
     "unreachablePage": "Seite „{{page}}“ ist vom Spielstart aus nicht erreichbar.",
-    "clickHint": "Klick auf einen Eintrag springt zur Stelle. ⛔ verhindert den Test, ⚠ ist nur ein Hinweis."
+    "clickHint": "Klick auf einen Eintrag springt zur Stelle. ⛔ verhindert den Test, ⚠ ist nur ein Hinweis.",
+    "nodeOutputOpen": "Logik-Kasten „{{node}}“: Ausgang „{{output}}“ führt nirgendwohin – das Spiel bleibt dann einfach auf der Seite stehen.",
+    "nodeTargetMissing": "Logik-Kasten „{{node}}“: Das Ziel von „{{output}}“ gibt es nicht mehr.",
+    "jumpWithoutLanding": "Ein Absprung hat keinen Landepunkt."
   },
   "colors": {
     "libraries": "Farbbibliotheken",
@@ -724,5 +740,51 @@
       "once": "Einmal an Spieltag {{day}}"
     },
     "removeHint": "„{{name}}“ löschen (mit Strg+Z rückgängig)"
+  },
+  "nodes": {
+    "add": "Logik-Kasten",
+    "addHint": "Logik-Kasten in den Ablauf setzen: Bedingung, Werte ändern, Zeit, Springer …",
+    "condition": "Bedingung",
+    "actions": "Werte ändern",
+    "time": "Zeit vorspulen",
+    "back": "Zurück",
+    "timeBranch": "Nach Zeit verzweigen",
+    "jump": "Absprung",
+    "landing": "Landepunkt",
+    "about": {
+      "condition": "Prüft eine Formel und teilt den Weg in Ja und Nein.",
+      "actions": "Ändert Werte oder zeigt eine Meldung – und geht dann weiter.",
+      "time": "Lässt Spielzeit vergehen (Ereignisse im Kalender werden ausgelöst).",
+      "back": "Führt zurück zur Seite, auf der der Spieler vorher war.",
+      "timeBranch": "Ein Ausgang je Wochentag, Tageszeit oder Uhrzeit-Bereich.",
+      "jump": "Springt unsichtbar zu einem Landepunkt – gegen Linien-Wirrwarr.",
+      "landing": "Hier kommen Absprünge an. Mehrere Absprünge dürfen hierher führen."
+    },
+    "yes": "Ja",
+    "no": "Nein",
+    "next": "Weiter",
+    "otherwise": "Sonst",
+    "outputs": "Ausgänge",
+    "stay": "– nirgendwohin (auf der Seite bleiben) –",
+    "remove": "Kasten löschen",
+    "conditionLabel": "Bedingung",
+    "actionsLabel": "Was passiert",
+    "timeLabel": "Wie viel Zeit vergeht",
+    "backHint": "Dieser Kasten hat keinen Ausgang: Das Spiel kehrt zur vorherigen Seite zurück. Gab es noch keine, bleibt es auf der aktuellen Seite.",
+    "calendarOff": "Die Spielzeit ist ausgeschaltet. Schalte sie im Reiter „Projekt“ unter „Spielzeit & Kalender“ ein, damit dieser Kasten etwas tut.",
+    "branchBy": "Verzweigen nach",
+    "byWeekday": "Wochentag",
+    "byDaypart": "Tageszeit",
+    "byClock": "Uhrzeit",
+    "needsDayparts": "Tageszeiten gibt es nur, wenn bei „Spielzeit & Kalender“ die Zeiteinheit „Tage mit Tageszeiten“ gewählt ist.",
+    "needsClock": "Uhrzeiten gibt es nur, wenn bei „Spielzeit & Kalender“ die Zeiteinheit „Uhrzeit“ gewählt ist. Sonst geht es immer über „Sonst“.",
+    "from": "Von",
+    "to": "Bis",
+    "addRange": "+ Bereich",
+    "landingLabel": "Landet bei",
+    "noLanding": "– kein Landepunkt –",
+    "newLanding": "+ Neuen Landepunkt anlegen",
+    "landingHint_one": "{{count}} Absprung führt hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindung zu sehen.",
+    "landingHint_other": "{{count}} Absprünge führen hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindungen zu sehen."
   }
 }

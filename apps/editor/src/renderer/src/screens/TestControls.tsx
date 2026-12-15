@@ -1,4 +1,12 @@
-import { checkFlow, effectiveStartPage, resolveText, type FlowIssue, type Id } from '@pathwerk/core'
+import {
+  checkFlow,
+  effectiveStartPage,
+  nodeOutputs,
+  resolveText,
+  type FlowIssue,
+  type Id,
+} from '@pathwerk/core'
+import { nodeTitle, useOutputLabel } from '../flow/NodeProperties'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '../components/Modal'
@@ -128,7 +136,8 @@ export function TestControls(): React.JSX.Element {
 function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | null {
   const { t } = useTranslation()
   const data = useProject((s) => s.data)
-  const { setPage, select, setCenterMode, centerMode, contentLanguage } = useEditorUi()
+  const { setPage, select, setCenterMode, centerMode, contentLanguage, selectNode } = useEditorUi()
+  const outputLabel = useOutputLabel()
   if (!data) return null
   const issues = checkFlow(data)
   const language = contentLanguage ?? data.project.mainLanguage
@@ -145,10 +154,22 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
     return text || el.name
   }
   const start = effectiveStartPage(data)
+  const nodeName = (id: Id): string => {
+    const node = data.nodes.find((n) => n.id === id)
+    return node ? nodeTitle(node, data.nodes) || node.name : '?'
+  }
+  const nodeOutputName = (id: Id, output: string): string => {
+    const node = data.nodes.find((n) => n.id === id)
+    const o = node && nodeOutputs(node, data, language).find((x) => x.id === output)
+    return o ? outputLabel(o) : output
+  }
 
   function jump(issue: FlowIssue): void {
     if (issue.kind === 'noStartPage' || issue.kind === 'noPages') {
       if (centerMode === 'page') setCenterMode('split')
+    } else if ('nodeId' in issue) {
+      if (centerMode === 'page') setCenterMode('split')
+      selectNode(issue.nodeId)
     } else {
       setPage(issue.pageId)
       if (centerMode === 'flow') setCenterMode('split')
@@ -175,6 +196,18 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
         })
       case 'unreachablePage':
         return t('check.unreachablePage', { page: pageName(issue.pageId) })
+      case 'nodeOutputOpen':
+        return t('check.nodeOutputOpen', {
+          node: nodeName(issue.nodeId),
+          output: nodeOutputName(issue.nodeId, issue.output),
+        })
+      case 'nodeTargetMissing':
+        return t('check.nodeTargetMissing', {
+          node: nodeName(issue.nodeId),
+          output: nodeOutputName(issue.nodeId, issue.output),
+        })
+      case 'jumpWithoutLanding':
+        return t('check.jumpWithoutLanding')
     }
   }
 

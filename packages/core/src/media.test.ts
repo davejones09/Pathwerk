@@ -154,6 +154,7 @@ describe('Medien-Befehle', () => {
     flow: createFlowLayout(),
     variables: createVariableFile(),
     calendar: createCalendarFile(),
+    nodes: [],
   }
 
   it('importieren, umbenennen, verschieben, löschen – alles rückgängig machbar', () => {
