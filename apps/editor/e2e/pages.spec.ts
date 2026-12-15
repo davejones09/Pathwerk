@@ -167,6 +167,21 @@ test('Buttons ausrichten, gruppieren und in der Vorschau anklicken', async () =>
   await expect(page.getByTestId('selection')).toHaveCount(3)
   await page.getByTestId('anchor-start-end').click()
 
+  // Ankerlinien zeigen den Rand, an dem die Buttons kleben; „?“ erklärt die Verankerung
+  await page
+    .getByTestId('layer')
+    .first()
+    .click({ modifiers: ['Alt'] })
+  await page.getByTestId('layer').first().click()
+  await expect(page.locator('.anchor-line')).toHaveCount(2)
+  await page.getByTestId('element-properties').getByTestId('help').last().click()
+  await expect(page.getByTestId('help-text')).toContainText(
+    'Bildschirme haben unterschiedliche Formate',
+  )
+  await page.keyboard.press('Escape')
+  await page.getByTestId('canvas').click({ position: { x: 5, y: 5 } })
+  await page.getByTestId('board').getByText('Beenden').click()
+
   const saved = await (async () => {
     await page.keyboard.press('Control+s')
     await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')

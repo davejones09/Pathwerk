@@ -10,6 +10,7 @@ import {
 } from '@pathwerk/core'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FieldLabel } from '../components/Help'
 import { LANGUAGE_NAMES } from '../i18n'
 import { formatTime } from '../lib/format'
 import { Canvas } from '../canvas/Canvas'
@@ -117,7 +118,7 @@ function ProjectProperties(): React.JSX.Element | null {
   return (
     <div className="form compact">
       <label className="field">
-        <span>{t('editor.projectName')}</span>
+        <FieldLabel text={t('editor.projectName')} help={t('help.projectName')} />
         {/* key: nach Rückgängig zeigt das Feld wieder den aktuellen Namen */}
         <input
           key={project.name}
@@ -140,7 +141,7 @@ function ProjectProperties(): React.JSX.Element | null {
       </label>
 
       <label className="field">
-        <span>{t('newProject.mainLanguage')}</span>
+        <FieldLabel text={t('newProject.mainLanguage')} help={t('help.mainLanguage')} />
         <select
           value={project.mainLanguage}
           onChange={(e) => {
@@ -156,7 +157,9 @@ function ProjectProperties(): React.JSX.Element | null {
       </label>
 
       <fieldset className="field">
-        <legend>{t('newProject.languages')}</legend>
+        <legend>
+          <FieldLabel text={t('newProject.languages')} help={t('help.languages')} />
+        </legend>
         {SUPPORTED_LANGUAGES.filter((l) => l !== project.mainLanguage).map((lang) => (
           <label key={lang} className="check">
             <input
@@ -170,7 +173,9 @@ function ProjectProperties(): React.JSX.Element | null {
       </fieldset>
 
       <fieldset className="field">
-        <legend>{t('newProject.orientation')}</legend>
+        <legend>
+          <FieldLabel text={t('newProject.orientation')} help={t('help.orientation')} />
+        </legend>
         {ORIENTATIONS.map((o) => (
           <label key={o} className="check">
             <input
@@ -186,7 +191,7 @@ function ProjectProperties(): React.JSX.Element | null {
       </fieldset>
 
       <div className="field">
-        <span>{t('editor.folder')}</span>
+        <FieldLabel text={t('editor.folder')} help={t('help.projectFolder')} />
         <code className="path small">{dir}</code>
         <button
           type="button"

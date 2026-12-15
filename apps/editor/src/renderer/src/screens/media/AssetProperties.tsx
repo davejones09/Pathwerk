@@ -7,6 +7,7 @@ import {
 } from '@pathwerk/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FieldLabel } from '../../components/Help'
 import { formatBytes } from '../../lib/format'
 import { useProject } from '../../store/project'
 import { MediaThumb } from './MediaThumb'
@@ -19,12 +20,14 @@ function formatDuration(ms: number): string {
 /** Textfeld, das erst beim Verlassen (oder Enter) übernimmt – ein Befehl pro Änderung. */
 function CommitField({
   label,
+  help,
   value,
   onCommit,
   list,
   testId,
 }: {
   label: string
+  help?: string
   value: string
   onCommit: (value: string) => void
   list?: string
@@ -32,7 +35,7 @@ function CommitField({
 }): React.JSX.Element {
   return (
     <label className="field">
-      <span>{label}</span>
+      <FieldLabel text={label} help={help} />
       <input
         key={value}
         type="text"
@@ -71,12 +74,14 @@ export function AssetProperties(): React.JSX.Element | null {
 
       <CommitField
         label={t('media.name')}
+        help={t('help.mediaName')}
         value={asset.name}
         testId="asset-name"
         onCommit={(name) => execute(renameAsset(data, asset.id, { name }))}
       />
       <CommitField
         label={t('media.category')}
+        help={t('help.mediaCategory')}
         value={asset.category}
         list="asset-categories"
         onCommit={(category) => execute(renameAsset(data, asset.id, { category }))}
@@ -88,7 +93,7 @@ export function AssetProperties(): React.JSX.Element | null {
       </datalist>
       {(asset.kind === 'sound' || asset.kind === 'music') && (
         <label className="field">
-          <span>{t('media.audioKind')}</span>
+          <FieldLabel text={t('media.audioKind')} help={t('help.mediaKind')} />
           <select
             value={asset.kind}
             onChange={(e) =>
@@ -102,6 +107,7 @@ export function AssetProperties(): React.JSX.Element | null {
       )}
       <CommitField
         label={t('media.license')}
+        help={t('help.mediaLicense')}
         value={asset.license}
         onCommit={(license) => execute(setAssetLicense(data, asset.id, license))}
       />

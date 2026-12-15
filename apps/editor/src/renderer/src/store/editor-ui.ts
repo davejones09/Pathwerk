@@ -20,6 +20,8 @@ interface EditorUiState {
   /** Welcher Button-Zustand auf der Arbeitsfläche gezeigt wird (nur Ansicht) */
   buttonPreview: Record<string, ButtonState>
   previewOpen: boolean
+  /** Bildschirmformat, mit dem die Vorschau öffnet */
+  previewScreen: string
   // Gemerkte Vorlieben
   showGrid: boolean
   snap: boolean
@@ -35,7 +37,7 @@ interface EditorUiState {
   toggleFolder(folder: string): void
   setRightTab(tab: 'properties' | 'project'): void
   setButtonPreview(id: Id, state: ButtonState): void
-  setPreviewOpen(open: boolean): void
+  setPreviewOpen(open: boolean, screen?: string): void
   setGrid(change: Partial<Pick<EditorUiState, 'showGrid' | 'snap' | 'gridSize'>>): void
   reset(): void
 }
@@ -58,6 +60,7 @@ export const useEditorUi = create<EditorUiState>()(
       rightTab: 'properties',
       buttonPreview: {},
       previewOpen: false,
+      previewScreen: 'board',
       showGrid: false,
       snap: true,
       gridSize: 40,
@@ -78,7 +81,8 @@ export const useEditorUi = create<EditorUiState>()(
       setRightTab: (tab) => set({ rightTab: tab }),
       setButtonPreview: (id, state) =>
         set((s) => ({ buttonPreview: { ...s.buttonPreview, [id]: state } })),
-      setPreviewOpen: (open) => set({ previewOpen: open }),
+      setPreviewOpen: (open, screen) =>
+        set((s) => ({ previewOpen: open, previewScreen: screen ?? s.previewScreen })),
       setGrid: (change) => set(change),
       reset: () =>
         set((s) => ({

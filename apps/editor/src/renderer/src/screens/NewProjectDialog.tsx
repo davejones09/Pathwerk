@@ -8,6 +8,7 @@ import {
 } from '@pathwerk/core'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FieldLabel } from '../components/Help'
 import type { OpenedProject, ProjectErrorCode } from '../../../preload/api'
 import { Modal } from '../components/Modal'
 import { LANGUAGE_NAMES } from '../i18n'
@@ -126,7 +127,7 @@ export function NewProjectDialog({
         }}
       >
         <label className="field">
-          <span>{t('newProject.name')}</span>
+          <FieldLabel text={t('newProject.name')} help={t('help.projectName')} />
           <input
             type="text"
             value={name}
@@ -138,7 +139,7 @@ export function NewProjectDialog({
         </label>
 
         <div className="field">
-          <span>{t('newProject.location')}</span>
+          <FieldLabel text={t('newProject.location')} help={t('help.location')} />
           <div className="folder-row">
             <code className="path" data-testid="project-location">
               {folder ?? '—'}
@@ -169,7 +170,7 @@ export function NewProjectDialog({
 
         <div className="field-row">
           <label className="field">
-            <span>{t('newProject.mainLanguage')}</span>
+            <FieldLabel text={t('newProject.mainLanguage')} help={t('help.mainLanguage')} />
             <select
               value={mainLanguage}
               onChange={(e) => {
@@ -186,7 +187,9 @@ export function NewProjectDialog({
           </label>
 
           <fieldset className="field">
-            <legend>{t('newProject.languages')}</legend>
+            <legend>
+              <FieldLabel text={t('newProject.languages')} help={t('help.languages')} />
+            </legend>
             {SUPPORTED_LANGUAGES.filter((l) => l !== mainLanguage).map((lang) => (
               <label key={lang} className="check">
                 <input
@@ -201,7 +204,9 @@ export function NewProjectDialog({
         </div>
 
         <fieldset className="field">
-          <legend>{t('newProject.orientation')}</legend>
+          <legend>
+            <FieldLabel text={t('newProject.orientation')} help={t('help.orientation')} />
+          </legend>
           <div className="orientation-choice">
             {ORIENTATIONS.map((o) => (
               <label key={o} className={orientation === o ? 'tile selected' : 'tile'}>

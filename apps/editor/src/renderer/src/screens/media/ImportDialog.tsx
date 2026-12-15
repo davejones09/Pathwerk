@@ -1,6 +1,7 @@
 import { DEFAULT_CATEGORY, categoriesOf, cleanMediaName, type MediaKind } from '@pathwerk/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FieldLabel, Help } from '../../components/Help'
 import type { PickedFile } from '../../../../preload/api'
 import { Modal } from '../../components/Modal'
 import { formatBytes } from '../../lib/format'
@@ -94,7 +95,7 @@ export function ImportDialog({
         </ul>
 
         <label className="field">
-          <span>{t('media.category')}</span>
+          <FieldLabel text={t('media.category')} help={t('help.mediaCategory')} />
           <input
             type="text"
             list="media-categories"
@@ -120,6 +121,7 @@ export function ImportDialog({
             onChange={(e) => setKeepOriginals(e.target.checked)}
           />
           {t('media.keepOriginals')}
+          <Help text={t('help.keepOriginals')} />
         </label>
         <small className="muted">{t('media.convertHint')}</small>
       </div>

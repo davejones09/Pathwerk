@@ -2,6 +2,7 @@ import { resolveText, type Language, type PageElement } from '@pathwerk/core'
 import { PageView, pageLayout, type RenderContext } from '@pathwerk/player'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Help } from '../components/Help'
 import { LANGUAGE_NAMES } from '../i18n'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
@@ -37,8 +38,8 @@ function useWindowSize(): { width: number; height: number } {
 export function PreviewDialog(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { dir, data } = useProject()
-  const { currentPageId, setPage, setPreviewOpen, contentLanguage } = useEditorUi()
-  const [screenId, setScreenId] = useState('board')
+  const { currentPageId, setPage, setPreviewOpen, contentLanguage, previewScreen } = useEditorUi()
+  const [screenId, setScreenId] = useState(previewScreen)
   const [language, setLanguage] = useState<Language | null>(contentLanguage)
   const [clicked, setClicked] = useState<string | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
@@ -122,6 +123,7 @@ export function PreviewDialog(): React.JSX.Element | null {
         <span className="spacer" />
         <label className="control">
           {t('preview.screen')}
+          <Help text={t('help.previewScreen')} />
           <select
             value={screenId}
             onChange={(e) => setScreenId(e.target.value)}

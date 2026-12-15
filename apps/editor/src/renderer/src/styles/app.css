@@ -1700,3 +1700,98 @@ kbd {
   font-size: 12px;
   color: var(--pw-text-muted);
 }
+
+/* Hilfe „?“ */
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.help {
+  position: relative;
+  display: inline-flex;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.field-label .help {
+  margin-left: 0;
+}
+
+.help-button {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--pw-text-muted);
+  background: transparent;
+  color: var(--pw-text-muted);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  cursor: help;
+}
+
+.help-button:hover,
+.help-button[aria-expanded='true'] {
+  border-color: var(--pw-accent);
+  color: var(--pw-accent);
+}
+
+.help-pop {
+  position: fixed;
+  z-index: 100;
+  width: 280px;
+  padding: var(--pw-space-2) var(--pw-space-3);
+  background: var(--pw-surface-raised);
+  color: var(--pw-text);
+  border: 1px solid var(--pw-accent);
+  border-radius: var(--pw-radius-s);
+  box-shadow: var(--pw-shadow);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+/* Ankerlinien */
+.anchor-line {
+  position: absolute;
+  border-top: dashed var(--pw-accent);
+  opacity: 0.85;
+}
+
+.anchor-line.vertical {
+  border-top: 0;
+  border-left: dashed var(--pw-accent);
+}
+
+.anchor-pin {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--pw-accent);
+}
+
+.anchor-try {
+  display: flex;
+  gap: var(--pw-space-2);
+  flex-wrap: wrap;
+  margin-top: var(--pw-space-1);
+}
+
+.panel.properties {
+  overflow-x: hidden;
+}
+
+.segmented.fill button {
+  min-width: 0;
+  padding: 3px 4px;
+  white-space: normal;
+  line-height: 1.2;
+  font-size: 12px;
+}

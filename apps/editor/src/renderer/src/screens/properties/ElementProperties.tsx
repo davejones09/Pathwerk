@@ -9,6 +9,7 @@ import {
 } from '@pathwerk/core'
 import { createElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FieldLabel } from '../../components/Help'
 import { ColorField, NumberField, Row, TextField } from '../../components/Fields'
 import { useEditorUi } from '../../store/editor-ui'
 import { useProject } from '../../store/project'
@@ -50,6 +51,7 @@ export function ElementProperties(): React.JSX.Element | null {
         <h3>{t('inspector.multiple', { count: selected.length })}</h3>
         <NumberField
           label={t('inspector.opacity')}
+          help={t('help.opacity')}
           value={Math.round((selected[0]!.opacity ?? 1) * 100)}
           min={0}
           max={100}
@@ -82,12 +84,14 @@ export function ElementProperties(): React.JSX.Element | null {
       <h3>{t(getElementType(el.type)?.labelKey ?? 'elements.unknown')}</h3>
       <TextField
         label={t('inspector.name')}
+        help={t('help.elementName')}
         value={el.name}
         onCommit={(name) => name.trim() && update({ name }, 'commands.renameElement')}
       />
       <Row>
         <NumberField
           label="X"
+          help={t('help.position')}
           value={f.x}
           suffix="px"
           onCommit={(x) => frame({ x })}
@@ -95,6 +99,7 @@ export function ElementProperties(): React.JSX.Element | null {
         />
         <NumberField
           label="Y"
+          help={t('help.position')}
           value={f.y}
           suffix="px"
           onCommit={(y) => frame({ y })}
@@ -104,6 +109,7 @@ export function ElementProperties(): React.JSX.Element | null {
       <Row>
         <NumberField
           label={t('inspector.width')}
+          help={t('help.size')}
           value={f.width}
           min={8}
           suffix="px"
@@ -112,6 +118,7 @@ export function ElementProperties(): React.JSX.Element | null {
         />
         <NumberField
           label={t('inspector.height')}
+          help={t('help.size')}
           value={f.height}
           min={8}
           suffix="px"
@@ -121,6 +128,7 @@ export function ElementProperties(): React.JSX.Element | null {
       <Row>
         <NumberField
           label={t('inspector.rotation')}
+          help={t('help.rotation')}
           value={f.rotation}
           min={-180}
           max={180}
@@ -129,6 +137,7 @@ export function ElementProperties(): React.JSX.Element | null {
         />
         <NumberField
           label={t('inspector.opacity')}
+          help={t('help.opacity')}
           value={Math.round(el.opacity * 100)}
           min={0}
           max={100}
@@ -166,9 +175,10 @@ function AnchorPicker({
   onChange: (anchor: { horizontal?: AnchorMode; vertical?: AnchorMode }) => void
 }): React.JSX.Element {
   const { t } = useTranslation()
+  const setPreviewOpen = useEditorUi((s) => s.setPreviewOpen)
   return (
     <div className="field">
-      <span>{t('inspector.anchor')}</span>
+      <FieldLabel text={t('inspector.anchor')} help={t('help.anchor')} />
       <div className="anchor-row">
         <div className="anchor-grid" role="group" aria-label={t('inspector.anchor')}>
           {MODES.map((v) =>
@@ -207,6 +217,19 @@ function AnchorPicker({
         </div>
       </div>
       <small className="muted">{t('inspector.anchorHint')}</small>
+      <div className="anchor-try">
+        <button
+          type="button"
+          className="btn small"
+          onClick={() => setPreviewOpen(true, '21:9')}
+          data-testid="anchor-try-wide"
+        >
+          {t('inspector.anchorTryWide')}
+        </button>
+        <button type="button" className="btn small" onClick={() => setPreviewOpen(true, '4:3')}>
+          {t('inspector.anchorTryNarrow')}
+        </button>
+      </div>
     </div>
   )
 }
@@ -227,12 +250,14 @@ export function PageProperties(): React.JSX.Element | null {
       <h3>{t('pages.page')}</h3>
       <TextField
         label={t('inspector.name')}
+        help={t('help.elementName')}
         value={page.name}
         testId="page-name"
         onCommit={(name) => execute(updatePage(data, page.id, { name }, 'commands.renamePage'))}
       />
       <TextField
         label={t('pages.folder')}
+        help={t('help.pageFolder')}
         value={page.folder}
         list="page-folders-props"
         placeholder={t('pages.folderPlaceholder')}
@@ -245,13 +270,14 @@ export function PageProperties(): React.JSX.Element | null {
       </datalist>
       <ColorField
         label={t('pages.backgroundColor')}
+        help={t('help.pageBackgroundColor')}
         value={page.background.color}
         onCommit={(color) =>
           execute(updatePage(data, page.id, { background: { color } }, 'commands.pageBackground'))
         }
       />
       <label className="field">
-        <span>{t('pages.backgroundImage')}</span>
+        <FieldLabel text={t('pages.backgroundImage')} help={t('help.pageBackgroundImage')} />
         <select
           value={page.background.assetId ?? ''}
           onChange={(e) =>
@@ -280,7 +306,7 @@ export function PageProperties(): React.JSX.Element | null {
             <img src={window.pathwerk?.media.previewUrl(dir, bgAsset.id)} alt="" />
           </div>
           <label className="field">
-            <span>{t('inspector.fit')}</span>
+            <FieldLabel text={t('inspector.fit')} help={t('help.fit')} />
             <select
               value={page.background.fit}
               onChange={(e) =>

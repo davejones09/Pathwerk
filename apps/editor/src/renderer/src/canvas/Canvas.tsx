@@ -786,6 +786,14 @@ export function Canvas(): React.JSX.Element {
                   />
                 )
               })()}
+            {single && !single.hidden && (
+              <AnchorLines
+                frame={frameOf(single)}
+                anchor={single.anchor}
+                board={board}
+                line={line}
+              />
+            )}
             {draft.guides.vertical.map((x) => (
               <div
                 key={`v${x}`}
@@ -866,4 +874,78 @@ function TextEditor({
       />
     </div>
   )
+}
+
+/**
+ * Zeigt, woran ein Element verankert ist: gestrichelte Linie vom Element zum Rand (bzw. zur Mitte),
+ * an dem es auf breiteren oder höheren Bildschirmen „klebt“.
+ */
+function AnchorLines({
+  frame,
+  anchor,
+  board,
+  line,
+}: {
+  frame: Frame
+  anchor: PageElement['anchor']
+  board: { width: number; height: number }
+  line: number
+}): React.JSX.Element {
+  const b = boundsOf([frame])!
+  const cy = b.y + b.height / 2
+  const cx = b.x + b.width / 2
+  const lines: React.JSX.Element[] = []
+  const h = (key: string, x1: number, x2: number, pin: number): void => {
+    if (Math.abs(x2 - x1) < 1) return
+    lines.push(
+      <div
+        key={key}
+        className="anchor-line"
+        style={{
+          left: Math.min(x1, x2),
+          top: cy,
+          width: Math.abs(x2 - x1),
+          borderTopWidth: 2 * line,
+        }}
+      />,
+    )
+    lines.push(
+      <div
+        key={`${key}p`}
+        className="anchor-pin"
+        style={{ left: pin, top: cy, width: 14 * line, height: 14 * line, margin: -7 * line }}
+      />,
+    )
+  }
+  const v = (key: string, y1: number, y2: number, pin: number): void => {
+    if (Math.abs(y2 - y1) < 1) return
+    lines.push(
+      <div
+        key={key}
+        className="anchor-line vertical"
+        style={{
+          top: Math.min(y1, y2),
+          left: cx,
+          height: Math.abs(y2 - y1),
+          borderLeftWidth: 2 * line,
+        }}
+      />,
+    )
+    lines.push(
+      <div
+        key={`${key}p`}
+        className="anchor-pin"
+        style={{ left: cx, top: pin, width: 14 * line, height: 14 * line, margin: -7 * line }}
+      />,
+    )
+  }
+  const hz = anchor.horizontal
+  const vt = anchor.vertical
+  if (hz === 'start' || hz === 'stretch') h('l', 0, b.x, 0)
+  if (hz === 'end' || hz === 'stretch') h('r', b.x + b.width, board.width, board.width)
+  if (hz === 'center') h('c', cx, board.width / 2, board.width / 2)
+  if (vt === 'start' || vt === 'stretch') v('t', 0, b.y, 0)
+  if (vt === 'end' || vt === 'stretch') v('b', b.y + b.height, board.height, board.height)
+  if (vt === 'center') v('m', cy, board.height / 2, board.height / 2)
+  return <>{lines}</>
 }

@@ -17,6 +17,7 @@ import {
 } from '@pathwerk/core'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FieldLabel, Help } from '../../components/Help'
 import { ColorField, NumberField, Row, TextField, Toggles } from '../../components/Fields'
 import { LANGUAGE_NAMES } from '../../i18n'
 import { useEditorUi } from '../../store/editor-ui'
@@ -67,11 +68,12 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
           }
           value={p.text[lang] ?? ''}
           testId={`text-${lang}`}
+          help={t('help.textPerLanguage')}
           onCommit={(v) => set({ text: { ...p.text, [lang]: v } }, 'commands.editText')}
         />
       ))}
       <label className="field">
-        <span>{t('inspector.font')}</span>
+        <FieldLabel text={t('inspector.font')} help={t('help.font')} />
         <select
           value={p.fontFamily}
           onChange={(e) => set({ fontFamily: e.target.value })}
@@ -88,6 +90,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
       <Row>
         <NumberField
           label={t('inspector.fontSize')}
+          help={t('help.fontSize')}
           value={p.fontSize}
           min={1}
           max={2000}
@@ -97,12 +100,14 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
         />
         <ColorField
           label={t('inspector.color')}
+          help={t('help.color')}
           value={p.color}
           onCommit={(v) => set({ color: v })}
         />
       </Row>
       <Toggles<'bold' | 'italic' | 'shadow'>
         label={t('inspector.style')}
+        help={t('help.textStyle')}
         value={
           [p.bold && 'bold', p.italic && 'italic', p.shadow && 'shadow'].filter(Boolean) as (
             'bold' | 'italic' | 'shadow'
@@ -117,6 +122,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
       />
       <Toggles<TextAlign>
         label={t('inspector.align')}
+        help={t('help.align')}
         value={p.align}
         options={[
           { value: 'left', label: '⇤', title: t('inspector.left') },
@@ -127,6 +133,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
       />
       <Toggles<VerticalAlign>
         label={t('inspector.verticalAlign')}
+        help={t('help.verticalAlign')}
         value={p.verticalAlign}
         options={[
           { value: 'top', label: '⤒', title: t('inspector.top') },
@@ -138,6 +145,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
       <Row>
         <NumberField
           label={t('inspector.lineHeight')}
+          help={t('help.lineHeight')}
           value={p.lineHeight}
           step={0.05}
           min={0.5}
@@ -146,6 +154,7 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
         />
         <NumberField
           label={t('inspector.padding')}
+          help={t('help.padding')}
           value={p.padding}
           min={0}
           suffix="px"
@@ -159,16 +168,19 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
           onChange={(e) => set({ backgroundColor: e.target.checked ? '#000000' : null })}
         />
         {t('inspector.background')}
+        <Help text={t('help.textBackground')} />
       </label>
       {p.backgroundColor !== null && (
         <Row>
           <ColorField
             label={t('inspector.backgroundColor')}
+            help={t('help.backgroundColor')}
             value={p.backgroundColor}
             onCommit={(v) => set({ backgroundColor: v })}
           />
           <NumberField
             label={t('inspector.radius')}
+            help={t('help.radius')}
             value={p.borderRadius}
             min={0}
             suffix="px"
@@ -190,7 +202,7 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
   return (
     <>
       <label className="field">
-        <span>{t('inspector.image')}</span>
+        <FieldLabel text={t('inspector.image')} help={t('help.image')} />
         <select
           value={p.assetId ?? ''}
           onChange={(e) =>
@@ -215,7 +227,7 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
         <p className="message warning small">{t('inspector.imageMissing')}</p>
       )}
       <label className="field">
-        <span>{t('inspector.fit')}</span>
+        <FieldLabel text={t('inspector.fit')} help={t('help.fit')} />
         <select
           value={p.fit}
           onChange={(e) =>
@@ -231,6 +243,7 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
       </label>
       <NumberField
         label={t('inspector.radius')}
+        help={t('help.radius')}
         value={p.borderRadius}
         min={0}
         suffix="px"
@@ -286,11 +299,12 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           }
           value={p.label[lang] ?? ''}
           testId={`label-${lang}`}
+          help={t('help.buttonLabel')}
           onCommit={(v) => set({ label: { ...p.label, [lang]: v } }, 'commands.editText')}
         />
       ))}
       <label className="field">
-        <span>{t('inspector.font')}</span>
+        <FieldLabel text={t('inspector.font')} help={t('help.font')} />
         <select
           value={p.fontFamily}
           onChange={(e) => set({ fontFamily: e.target.value })}
@@ -306,6 +320,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
       <Row>
         <NumberField
           label={t('inspector.fontSize')}
+          help={t('help.fontSize')}
           value={p.fontSize}
           min={1}
           max={2000}
@@ -314,6 +329,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
         />
         <NumberField
           label={t('inspector.radius')}
+          help={t('help.radius')}
           value={p.borderRadius}
           min={0}
           suffix="px"
@@ -323,6 +339,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
       <Row>
         <NumberField
           label={t('inspector.borderWidth')}
+          help={t('help.borderWidth')}
           value={p.borderWidth}
           min={0}
           max={200}
@@ -331,6 +348,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
         />
         <Toggles<'bold' | 'shadow'>
           label={t('inspector.style')}
+          help={t('help.textStyle')}
           value={[p.bold && 'bold', p.shadow && 'shadow'].filter(Boolean) as ('bold' | 'shadow')[]}
           options={[
             { value: 'bold', label: 'B', title: t('inspector.bold') },
@@ -343,6 +361,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
       <div className="state-box">
         <Toggles<ButtonState>
           label={t('inspector.buttonState')}
+          help={t('help.buttonState')}
           value={preview}
           options={BUTTON_STATES.map((s) => ({ value: s, label: t(`inspector.state_${s}`) }))}
           onChange={(s) => setPreview(element.id, s)}
@@ -352,6 +371,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
         </small>
         <OptionalColor
           label={t('inspector.backgroundColor')}
+          help={t('help.backgroundColor')}
           value={look.backgroundColor}
           inherit={inherit}
           allowNone={isNormal}
@@ -359,6 +379,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
         />
         <OptionalColor
           label={t('inspector.textColor')}
+          help={t('help.textColor')}
           value={look.textColor}
           inherit={inherit}
           onChange={(v) => setLook(preview, { textColor: v })}
@@ -366,13 +387,14 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
         {p.borderWidth > 0 && (
           <OptionalColor
             label={t('inspector.borderColor')}
+            help={t('help.borderColor')}
             value={look.borderColor}
             inherit={inherit}
             onChange={(v) => setLook(preview, { borderColor: v })}
           />
         )}
         <label className="field">
-          <span>{t('inspector.buttonImage')}</span>
+          <FieldLabel text={t('inspector.buttonImage')} help={t('help.buttonImage')} />
           <select
             value={look.imageAssetId ?? ''}
             onChange={(e) => setLook(preview, { imageAssetId: (e.target.value || null) as never })}
@@ -389,6 +411,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
         <Row>
           <NumberField
             label={t('inspector.scale')}
+            help={t('help.buttonScale')}
             value={Math.round((look.scale ?? p.normal.scale ?? 1) * 100)}
             min={10}
             max={500}
@@ -397,6 +420,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           />
           <NumberField
             label={t('inspector.opacity')}
+            help={t('help.opacity')}
             value={Math.round((look.opacity ?? p.normal.opacity ?? 1) * 100)}
             min={0}
             max={100}
@@ -413,12 +437,14 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
 /** Farbe, die auch „wie normal“ (null) sein kann. */
 function OptionalColor({
   label,
+  help,
   value,
   inherit,
   allowNone = false,
   onChange,
 }: {
   label: string
+  help?: string
   value: string | null
   inherit: string
   allowNone?: boolean
@@ -437,6 +463,7 @@ function OptionalColor({
         {value === null && (
           <small className="muted">({allowNone ? t('inspector.none') : inherit})</small>
         )}
+        {help && <Help text={help} />}
       </label>
       {value !== null && <ColorField label="" value={value} onCommit={onChange} />}
     </div>
@@ -455,7 +482,7 @@ function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.
   return (
     <>
       <label className="field">
-        <span>{t('inspector.video')}</span>
+        <FieldLabel text={t('inspector.video')} help={t('help.video')} />
         <select
           value={p.assetId ?? ''}
           onChange={(e) =>
@@ -475,7 +502,7 @@ function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.
         <p className="message warning small">{t('inspector.videoMissing')}</p>
       )}
       <label className="field">
-        <span>{t('inspector.fit')}</span>
+        <FieldLabel text={t('inspector.fit')} help={t('help.fit')} />
         <select
           value={p.fit}
           onChange={(e) => update({ props: { fit: e.target.value } }, 'commands.formatVideo')}
@@ -488,6 +515,7 @@ function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.
         <label key={key} className="check">
           <input type="checkbox" checked={p[key]} onChange={() => toggle(key)} />
           {t(`inspector.video_${key}`)}
+          <Help text={t(`help.video_${key}`)} />
         </label>
       ))}
       {asset?.width && asset.height && (

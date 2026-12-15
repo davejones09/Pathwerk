@@ -1,9 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { Help } from './Help'
 
 /** Eingabefelder, die erst beim Verlassen (oder Enter) übernehmen – ein Rückgängig-Schritt pro Änderung. */
 
 export function NumberField({
   label,
+  help,
   value,
   onCommit,
   step = 1,
@@ -12,6 +14,7 @@ export function NumberField({
   suffix,
   testId,
 }: {
+  help?: string
   label: string
   value: number
   onCommit: (value: number) => void
@@ -23,7 +26,10 @@ export function NumberField({
 }): React.JSX.Element {
   return (
     <label className="field number">
-      <span>{label}</span>
+      <span className="field-label">
+        {label}
+        {help && <Help text={help} />}
+      </span>
       <div className="with-suffix">
         <input
           key={value}
@@ -54,6 +60,7 @@ export function NumberField({
 
 export function TextField({
   label,
+  help,
   value,
   onCommit,
   multiline = false,
@@ -61,6 +68,7 @@ export function TextField({
   placeholder,
   testId,
 }: {
+  help?: string
   label: ReactNode
   value: string
   onCommit: (value: string) => void
@@ -87,7 +95,10 @@ export function TextField({
   }
   return (
     <label className="field">
-      <span>{label}</span>
+      <span className="field-label">
+        {label}
+        {help && <Help text={help} />}
+      </span>
       {multiline ? (
         <textarea rows={3} {...common} />
       ) : (
@@ -99,9 +110,11 @@ export function TextField({
 
 export function ColorField({
   label,
+  help,
   value,
   onCommit,
 }: {
+  help?: string
   label: string
   value: string
   onCommit: (value: string) => void
@@ -126,7 +139,10 @@ export function ColorField({
 
   return (
     <label className="field">
-      <span>{label}</span>
+      <span className="field-label">
+        {label}
+        {help && <Help text={help} />}
+      </span>
       <div className="color-row">
         <input ref={picker} key={`c${value}`} type="color" defaultValue={value.slice(0, 7)} />
         <input
@@ -149,10 +165,12 @@ export function ColorField({
 
 export function Toggles<T extends string>({
   label,
+  help,
   options,
   value,
   onChange,
 }: {
+  help?: string
   label: string
   options: { value: T; label: string; title?: string }[]
   value: T | T[]
@@ -161,7 +179,10 @@ export function Toggles<T extends string>({
   const active = (v: T): boolean => (Array.isArray(value) ? value.includes(v) : value === v)
   return (
     <div className="field">
-      <span>{label}</span>
+      <span className="field-label">
+        {label}
+        {help && <Help text={help} />}
+      </span>
       <div className="segmented small fill" role="group" aria-label={label}>
         {options.map((o) => (
           <button

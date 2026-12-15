@@ -1,6 +1,7 @@
 import type { AlignMode, MediaAsset, MediaKind, OrderMove } from '@pathwerk/core'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Help } from '../components/Help'
 import { LANGUAGE_NAMES } from '../i18n'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
@@ -23,11 +24,13 @@ interface Props {
 /** Aufklapp-Menü, das sich bei einem Klick daneben schließt. */
 function Dropdown({
   label,
+  title,
   testId,
   disabled,
   children,
 }: {
   label: ReactNode
+  title?: string
   testId?: string
   disabled?: boolean
   children: (close: () => void) => ReactNode
@@ -47,6 +50,7 @@ function Dropdown({
       <button
         type="button"
         className="tool"
+        title={title}
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
         data-testid={testId}
@@ -124,7 +128,13 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
 
   return (
     <div className="canvas-toolbar">
-      <button type="button" className="tool" onClick={props.onAddText} data-testid="add-text">
+      <button
+        type="button"
+        className="tool"
+        onClick={props.onAddText}
+        data-testid="add-text"
+        title={t('help.addText')}
+      >
         <span aria-hidden="true">T</span> {t('canvas.addText')}
       </button>
       <Dropdown
@@ -134,12 +144,19 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
           </>
         }
         testId="add-image"
+        title={t('help.addImage')}
       >
         {(close) => (
           <MediaPicker kind="image" onPick={props.onAddImage} close={close} testId="image-picker" />
         )}
       </Dropdown>
-      <button type="button" className="tool" onClick={props.onAddButton} data-testid="add-button">
+      <button
+        type="button"
+        className="tool"
+        onClick={props.onAddButton}
+        data-testid="add-button"
+        title={t('help.addButton')}
+      >
         <span aria-hidden="true">◉</span> {t('canvas.addButton')}
       </button>
       <Dropdown
@@ -149,6 +166,7 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
           </>
         }
         testId="add-video"
+        title={t('help.addVideo')}
       >
         {(close) => (
           <MediaPicker kind="video" onPick={props.onAddVideo} close={close} testId="video-picker" />
@@ -156,7 +174,12 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
       </Dropdown>
 
       <span className="tool-separator" />
-      <Dropdown label={t('canvas.arrange')} disabled={!has} testId="arrange">
+      <Dropdown
+        label={t('canvas.arrange')}
+        title={t('help.arrange')}
+        disabled={!has}
+        testId="arrange"
+      >
         {(close) => (
           <div className="context-menu toolbar-menu" data-testid="arrange-menu">
             <small className="menu-hint">
@@ -212,7 +235,7 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
         className="tool"
         disabled={props.selectionCount < 2}
         onClick={() => props.onGroup(true)}
-        title="Ctrl+G"
+        title={`${t('help.group')} (Ctrl+G)`}
         data-testid="group"
       >
         {t('canvas.group')}
@@ -234,6 +257,7 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
       {languages.length > 1 && (
         <label className="control">
           {t('canvas.contentLanguage')}
+          <Help text={t('help.contentLanguage')} />
           <select
             value={ui.contentLanguage ?? data?.project.mainLanguage}
             onChange={(e) =>
@@ -257,6 +281,7 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
         aria-pressed={ui.showGrid}
         onClick={() => ui.setGrid({ showGrid: !ui.showGrid })}
         data-testid="toggle-grid"
+        title={t('help.grid')}
       >
         {t('canvas.grid')}
       </button>
@@ -277,6 +302,7 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
         type="button"
         className="tool"
         aria-pressed={ui.snap}
+        title={t('help.snap')}
         onClick={() => ui.setGrid({ snap: !ui.snap })}
       >
         {t('canvas.snap')}
@@ -286,7 +312,7 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
         type="button"
         className="tool"
         onClick={props.onFit}
-        title={`${t('canvas.fit')} (Ctrl+0)`}
+        title={`${t('help.fit')} (Ctrl+0)`}
       >
         {t('canvas.fit')}
       </button>
@@ -298,7 +324,7 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
         className="tool primary-tool"
         onClick={() => ui.setPreviewOpen(true)}
         data-testid="open-preview"
-        title="F5"
+        title={`${t('help.preview')} (F5)`}
       >
         {t('canvas.preview')}
       </button>
