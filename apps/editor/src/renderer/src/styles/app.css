@@ -2423,3 +2423,113 @@ input.code {
 input.invalid {
   border-color: var(--pw-danger);
 }
+
+/* ---------- Etappe 4c: Formeln, Bedingungen, Aktionen ---------- */
+.formula-input {
+  position: relative;
+}
+
+.formula-input input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.formula-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  z-index: 50;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-s);
+  box-shadow: var(--pw-shadow);
+  max-height: 220px;
+  overflow: auto;
+}
+
+.formula-suggestions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.formula-suggestions li.active,
+.formula-suggestions li:hover {
+  background: var(--pw-accent-soft);
+}
+
+.formula-problem {
+  display: block;
+}
+
+.code {
+  font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+}
+
+.inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-2);
+  padding: var(--pw-space-2) 0;
+  border-top: 1px solid var(--pw-border);
+  border-bottom: 1px solid var(--pw-border);
+  margin: var(--pw-space-2) 0;
+}
+
+.actions-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-item {
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-s);
+  padding: 6px;
+  background: var(--pw-surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.action-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.action-head select {
+  flex: 1;
+  min-width: 0;
+}
+
+.action-number {
+  color: var(--pw-text-muted);
+  font-size: 12px;
+  width: 18px;
+}
+
+.flow-anchor.stay {
+  border-style: dashed;
+}
+
+.react-flow .flow-handle.stay {
+  background: var(--pw-text-muted);
+}

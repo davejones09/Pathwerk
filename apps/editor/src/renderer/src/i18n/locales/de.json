@@ -153,7 +153,13 @@
     "addVariable": "Variable anlegen",
     "removeVariable": "Variable löschen",
     "updateVariable": "Variable ändern",
-    "renameVariable": "Variable umbenennen"
+    "renameVariable": "Variable umbenennen",
+    "visibleIf": "Sichtbarkeit ändern",
+    "buttonCondition": "Button-Bedingung ändern",
+    "editAction": "Aktion ändern",
+    "moveAction": "Aktion verschieben",
+    "removeAction": "Aktion entfernen",
+    "addAction": "Aktion hinzufügen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -394,7 +400,17 @@
     "target": "Ziel",
     "noTarget": "– Kein Ziel –",
     "targetMissing": "Die Zielseite wurde gelöscht. Bitte neues Ziel wählen.",
-    "autoHeight": "Höhe passt sich dem Text an"
+    "autoHeight": "Höhe passt sich dem Text an",
+    "visibleIf": "Sichtbar nur wenn",
+    "visibleIfPlaceholder": "leer = immer sichtbar",
+    "enabledIf": "Klickbar nur wenn",
+    "enabledIfPlaceholder": "leer = immer klickbar",
+    "whenDisabled": "Wenn nicht erfüllt",
+    "whenDisabledGrey": "Ausgegraut",
+    "whenDisabledHide": "Ausgeblendet",
+    "disabledHint": "Hinweis beim Klick",
+    "disabledHintPlaceholder": "z. B. Zu wenig Geld – du hast {geld} €",
+    "actions": "Aktionen beim Klick"
   },
   "preview": {
     "title": "Vorschau",
@@ -482,7 +498,12 @@
     "variableType": "Zahl (Geld, Ruf), Text (Name der Kundin), Ja/Nein (Studio gemietet?) oder Liste (Ausrüstung).",
     "variableInitial": "Mit diesem Wert beginnt jedes neue Spiel.",
     "variableMinMax": "Nur bei Zahlen: Der Wert geht nie unter Min oder über Max – z. B. Ruf 0 bis 100. Leer lassen = keine Grenze.",
-    "variableDescription": "Nur für dich – wird im Spiel nicht angezeigt."
+    "variableDescription": "Nur für dich – wird im Spiel nicht angezeigt.",
+    "visibleIf": "Bedingung, wann das Element im Spiel zu sehen ist – z. B. „ruf >= 50“ oder „premium“. Leer = immer. Im Editor siehst du es immer. Formeln wie in Excel: und, oder, nicht, >=, ==, wenn(…).",
+    "enabledIf": "Bedingung für den Button, z. B. „geld >= 800“. Stimmt sie nicht, ist der Button gesperrt – ausgegraut oder ausgeblendet (wählst du darunter).",
+    "whenDisabled": "Ausgegraut: Der Button ist zu sehen (Aussehen „Gesperrt“), ein Klick zeigt den Hinweis. Ausgeblendet: Der Button verschwindet, bis die Bedingung stimmt.",
+    "disabledHint": "Wird gezeigt, wenn jemand den gesperrten Button anklickt. Werte mit {name} gehen auch.",
+    "buttonActions": "Passiert der Reihe nach, bevor zum Ziel gewechselt wird: Werte ändern (z. B. „geld -= 800“, „ruf += 5“, „kamera = 3“) oder eine Meldung zeigen. Ein Button mit Aktionen braucht kein Ziel – dann bleibt man auf der Seite (z. B. „Kaufen“)."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -494,7 +515,8 @@
     "noButtons": "Keine Buttons",
     "anchorOpen": "Dieser Button führt noch nirgendwohin. Ziehe vom Punkt rechts eine Linie auf eine Seite.",
     "anchorBroken": "Die Zielseite gibt es nicht mehr. Verbinde den Button neu.",
-    "empty": "Noch keine Seiten. Lege links eine Seite an – sie erscheint hier als Kasten."
+    "empty": "Noch keine Seiten. Lege links eine Seite an – sie erscheint hier als Kasten.",
+    "anchorStay": "Kein Ziel nötig: Der Button führt Aktionen aus und man bleibt auf der Seite."
   },
   "test": {
     "loading": "Test wird geladen …",
@@ -567,5 +589,24 @@
       "taken": "Diesen Namen hat schon eine andere Variable.",
       "reserved": "Diesen Namen benutzt Pathwerk selbst (z. B. für den Kalender)."
     }
+  },
+  "formula": {
+    "conditionPlaceholder": "z. B. geld >= 500",
+    "actionPlaceholder": "z. B. geld -= 500",
+    "kind": {
+      "name": "Wert",
+      "function": "Funktion",
+      "keyword": "Wort"
+    }
+  },
+  "actions": {
+    "change": "Wert ändern",
+    "message": "Meldung zeigen",
+    "messagePlaceholder": "z. B. Gekauft! Du hast noch {geld} €.",
+    "none": "Keine Aktionen.",
+    "add": "Aktion",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "remove": "Aktion entfernen"
   }
 }

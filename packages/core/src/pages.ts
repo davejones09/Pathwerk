@@ -100,6 +100,7 @@ export function createElement(
     locked: false,
     anchor: { ...DEFAULT_ANCHOR },
     groupId: null,
+    visibleIf: '',
     props: definition.createProps(context) as Record<string, unknown>,
   }
 }
@@ -147,6 +148,7 @@ export function validatePage(data: unknown): string[] {
       !ANCHOR_MODES.includes(el.anchor.horizontal as AnchorMode) ||
       !ANCHOR_MODES.includes(el.anchor.vertical as AnchorMode) ||
       (el.groupId !== null && !isId(el.groupId, 'group')) ||
+      typeof el.visibleIf !== 'string' ||
       definition.validateProps(el.props).length > 0
     ) {
       errors.push(`elements[${i}]`)

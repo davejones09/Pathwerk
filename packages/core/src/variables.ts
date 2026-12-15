@@ -203,6 +203,8 @@ export function mapProjectFormulas(
         const props = definition.mapFormulas(el.props as never, elementMap)
         if (props !== el.props) next = { ...next, props }
       }
+      const visibleIf = elementMap(el.visibleIf, 'expression', 'visibleIf')
+      if (visibleIf !== el.visibleIf) next = { ...next, visibleIf }
       if (next !== el) pageChanged = true
       return next
     })

@@ -153,7 +153,13 @@
     "addVariable": "Add variable",
     "removeVariable": "Delete variable",
     "updateVariable": "Change variable",
-    "renameVariable": "Rename variable"
+    "renameVariable": "Rename variable",
+    "visibleIf": "Change visibility",
+    "buttonCondition": "Change button condition",
+    "editAction": "Change action",
+    "moveAction": "Move action",
+    "removeAction": "Remove action",
+    "addAction": "Add action"
   },
   "backups": {
     "title": "Backups",
@@ -394,7 +400,17 @@
     "target": "Target",
     "noTarget": "– No target –",
     "targetMissing": "The target page was deleted. Please choose a new target.",
-    "autoHeight": "Height follows the text"
+    "autoHeight": "Height follows the text",
+    "visibleIf": "Visible only if",
+    "visibleIfPlaceholder": "empty = always visible",
+    "enabledIf": "Clickable only if",
+    "enabledIfPlaceholder": "empty = always clickable",
+    "whenDisabled": "If not met",
+    "whenDisabledGrey": "Greyed out",
+    "whenDisabledHide": "Hidden",
+    "disabledHint": "Hint on click",
+    "disabledHintPlaceholder": "e.g. Not enough money – you have {money} €",
+    "actions": "Actions on click"
   },
   "preview": {
     "title": "Preview",
@@ -482,7 +498,12 @@
     "variableType": "Number (money, fame), text (client’s name), yes/no (studio rented?) or list (equipment).",
     "variableInitial": "Every new game starts with this value.",
     "variableMinMax": "Numbers only: the value never goes below Min or above Max – e.g. fame 0 to 100. Leave empty for no limit.",
-    "variableDescription": "Just for you – not shown in the game."
+    "variableDescription": "Just for you – not shown in the game.",
+    "visibleIf": "Condition for when the element is shown in the game – e.g. “fame >= 50” or “premium”. Empty = always. In the editor you always see it. Formulas like Excel: and, or, not, >=, ==, if(…).",
+    "enabledIf": "Condition for the button, e.g. “money >= 800”. If false, the button is locked – greyed out or hidden (choose below).",
+    "whenDisabled": "Greyed out: the button stays visible (“Locked” look), clicking shows the hint. Hidden: the button disappears until the condition is met.",
+    "disabledHint": "Shown when someone clicks the locked button. Values with {name} work too.",
+    "buttonActions": "Run in order before going to the target: change values (e.g. “money -= 800”, “fame += 5”) or show a message. A button with actions doesn’t need a target – you then stay on the page (e.g. “Buy”)."
   },
   "flow": {
     "view": "Centre view",
@@ -494,7 +515,8 @@
     "noButtons": "No buttons",
     "anchorOpen": "This button doesn't lead anywhere yet. Drag a line from the dot on the right to a page.",
     "anchorBroken": "The target page no longer exists. Connect the button again.",
-    "empty": "No pages yet. Create a page on the left – it shows up here as a box."
+    "empty": "No pages yet. Create a page on the left – it shows up here as a box.",
+    "anchorStay": "No target needed: the button runs actions and you stay on the page."
   },
   "test": {
     "loading": "Loading test …",
@@ -567,5 +589,24 @@
       "taken": "Another variable already has this name.",
       "reserved": "Pathwerk uses this name itself (e.g. for the calendar)."
     }
+  },
+  "formula": {
+    "conditionPlaceholder": "e.g. money >= 500",
+    "actionPlaceholder": "e.g. money -= 500",
+    "kind": {
+      "name": "value",
+      "function": "function",
+      "keyword": "keyword"
+    }
+  },
+  "actions": {
+    "change": "Change value",
+    "message": "Show message",
+    "messagePlaceholder": "e.g. Bought! You have {money} € left.",
+    "none": "No actions.",
+    "add": "Action",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove action"
   }
 }

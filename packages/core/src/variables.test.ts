@@ -118,3 +118,71 @@ describe('Im Spiel', () => {
     expect(gameEnvironment(d, values).get('GELD')).toBe(1234.5)
   })
 })
+
+describe('Buttons mit Bedingung und Aktionen', () => {
+  it('Kaufen: Bedingung, Aktionen, Meldung mit Wert, danach zum Ziel', async () => {
+    const { followButton, dismissMessage, isButtonEnabled, isElementVisible } =
+      await import('./flow')
+    const { d, page, geld } = setup()
+    const shop = createPage('Shop')
+    let data = addPage(d, shop).apply(d)
+    const buy = createElement('button', ctx, { name: 'Kamera kaufen' })
+    buy.props = {
+      ...buy.props,
+      target: { kind: 'page', pageId: page.id },
+      enabledIf: 'geld >= 800',
+      disabledHint: { de: 'Zu wenig Geld – du hast nur {geld} €.' },
+      actions: [
+        { type: 'change', formula: 'geld -= 800' },
+        { type: 'change', formula: 'ruf += 5' },
+        { type: 'message', text: { de: 'Gekauft! Rest: {geld} €' } },
+      ],
+    }
+    data = addElements(data, shop.id, [buy])!.apply(data)
+    const el = data.pages.find((p) => p.id === shop.id)!.elements[0]!
+
+    let state = { ...startGame(data, shop.id) }
+    state = followButton(data, state, el)
+    expect(state.pageId).toBe(page.id)
+    expect(state.values[geld.id]).toBe(200)
+    expect(state.messages).toEqual(['Gekauft! Rest: 200 €'])
+    state = dismissMessage(state)
+    expect(state.messages).toEqual([])
+
+    // Zweiter Kauf: zu wenig Geld → nur Hinweis, nichts ändert sich
+    state = { ...state, pageId: shop.id }
+    const env = gameEnvironment(data, state.values)
+    expect(isButtonEnabled(el, env)).toBe(false)
+    expect(isElementVisible(el, env)).toBe(true)
+    const blocked = followButton(data, state, el)
+    expect(blocked.pageId).toBe(shop.id)
+    expect(blocked.values).toEqual(state.values)
+    expect(blocked.messages).toEqual(['Zu wenig Geld – du hast nur 200 €.'])
+
+    // „ausblenden statt ausgrauen“ und Sichtbar-wenn
+    const hidden = { ...el, props: { ...el.props, whenDisabled: 'hide' } }
+    expect(isElementVisible(hidden, env)).toBe(false)
+    expect(isElementVisible({ ...el, visibleIf: 'ruf > 100' }, env)).toBe(false)
+  })
+
+  it('Umbenennen erreicht auch Bedingungen, Hinweise und Aktionen', () => {
+    const { d, page, geld } = setup()
+    const b = createElement('button', ctx, { name: 'B' })
+    b.props = {
+      ...b.props,
+      enabledIf: 'geld > 5',
+      disabledHint: { de: 'nur {geld}' },
+      actions: [{ type: 'change', formula: 'geld -= 5' }],
+    }
+    b.visibleIf = 'geld < 1000'
+    const data = addElements(d, page.id, [b])!.apply(d)
+    const after = updateVariable(data, geld.id, { name: 'konto' })!.apply(data)
+    const el = after.pages[0]!.elements.find((e) => e.id === b.id)!
+    expect(el.visibleIf).toBe('konto < 1000')
+    expect(el.props).toMatchObject({
+      enabledIf: 'konto > 5',
+      disabledHint: { de: 'nur {konto}' },
+      actions: [{ type: 'change', formula: 'konto -= 5' }],
+    })
+  })
+})

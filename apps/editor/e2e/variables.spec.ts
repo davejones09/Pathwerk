@@ -110,3 +110,77 @@ test('{geld} im Text: im Editor als Vorlage, im Test-Fenster mit Wert', async ()
   const files = await readdir(join(projectDir, 'seiten'))
   expect(files).toHaveLength(1)
 })
+
+test('Kaufen-Button: Bedingung, Aktionen, Meldung, gesperrt mit Hinweis', async () => {
+  await page.getByTestId('add-button').click()
+  await page.getByTestId('label-de').fill('Kamera kaufen')
+  await page.getByTestId('label-de').press('Enter')
+
+  // Bedingung mit Vorschlag: „ge“ + Enter → „geld“
+  const cond = page.getByTestId('enabled-if')
+  await cond.click()
+  await cond.pressSequentially('ge')
+  await expect(page.getByTestId('formula-suggestions')).toContainText('geld')
+  await cond.press('Enter')
+  await expect(cond).toHaveValue('geld')
+  await cond.pressSequentially(' >= 800')
+  await cond.press('Enter')
+
+  // Tippfehler wird sofort erklärt
+  await page.getByTestId('visible-if').fill('gled > 0')
+  await expect(page.getByTestId('formula-problem')).toContainText('Meintest du „geld“?')
+  await page.getByTestId('visible-if').fill('')
+  await page.getByTestId('visible-if').press('Enter')
+
+  await page.getByTestId('disabled-hint-de').fill('Zu wenig Geld – nur {geld:0} €')
+  await page.getByTestId('disabled-hint-de').press('Enter')
+  await page.getByTestId('add-action').click()
+  await page.getByTestId('action-formula-0').fill('geld -= 800')
+  await page.getByTestId('action-formula-0').press('Enter')
+  await page.getByTestId('add-action').click()
+  await page.getByTestId('action-type-1').selectOption('message')
+  await page.getByTestId('action-message-1-de').fill('Gekauft! Rest: {geld:2} €')
+  await page.getByTestId('action-message-1-de').press('Control+Enter')
+  await expect(page.getByTestId('action-item')).toHaveCount(2)
+
+  const [testWindow] = await Promise.all([
+    app.waitForEvent('window'),
+    page.getByTestId('test-start').click(),
+  ])
+  await testWindow.getByText('Kamera kaufen').click()
+  await expect(testWindow.getByTestId('game-message')).toContainText('Gekauft! Rest: 434,50 €')
+  await testWindow.getByTestId('game-message-ok').click()
+  await expect(testWindow.getByTestId('game-message')).toBeHidden()
+  await expect(testWindow.getByTestId('test-window')).toContainText('Konto: 434,50 €')
+
+  // Jetzt zu wenig Geld: Button ist als gesperrt markiert (aria-disabled), ein Klick zeigt den Hinweis.
+  // force: Playwright klickt gesperrte Knöpfe sonst gar nicht.
+  await expect(testWindow.getByRole('button', { name: 'Kamera kaufen' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
+  await testWindow.getByText('Kamera kaufen').click({ force: true })
+  await expect(testWindow.getByTestId('game-message')).toContainText('Zu wenig Geld – nur 435 €')
+  await testWindow.getByTestId('game-message-ok').click()
+  await expect(testWindow.getByTestId('test-window')).toContainText('Konto: 434,50 €')
+
+  await testWindow
+    .getByTestId('test-close')
+    .click({ noWaitAfter: true })
+    .catch(() => undefined)
+  await expect.poll(() => app.windows().length).toBe(1)
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+  const files = await readdir(join(projectDir, 'seiten'))
+  const saved = JSON.parse(await readFile(join(projectDir, 'seiten', files[0]!), 'utf8'))
+  expect(saved.formatVersion).toBe(5)
+  const button = saved.elements.find((e: { type: string }) => e.type === 'button')
+  expect(button.props).toMatchObject({
+    enabledIf: 'geld >= 800',
+    whenDisabled: 'grey',
+    actions: [
+      { type: 'change', formula: 'geld -= 800' },
+      { type: 'message', text: { de: 'Gekauft! Rest: {geld:2} €' } },
+    ],
+  })
+})

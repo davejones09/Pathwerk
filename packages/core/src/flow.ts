@@ -5,7 +5,10 @@ import { isId, type Id } from './ids'
 import { updateElements } from './page-commands'
 import type { Page } from './pages'
 import { onProject, type ProjectData } from './project-data'
-import { initialValues, type GameValues } from './variables'
+import { runActions } from './actions'
+import { evaluateCondition, renderTemplate, type FormulaEnvironment } from './formula'
+import { resolveText, type Language } from './i18n'
+import { createVariableFile, gameEnvironment, initialValues, type GameValues } from './variables'
 
 /**
  * Ablauf (Node-Editor): Seiten sind Knoten, jeder Button ist ein Anker mit einem Ziel.
@@ -157,6 +160,14 @@ export interface GameState {
   history: Id[]
   /** Aktuelle Werte der Variablen (Variablen-ID → Wert) */
   values: GameValues
+  /** Meldungen, die noch bestätigt werden müssen (die erste wird gezeigt) */
+  messages: string[]
+}
+
+/** Sprache, in der das Spiel gerade läuft (für Meldungen mit Werten) */
+export interface PlayLanguage {
+  language: Language
+  fallbackLanguage: Language
 }
 
 export function startGame(
@@ -172,23 +183,73 @@ export function startGame(
     pageId: start?.id ?? null,
     history: [],
     values: initialValues(data.variables?.variables ?? []),
+    messages: [],
   }
 }
 
-/** Button angeklickt: zur Zielseite wechseln (ohne gültiges Ziel bleibt alles, wie es ist). */
+/** Ist das Element im Spiel sichtbar? (Sichtbar-wenn, bei Buttons auch „ausblenden, wenn gesperrt“) */
+export function isElementVisible(element: PageElement, env: FormulaEnvironment): boolean {
+  if (element.hidden) return false
+  if (!evaluateCondition(element.visibleIf ?? '', env)) return false
+  if (element.type === 'button') {
+    const p = element.props as unknown as ButtonProps
+    if (p.whenDisabled === 'hide' && !evaluateCondition(p.enabledIf ?? '', env)) return false
+  }
+  return true
+}
+
+/** Lässt sich der Button gerade anklicken? */
+export function isButtonEnabled(element: PageElement, env: FormulaEnvironment): boolean {
+  return evaluateCondition((element.props as unknown as ButtonProps).enabledIf ?? '', env)
+}
+
+/**
+ * Button angeklickt: Bedingung prüfen, Aktionen ausführen, dann zur Zielseite wechseln.
+ * Gesperrter Button → nur der Hinweis wird gezeigt. Ohne Ziel bleibt man auf der Seite.
+ */
 export function followButton(
-  data: Pick<ProjectData, 'pages'>,
+  data: Pick<ProjectData, 'pages'> & Partial<ProjectData>,
   state: GameState,
   element: PageElement,
+  lang: PlayLanguage = { language: 'de', fallbackLanguage: 'de' },
 ): GameState {
+  const props = element.props as unknown as ButtonProps
+  const variables = data.variables ?? EMPTY_VARIABLES
+  const env = gameEnvironment({ ...data, variables }, state.values)
+  if (!isButtonEnabled(element, env)) {
+    const hint = resolveText(props.disabledHint ?? {}, lang.language, lang.fallbackLanguage)
+    if (hint.trim() === '') return state
+    return {
+      ...state,
+      messages: [...state.messages, renderTemplate(hint, env, lang.language)],
+    }
+  }
+  const actions = props.actions ?? []
+  let next = state
+  if (actions.length > 0) {
+    const rt = runActions(actions, {
+      data: { ...data, variables },
+      values: state.values,
+      messages: state.messages,
+      ...lang,
+    })
+    next = { ...state, values: rt.values, messages: rt.messages }
+  }
   const target = buttonTarget(element)
-  if (!target || !data.pages.some((p) => p.id === target.pageId)) return state
+  if (!target || !data.pages.some((p) => p.id === target.pageId)) return next
   return {
-    ...state,
+    ...next,
     pageId: target.pageId,
-    history: state.pageId ? [...state.history, state.pageId] : state.history,
+    history: next.pageId ? [...next.history, next.pageId] : next.history,
   }
 }
+
+/** Erste Meldung als gelesen markieren */
+export function dismissMessage(state: GameState): GameState {
+  return state.messages.length === 0 ? state : { ...state, messages: state.messages.slice(1) }
+}
+
+const EMPTY_VARIABLES = createVariableFile()
 
 export function goBack(state: GameState): GameState {
   const previous = state.history.at(-1)
@@ -218,9 +279,12 @@ export function checkFlow(data: Pick<ProjectData, 'project' | 'pages'>): FlowIss
   for (const page of data.pages) {
     for (const button of pageButtons(page)) {
       const target = buttonTarget(button as unknown as PageElement)
-      if (!target)
-        issues.push({ kind: 'buttonWithoutTarget', pageId: page.id, elementId: button.id })
-      else if (!ids.has(target.pageId))
+      // Buttons, die nur etwas tun (z. B. „Kaufen“), brauchen kein Ziel
+      const hasActions = ((button.props as unknown as ButtonProps).actions ?? []).length > 0
+      if (!target) {
+        if (!hasActions)
+          issues.push({ kind: 'buttonWithoutTarget', pageId: page.id, elementId: button.id })
+      } else if (!ids.has(target.pageId))
         issues.push({ kind: 'targetMissing', pageId: page.id, elementId: button.id })
     }
   }

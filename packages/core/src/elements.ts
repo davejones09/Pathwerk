@@ -1,6 +1,7 @@
 import type { Language, LocalizedText } from './i18n'
 import type { Id } from './ids'
 import { isId } from './ids'
+import { mapActionFormulas, validateActions, type Action } from './actions'
 import type { FormulaKind } from './formula'
 import type { Orientation } from './project'
 
@@ -48,6 +49,8 @@ export interface PageElement<P = Record<string, unknown>> {
   anchor: Anchor
   /** Elemente mit derselben Gruppen-ID werden zusammen ausgewählt und verschoben */
   groupId: Id | null
+  /** Im Spiel nur sichtbar, wenn diese Bedingung stimmt (leer = immer) */
+  visibleIf: string
   props: P
 }
 
@@ -229,6 +232,14 @@ export interface ButtonProps {
   label: LocalizedText
   /** Wohin der Button führt (Etappe 3) – `null` = noch nicht verbunden */
   target: { kind: 'page'; pageId: Id } | null
+  /** Klickbar nur, wenn diese Bedingung stimmt (leer = immer) */
+  enabledIf: string
+  /** Wenn die Bedingung nicht stimmt: ausgegraut (mit Hinweis) oder ganz ausgeblendet */
+  whenDisabled: 'grey' | 'hide'
+  /** Hinweis beim Klick auf einen ausgegrauten Button, z. B. „Zu wenig Geld“ */
+  disabledHint: LocalizedText
+  /** Was beim Klick passiert, bevor zum Ziel gewechselt wird */
+  actions: Action[]
   fontFamily: string
   fontSize: number
   bold: boolean
@@ -303,6 +314,10 @@ registerElementType<ButtonProps>({
   createProps: () => ({
     label: {},
     target: null,
+    enabledIf: '',
+    whenDisabled: 'grey',
+    disabledHint: {},
+    actions: [],
     fontFamily: 'Inter',
     fontSize: 44,
     bold: true,
@@ -332,6 +347,10 @@ registerElementType<ButtonProps>({
     ) {
       errors.push('target')
     }
+    if (typeof p.enabledIf !== 'string') errors.push('enabledIf')
+    if (p.whenDisabled !== 'grey' && p.whenDisabled !== 'hide') errors.push('whenDisabled')
+    if (typeof p.disabledHint !== 'object' || p.disabledHint === null) errors.push('disabledHint')
+    if (!validateActions(p.actions)) errors.push('actions')
     if (typeof p.fontFamily !== 'string') errors.push('fontFamily')
     if (!isNum(p.fontSize, 1, 2000)) errors.push('fontSize')
     if (!isNum(p.borderWidth, 0, 200) || !isNum(p.borderRadius, 0)) errors.push('border')
@@ -342,7 +361,15 @@ registerElementType<ButtonProps>({
     BUTTON_STATES.map((s) => p[s].imageAssetId).filter((id): id is Id => id !== null),
   mapFormulas: (props, map) => {
     const label = mapLocalizedTemplate(props.label, map, 'label')
-    return label === props.label ? props : { ...props, label }
+    const enabledIf = map(props.enabledIf, 'expression', 'enabledIf')
+    const disabledHint = mapLocalizedTemplate(props.disabledHint, map, 'disabledHint')
+    const actions = mapActionFormulas(props.actions, map, 'actions')
+    return label === props.label &&
+      enabledIf === props.enabledIf &&
+      disabledHint === props.disabledHint &&
+      actions === props.actions
+      ? props
+      : { ...props, label, enabledIf, disabledHint, actions }
   },
 })
 

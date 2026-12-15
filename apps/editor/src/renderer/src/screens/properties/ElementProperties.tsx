@@ -13,6 +13,7 @@ import {
 import { createElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FieldLabel } from '../../components/Help'
+import { FormulaField } from '../../components/FormulaField'
 import { ColorField, NumberField, Row, TextField } from '../../components/Fields'
 import { useEditorUi } from '../../store/editor-ui'
 import { useProject } from '../../store/project'
@@ -149,6 +150,15 @@ export function ElementProperties(): React.JSX.Element | null {
         />
       </Row>
       {Inspector ? createElement(Inspector, { element: el, update }) : null}
+      <FormulaField
+        label={t('inspector.visibleIf')}
+        help={t('help.visibleIf')}
+        value={el.visibleIf}
+        kind="expression"
+        placeholder={t('inspector.visibleIfPlaceholder')}
+        onCommit={(visibleIf) => update({ visibleIf }, 'commands.visibleIf')}
+        testId="visible-if"
+      />
       <AnchorPicker
         horizontal={el.anchor.horizontal}
         vertical={el.anchor.vertical}

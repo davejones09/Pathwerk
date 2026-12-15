@@ -104,7 +104,7 @@ describe('Spielablauf', () => {
     let s = startGame(d)
     expect(s.pageId).toBe(start.id)
     s = followButton(d, s, el(0, next.id))
-    expect(s).toEqual({ pageId: studio.id, history: [start.id], values: {} })
+    expect(s).toEqual({ pageId: studio.id, history: [start.id], values: {}, messages: [] })
     s = followButton(d, s, el(1, back.id))
     expect(s.pageId).toBe(start.id)
     s = goBack(s)
@@ -272,5 +272,30 @@ describe('Lange Seiten und mitwachsende Texte', () => {
     const empty = new CommandHistory<number>()
     expect(empty.amend(5, add(2))).toBe(7)
     expect(empty.canUndo).toBe(true)
+  })
+})
+
+describe('Migration Seiten 4 → 5', () => {
+  it('ergänzt Sichtbar-wenn und Button-Bedingung/Aktionen', () => {
+    const page = createPage('Alt')
+    const button = createElement('button', ctx, { name: 'B' })
+    const {
+      enabledIf: _e,
+      whenDisabled: _w,
+      disabledHint: _h,
+      actions: _a,
+      ...oldProps
+    } = button.props as Record<string, unknown>
+    void [_e, _w, _h, _a]
+    const { visibleIf: _v, ...oldButton } = button
+    void _v
+    const old = { ...page, formatVersion: 4, elements: [{ ...oldButton, props: oldProps }] }
+    const result = migrateFile(old, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(validatePage(result.data)).toEqual([])
+    const el = (result.data['elements'] as Record<string, unknown>[])[0]!
+    expect(el['visibleIf']).toBe('')
+    expect(el['props']).toMatchObject({ enabledIf: '', whenDisabled: 'grey', actions: [] })
   })
 })

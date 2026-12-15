@@ -87,4 +87,24 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 4,
+    description: 'Etappe 4: Sichtbar-wenn an jedem Element, Bedingung und Aktionen an Buttons',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) => {
+        const next: Record<string, unknown> = { visibleIf: '', ...el }
+        if (el['type'] === 'button') {
+          next['props'] = {
+            enabledIf: '',
+            whenDisabled: 'grey',
+            disabledHint: {},
+            actions: [],
+            ...(el['props'] as Record<string, unknown>),
+          }
+        }
+        return next
+      }),
+    }),
+  },
 ]

@@ -153,7 +153,13 @@
     "addVariable": "Crear variable",
     "removeVariable": "Eliminar variable",
     "updateVariable": "Cambiar variable",
-    "renameVariable": "Renombrar variable"
+    "renameVariable": "Renombrar variable",
+    "visibleIf": "Cambiar visibilidad",
+    "buttonCondition": "Cambiar condición del botón",
+    "editAction": "Cambiar acción",
+    "moveAction": "Mover acción",
+    "removeAction": "Quitar acción",
+    "addAction": "Añadir acción"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -394,7 +400,17 @@
     "target": "Destino",
     "noTarget": "– Sin destino –",
     "targetMissing": "La página de destino se eliminó. Elige un destino nuevo.",
-    "autoHeight": "La altura se ajusta al texto"
+    "autoHeight": "La altura se ajusta al texto",
+    "visibleIf": "Visible solo si",
+    "visibleIfPlaceholder": "vacío = siempre visible",
+    "enabledIf": "Pulsable solo si",
+    "enabledIfPlaceholder": "vacío = siempre pulsable",
+    "whenDisabled": "Si no se cumple",
+    "whenDisabledGrey": "En gris",
+    "whenDisabledHide": "Oculto",
+    "disabledHint": "Aviso al pulsar",
+    "disabledHintPlaceholder": "p. ej. No tienes suficiente dinero: tienes {dinero} €",
+    "actions": "Acciones al pulsar"
   },
   "preview": {
     "title": "Vista previa",
@@ -482,7 +498,12 @@
     "variableType": "Número (dinero, fama), texto (nombre de la clienta), sí/no (¿estudio alquilado?) o lista (equipo).",
     "variableInitial": "Cada partida nueva empieza con este valor.",
     "variableMinMax": "Solo números: el valor nunca baja de Mín ni sube de Máx, p. ej. fama de 0 a 100. Vacío = sin límite.",
-    "variableDescription": "Solo para ti; no se muestra en el juego."
+    "variableDescription": "Solo para ti; no se muestra en el juego.",
+    "visibleIf": "Condición para mostrar el elemento en el juego, p. ej. «fama >= 50» o «premium». Vacío = siempre. En el editor siempre se ve. Fórmulas como Excel: and, or, not, >=, ==, if(…).",
+    "enabledIf": "Condición del botón, p. ej. «dinero >= 800». Si no se cumple, el botón queda bloqueado: en gris u oculto (elígelo abajo).",
+    "whenDisabled": "En gris: el botón se ve (aspecto «Bloqueado») y al pulsarlo muestra el aviso. Oculto: el botón desaparece hasta que se cumpla la condición.",
+    "disabledHint": "Se muestra al pulsar el botón bloqueado. También admite valores con {nombre}.",
+    "buttonActions": "Se ejecutan en orden antes de ir al destino: cambiar valores (p. ej. «dinero -= 800», «fama += 5») o mostrar un mensaje. Un botón con acciones no necesita destino: te quedas en la página (p. ej. «Comprar»)."
   },
   "flow": {
     "view": "Vista central",
@@ -494,7 +515,8 @@
     "noButtons": "Sin botones",
     "anchorOpen": "Este botón aún no lleva a ningún sitio. Arrastra una línea desde el punto derecho hasta una página.",
     "anchorBroken": "La página de destino ya no existe. Vuelve a conectar el botón.",
-    "empty": "Aún no hay páginas. Crea una a la izquierda y aparecerá aquí."
+    "empty": "Aún no hay páginas. Crea una a la izquierda y aparecerá aquí.",
+    "anchorStay": "No necesita destino: el botón ejecuta acciones y te quedas en la página."
   },
   "test": {
     "loading": "Cargando prueba …",
@@ -567,5 +589,24 @@
       "taken": "Otra variable ya tiene este nombre.",
       "reserved": "Pathwerk ya usa este nombre (p. ej. para el calendario)."
     }
+  },
+  "formula": {
+    "conditionPlaceholder": "p. ej. dinero >= 500",
+    "actionPlaceholder": "p. ej. dinero -= 500",
+    "kind": {
+      "name": "valor",
+      "function": "función",
+      "keyword": "palabra"
+    }
+  },
+  "actions": {
+    "change": "Cambiar valor",
+    "message": "Mostrar mensaje",
+    "messagePlaceholder": "p. ej. ¡Comprado! Te quedan {dinero} €.",
+    "none": "Sin acciones.",
+    "add": "Acción",
+    "up": "Subir",
+    "down": "Bajar",
+    "remove": "Quitar acción"
   }
 }

@@ -81,7 +81,15 @@ const PageNode = memo(function PageNode({ data, selected }: NodeProps<PageNodeTy
         <ul className="flow-anchors">
           {buttons.map((b) => {
             const target = buttonTarget(b as unknown as PageElement)
-            const state = !target ? 'open' : pageIds.has(target.pageId) ? 'ok' : 'broken'
+            // Buttons mit Aktionen dürfen ohne Ziel auf der Seite bleiben (z. B. „Kaufen“)
+            const hasActions = ((b.props as { actions?: unknown[] }).actions ?? []).length > 0
+            const state = !target
+              ? hasActions
+                ? 'stay'
+                : 'open'
+              : pageIds.has(target.pageId)
+                ? 'ok'
+                : 'broken'
             const label =
               resolveText(b.props.label, data.language as never, data.mainLanguage as never) ||
               b.name
@@ -93,7 +101,9 @@ const PageNode = memo(function PageNode({ data, selected }: NodeProps<PageNodeTy
                       ? t('flow.anchorOpen')
                       : state === 'broken'
                         ? t('flow.anchorBroken')
-                        : undefined
+                        : state === 'stay'
+                          ? t('flow.anchorStay')
+                          : undefined
                   }
                 >
                   {label}

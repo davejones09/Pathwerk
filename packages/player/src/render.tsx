@@ -9,6 +9,8 @@ import {
   type VideoProps,
   resolveText,
   renderTemplate,
+  isButtonEnabled,
+  isElementVisible,
   type FormulaEnvironment,
   type ImageProps,
   type Language,
@@ -162,12 +164,17 @@ function ButtonRenderer({ element, context }: ElementRendererProps<ButtonProps>)
   const [hover, setHover] = useState(false)
   const [pressed, setPressed] = useState(false)
   const playing = context.mode === 'play'
+  // Im Spiel: Bedingung nicht erfüllt → „Gesperrt“-Aussehen (Klick zeigt den Hinweis)
+  const enabled =
+    !playing || !context.env || isButtonEnabled(element as unknown as PageElement, context.env)
   const state: ButtonState = playing
-    ? pressed
-      ? 'pressed'
-      : hover
-        ? 'hover'
-        : 'normal'
+    ? !enabled
+      ? 'disabled'
+      : pressed
+        ? 'pressed'
+        : hover
+          ? 'hover'
+          : 'normal'
     : (context.previewStates?.[element.id] ?? 'normal')
   const look = resolveButtonLook(p, state)
   const image = look.imageAssetId ? context.resolveAsset(look.imageAssetId) : null
@@ -180,6 +187,7 @@ function ButtonRenderer({ element, context }: ElementRendererProps<ButtonProps>)
   return (
     <div
       role={playing ? 'button' : undefined}
+      aria-disabled={playing && !enabled ? true : undefined}
       tabIndex={playing ? 0 : undefined}
       onPointerEnter={playing ? () => setHover(true) : undefined}
       onPointerLeave={
@@ -226,7 +234,7 @@ function ButtonRenderer({ element, context }: ElementRendererProps<ButtonProps>)
         opacity: look.opacity,
         transform: look.scale !== 1 ? `scale(${look.scale})` : undefined,
         transition: 'transform 120ms ease, background-color 120ms ease, color 120ms ease',
-        cursor: playing ? 'pointer' : undefined,
+        cursor: playing ? (enabled ? 'pointer' : 'not-allowed') : undefined,
         userSelect: 'none',
         overflow: 'hidden',
       }}
@@ -423,15 +431,22 @@ export function PageView({
           height: board.height,
         }}
       >
-        {page.elements.map((el) => (
-          <ElementView
-            key={el.id}
-            element={
-              extra.x || extra.y ? { ...el, frame: anchoredFrame(el.frame, el.anchor, extra) } : el
-            }
-            context={context}
-          />
-        ))}
+        {page.elements
+          // Im Spiel: „Sichtbar nur wenn …“ und ausgeblendete gesperrte Buttons
+          .filter(
+            (el) => context.mode !== 'play' || !context.env || isElementVisible(el, context.env),
+          )
+          .map((el) => (
+            <ElementView
+              key={el.id}
+              element={
+                extra.x || extra.y
+                  ? { ...el, frame: anchoredFrame(el.frame, el.anchor, extra) }
+                  : el
+              }
+              context={context}
+            />
+          ))}
       </div>
     </div>
   )

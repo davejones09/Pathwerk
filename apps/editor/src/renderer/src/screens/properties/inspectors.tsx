@@ -17,6 +17,8 @@ import {
 } from '@pathwerk/core'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ActionsEditor } from '../../components/ActionsEditor'
+import { FormulaField } from '../../components/FormulaField'
 import { FieldLabel, Help } from '../../components/Help'
 import { ColorField, NumberField, Row, TextField, Toggles } from '../../components/Fields'
 import { LANGUAGE_NAMES } from '../../i18n'
@@ -344,6 +346,58 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           <small className="message warning small">{t('inspector.targetMissing')}</small>
         )}
       </label>
+      <div className="inspector-section" data-testid="button-logic">
+        <FormulaField
+          label={t('inspector.enabledIf')}
+          help={t('help.enabledIf')}
+          value={p.enabledIf}
+          kind="expression"
+          placeholder={t('inspector.enabledIfPlaceholder')}
+          onCommit={(enabledIf) => set({ enabledIf }, 'commands.buttonCondition')}
+          testId="enabled-if"
+        />
+        {p.enabledIf.trim() !== '' && (
+          <>
+            <Toggles<'grey' | 'hide'>
+              label={t('inspector.whenDisabled')}
+              help={t('help.whenDisabled')}
+              value={p.whenDisabled}
+              options={[
+                { value: 'grey', label: t('inspector.whenDisabledGrey') },
+                { value: 'hide', label: t('inspector.whenDisabledHide') },
+              ]}
+              onChange={(whenDisabled) => set({ whenDisabled }, 'commands.buttonCondition')}
+            />
+            {p.whenDisabled === 'grey' &&
+              languages.map((lang) => (
+                <TextField
+                  key={lang}
+                  label={
+                    languages.length > 1
+                      ? `${t('inspector.disabledHint')} · ${LANGUAGE_NAMES[lang]}`
+                      : t('inspector.disabledHint')
+                  }
+                  help={t('help.disabledHint')}
+                  value={p.disabledHint[lang] ?? ''}
+                  placeholder={t('inspector.disabledHintPlaceholder')}
+                  testId={`disabled-hint-${lang}`}
+                  onCommit={(v) =>
+                    set(
+                      { disabledHint: { ...p.disabledHint, [lang]: v } },
+                      'commands.buttonCondition',
+                    )
+                  }
+                />
+              ))}
+          </>
+        )}
+        <ActionsEditor
+          label={t('inspector.actions')}
+          help={t('help.buttonActions')}
+          actions={p.actions}
+          onChange={(actions, labelKey) => set({ actions }, labelKey)}
+        />
+      </div>
       <label className="field">
         <FieldLabel text={t('inspector.font')} help={t('help.font')} />
         <select

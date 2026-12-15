@@ -1,7 +1,9 @@
 import {
   createVariableFile,
+  dismissMessage,
   followButton,
   gameEnvironment,
+  isButtonEnabled,
   type GameState,
   type Language,
   type PageElement,
@@ -45,42 +47,116 @@ export function GameView({
     resolveAsset,
     env: gameEnvironment({ ...data, variables: data.variables ?? EMPTY_VARIABLES }, state.values),
     onButtonClick: (element) => {
-      const next = followButton(data, state, element)
-      if (next === state) onDeadEnd?.(element)
-      else onStateChange(next)
+      // Solange eine Meldung offen ist, reagieren Buttons dahinter nicht
+      if (state.messages.length > 0) return
+      const next = followButton(data, state, element, {
+        language: language ?? data.project.mainLanguage,
+        fallbackLanguage: data.project.mainLanguage,
+      })
+      // Nichts passiert und der Button ist frei → er hat weder Ziel noch Aktionen
+      if (next === state) {
+        if (context.env && isButtonEnabled(element, context.env)) onDeadEnd?.(element)
+      } else onStateChange(next)
     },
   }
+  const message = state.messages[0]
   const layout = pageLayout(data.project.orientation, screen, page)
   const scale = layout.scale
   return (
-    <div
-      // key: neue Seite beginnt oben
-      key={page.id}
-      style={{
-        width: screen.width,
-        height: screen.height,
-        overflowX: 'hidden',
-        overflowY: layout.scrolls ? 'auto' : 'hidden',
-        background: '#000',
-      }}
-      data-page-id={page.id}
-      data-testid="game-scroll"
-    >
+    <div style={{ position: 'relative', width: screen.width, height: screen.height }}>
       <div
-        style={{ width: layout.width * scale, height: layout.height * scale, position: 'relative' }}
+        // key: neue Seite beginnt oben
+        key={page.id}
+        style={{
+          width: screen.width,
+          height: screen.height,
+          overflowX: 'hidden',
+          overflowY: layout.scrolls ? 'auto' : 'hidden',
+          background: '#000',
+        }}
+        data-page-id={page.id}
+        data-testid="game-scroll"
       >
         <div
           style={{
-            position: 'absolute',
-            width: layout.width,
-            height: layout.height,
-            transform: `scale(${scale})`,
-            transformOrigin: '0 0',
+            width: layout.width * scale,
+            height: layout.height * scale,
+            position: 'relative',
           }}
         >
-          {/* key: beim Seitenwechsel alles frisch aufbauen (Videos starten neu, Button-Zustände zurücksetzen) */}
-          <PageView key={page.id} page={page} context={context} screen={screen} />
+          <div
+            style={{
+              position: 'absolute',
+              width: layout.width,
+              height: layout.height,
+              transform: `scale(${scale})`,
+              transformOrigin: '0 0',
+            }}
+          >
+            {/* key: beim Seitenwechsel alles frisch aufbauen (Videos starten neu, Button-Zustände zurücksetzen) */}
+            <PageView key={page.id} page={page} context={context} screen={screen} />
+          </div>
         </div>
+      </div>
+      {/* Außerhalb des Scroll-Bereichs, damit die Meldung immer mittig im Bild steht */}
+      {message !== undefined && (
+        <MessageBox text={message} onOk={() => onStateChange(dismissMessage(state))} />
+      )}
+    </div>
+  )
+}
+
+/**
+ * Meldung im Spiel („Miete bezahlt“, „Zu wenig Geld“). Schlicht gehalten – eigene Gestaltung
+ * kommt mit den Dialogboxen in Etappe 6.
+ */
+function MessageBox({ text, onOk }: { text: string; onOk: () => void }) {
+  return (
+    <div
+      data-testid="game-message"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'grid',
+        placeItems: 'center',
+        background: 'rgba(0,0,0,0.45)',
+        zIndex: 10,
+      }}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOk()}
+    >
+      <div
+        role="alertdialog"
+        style={{
+          maxWidth: 'min(80%, 640px)',
+          background: '#202227',
+          color: '#e8e6e3',
+          borderRadius: 14,
+          padding: '22px 26px',
+          boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
+          font: '20px/1.4 Inter, system-ui, sans-serif',
+          whiteSpace: 'pre-wrap',
+          textAlign: 'center',
+        }}
+      >
+        <div>{text}</div>
+        <button
+          type="button"
+          autoFocus
+          onClick={onOk}
+          data-testid="game-message-ok"
+          style={{
+            marginTop: 18,
+            padding: '8px 28px',
+            border: 0,
+            borderRadius: 10,
+            background: '#c25a12',
+            color: '#fff',
+            font: '600 18px Inter, system-ui, sans-serif',
+            cursor: 'pointer',
+          }}
+        >
+          OK
+        </button>
       </div>
     </div>
   )
