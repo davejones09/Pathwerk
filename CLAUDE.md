@@ -168,7 +168,7 @@ Jedes Element: Position, Größe, Stil, Animation, **Sichtbarkeits-Bedingung**.
 - Hell: Hintergrund `#F4F4F2`, Flächen `#FFFFFF`, Text `#1D1D1F`.
 - Farben nur über Design-Tokens (CSS-Variablen), nie hart im Code.
 - Layout: oben Werkzeugleiste (Rückgängig, Speichern, ▶ Testen, Prüfen, Exportieren), links Seitenliste, Mitte Seiten-/Node-Editor (umschaltbar oder nebeneinander), rechts Eigenschaften, unten Reiter Medien/Variablen/Tabellen.
-- Tastenkürzel wie in PowerPoint, Raster/Hilfslinien, Zoom per Mausrad, Auto-Speichern alle 30 s.
+- Tastenkürzel wie in PowerPoint, Raster/Hilfslinien, Zoom per Mausrad, Auto-Speichern alle 2 Minuten.
 
 ---
 
@@ -223,4 +223,5 @@ Weitere Ideen gehören in `docs/IDEEN.md`.
 - **Etappe:** 0 – umgesetzt, wartet auf Test durch David
 - **Zuletzt erledigt:** Monorepo (`packages/core`, `packages/player`, `apps/editor`), Electron + React + TypeScript, electron-vite, i18n DE/EN/ES, Design-Tokens dunkel/hell mit Orange `#C25A12`, Startbildschirm mit Sprach- und Design-Umschalter (wird gespeichert), Grundtypen im Kern (IDs mit Präfix, übersetzbare Texte, `FORMAT_VERSION` = 1), Vitest (15 Tests), Playwright-Electron-Test (3 Tests), ESLint 10 + Prettier, GitHub Actions „Prüfung“, README mit Startanleitung
 - **Nächster Schritt:** David installiert Node.js + GitHub Desktop, startet Pathwerk (`npm install`, `npm run dev`) und bestätigt Etappe 0; danach Etappe 1 planen
+- **Entscheidungen für Etappe 1:** Auto-Speichern alle 2 Minuten. Kein fester Standard-Speicherort: Beim ersten Start und bei jedem neuen Projekt wird der Speicherort erfragt (zuletzt genutzter Ordner als Vorschlag, freier Speicherplatz des Laufwerks wird angezeigt, Warnung unter 5 GB). Etappe 1 wird in 1a (Projekte) und 1b (Medien) geteilt.
 - **Offene Punkte:** Electron lädt sein Programm beim ersten Start einmalig herunter (ca. 100 MB) – ist normal. Englische/spanische Texte sind übersetzt, aber noch nicht muttersprachlich geprüft.
