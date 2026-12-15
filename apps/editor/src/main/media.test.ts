@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import {
   createColorFile,
   createFlowLayout,
+  createVariableFile,
   CommandHistory,
   addAsset,
   createMediaRegistry,
@@ -209,6 +210,7 @@ describe('Dateien beim Speichern einsortieren', () => {
       pages: [],
       colors: createColorFile(),
       flow: createFlowLayout(),
+      variables: createVariableFile(),
     }
     data = h.execute(data, addAsset(data, imported.asset))
     const save = () => withMediaLock(dir, () => reconcileMedia(dir, data.media))
@@ -240,6 +242,7 @@ describe('Dateien beim Speichern einsortieren', () => {
       pages: [],
       colors: createColorFile(),
       flow: createFlowLayout(),
+      variables: createVariableFile(),
     }
     const ghost = addAsset(data, {
       id: 'ast_000000000000' as never,

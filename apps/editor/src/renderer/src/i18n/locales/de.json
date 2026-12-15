@@ -149,7 +149,11 @@
     "renameColorLibrary": "Farbbibliothek umbenennen",
     "addColorToLibrary": "Farbe zur Bibliothek",
     "pageHeight": "Seitenhöhe ändern",
-    "fitTextHeight": "Texthöhe anpassen"
+    "fitTextHeight": "Texthöhe anpassen",
+    "addVariable": "Variable anlegen",
+    "removeVariable": "Variable löschen",
+    "updateVariable": "Variable ändern",
+    "renameVariable": "Variable umbenennen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -473,7 +477,12 @@
     "buttonTarget": "Wohin dieser Button im Spiel führt. Du kannst das Ziel hier auswählen oder im Ablauf eine Linie vom Anker des Buttons zu einer Seite ziehen – beides ist dasselbe. „Kein Ziel“: Der Button macht im Spiel nichts und wird beim Prüfen rot gemeldet.",
     "colorLibraries": "Eigene Farbpaletten, z. B. die Farben deines Spiels. „Nur dieses Projekt“ wird im Projektordner gespeichert (farben.json), „Alle Projekte“ in Pathwerk selbst – dann hast du die Farben in jedem Projekt. An jedem Farbfeld öffnet ▦ die Bibliotheken.",
     "autoHeight": "An: Der Kasten wird automatisch so hoch wie der Text – nichts wird abgeschnitten, auch nicht bei längeren Übersetzungen. Du ziehst nur die Breite. Aus: feste Höhe, zu langer Text wird unten abgeschnitten, dafür kannst du ihn oben, mittig oder unten ausrichten.",
-    "pageHeight": "Wie lang die Seite ist. {{screen}} px = genau ein Bildschirm. Mehr = die Seite ist länger, im Spiel scrollt man nach unten (wie eine Webseite). Videos mit Autostart starten erst, wenn sie ins Bild kommen. Im Editor zeigen orange Linien, wo ein Bildschirm endet; Umschalt + Mausrad schiebt die Seite hoch und runter."
+    "pageHeight": "Wie lang die Seite ist. {{screen}} px = genau ein Bildschirm. Mehr = die Seite ist länger, im Spiel scrollt man nach unten (wie eine Webseite). Videos mit Autostart starten erst, wenn sie ins Bild kommen. Im Editor zeigen orange Linien, wo ein Bildschirm endet; Umschalt + Mausrad schiebt die Seite hoch und runter.",
+    "variableName": "So heißt der Wert in Formeln und Texten, z. B. geld. Benennst du ihn um, passt Pathwerk alle Formeln und Texte automatisch an.",
+    "variableType": "Zahl (Geld, Ruf), Text (Name der Kundin), Ja/Nein (Studio gemietet?) oder Liste (Ausrüstung).",
+    "variableInitial": "Mit diesem Wert beginnt jedes neue Spiel.",
+    "variableMinMax": "Nur bei Zahlen: Der Wert geht nie unter Min oder über Max – z. B. Ruf 0 bis 100. Leer lassen = keine Grenze.",
+    "variableDescription": "Nur für dich – wird im Spiel nicht angezeigt."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -529,5 +538,34 @@
     "addColor": "Farbe hinzufügen",
     "newLibraryPlaceholder": "z. B. Studio-Farben",
     "createLibrary": "Bibliothek anlegen"
+  },
+  "variables": {
+    "add": "Variable",
+    "newName": "wert",
+    "intro": "Werte, die sich im Spiel ändern. In jedem Text zeigt {name} den aktuellen Wert, z. B. „Konto: {geld} €“.",
+    "empty": "Noch keine Variablen. Klicke auf „+ Variable“ – z. B. für Geld, Ruf oder den aktuellen Tag.",
+    "name": "Name",
+    "type": "Art",
+    "initial": "Startwert",
+    "min": "Min",
+    "max": "Max",
+    "description": "Notiz",
+    "descriptionPlaceholder": "z. B. Kontostand in Euro",
+    "remove": "Variable löschen",
+    "yes": "Ja",
+    "no": "Nein",
+    "listPlaceholder": "Stativ, Blitz, …",
+    "types": {
+      "number": "Zahl",
+      "text": "Text",
+      "bool": "Ja/Nein",
+      "list": "Liste"
+    },
+    "nameProblem": {
+      "empty": "Der Name darf nicht leer sein.",
+      "invalid": "Der Name muss mit einem Buchstaben anfangen und darf nur Buchstaben, Ziffern, _ und Punkte enthalten – keine Leerzeichen. Wörter wie „und“ oder „max“ sind schon belegt.",
+      "taken": "Diesen Namen hat schon eine andere Variable.",
+      "reserved": "Diesen Namen benutzt Pathwerk selbst (z. B. für den Kalender)."
+    }
   }
 }

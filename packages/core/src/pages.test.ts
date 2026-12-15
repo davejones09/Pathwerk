@@ -1,4 +1,5 @@
 import { createColorFile } from './colors'
+import { createVariableFile } from './variables'
 import { createFlowLayout } from './flow'
 import { describe, expect, it } from 'vitest'
 import { CommandHistory } from './commands'
@@ -35,6 +36,7 @@ const empty = (): ProjectData => ({
   pages: [],
   colors: createColorFile(),
   flow: createFlowLayout(),
+  variables: createVariableFile(),
 })
 
 describe('Seiten und Elemente anlegen', () => {

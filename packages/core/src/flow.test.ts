@@ -104,7 +104,7 @@ describe('Spielablauf', () => {
     let s = startGame(d)
     expect(s.pageId).toBe(start.id)
     s = followButton(d, s, el(0, next.id))
-    expect(s).toEqual({ pageId: studio.id, history: [start.id] })
+    expect(s).toEqual({ pageId: studio.id, history: [start.id], values: {} })
     s = followButton(d, s, el(1, back.id))
     expect(s.pageId).toBe(start.id)
     s = goBack(s)

@@ -25,6 +25,7 @@ import { ElementProperties, PageProperties } from './properties/ElementPropertie
 import './properties/inspectors'
 import { AssetProperties } from './media/AssetProperties'
 import { MediaPanel } from './media/MediaPanel'
+import { VariablesPanel } from './VariablesPanel'
 
 type BottomTab = 'media' | 'variables' | 'tables'
 const BOTTOM_TABS: { id: BottomTab; stage: string }[] = [
@@ -297,6 +298,7 @@ export function Editor(): React.JSX.Element | null {
               role="tab"
               aria-selected={tab === b.id}
               onClick={() => setTab(b.id)}
+              data-testid={`bottom-tab-${b.id}`}
             >
               {t(`editor.${b.id}`)}
             </button>
@@ -304,6 +306,8 @@ export function Editor(): React.JSX.Element | null {
         </div>
         {tab === 'media' ? (
           <MediaPanel />
+        ) : tab === 'variables' ? (
+          <VariablesPanel />
         ) : (
           <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
         )}

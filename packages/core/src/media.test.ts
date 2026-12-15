@@ -1,4 +1,5 @@
 import { createColorFile } from './colors'
+import { createVariableFile } from './variables'
 import { createFlowLayout } from './flow'
 import { describe, expect, it } from 'vitest'
 import { CommandHistory } from './commands'
@@ -150,6 +151,7 @@ describe('Medien-Befehle', () => {
     pages: [],
     colors: createColorFile(),
     flow: createFlowLayout(),
+    variables: createVariableFile(),
   }
 
   it('importieren, umbenennen, verschieben, löschen – alles rückgängig machbar', () => {

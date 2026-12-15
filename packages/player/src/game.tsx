@@ -1,11 +1,15 @@
 import {
+  createVariableFile,
   followButton,
+  gameEnvironment,
   type GameState,
   type Language,
   type PageElement,
   type ProjectData,
 } from '@pathwerk/core'
 import { PageView, pageLayout, type RenderContext } from './render'
+
+const EMPTY_VARIABLES = createVariableFile()
 
 /**
  * Das laufende Spiel: zeigt die aktuelle Seite bildschirmfüllend und wechselt bei Button-Klicks.
@@ -21,7 +25,7 @@ export function GameView({
   screen,
   onDeadEnd,
 }: {
-  data: Pick<ProjectData, 'project' | 'pages'>
+  data: Pick<ProjectData, 'project' | 'pages'> & Partial<Pick<ProjectData, 'variables'>>
   state: GameState
   onStateChange: (state: GameState) => void
   resolveAsset: (id: string) => string | null
@@ -39,6 +43,7 @@ export function GameView({
     orientation: data.project.orientation,
     mode: 'play',
     resolveAsset,
+    env: gameEnvironment({ ...data, variables: data.variables ?? EMPTY_VARIABLES }, state.values),
     onButtonClick: (element) => {
       const next = followButton(data, state, element)
       if (next === state) onDeadEnd?.(element)

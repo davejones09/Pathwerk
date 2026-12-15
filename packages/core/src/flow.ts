@@ -5,6 +5,7 @@ import { isId, type Id } from './ids'
 import { updateElements } from './page-commands'
 import type { Page } from './pages'
 import { onProject, type ProjectData } from './project-data'
+import { initialValues, type GameValues } from './variables'
 
 /**
  * Ablauf (Node-Editor): Seiten sind Knoten, jeder Button ist ein Anker mit einem Ziel.
@@ -154,10 +155,12 @@ export interface GameState {
   pageId: Id | null
   /** Bisher besuchte Seiten (für „Zurück“) */
   history: Id[]
+  /** Aktuelle Werte der Variablen (Variablen-ID → Wert) */
+  values: GameValues
 }
 
 export function startGame(
-  data: Pick<ProjectData, 'project' | 'pages'>,
+  data: Pick<ProjectData, 'project' | 'pages'> & Partial<Pick<ProjectData, 'variables'>>,
   from?: Id | null,
 ): GameState {
   const start =
@@ -165,7 +168,11 @@ export function startGame(
     effectiveStartPage(data) ??
     data.pages[0] ??
     null
-  return { pageId: start?.id ?? null, history: [] }
+  return {
+    pageId: start?.id ?? null,
+    history: [],
+    values: initialValues(data.variables?.variables ?? []),
+  }
 }
 
 /** Button angeklickt: zur Zielseite wechseln (ohne gültiges Ziel bleibt alles, wie es ist). */
@@ -177,6 +184,7 @@ export function followButton(
   const target = buttonTarget(element)
   if (!target || !data.pages.some((p) => p.id === target.pageId)) return state
   return {
+    ...state,
     pageId: target.pageId,
     history: state.pageId ? [...state.history, state.pageId] : state.history,
   }
@@ -185,7 +193,7 @@ export function followButton(
 export function goBack(state: GameState): GameState {
   const previous = state.history.at(-1)
   if (!previous) return state
-  return { pageId: previous, history: state.history.slice(0, -1) }
+  return { ...state, pageId: previous, history: state.history.slice(0, -1) }
 }
 
 // ---------------------------------------------------------------------------

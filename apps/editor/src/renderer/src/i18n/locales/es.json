@@ -149,7 +149,11 @@
     "renameColorLibrary": "Renombrar biblioteca de colores",
     "addColorToLibrary": "Añadir color a la biblioteca",
     "pageHeight": "Cambiar altura de página",
-    "fitTextHeight": "Ajustar altura del texto"
+    "fitTextHeight": "Ajustar altura del texto",
+    "addVariable": "Crear variable",
+    "removeVariable": "Eliminar variable",
+    "updateVariable": "Cambiar variable",
+    "renameVariable": "Renombrar variable"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -473,7 +477,12 @@
     "buttonTarget": "A dónde lleva este botón en el juego. Elige el destino aquí o arrastra una línea desde el ancla del botón en el flujo; ambos hacen lo mismo. «Sin destino»: el botón no hace nada y se marca al comprobar.",
     "colorLibraries": "Tus propias paletas, p. ej. los colores de tu juego. «Solo este proyecto» se guarda en la carpeta del proyecto (farben.json); «Todos los proyectos», en Pathwerk, disponible en cada proyecto. ▦ junto a un campo de color abre las bibliotecas.",
     "autoHeight": "Activado: el cuadro crece con el texto, nada se corta, ni siquiera con traducciones más largas. Solo ajustas el ancho. Desactivado: altura fija; el texto sobrante se corta, pero puedes alinearlo arriba, al centro o abajo.",
-    "pageHeight": "Lo larga que es la página. {{screen}} px = una pantalla exacta. Más = la página es más larga y en el juego se desplaza hacia abajo (como una web). Los vídeos con inicio automático empiezan al aparecer. En el editor, líneas naranjas marcan el final de cada pantalla; Mayús + rueda del ratón mueve la página."
+    "pageHeight": "Lo larga que es la página. {{screen}} px = una pantalla exacta. Más = la página es más larga y en el juego se desplaza hacia abajo (como una web). Los vídeos con inicio automático empiezan al aparecer. En el editor, líneas naranjas marcan el final de cada pantalla; Mayús + rueda del ratón mueve la página.",
+    "variableName": "El nombre del valor en fórmulas y textos, p. ej. dinero. Si lo cambias, Pathwerk actualiza todas las fórmulas y textos.",
+    "variableType": "Número (dinero, fama), texto (nombre de la clienta), sí/no (¿estudio alquilado?) o lista (equipo).",
+    "variableInitial": "Cada partida nueva empieza con este valor.",
+    "variableMinMax": "Solo números: el valor nunca baja de Mín ni sube de Máx, p. ej. fama de 0 a 100. Vacío = sin límite.",
+    "variableDescription": "Solo para ti; no se muestra en el juego."
   },
   "flow": {
     "view": "Vista central",
@@ -529,5 +538,34 @@
     "addColor": "Añadir color",
     "newLibraryPlaceholder": "p. ej. Colores del estudio",
     "createLibrary": "Crear biblioteca"
+  },
+  "variables": {
+    "add": "Variable",
+    "newName": "valor",
+    "intro": "Valores que cambian en el juego. En cualquier texto, {nombre} muestra el valor actual, p. ej. «Cuenta: {dinero} €».",
+    "empty": "Aún no hay variables. Pulsa «+ Variable», p. ej. para dinero, fama o el día actual.",
+    "name": "Nombre",
+    "type": "Tipo",
+    "initial": "Valor inicial",
+    "min": "Mín",
+    "max": "Máx",
+    "description": "Nota",
+    "descriptionPlaceholder": "p. ej. saldo en euros",
+    "remove": "Eliminar variable",
+    "yes": "Sí",
+    "no": "No",
+    "listPlaceholder": "Trípode, Flash, …",
+    "types": {
+      "number": "Número",
+      "text": "Texto",
+      "bool": "Sí/No",
+      "list": "Lista"
+    },
+    "nameProblem": {
+      "empty": "El nombre no puede estar vacío.",
+      "invalid": "El nombre debe empezar por una letra y solo puede tener letras, cifras, _ y puntos, sin espacios. Palabras como «and» o «max» ya están en uso.",
+      "taken": "Otra variable ya tiene este nombre.",
+      "reserved": "Pathwerk ya usa este nombre (p. ej. para el calendario)."
+    }
   }
 }

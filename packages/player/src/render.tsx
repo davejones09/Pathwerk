@@ -8,6 +8,8 @@ import {
   type ButtonState,
   type VideoProps,
   resolveText,
+  renderTemplate,
+  type FormulaEnvironment,
   type ImageProps,
   type Language,
   type Orientation,
@@ -40,8 +42,17 @@ export interface RenderContext {
   placeholders?: { text: string; image: string; video: string; button: string }
   /** Editor: Button-Zustand, der gerade angesehen wird (Element-ID → Zustand) */
   previewStates?: Record<string, ButtonState>
-  /** Spiel: ein Button wurde angeklickt (Ziele kommen in Etappe 3) */
+  /** Spiel: ein Button wurde angeklickt */
   onButtonClick?: (element: PageElement) => void
+  /** Spiel: aktuelle Werte – `{geld}` in Texten wird damit gefüllt (im Editor bleibt `{geld}` sichtbar) */
+  env?: FormulaEnvironment
+}
+
+/** Text für die Anzeige: im Spiel mit eingesetzten Werten, sonst wie geschrieben. */
+export function displayText(text: string, context: RenderContext): string {
+  return context.env && context.mode === 'play'
+    ? renderTemplate(text, context.env, context.language)
+    : text
 }
 
 export interface ElementRendererProps<P = Record<string, unknown>> {
@@ -132,7 +143,10 @@ export function textBoxStyle(p: TextProps): CSSProperties {
 
 function TextRenderer({ element, context }: ElementRendererProps<TextProps>) {
   const p = element.props
-  const value = resolveText(p.text, context.language, context.fallbackLanguage)
+  const value = displayText(
+    resolveText(p.text, context.language, context.fallbackLanguage),
+    context,
+  )
   const empty = value.trim() === ''
   return (
     <div style={textBoxStyle(p)}>
@@ -157,7 +171,10 @@ function ButtonRenderer({ element, context }: ElementRendererProps<ButtonProps>)
     : (context.previewStates?.[element.id] ?? 'normal')
   const look = resolveButtonLook(p, state)
   const image = look.imageAssetId ? context.resolveAsset(look.imageAssetId) : null
-  const label = resolveText(p.label, context.language, context.fallbackLanguage)
+  const label = displayText(
+    resolveText(p.label, context.language, context.fallbackLanguage),
+    context,
+  )
   const showPlaceholder = !playing && label.trim() === '' && !image
 
   return (

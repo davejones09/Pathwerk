@@ -149,7 +149,11 @@
     "renameColorLibrary": "Rename colour library",
     "addColorToLibrary": "Add colour to library",
     "pageHeight": "Change page height",
-    "fitTextHeight": "Fit text height"
+    "fitTextHeight": "Fit text height",
+    "addVariable": "Add variable",
+    "removeVariable": "Delete variable",
+    "updateVariable": "Change variable",
+    "renameVariable": "Rename variable"
   },
   "backups": {
     "title": "Backups",
@@ -473,7 +477,12 @@
     "buttonTarget": "Where this button leads in the game. Pick the target here or drag a line from the button's anchor to a page in the flow – both do the same. “No target”: the button does nothing and is reported when checking.",
     "colorLibraries": "Your own colour palettes, e.g. your game's colours. “This project only” is saved in the project folder (farben.json), “All projects” inside Pathwerk – available in every project. ▦ next to any colour field opens the libraries.",
     "autoHeight": "On: the box grows to fit the text – nothing gets cut off, even with longer translations. You only drag the width. Off: fixed height, overflowing text is cut off, but you can align it top, middle or bottom.",
-    "pageHeight": "How long the page is. {{screen}} px = exactly one screen. More = the page is longer and players scroll down (like a web page). Autoplay videos only start when they come into view. In the editor, orange lines show where a screen ends; Shift + mouse wheel moves the page up and down."
+    "pageHeight": "How long the page is. {{screen}} px = exactly one screen. More = the page is longer and players scroll down (like a web page). Autoplay videos only start when they come into view. In the editor, orange lines show where a screen ends; Shift + mouse wheel moves the page up and down.",
+    "variableName": "The value’s name in formulas and texts, e.g. money. If you rename it, Pathwerk updates all formulas and texts automatically.",
+    "variableType": "Number (money, fame), text (client’s name), yes/no (studio rented?) or list (equipment).",
+    "variableInitial": "Every new game starts with this value.",
+    "variableMinMax": "Numbers only: the value never goes below Min or above Max – e.g. fame 0 to 100. Leave empty for no limit.",
+    "variableDescription": "Just for you – not shown in the game."
   },
   "flow": {
     "view": "Centre view",
@@ -529,5 +538,34 @@
     "addColor": "Add colour",
     "newLibraryPlaceholder": "e.g. Studio colours",
     "createLibrary": "Create library"
+  },
+  "variables": {
+    "add": "Variable",
+    "newName": "value",
+    "intro": "Values that change during the game. In any text, {name} shows the current value, e.g. “Account: {money} €”.",
+    "empty": "No variables yet. Click “+ Variable” – e.g. for money, fame or the current day.",
+    "name": "Name",
+    "type": "Type",
+    "initial": "Start value",
+    "min": "Min",
+    "max": "Max",
+    "description": "Note",
+    "descriptionPlaceholder": "e.g. account balance in euros",
+    "remove": "Delete variable",
+    "yes": "Yes",
+    "no": "No",
+    "listPlaceholder": "Tripod, Flash, …",
+    "types": {
+      "number": "Number",
+      "text": "Text",
+      "bool": "Yes/No",
+      "list": "List"
+    },
+    "nameProblem": {
+      "empty": "The name can’t be empty.",
+      "invalid": "The name must start with a letter and may only contain letters, digits, _ and dots – no spaces. Words like “and” or “max” are taken.",
+      "taken": "Another variable already has this name.",
+      "reserved": "Pathwerk uses this name itself (e.g. for the calendar)."
+    }
   }
 }

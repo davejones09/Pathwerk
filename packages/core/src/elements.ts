@@ -1,6 +1,7 @@
 import type { Language, LocalizedText } from './i18n'
 import type { Id } from './ids'
 import { isId } from './ids'
+import type { FormulaKind } from './formula'
 import type { Orientation } from './project'
 
 /**
@@ -65,6 +66,31 @@ export interface ElementDefinition<P = Record<string, unknown>> {
   validateProps(props: unknown): string[]
   /** Medien, auf die das Element verweist (für „Wo wird das benutzt?“ und die Prüfung) */
   assetIds(props: P): Id[]
+  /**
+   * Alle Formeln des Elements durchgehen (Texte mit `{…}`, Bedingungen, Aktionen) – für
+   * Umbenennen, Prüfen und die Übersicht „wo wird eine Variable benutzt“.
+   * `map` liefert die (evtl. geänderte) Formel zurück.
+   */
+  mapFormulas?(props: P, map: FormulaMapper): P
+}
+
+/** Bekommt eine Formel, ihre Art und eine kurze Ortsangabe; gibt die Formel (evtl. geändert) zurück. */
+export type FormulaMapper = (src: string, kind: FormulaKind, where: string) => string
+
+/** Alle Sprachen eines übersetzbaren Texts als Vorlage mit `{…}` durchgehen. */
+export function mapLocalizedTemplate(
+  text: LocalizedText,
+  map: FormulaMapper,
+  where: string,
+): LocalizedText {
+  let changed = false
+  const out: LocalizedText = {}
+  for (const [lang, value] of Object.entries(text) as [keyof LocalizedText, string][]) {
+    const next = map(value, 'template', `${where}.${lang}`)
+    if (next !== value) changed = true
+    out[lang] = next
+  }
+  return changed ? out : text
 }
 
 const registry = new Map<string, ElementDefinition<never>>()
@@ -175,6 +201,10 @@ registerElementType<TextProps>({
     return errors
   },
   assetIds: () => [],
+  mapFormulas: (props, map) => {
+    const text = mapLocalizedTemplate(props.text, map, 'text')
+    return text === props.text ? props : { ...props, text }
+  },
 })
 
 // ---------------------------------------------------------------------------
@@ -310,6 +340,10 @@ registerElementType<ButtonProps>({
   },
   assetIds: (p) =>
     BUTTON_STATES.map((s) => p[s].imageAssetId).filter((id): id is Id => id !== null),
+  mapFormulas: (props, map) => {
+    const label = mapLocalizedTemplate(props.label, map, 'label')
+    return label === props.label ? props : { ...props, label }
+  },
 })
 
 registerElementType<VideoProps>({

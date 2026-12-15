@@ -1,4 +1,4 @@
-import { goBack, startGame, type GameState, type ProjectData } from '@pathwerk/core'
+import { goBack, initialValues, startGame, type GameState, type ProjectData } from '@pathwerk/core'
 import { GameView } from '@pathwerk/player'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +42,8 @@ export function TestWindow(): React.JSX.Element {
           return {
             ...current,
             history: current.history.filter((id) => data.pages.some((p) => p.id === id)),
+            // Laufende Werte bleiben, neue Variablen starten mit ihrem Startwert
+            values: { ...initialValues(data.variables.variables), ...current.values },
           }
         }
         return startGame(data)

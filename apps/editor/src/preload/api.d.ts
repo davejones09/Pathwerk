@@ -11,6 +11,7 @@ import type {
   Project,
   ProjectData,
   SourceKind,
+  VariableFile,
 } from '@pathwerk/core'
 
 export interface RecentProject {
@@ -55,6 +56,7 @@ export interface OpenedProject {
   pages: Page[]
   colors: ColorFile
   flow: FlowLayout
+  variables: VariableFile
   migratedFrom: number | null
 }
 

@@ -2363,3 +2363,63 @@ select.needs-target {
   background: var(--pw-accent);
   opacity: 1;
 }
+
+/* ---------- Etappe 4b: Variablen ---------- */
+.variables-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-2);
+  min-height: 0;
+  overflow: auto;
+}
+
+.variables-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-3);
+}
+
+.variables-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.variables-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--pw-text-muted);
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--pw-border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: var(--pw-surface);
+  z-index: 1;
+}
+
+.variables-table td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--pw-border);
+  vertical-align: middle;
+}
+
+.variables-table input[type='text'],
+.variables-table input[type='number'],
+.variables-table select {
+  width: 100%;
+  min-width: 70px;
+  box-sizing: border-box;
+}
+
+.variables-table input:disabled {
+  opacity: 0.35;
+}
+
+input.code {
+  font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+}
+
+input.invalid {
+  border-color: var(--pw-danger);
+}

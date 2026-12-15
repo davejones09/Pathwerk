@@ -2,6 +2,7 @@ import type { Command } from './commands'
 import { assignFile, cleanMediaName, type MediaAsset, type MediaRegistry } from './media'
 import type { ColorFile } from './colors'
 import type { FlowLayout } from './flow'
+import type { VariableFile } from './variables'
 import type { Page } from './pages'
 import type { Project } from './project'
 import type { Id } from './ids'
@@ -19,6 +20,8 @@ export interface ProjectData {
   colors: ColorFile
   /** Positionen der Knoten im Ablauf (ablauf.json) */
   flow: FlowLayout
+  /** Variablen (variablen.json) */
+  variables: VariableFile
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */
