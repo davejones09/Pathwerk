@@ -12,6 +12,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "postinstall": "install-electron",
     "dev": "npm run dev -w @pathwerk/editor",
     "build": "npm run build -w @pathwerk/editor",
     "lint": "eslint .",
