@@ -1,12 +1,12 @@
 import { stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { BrowserWindow, app, dialog, ipcMain, net, protocol, type WebContents } from 'electron'
+import { BrowserWindow, app, dialog, ipcMain, protocol, type WebContents } from 'electron'
 import { createId, detectSourceKind } from '@pathwerk/core'
 import type { ImportJob, ImportRequestItem, MediaEvent, PickedFile } from '../preload/api'
 import { findFfmpeg } from './converter'
 import { locateAsset } from './media-files'
 import { importFile } from './media-import'
+import { fileResponse } from './media-response'
 
 /** Projektordner, die in diesem Fenster geöffnet wurden – nur aus diesen darf die Vorschau lesen. */
 export const openedProjectDirs = new Set<string>()
@@ -59,7 +59,8 @@ export function registerMediaIpc(): void {
     if (!openedProjectDirs.has(dir)) return new Response('Kein Zugriff', { status: 403 })
     const file = await locateAsset(dir, id)
     if (!file) return new Response('Nicht gefunden', { status: 404 })
-    return net.fetch(pathToFileURL(file).toString(), { headers: request.headers })
+    // Mit Bereichsanfragen, damit man in Videos springen kann
+    return fileResponse(file, request.headers.get('range'))
   })
 
   ipcMain.handle('media:pick-files', async (event) => {

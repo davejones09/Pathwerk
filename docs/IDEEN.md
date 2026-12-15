@@ -2,10 +2,13 @@
 
 Neue Wünsche, die nicht zur aktuellen Etappe gehören, kommen hierher und werden später einer Etappe zugeordnet.
 
-| Idee                                                                                                                 | Vorgeschlagen am | Passende Etappe          |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------ |
-| „Papierkorb leeren“ für `medien/_geloescht` (endgültig löschen mit Nachfrage)                                        | 15.12.2026       | 8 · Feinschliff          |
-| Mitgeliefertes FFmpeg für macOS (LGPL-Build)                                                                         | 15.12.2026       | 7 · Export               |
-| Video-Vorschau mit Spulen (Bereichsanfragen im Vorschau-Schema)                                                      | 15.12.2026       | 5 · Ton, Video & Effekte |
-| Eigene Schriftdateien importieren (TTF/OTF/WOFF) zusätzlich zu den 12 mitgelieferten                                 | 15.12.2026       | 8 · Feinschliff          |
-| Medien im Web-Export erschweren (z. B. verschlüsselt verpacken) – ganz verhindern lässt sich Kopieren im Browser nie | 15.12.2026       | 7 · Export               |
+| Idee                                                                                                                                              | Vorgeschlagen am | Passende Etappe                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------- |
+| „Papierkorb leeren“ für `medien/_geloescht` (endgültig löschen mit Nachfrage)                                                                     | 15.12.2026       | 8 · Feinschliff                                       |
+| Mitgeliefertes FFmpeg für macOS (LGPL-Build)                                                                                                      | 15.12.2026       | 7 · Export                                            |
+| Video-Vorschau mit Spulen (Bereichsanfragen im Vorschau-Schema)                                                                                   | 15.12.2026       | 5 · Ton, Video & Effekte                              |
+| Eigene Schriftdateien importieren (TTF/OTF/WOFF) zusätzlich zu den 12 mitgelieferten                                                              | 15.12.2026       | 8 · Feinschliff                                       |
+| Medien im Web-Export erschweren (z. B. verschlüsselt verpacken) – ganz verhindern lässt sich Kopieren im Browser nie                              | 15.12.2026       | 7 · Export                                            |
+| Video-/Bild-Effekt „Verwacklung“ (Stärke 0–100 %, per Formel steuerbar, z. B. `100 - skill.ruhige_hand * 10`) – ein Video, viele Fähigkeitsstufen | 15.12.2026       | 5 · Effekte (Formel aus 4)                            |
+| Video-/Bild-„Qualität in %“ (Auflösung absenken → verpixelt/weich, per Formel steuerbar, z. B. `kamera.aufloesung`)                               | 15.12.2026       | 5 · Effekte (Formel aus 4), passt zu Bild-Stufen in 6 |
+| Videostabilisierung beim Import (FFmpeg-Filter `deshake`, LGPL; `vid.stab` ist GPL und fällt weg) – optionaler Haken im Import-Dialog             | 15.12.2026       | 5 · Ton, Video & Effekte                              |

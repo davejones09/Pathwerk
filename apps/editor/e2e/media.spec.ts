@@ -193,6 +193,15 @@ test('Videos spielen im Editor nie mit Ton – nur in der Vorschau', async () =>
   await expect
     .poll(() => previewVideo.evaluate((v: HTMLVideoElement) => !v.paused && !v.muted))
     .toBe(true)
+  // In der Zeitleiste springen: das Video muss an die gewünschte Stelle gehen
+  const jumped = await previewVideo.evaluate(
+    (v: HTMLVideoElement) =>
+      new Promise<number>((resolve) => {
+        v.addEventListener('seeked', () => resolve(v.currentTime), { once: true })
+        v.currentTime = 3
+      }),
+  )
+  expect(jumped).toBeGreaterThan(2.5)
   // Kein Herunterladen im Spiel: Abspiel-Leiste ohne Download, kein Rechtsklick-Menü
   expect(await previewVideo.getAttribute('controlslist')).toContain('nodownload')
   await page.keyboard.press('Escape')
