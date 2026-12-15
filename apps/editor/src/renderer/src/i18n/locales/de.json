@@ -82,7 +82,8 @@
     "showInFolder": "Ordner öffnen",
     "media": "Medien",
     "variables": "Variablen",
-    "tables": "Tabellen"
+    "tables": "Tabellen",
+    "calendar": "Kalender"
   },
   "status": {
     "saved": "Gespeichert um {{time}}",
@@ -159,7 +160,11 @@
     "editAction": "Aktion ändern",
     "moveAction": "Aktion verschieben",
     "removeAction": "Aktion entfernen",
-    "addAction": "Aktion hinzufügen"
+    "addAction": "Aktion hinzufügen",
+    "calendarSettings": "Kalender ändern",
+    "addEvent": "Ereignis anlegen",
+    "updateEvent": "Ereignis ändern",
+    "removeEvent": "Ereignis löschen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -503,7 +508,22 @@
     "enabledIf": "Bedingung für den Button, z. B. „geld >= 800“. Stimmt sie nicht, ist der Button gesperrt – ausgegraut oder ausgeblendet (wählst du darunter).",
     "whenDisabled": "Ausgegraut: Der Button ist zu sehen (Aussehen „Gesperrt“), ein Klick zeigt den Hinweis. Ausgeblendet: Der Button verschwindet, bis die Bedingung stimmt.",
     "disabledHint": "Wird gezeigt, wenn jemand den gesperrten Button anklickt. Werte mit {name} gehen auch.",
-    "buttonActions": "Passiert der Reihe nach, bevor zum Ziel gewechselt wird: Werte ändern (z. B. „geld -= 800“, „ruf += 5“, „kamera = 3“) oder eine Meldung zeigen. Ein Button mit Aktionen braucht kein Ziel – dann bleibt man auf der Seite (z. B. „Kaufen“)."
+    "buttonActions": "Passiert der Reihe nach, bevor zum Ziel gewechselt wird: Werte ändern (z. B. „geld -= 800“, „ruf += 5“, „kamera = 3“) oder eine Meldung zeigen. Ein Button mit Aktionen braucht kein Ziel – dann bleibt man auf der Seite (z. B. „Kaufen“).",
+    "calendar": "Gibt deinem Spiel Tage, Wochentage, Monate und Jahre – optional mit Tageszeiten oder Uhrzeit. Zeit vergeht nur, wenn eine Aktion „Zeit vorspulen“ sie weiterstellt (z. B. Button „Feierabend“). Wiederkehrende Ereignisse stellst du unten im Reiter „Kalender“ ein.",
+    "calendarUnit": "Ganze Tage: einfachste Variante. Tageszeiten: z. B. Morgen, Mittag, Abend, Nacht – frei benennbar. Uhrzeit: Stunden und Minuten, z. B. „Shooting dauert 2 Std.“.",
+    "dayparts": "Reihenfolge = Ablauf eines Tages. Nach der letzten Tageszeit beginnt der nächste Tag mit der ersten.",
+    "startClock": "So spät ist es, wenn ein neues Spiel beginnt.",
+    "dayStart": "„Nächster Tag“ springt auf diese Uhrzeit, z. B. 07:00 = aufstehen.",
+    "calendarKind": "Echt: wie im wirklichen Leben – Monate mit 28–31 Tagen, Schaltjahre, echte Wochentage. Vereinfacht: Jeder Monat hat gleich viele Tage, die Zahl bestimmst du.",
+    "startDate": "An diesem Tag beginnt jedes neue Spiel. Der Wochentag ergibt sich automatisch.",
+    "eventWhen": "Wann das Ereignis stattfindet. Es wird ausgelöst, wenn die Spielzeit über diesen Zeitpunkt hinweg vorgespult wird – auch mehrmals, wenn man mehrere Tage überspringt.",
+    "eventFirstDay": "Spieltag 1 = der erste Tag des Spiels. „Alle 7 Tage ab Tag 7“ = Tag 7, 14, 21 …",
+    "eventDayOfMonth": "Hat ein Monat weniger Tage (z. B. 31. im Februar), findet das Ereignis am letzten Tag des Monats statt.",
+    "eventGameDay": "Spieltag 1 = der erste Tag des Spiels.",
+    "eventAt": "Zu welcher Zeit am Tag. Leer = zu Tagesbeginn.",
+    "eventRange": "Nur in diesem Zeitraum. 0 = ohne Grenze.",
+    "eventActions": "Werte ändern, Meldung zeigen … – der Reihe nach, sobald das Ereignis eintritt.",
+    "eventGoto": "Optional: Nach dem Ereignis springt das Spiel auf diese Seite, z. B. „Monatsabrechnung“."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -607,6 +627,96 @@
     "add": "Aktion",
     "up": "Nach oben",
     "down": "Nach unten",
-    "remove": "Aktion entfernen"
+    "remove": "Aktion entfernen",
+    "time": "Zeit vorspulen"
+  },
+  "calendar": {
+    "title": "Spielzeit & Kalender",
+    "enabled": "Spielzeit benutzen",
+    "unit": "Zeit wird gezählt in",
+    "units": {
+      "days": "Ganze Tage",
+      "dayparts": "Tageszeiten",
+      "clock": "Uhrzeit"
+    },
+    "dayparts": "Tageszeiten",
+    "addDaypart": "Tageszeit",
+    "newDaypart": "Tageszeit",
+    "removeDaypart": "Tageszeit entfernen",
+    "startPart": "Spiel beginnt am",
+    "startClock": "Uhrzeit beim Start",
+    "dayStart": "Neuer Tag beginnt um",
+    "kind": "Kalender",
+    "kinds": {
+      "real": "Echt",
+      "simple": "Vereinfacht"
+    },
+    "startDate": "Startdatum",
+    "daysPerMonth": "Tage pro Monat",
+    "monthsPerYear": "Monate pro Jahr",
+    "startDay": "Start: Tag",
+    "startMonth": "Monat",
+    "startYear": "Jahr",
+    "startWeekday": "Wochentag am ersten Tag",
+    "preview": "Spielstart",
+    "valuesHint": "In Formeln und Texten:",
+    "clash": "Diese Variablen heißen wie Kalender-Werte und verdecken sie: {{names}}. Bitte umbenennen.",
+    "disabledHint": "Die Spielzeit ist aus. Schalte sie rechts im Reiter „Projekt“ ein."
+  },
+  "timeAction": {
+    "nextDay": "Nächster Tag",
+    "advance": "Weiter um …",
+    "until": "Bis zur nächsten …",
+    "units": {
+      "minutes": "Minuten",
+      "hours": "Stunden",
+      "parts": "Tageszeiten",
+      "days": "Tage",
+      "weeks": "Wochen"
+    }
+  },
+  "events": {
+    "calendarOff": "Wiederkehrende Ereignisse brauchen die Spielzeit (Tage, Wochentage …).",
+    "enableCalendar": "Spielzeit einschalten",
+    "add": "Ereignis",
+    "newName": "Ereignis",
+    "empty": "Noch keine Ereignisse – z. B. „Miete jeden 1. des Monats“.",
+    "name": "Name",
+    "enabled": "Aktiv",
+    "when": "Wiederholung",
+    "kinds": {
+      "daily": "Jeden Tag",
+      "weekly": "An Wochentagen",
+      "interval": "Alle … Tage/Wochen",
+      "monthly": "Jeden Monat",
+      "yearly": "Jedes Jahr",
+      "once": "Einmal"
+    },
+    "weekdays": "Wochentage",
+    "every": "Alle",
+    "unit": "Einheit",
+    "firstDay": "Zuerst am Spieltag",
+    "dayOfMonth": "Tag im Monat",
+    "month": "Monat",
+    "gameDay": "Am Spieltag",
+    "at": "Uhrzeit / Tageszeit",
+    "atDayStart": "Tagesbeginn",
+    "from": "Ab Spieltag",
+    "until": "Bis Spieltag",
+    "actions": "Was passiert",
+    "goto": "Danach zur Seite",
+    "noGoto": "– auf der Seite bleiben –",
+    "remove": "Ereignis löschen",
+    "summary": {
+      "daily": "Jeden Tag",
+      "weekly": "Jeden {{days}}",
+      "interval_days_one": "Jeden Tag ab Tag {{first}}",
+      "interval_days_other": "Alle {{count}} Tage ab Tag {{first}}",
+      "interval_weeks_one": "Jede Woche ab Tag {{first}}",
+      "interval_weeks_other": "Alle {{count}} Wochen ab Tag {{first}}",
+      "monthly": "Jeden {{day}}. des Monats",
+      "yearly": "Jedes Jahr am {{day}}.{{month}}.",
+      "once": "Einmal an Spieltag {{day}}"
+    }
   }
 }

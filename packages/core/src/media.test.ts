@@ -1,4 +1,5 @@
 import { createColorFile } from './colors'
+import { createCalendarFile } from './calendar'
 import { createVariableFile } from './variables'
 import { createFlowLayout } from './flow'
 import { describe, expect, it } from 'vitest'
@@ -152,6 +153,7 @@ describe('Medien-Befehle', () => {
     colors: createColorFile(),
     flow: createFlowLayout(),
     variables: createVariableFile(),
+    calendar: createCalendarFile(),
   }
 
   it('importieren, umbenennen, verschieben, löschen – alles rückgängig machbar', () => {

@@ -6,6 +6,7 @@ import { updateElements } from './page-commands'
 import type { Page } from './pages'
 import { onProject, type ProjectData } from './project-data'
 import { runActions } from './actions'
+import { initialTimeValues } from './calendar'
 import { evaluateCondition, renderTemplate, type FormulaEnvironment } from './formula'
 import { resolveText, type Language } from './i18n'
 import { createVariableFile, gameEnvironment, initialValues, type GameValues } from './variables'
@@ -171,7 +172,8 @@ export interface PlayLanguage {
 }
 
 export function startGame(
-  data: Pick<ProjectData, 'project' | 'pages'> & Partial<Pick<ProjectData, 'variables'>>,
+  data: Pick<ProjectData, 'project' | 'pages'> &
+    Partial<Pick<ProjectData, 'variables' | 'calendar'>>,
   from?: Id | null,
 ): GameState {
   const start =
@@ -182,7 +184,10 @@ export function startGame(
   return {
     pageId: start?.id ?? null,
     history: [],
-    values: initialValues(data.variables?.variables ?? []),
+    values: {
+      ...initialValues(data.variables?.variables ?? []),
+      ...initialTimeValues(data.calendar),
+    },
     messages: [],
   }
 }
@@ -234,6 +239,14 @@ export function followButton(
       ...lang,
     })
     next = { ...state, values: rt.values, messages: rt.messages }
+    // Ein Ereignis (z. B. durch „Zeit vorspulen“) will auf eine bestimmte Seite
+    if (rt.goto && data.pages.some((p) => p.id === rt.goto)) {
+      return {
+        ...next,
+        pageId: rt.goto,
+        history: next.pageId ? [...next.history, next.pageId] : next.history,
+      }
+    }
   }
   const target = buttonTarget(element)
   if (!target || !data.pages.some((p) => p.id === target.pageId)) return next

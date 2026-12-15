@@ -1,4 +1,5 @@
 import type {
+  CalendarFile,
   ColorFile,
   FlowLayout,
   Id,
@@ -57,6 +58,7 @@ export interface OpenedProject {
   colors: ColorFile
   flow: FlowLayout
   variables: VariableFile
+  calendar: CalendarFile
   migratedFrom: number | null
 }
 

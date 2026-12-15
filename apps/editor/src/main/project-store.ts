@@ -14,6 +14,9 @@ import { dirname, join, relative } from 'node:path'
 import {
   COLORS_FILE,
   VARIABLES_FILE,
+  CALENDAR_FILE,
+  createCalendarFile,
+  validateCalendarFile,
   createVariableFile,
   validateVariableFile,
   FLOW_FILE,
@@ -145,6 +148,13 @@ export async function readProject(dir: string): Promise<LoadedProject> {
       FORMAT_VERSIONS.variables,
       validateVariableFile,
       createVariableFile,
+    ),
+    calendar: await readOptionalFile(
+      dir,
+      CALENDAR_FILE,
+      FORMAT_VERSIONS.calendar,
+      validateCalendarFile,
+      createCalendarFile,
     ),
     migratedFrom: result.migratedFrom,
   }
@@ -291,7 +301,8 @@ export async function saveProject(
     data.pages.some((p) => validatePage(p).length > 0) ||
     validateColorFile(data.colors).length > 0 ||
     validateFlowLayout(data.flow).length > 0 ||
-    validateVariableFile(data.variables).length > 0
+    validateVariableFile(data.variables).length > 0 ||
+    validateCalendarFile(data.calendar).length > 0
   ) {
     throw new ProjectError('invalid')
   }
@@ -303,6 +314,7 @@ export async function saveProject(
     await writeFileSafely(join(dir, COLORS_FILE), toProjectJson(data.colors))
     await writeFileSafely(join(dir, FLOW_FILE), toProjectJson(data.flow))
     await writeFileSafely(join(dir, VARIABLES_FILE), toProjectJson(data.variables))
+    await writeFileSafely(join(dir, CALENDAR_FILE), toProjectJson(data.calendar))
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
     await pruneBackups(dir, now)
   } catch (error) {

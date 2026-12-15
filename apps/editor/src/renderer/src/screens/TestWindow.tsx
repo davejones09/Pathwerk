@@ -1,10 +1,30 @@
-import { goBack, initialValues, startGame, type GameState, type ProjectData } from '@pathwerk/core'
+import {
+  gameEnvironment,
+  goBack,
+  initialTimeValues,
+  initialValues,
+  startGame,
+  type GameState,
+  type ProjectData,
+} from '@pathwerk/core'
 import { GameView } from '@pathwerk/player'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TestSession } from '../../../preload/api'
 
 const BAR_HEIGHT = 40
+
+/** „Mo., 14.12.2026 · Morgen“ – damit man beim Testen sieht, wie die Zeit läuft */
+function gameClock(data: ProjectData, state: GameState): string {
+  const env = gameEnvironment(data, state.values)
+  const extra =
+    data.calendar.settings.unit === 'dayparts'
+      ? env.get('tageszeit')
+      : data.calendar.settings.unit === 'clock'
+        ? env.get('uhrzeit')
+        : undefined
+  return [env.get('datum'), extra].filter((v) => v !== undefined && v !== '').join(' · ')
+}
 
 function useWindowSize(): { width: number; height: number } {
   const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight })
@@ -43,7 +63,11 @@ export function TestWindow(): React.JSX.Element {
             ...current,
             history: current.history.filter((id) => data.pages.some((p) => p.id === id)),
             // Laufende Werte bleiben, neue Variablen starten mit ihrem Startwert
-            values: { ...initialValues(data.variables.variables), ...current.values },
+            values: {
+              ...initialValues(data.variables.variables),
+              ...initialTimeValues(data.calendar),
+              ...current.values,
+            },
           }
         }
         return startGame(data)
@@ -106,6 +130,11 @@ export function TestWindow(): React.JSX.Element {
         <span className="test-page" data-testid="test-page-name">
           {page ? page.name : t('test.noPage')}
         </span>
+        {data.calendar.settings.enabled && (
+          <span className="test-clock" data-testid="test-clock">
+            {gameClock(data, state)}
+          </span>
+        )}
         <button
           type="button"
           className="tool"

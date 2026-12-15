@@ -4,6 +4,7 @@ import { createMediaRegistry } from './media'
 import type { Project } from './project'
 import type { ProjectData } from './project-data'
 import { createVariableFile } from './variables'
+import { createCalendarFile } from './calendar'
 
 /** Alles, was ein frisches Projekt braucht – leere Medien, keine Seiten, leere Farben, leerer Ablauf. */
 export function emptyProjectData(project: Project): ProjectData {
@@ -14,5 +15,6 @@ export function emptyProjectData(project: Project): ProjectData {
     colors: createColorFile(),
     flow: createFlowLayout(),
     variables: createVariableFile(),
+    calendar: createCalendarFile(),
   }
 }

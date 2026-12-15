@@ -326,15 +326,24 @@ export type SystemValueProvider = (context: {
   values: GameValues
 }) => Record<string, Value>
 
-const systemProviders: { names: () => string[]; provide: SystemValueProvider }[] = []
+type ProjectLike = Pick<ProjectData, 'variables'> & Partial<ProjectData>
 
-export function registerSystemValues(names: () => string[], provide: SystemValueProvider): void {
+const systemProviders: {
+  names: (data?: Partial<ProjectData>) => string[]
+  provide: SystemValueProvider
+}[] = []
+
+/** Werte, die Pathwerk selbst liefert. `names` hängt vom Projekt ab (z. B. nur mit Kalender). */
+export function registerSystemValues(
+  names: (data?: Partial<ProjectData>) => string[],
+  provide: SystemValueProvider,
+): void {
   systemProviders.push({ names, provide })
 }
 
 /** Namen, die Pathwerk selbst belegt (keine Variable darf so heißen). */
-export function reservedNames(): string[] {
-  return systemProviders.flatMap((p) => p.names())
+export function reservedNames(data?: Partial<ProjectData>): string[] {
+  return systemProviders.flatMap((p) => p.names(data))
 }
 
 /** Formel-Umgebung für das laufende Spiel. Fehlende Werte = Startwert. */
@@ -356,13 +365,13 @@ export function gameEnvironment(
       const key = Object.keys(sys).find((k) => k.toLowerCase() === name.toLowerCase())
       return key === undefined ? undefined : sys[key]
     },
-    names: () => [...vars.map((v) => v.name), ...reservedNames()],
+    names: () => [...vars.map((v) => v.name), ...reservedNames(data)],
   }
 }
 
 /** Alle Namen, die Formeln kennen (für Prüfen und Vorschläge im Editor). */
-export function knownNames(data: Pick<ProjectData, 'variables'>): string[] {
-  return [...data.variables.variables.map((v) => v.name), ...reservedNames()]
+export function knownNames(data: ProjectLike): string[] {
+  return [...data.variables.variables.map((v) => v.name), ...reservedNames(data)]
 }
 
 /**

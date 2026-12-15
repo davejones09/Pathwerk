@@ -26,11 +26,13 @@ import './properties/inspectors'
 import { AssetProperties } from './media/AssetProperties'
 import { MediaPanel } from './media/MediaPanel'
 import { VariablesPanel } from './VariablesPanel'
+import { CalendarSettingsSection, EventsPanel } from './CalendarPanels'
 
-type BottomTab = 'media' | 'variables' | 'tables'
+type BottomTab = 'media' | 'variables' | 'calendar' | 'tables'
 const BOTTOM_TABS: { id: BottomTab; stage: string }[] = [
   { id: 'media', stage: '1' },
   { id: 'variables', stage: '4' },
+  { id: 'calendar', stage: '4' },
   { id: 'tables', stage: '6' },
 ]
 
@@ -202,6 +204,8 @@ function ProjectProperties(): React.JSX.Element | null {
       </div>
       <hr className="divider" />
       <ColorLibraries />
+      <hr className="divider" />
+      <CalendarSettingsSection />
     </div>
   )
 }
@@ -308,6 +312,8 @@ export function Editor(): React.JSX.Element | null {
           <MediaPanel />
         ) : tab === 'variables' ? (
           <VariablesPanel />
+        ) : tab === 'calendar' ? (
+          <EventsPanel />
         ) : (
           <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
         )}

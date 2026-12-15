@@ -6,6 +6,7 @@ import {
   createColorFile,
   createFlowLayout,
   createVariableFile,
+  createCalendarFile,
   CommandHistory,
   addAsset,
   createMediaRegistry,
@@ -211,6 +212,7 @@ describe('Dateien beim Speichern einsortieren', () => {
       colors: createColorFile(),
       flow: createFlowLayout(),
       variables: createVariableFile(),
+      calendar: createCalendarFile(),
     }
     data = h.execute(data, addAsset(data, imported.asset))
     const save = () => withMediaLock(dir, () => reconcileMedia(dir, data.media))
@@ -243,6 +245,7 @@ describe('Dateien beim Speichern einsortieren', () => {
       colors: createColorFile(),
       flow: createFlowLayout(),
       variables: createVariableFile(),
+      calendar: createCalendarFile(),
     }
     const ghost = addAsset(data, {
       id: 'ast_000000000000' as never,

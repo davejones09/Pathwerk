@@ -15,6 +15,8 @@ export const FORMAT_VERSIONS = {
   flow: 1,
   /** variablen.json – Variablen (Etappe 4) */
   variables: 1,
+  /** kalender.json – Spielzeit, Kalender und wiederkehrende Ereignisse (Etappe 4g) */
+  calendar: 1,
 } as const
 
 /** Version des Projektformats (projekt.json). */

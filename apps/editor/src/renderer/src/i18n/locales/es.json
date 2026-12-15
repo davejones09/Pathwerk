@@ -82,7 +82,8 @@
     "showInFolder": "Abrir carpeta",
     "media": "Medios",
     "variables": "Variables",
-    "tables": "Tablas"
+    "tables": "Tablas",
+    "calendar": "Calendario"
   },
   "status": {
     "saved": "Guardado a las {{time}}",
@@ -159,7 +160,11 @@
     "editAction": "Cambiar acción",
     "moveAction": "Mover acción",
     "removeAction": "Quitar acción",
-    "addAction": "Añadir acción"
+    "addAction": "Añadir acción",
+    "calendarSettings": "Cambiar calendario",
+    "addEvent": "Crear evento",
+    "updateEvent": "Cambiar evento",
+    "removeEvent": "Eliminar evento"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -503,7 +508,22 @@
     "enabledIf": "Condición del botón, p. ej. «dinero >= 800». Si no se cumple, el botón queda bloqueado: en gris u oculto (elígelo abajo).",
     "whenDisabled": "En gris: el botón se ve (aspecto «Bloqueado») y al pulsarlo muestra el aviso. Oculto: el botón desaparece hasta que se cumpla la condición.",
     "disabledHint": "Se muestra al pulsar el botón bloqueado. También admite valores con {nombre}.",
-    "buttonActions": "Se ejecutan en orden antes de ir al destino: cambiar valores (p. ej. «dinero -= 800», «fama += 5») o mostrar un mensaje. Un botón con acciones no necesita destino: te quedas en la página (p. ej. «Comprar»)."
+    "buttonActions": "Se ejecutan en orden antes de ir al destino: cambiar valores (p. ej. «dinero -= 800», «fama += 5») o mostrar un mensaje. Un botón con acciones no necesita destino: te quedas en la página (p. ej. «Comprar»).",
+    "calendar": "Da a tu juego días, días de la semana, meses y años, con momentos del día o reloj si quieres. El tiempo solo avanza con la acción «Avanzar tiempo» (p. ej. botón «Fin de la jornada»). Los eventos periódicos se configuran abajo en la pestaña «Calendario».",
+    "calendarUnit": "Días enteros: lo más sencillo. Momentos del día: p. ej. mañana, mediodía, tarde, noche, con nombres libres. Reloj: horas y minutos, p. ej. «la sesión dura 2 h».",
+    "dayparts": "El orden es el del día. Tras el último, el día siguiente empieza por el primero.",
+    "startClock": "La hora al empezar una partida.",
+    "dayStart": "«Día siguiente» salta a esta hora, p. ej. 07:00 = levantarse.",
+    "calendarKind": "Real: como en la vida real, meses de 28 a 31 días, años bisiestos y días de la semana reales. Simplificado: todos los meses tienen los mismos días; tú decides cuántos.",
+    "startDate": "Cada partida nueva empieza este día. El día de la semana sale solo.",
+    "eventWhen": "Cuándo ocurre el evento. Se dispara cuando el tiempo avanza más allá de ese momento, varias veces si se saltan varios días.",
+    "eventFirstDay": "Día 1 = el primer día. «Cada 7 días desde el día 7» = día 7, 14, 21 …",
+    "eventDayOfMonth": "Si un mes es más corto (p. ej. el 31 en febrero), el evento ocurre el último día del mes.",
+    "eventGameDay": "Día 1 = el primer día del juego.",
+    "eventAt": "A qué hora del día. Vacío = al empezar el día.",
+    "eventRange": "Solo en este periodo. 0 = sin límite.",
+    "eventActions": "Cambiar valores, mostrar un mensaje …, en orden, cuando ocurre el evento.",
+    "eventGoto": "Opcional: tras el evento el juego salta a esta página, p. ej. «Balance mensual»."
   },
   "flow": {
     "view": "Vista central",
@@ -607,6 +627,96 @@
     "add": "Acción",
     "up": "Subir",
     "down": "Bajar",
-    "remove": "Quitar acción"
+    "remove": "Quitar acción",
+    "time": "Avanzar tiempo"
+  },
+  "calendar": {
+    "title": "Tiempo y calendario",
+    "enabled": "Usar tiempo de juego",
+    "unit": "El tiempo se cuenta en",
+    "units": {
+      "days": "Días enteros",
+      "dayparts": "Momentos del día",
+      "clock": "Reloj"
+    },
+    "dayparts": "Momentos del día",
+    "addDaypart": "Momento",
+    "newDaypart": "Momento",
+    "removeDaypart": "Quitar momento",
+    "startPart": "El juego empieza por la",
+    "startClock": "Hora al empezar",
+    "dayStart": "Nuevo día empieza a las",
+    "kind": "Calendario",
+    "kinds": {
+      "real": "Real",
+      "simple": "Simplificado"
+    },
+    "startDate": "Fecha de inicio",
+    "daysPerMonth": "Días por mes",
+    "monthsPerYear": "Meses por año",
+    "startDay": "Inicio: día",
+    "startMonth": "Mes",
+    "startYear": "Año",
+    "startWeekday": "Día de la semana del primer día",
+    "preview": "Inicio del juego",
+    "valuesHint": "En fórmulas y textos:",
+    "clash": "Estas variables se llaman igual que valores del calendario y los ocultan: {{names}}. Cámbiales el nombre.",
+    "disabledHint": "El tiempo de juego está desactivado. Actívalo en la pestaña «Proyecto»."
+  },
+  "timeAction": {
+    "nextDay": "Día siguiente",
+    "advance": "Avanzar …",
+    "until": "Hasta el próximo …",
+    "units": {
+      "minutes": "minutos",
+      "hours": "horas",
+      "parts": "momentos",
+      "days": "días",
+      "weeks": "semanas"
+    }
+  },
+  "events": {
+    "calendarOff": "Los eventos periódicos necesitan el tiempo de juego (días, días de la semana …).",
+    "enableCalendar": "Activar tiempo de juego",
+    "add": "Evento",
+    "newName": "Evento",
+    "empty": "Aún no hay eventos, p. ej. «alquiler cada día 1».",
+    "name": "Nombre",
+    "enabled": "Activo",
+    "when": "Repetición",
+    "kinds": {
+      "daily": "Cada día",
+      "weekly": "Ciertos días de la semana",
+      "interval": "Cada … días/semanas",
+      "monthly": "Cada mes",
+      "yearly": "Cada año",
+      "once": "Una vez"
+    },
+    "weekdays": "Días",
+    "every": "Cada",
+    "unit": "Unidad",
+    "firstDay": "Primero el día",
+    "dayOfMonth": "Día del mes",
+    "month": "Mes",
+    "gameDay": "El día de juego",
+    "at": "Hora / momento",
+    "atDayStart": "Inicio del día",
+    "from": "Desde el día",
+    "until": "Hasta el día",
+    "actions": "Qué ocurre",
+    "goto": "Después ir a la página",
+    "noGoto": "– quedarse en la página –",
+    "remove": "Eliminar evento",
+    "summary": {
+      "daily": "Cada día",
+      "weekly": "Cada {{days}}",
+      "interval_days_one": "Cada día desde el día {{first}}",
+      "interval_days_other": "Cada {{count}} días desde el día {{first}}",
+      "interval_weeks_one": "Cada semana desde el día {{first}}",
+      "interval_weeks_other": "Cada {{count}} semanas desde el día {{first}}",
+      "monthly": "Cada día {{day}} del mes",
+      "yearly": "Cada año el {{day}}/{{month}}",
+      "once": "Una vez el día {{day}}"
+    }
   }
 }

@@ -2,6 +2,7 @@ import type { FormulaMapper } from './elements'
 import { mapLocalizedTemplate } from './elements'
 import { renderTemplate } from './formula'
 import { resolveText, type Language, type LocalizedText } from './i18n'
+import type { Id } from './ids'
 import type { ProjectData } from './project-data'
 import { applyAction, gameEnvironment, type GameValues } from './variables'
 
@@ -22,6 +23,10 @@ export interface ActionRuntime {
   messages: string[]
   language: Language
   fallbackLanguage: Language
+  /** Ein Ereignis möchte auf diese Seite springen (z. B. „Monatsabrechnung“) */
+  goto?: Id | null
+  /** Verschachtelungstiefe (Ereignisse, die wieder Zeit vorspulen) */
+  depth?: number
 }
 
 export interface ActionDefinition<A extends Action = Action> {

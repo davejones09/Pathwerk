@@ -82,7 +82,8 @@
     "showInFolder": "Open folder",
     "media": "Media",
     "variables": "Variables",
-    "tables": "Tables"
+    "tables": "Tables",
+    "calendar": "Calendar"
   },
   "status": {
     "saved": "Saved at {{time}}",
@@ -159,7 +160,11 @@
     "editAction": "Change action",
     "moveAction": "Move action",
     "removeAction": "Remove action",
-    "addAction": "Add action"
+    "addAction": "Add action",
+    "calendarSettings": "Change calendar",
+    "addEvent": "Add event",
+    "updateEvent": "Change event",
+    "removeEvent": "Delete event"
   },
   "backups": {
     "title": "Backups",
@@ -503,7 +508,22 @@
     "enabledIf": "Condition for the button, e.g. “money >= 800”. If false, the button is locked – greyed out or hidden (choose below).",
     "whenDisabled": "Greyed out: the button stays visible (“Locked” look), clicking shows the hint. Hidden: the button disappears until the condition is met.",
     "disabledHint": "Shown when someone clicks the locked button. Values with {name} work too.",
-    "buttonActions": "Run in order before going to the target: change values (e.g. “money -= 800”, “fame += 5”) or show a message. A button with actions doesn’t need a target – you then stay on the page (e.g. “Buy”)."
+    "buttonActions": "Run in order before going to the target: change values (e.g. “money -= 800”, “fame += 5”) or show a message. A button with actions doesn’t need a target – you then stay on the page (e.g. “Buy”).",
+    "calendar": "Gives your game days, weekdays, months and years – optionally with times of day or a clock. Time only passes when a “Advance time” action moves it (e.g. a “Call it a day” button). Recurring events are set up in the “Calendar” tab at the bottom.",
+    "calendarUnit": "Whole days: simplest. Times of day: e.g. morning, noon, evening, night – name them freely. Clock: hours and minutes, e.g. “shoot takes 2 h”.",
+    "dayparts": "Order = how a day runs. After the last one, the next day starts with the first.",
+    "startClock": "The time when a new game begins.",
+    "dayStart": "“Next day” jumps to this time, e.g. 07:00 = getting up.",
+    "calendarKind": "Real: like real life – months with 28–31 days, leap years, real weekdays. Simplified: every month has the same number of days, you choose how many.",
+    "startDate": "Every new game starts on this day. The weekday follows automatically.",
+    "eventWhen": "When the event happens. It fires when game time is advanced past that moment – several times if several days are skipped.",
+    "eventFirstDay": "Game day 1 = the first day. “Every 7 days from day 7” = day 7, 14, 21 …",
+    "eventDayOfMonth": "If a month is shorter (e.g. the 31st in February), the event happens on the last day of that month.",
+    "eventGameDay": "Game day 1 = the first day of the game.",
+    "eventAt": "At what time of the day. Empty = at the start of the day.",
+    "eventRange": "Only within this range. 0 = no limit.",
+    "eventActions": "Change values, show a message … – in order, when the event happens.",
+    "eventGoto": "Optional: after the event the game jumps to this page, e.g. “Monthly statement”."
   },
   "flow": {
     "view": "Centre view",
@@ -607,6 +627,96 @@
     "add": "Action",
     "up": "Move up",
     "down": "Move down",
-    "remove": "Remove action"
+    "remove": "Remove action",
+    "time": "Advance time"
+  },
+  "calendar": {
+    "title": "Game time & calendar",
+    "enabled": "Use game time",
+    "unit": "Time is counted in",
+    "units": {
+      "days": "Whole days",
+      "dayparts": "Times of day",
+      "clock": "Clock"
+    },
+    "dayparts": "Times of day",
+    "addDaypart": "Time of day",
+    "newDaypart": "Time of day",
+    "removeDaypart": "Remove time of day",
+    "startPart": "Game starts in the",
+    "startClock": "Time at start",
+    "dayStart": "New day starts at",
+    "kind": "Calendar",
+    "kinds": {
+      "real": "Real",
+      "simple": "Simplified"
+    },
+    "startDate": "Start date",
+    "daysPerMonth": "Days per month",
+    "monthsPerYear": "Months per year",
+    "startDay": "Start: day",
+    "startMonth": "Month",
+    "startYear": "Year",
+    "startWeekday": "Weekday of the first day",
+    "preview": "Game start",
+    "valuesHint": "In formulas and texts:",
+    "clash": "These variables have the same names as calendar values and hide them: {{names}}. Please rename them.",
+    "disabledHint": "Game time is off. Turn it on in the “Project” tab on the right."
+  },
+  "timeAction": {
+    "nextDay": "Next day",
+    "advance": "Forward by …",
+    "until": "Until the next …",
+    "units": {
+      "minutes": "minutes",
+      "hours": "hours",
+      "parts": "times of day",
+      "days": "days",
+      "weeks": "weeks"
+    }
+  },
+  "events": {
+    "calendarOff": "Recurring events need game time (days, weekdays …).",
+    "enableCalendar": "Turn on game time",
+    "add": "Event",
+    "newName": "Event",
+    "empty": "No events yet – e.g. “rent on the 1st of every month”.",
+    "name": "Name",
+    "enabled": "Active",
+    "when": "Repeats",
+    "kinds": {
+      "daily": "Every day",
+      "weekly": "On weekdays",
+      "interval": "Every … days/weeks",
+      "monthly": "Every month",
+      "yearly": "Every year",
+      "once": "Once"
+    },
+    "weekdays": "Weekdays",
+    "every": "Every",
+    "unit": "Unit",
+    "firstDay": "First on game day",
+    "dayOfMonth": "Day of month",
+    "month": "Month",
+    "gameDay": "On game day",
+    "at": "Time / time of day",
+    "atDayStart": "Start of day",
+    "from": "From game day",
+    "until": "Until game day",
+    "actions": "What happens",
+    "goto": "Then go to page",
+    "noGoto": "– stay on the page –",
+    "remove": "Delete event",
+    "summary": {
+      "daily": "Every day",
+      "weekly": "Every {{days}}",
+      "interval_days_one": "Every day from day {{first}}",
+      "interval_days_other": "Every {{count}} days from day {{first}}",
+      "interval_weeks_one": "Every week from day {{first}}",
+      "interval_weeks_other": "Every {{count}} weeks from day {{first}}",
+      "monthly": "Every month on the {{day}}",
+      "yearly": "Every year on {{month}}/{{day}}",
+      "once": "Once on game day {{day}}"
+    }
   }
 }

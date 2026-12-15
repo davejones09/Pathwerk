@@ -33,8 +33,8 @@ export function FormulaField({
   testId?: string
 }): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const variables = useProject((s) => s.data?.variables)
-  const names = useMemo(() => (variables ? knownNames({ variables }) : []), [variables])
+  const data = useProject((s) => s.data)
+  const names = useMemo(() => (data ? knownNames(data) : []), [data])
   const [draft, setDraft] = useState<string | null>(null)
   const [cursor, setCursor] = useState(0)
   const [open, setOpen] = useState(false)

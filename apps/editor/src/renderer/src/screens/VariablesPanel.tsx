@@ -29,7 +29,7 @@ export function VariablesPanel(): React.JSX.Element | null {
     // Freien Namen finden: wert1, wert2, …
     const base = t('variables.newName')
     let n = 1
-    while (variableNameProblem(`${base}${n}`, variables, null, reservedNames())) n++
+    while (variableNameProblem(`${base}${n}`, variables, null, reservedNames(data))) n++
     execute(addVariable(data, createVariable(`${base}${n}`, 'number', 0)))
   }
 
@@ -97,11 +97,17 @@ function VariableRow({
   onRemove: () => void
 }): React.JSX.Element {
   const { t } = useTranslation()
-  const variables = useProject((s) => s.data?.variables.variables ?? [])
+  const data = useProject((s) => s.data)
+  const variables = data?.variables.variables ?? []
   const [nameError, setNameError] = useState<string | null>(null)
 
   function commitName(input: HTMLInputElement): void {
-    const problem = variableNameProblem(input.value, variables, v.id, reservedNames())
+    const problem = variableNameProblem(
+      input.value,
+      variables,
+      v.id,
+      reservedNames(data ?? undefined),
+    )
     if (problem) {
       setNameError(t(`variables.nameProblem.${problem}`))
       input.value = v.name

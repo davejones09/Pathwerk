@@ -3,6 +3,7 @@ import { assignFile, cleanMediaName, type MediaAsset, type MediaRegistry } from 
 import type { ColorFile } from './colors'
 import type { FlowLayout } from './flow'
 import type { VariableFile } from './variables'
+import type { CalendarFile } from './calendar'
 import type { Page } from './pages'
 import type { Project } from './project'
 import type { Id } from './ids'
@@ -22,6 +23,8 @@ export interface ProjectData {
   flow: FlowLayout
   /** Variablen (variablen.json) */
   variables: VariableFile
+  /** Spielzeit & Kalender (kalender.json) */
+  calendar: CalendarFile
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */
