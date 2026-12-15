@@ -13,6 +13,7 @@ import {
 import { dirname, join, relative } from 'node:path'
 import {
   PAGES_FOLDER,
+  PAGE_MIGRATIONS,
   validatePage,
   type Page,
   FORMAT_VERSIONS,
@@ -131,7 +132,7 @@ async function readPages(dir: string, order: readonly string[]): Promise<Page[]>
     } catch {
       throw new ProjectError('invalid')
     }
-    const result = migrateFile(raw, [], FORMAT_VERSIONS.page)
+    const result = migrateFile(raw, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
     if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
     if (validatePage(result.data).length > 0) throw new ProjectError('invalid')
     pages.push(result.data as unknown as Page)

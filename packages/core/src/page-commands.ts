@@ -120,7 +120,10 @@ export function addElements(
 }
 
 /** Änderung an einem Element: alles außer ID und Art; `props` werden zusammengeführt. */
-export type ElementChange = Partial<Pick<PageElement, 'name' | 'opacity' | 'hidden' | 'locked'>> & {
+export type ElementChange = Partial<
+  Pick<PageElement, 'name' | 'opacity' | 'hidden' | 'locked' | 'groupId'>
+> & {
+  anchor?: Partial<PageElement['anchor']>
   frame?: Partial<PageElement['frame']>
   props?: Record<string, unknown>
 }
@@ -132,6 +135,8 @@ export function applyElementChange(el: PageElement, change: ElementChange): Page
     ...(change.opacity !== undefined ? { opacity: Math.max(0, Math.min(1, change.opacity)) } : {}),
     ...(change.hidden !== undefined ? { hidden: change.hidden } : {}),
     ...(change.locked !== undefined ? { locked: change.locked } : {}),
+    ...(change.groupId !== undefined ? { groupId: change.groupId } : {}),
+    anchor: { ...el.anchor, ...change.anchor },
     frame: { ...el.frame, ...change.frame },
     props: change.props ? { ...el.props, ...change.props } : el.props,
   }

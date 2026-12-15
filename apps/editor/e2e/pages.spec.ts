@@ -145,3 +145,53 @@ test('Speichern, Seite umbenennen, wieder öffnen', async () => {
   await expect(page.getByTestId('board')).toContainText('Willkommen im Studio')
   await expect(page.getByTestId('layer')).toHaveCount(2)
 })
+
+test('Buttons ausrichten, gruppieren und in der Vorschau anklicken', async () => {
+  for (const label of ['Neues Spiel', 'Laden', 'Beenden']) {
+    await page.getByTestId('add-button').click()
+    await page.getByTestId('label-de').fill(label)
+    await page.getByTestId('label-de').press('Enter')
+  }
+  // Die drei Buttons liegen versetzt übereinander (je 40 px)
+  const layers = page.getByTestId('layer')
+  await layers.nth(0).click()
+  await layers.nth(1).click({ modifiers: ['Control'] })
+  await layers.nth(2).click({ modifiers: ['Control'] })
+  await page.getByTestId('arrange').click()
+  await page.getByTestId('arrange-left').click()
+  await page.getByTestId('group').click()
+
+  // Klick auf einen Button wählt die ganze Gruppe
+  await page.getByTestId('canvas').click({ position: { x: 5, y: 5 } })
+  await page.getByTestId('board').getByText('Beenden').click()
+  await expect(page.getByTestId('selection')).toHaveCount(3)
+  await page.getByTestId('anchor-start-end').click()
+
+  const saved = await (async () => {
+    await page.keyboard.press('Control+s')
+    await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+    return pageFile()
+  })()
+  const buttons = saved.elements.filter(
+    (e) => (e as unknown as { type: string }).type === 'button',
+  ) as unknown as {
+    frame: { x: number }
+    groupId: string | null
+    anchor: { horizontal: string; vertical: string }
+  }[]
+  expect(buttons).toHaveLength(3)
+  expect(new Set(buttons.map((b) => b.frame.x)).size).toBe(1)
+  expect(new Set(buttons.map((b) => b.groupId)).size).toBe(1)
+  expect(buttons[0]!.groupId).toMatch(/^grp_/)
+  expect(buttons.every((b) => b.anchor.horizontal === 'start' && b.anchor.vertical === 'end')).toBe(
+    true,
+  )
+
+  await page.getByTestId('open-preview').click()
+  await expect(page.getByTestId('preview')).toBeVisible()
+  await page.getByTestId('preview').getByText('Beenden').click()
+  await expect(page.getByTestId('preview-toast')).toContainText('Beenden')
+  await page.getByTestId('preview-screen').selectOption('21:9')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('preview')).toBeHidden()
+})

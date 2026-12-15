@@ -47,3 +47,19 @@ export function migrateFile(
   }
   return { ok: true, data, migratedFrom: startVersion === target ? null : startVersion }
 }
+
+/** Alle Migrationen für Seiten (seiten/<id>.json). */
+export const PAGE_MIGRATIONS: readonly Migration[] = [
+  {
+    from: 1,
+    description: 'Etappe 2b: Verankerung und Gruppen für jedes Element',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) => ({
+        ...el,
+        anchor: { horizontal: 'center', vertical: 'center' },
+        groupId: null,
+      })),
+    }),
+  },
+]

@@ -141,8 +141,12 @@ export function MediaPanel(): React.JSX.Element | null {
                 e.stopPropagation()
                 selectAsset(asset.id)
               }}
-              title={asset.kind === 'image' ? `${asset.file}\n${t('media.dragHint')}` : asset.file}
-              draggable={asset.kind === 'image'}
+              title={
+                asset.kind === 'image' || asset.kind === 'video'
+                  ? `${asset.file}\n${t('media.dragHint')}`
+                  : asset.file
+              }
+              draggable={asset.kind === 'image' || asset.kind === 'video'}
               onDragStart={(e) => {
                 e.dataTransfer.setData(ASSET_DRAG_TYPE, asset.id)
                 e.dataTransfer.effectAllowed = 'copy'

@@ -1,6 +1,12 @@
 import {
   ARTBOARD,
+  anchoredFrame,
+  extraSpace,
   fontStack,
+  resolveButtonLook,
+  type ButtonProps,
+  type ButtonState,
+  type VideoProps,
   resolveText,
   type ImageProps,
   type Language,
@@ -9,7 +15,7 @@ import {
   type PageElement,
   type TextProps,
 } from '@pathwerk/core'
-import type { CSSProperties, ComponentType } from 'react'
+import { useState, type CSSProperties, type ComponentType } from 'react'
 
 /**
  * Zeichnet Seiten und Elemente. Wird im Editor, in der Vorschau und im exportierten Spiel benutzt –
@@ -26,7 +32,11 @@ export interface RenderContext {
   /** Im Editor zeigen leere Elemente einen Platzhalter */
   mode: 'editor' | 'play'
   /** Platzhalter-Texte für den Editor (übersetzt vom Editor) */
-  placeholders?: { text: string; image: string }
+  placeholders?: { text: string; image: string; video: string; button: string }
+  /** Editor: Button-Zustand, der gerade angesehen wird (Element-ID → Zustand) */
+  previewStates?: Record<string, ButtonState>
+  /** Spiel: ein Button wurde angeklickt (Ziele kommen in Etappe 3) */
+  onButtonClick?: (element: PageElement) => void
 }
 
 export interface ElementRendererProps<P = Record<string, unknown>> {
@@ -128,8 +138,120 @@ function TextRenderer({ element, context }: ElementRendererProps<TextProps>) {
   )
 }
 
+function ButtonRenderer({ element, context }: ElementRendererProps<ButtonProps>) {
+  const p = element.props
+  const [hover, setHover] = useState(false)
+  const [pressed, setPressed] = useState(false)
+  const playing = context.mode === 'play'
+  const state: ButtonState = playing
+    ? pressed
+      ? 'pressed'
+      : hover
+        ? 'hover'
+        : 'normal'
+    : (context.previewStates?.[element.id] ?? 'normal')
+  const look = resolveButtonLook(p, state)
+  const image = look.imageAssetId ? context.resolveAsset(look.imageAssetId) : null
+  const label = resolveText(p.label, context.language, context.fallbackLanguage)
+  const showPlaceholder = !playing && label.trim() === '' && !image
+
+  return (
+    <div
+      role={playing ? 'button' : undefined}
+      tabIndex={playing ? 0 : undefined}
+      onPointerEnter={playing ? () => setHover(true) : undefined}
+      onPointerLeave={
+        playing
+          ? () => {
+              setHover(false)
+              setPressed(false)
+            }
+          : undefined
+      }
+      onPointerDown={playing ? () => setPressed(true) : undefined}
+      onPointerUp={
+        playing
+          ? () => {
+              if (pressed) context.onButtonClick?.(element as unknown as PageElement)
+              setPressed(false)
+            }
+          : undefined
+      }
+      style={{
+        width: '100%',
+        height: '100%',
+        boxSizing: 'border-box',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        padding: '0 0.6em',
+        background: look.backgroundColor ?? 'transparent',
+        backgroundImage: image ? `url("${image}")` : undefined,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        border:
+          p.borderWidth > 0 && look.borderColor
+            ? `${p.borderWidth}px solid ${look.borderColor}`
+            : 'none',
+        borderRadius: p.borderRadius,
+        boxShadow: p.shadow ? '0 6px 18px rgba(0,0,0,0.35)' : undefined,
+        color: look.textColor,
+        fontFamily: fontStack(p.fontFamily),
+        fontSize: p.fontSize,
+        fontWeight: p.bold ? 700 : 400,
+        lineHeight: 1.15,
+        opacity: look.opacity,
+        transform: look.scale !== 1 ? `scale(${look.scale})` : undefined,
+        transition: 'transform 120ms ease, background-color 120ms ease, color 120ms ease',
+        cursor: playing ? 'pointer' : undefined,
+        userSelect: 'none',
+        overflow: 'hidden',
+      }}
+    >
+      {showPlaceholder ? (
+        <span style={{ opacity: 0.5 }}>{context.placeholders?.button ?? 'Button'}</span>
+      ) : (
+        label
+      )}
+    </div>
+  )
+}
+
+function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
+  const p = element.props
+  const url = p.assetId ? context.resolveAsset(p.assetId) : null
+  if (!url) {
+    return context.mode === 'editor' ? (
+      <div style={placeholderStyle()}>{context.placeholders?.video ?? '▶'}</div>
+    ) : null
+  }
+  const playing = context.mode === 'play'
+  return (
+    <video
+      src={url}
+      // Im Editor nur das erste Bild zeigen, im Spiel nach den Einstellungen abspielen
+      preload={playing ? 'auto' : 'metadata'}
+      autoPlay={playing && p.autoplay}
+      loop={playing && p.loop}
+      muted={!playing || p.muted}
+      controls={playing && p.controls}
+      playsInline
+      style={{
+        width: '100%',
+        height: '100%',
+        objectFit: p.fit,
+        display: 'block',
+        background: '#000',
+      }}
+    />
+  )
+}
+
 registerElementRenderer('image', ImageRenderer)
 registerElementRenderer('text', TextRenderer)
+registerElementRenderer('button', ButtonRenderer)
+registerElementRenderer('video', VideoRenderer)
 
 /** Ein einzelnes Element in Original-Koordinaten der Arbeitsfläche. */
 export function ElementView({
@@ -180,17 +302,56 @@ export function PageBackgroundView({ page, context }: { page: Page; context: Ren
   )
 }
 
-/** Eine komplette Seite in Originalgröße (1920 × 1080 bzw. 1080 × 1920). Skalieren übernimmt der Aufrufer. */
-export function PageView({ page, context }: { page: Page; context: RenderContext }) {
-  const board = ARTBOARD[context.orientation]
+/**
+ * Größe der gezeigten Fläche (in Pixeln der Arbeitsfläche). Ohne `screen` genau die Arbeitsfläche;
+ * mit `screen` füllt die Seite den Bildschirm, und verankerte Elemente wandern an die Ränder.
+ */
+export function pageLayout(orientation: Orientation, screen?: { width: number; height: number }) {
+  const board = ARTBOARD[orientation]
+  const extra = screen ? extraSpace(board, screen) : { x: 0, y: 0, scale: 1 }
+  return {
+    board,
+    extra,
+    width: board.width + extra.x,
+    height: board.height + extra.y,
+    scale: extra.scale,
+  }
+}
+
+/** Eine komplette Seite in Originalgröße. Skalieren übernimmt der Aufrufer (siehe `pageLayout`). */
+export function PageView({
+  page,
+  context,
+  screen,
+}: {
+  page: Page
+  context: RenderContext
+  /** Bildschirmgröße zum Füllen (Verankerung); weglassen = nur die Arbeitsfläche */
+  screen?: { width: number; height: number }
+}) {
+  const { board, extra, width, height } = pageLayout(context.orientation, screen)
   return (
-    <div
-      style={{ position: 'relative', width: board.width, height: board.height, overflow: 'hidden' }}
-    >
+    <div style={{ position: 'relative', width, height, overflow: 'hidden' }}>
       <PageBackgroundView page={page} context={context} />
-      {page.elements.map((el) => (
-        <ElementView key={el.id} element={el} context={context} />
-      ))}
+      <div
+        style={{
+          position: 'absolute',
+          left: extra.x / 2,
+          top: extra.y / 2,
+          width: board.width,
+          height: board.height,
+        }}
+      >
+        {page.elements.map((el) => (
+          <ElementView
+            key={el.id}
+            element={
+              extra.x || extra.y ? { ...el, frame: anchoredFrame(el.frame, el.anchor, extra) } : el
+            }
+            context={context}
+          />
+        ))}
+      </div>
     </div>
   )
 }

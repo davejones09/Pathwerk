@@ -1,6 +1,14 @@
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import { createId, isId, type Id } from './ids'
-import { getElementType, type ElementContext, type Frame, type PageElement } from './elements'
+import {
+  ANCHOR_MODES,
+  DEFAULT_ANCHOR,
+  getElementType,
+  type AnchorMode,
+  type ElementContext,
+  type Frame,
+  type PageElement,
+} from './elements'
 import { ARTBOARD, type Orientation } from './project'
 
 /** Eine Seite des Spiels – gespeichert als `seiten/<id>.json`. */
@@ -71,6 +79,8 @@ export function createElement(
     opacity: 1,
     hidden: false,
     locked: false,
+    anchor: { ...DEFAULT_ANCHOR },
+    groupId: null,
     props: definition.createProps(context) as Record<string, unknown>,
   }
 }
@@ -109,6 +119,10 @@ export function validatePage(data: unknown): string[] {
       !definition ||
       !f ||
       ![f.x, f.y, f.width, f.height, f.rotation].every(isNum) ||
+      !el.anchor ||
+      !ANCHOR_MODES.includes(el.anchor.horizontal as AnchorMode) ||
+      !ANCHOR_MODES.includes(el.anchor.vertical as AnchorMode) ||
+      (el.groupId !== null && !isId(el.groupId, 'group')) ||
       definition.validateProps(el.props).length > 0
     ) {
       errors.push(`elements[${i}]`)

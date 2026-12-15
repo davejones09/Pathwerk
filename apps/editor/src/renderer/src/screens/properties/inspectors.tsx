@@ -1,4 +1,9 @@
 import {
+  BUTTON_STATES,
+  type ButtonLook,
+  type ButtonProps,
+  type ButtonState,
+  type VideoProps,
   BUILTIN_FONTS,
   IMAGE_FITS,
   fontStack,
@@ -14,6 +19,7 @@ import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ColorField, NumberField, Row, TextField, Toggles } from '../../components/Fields'
 import { LANGUAGE_NAMES } from '../../i18n'
+import { useEditorUi } from '../../store/editor-ui'
 import { useProject } from '../../store/project'
 
 /**
@@ -250,5 +256,262 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
   )
 }
 
+function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): React.JSX.Element {
+  const { t } = useTranslation()
+  const { project, media } = useProject()
+  const preview = useEditorUi((s) => s.buttonPreview[element.id] ?? 'normal')
+  const setPreview = useEditorUi((s) => s.setButtonPreview)
+  const p = element.props
+  const set = (props: Partial<ButtonProps>, labelKey = 'commands.formatButton'): void =>
+    update({ props }, labelKey)
+  const setLook = (state: ButtonState, change: Partial<ButtonLook>): void =>
+    set({ [state]: { ...p[state], ...change } } as Partial<ButtonProps>)
+  const languages = project
+    ? [project.mainLanguage, ...project.languages.filter((l) => l !== project.mainLanguage)]
+    : []
+  const images = media?.assets.filter((a) => a.kind === 'image') ?? []
+  const look = p[preview]
+  const isNormal = preview === 'normal'
+  const inherit = t('inspector.likeNormal')
+
+  return (
+    <>
+      {languages.map((lang) => (
+        <TextField
+          key={lang}
+          label={
+            languages.length > 1
+              ? `${t('inspector.label')} · ${LANGUAGE_NAMES[lang]}`
+              : t('inspector.label')
+          }
+          value={p.label[lang] ?? ''}
+          testId={`label-${lang}`}
+          onCommit={(v) => set({ label: { ...p.label, [lang]: v } }, 'commands.editText')}
+        />
+      ))}
+      <label className="field">
+        <span>{t('inspector.font')}</span>
+        <select
+          value={p.fontFamily}
+          onChange={(e) => set({ fontFamily: e.target.value })}
+          style={{ fontFamily: fontStack(p.fontFamily) }}
+        >
+          {BUILTIN_FONTS.map((f) => (
+            <option key={f.family} value={f.family} style={{ fontFamily: fontStack(f.family) }}>
+              {f.family}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Row>
+        <NumberField
+          label={t('inspector.fontSize')}
+          value={p.fontSize}
+          min={1}
+          max={2000}
+          suffix="px"
+          onCommit={(v) => set({ fontSize: v })}
+        />
+        <NumberField
+          label={t('inspector.radius')}
+          value={p.borderRadius}
+          min={0}
+          suffix="px"
+          onCommit={(v) => set({ borderRadius: v })}
+        />
+      </Row>
+      <Row>
+        <NumberField
+          label={t('inspector.borderWidth')}
+          value={p.borderWidth}
+          min={0}
+          max={200}
+          suffix="px"
+          onCommit={(v) => set({ borderWidth: v })}
+        />
+        <Toggles<'bold' | 'shadow'>
+          label={t('inspector.style')}
+          value={[p.bold && 'bold', p.shadow && 'shadow'].filter(Boolean) as ('bold' | 'shadow')[]}
+          options={[
+            { value: 'bold', label: 'B', title: t('inspector.bold') },
+            { value: 'shadow', label: 'S', title: t('inspector.shadow') },
+          ]}
+          onChange={(v) => set({ [v]: !p[v] })}
+        />
+      </Row>
+
+      <div className="state-box">
+        <Toggles<ButtonState>
+          label={t('inspector.buttonState')}
+          value={preview}
+          options={BUTTON_STATES.map((s) => ({ value: s, label: t(`inspector.state_${s}`) }))}
+          onChange={(s) => setPreview(element.id, s)}
+        />
+        <small className="muted">
+          {t(isNormal ? 'inspector.stateHintNormal' : 'inspector.stateHint')}
+        </small>
+        <OptionalColor
+          label={t('inspector.backgroundColor')}
+          value={look.backgroundColor}
+          inherit={inherit}
+          allowNone={isNormal}
+          onChange={(v) => setLook(preview, { backgroundColor: v })}
+        />
+        <OptionalColor
+          label={t('inspector.textColor')}
+          value={look.textColor}
+          inherit={inherit}
+          onChange={(v) => setLook(preview, { textColor: v })}
+        />
+        {p.borderWidth > 0 && (
+          <OptionalColor
+            label={t('inspector.borderColor')}
+            value={look.borderColor}
+            inherit={inherit}
+            onChange={(v) => setLook(preview, { borderColor: v })}
+          />
+        )}
+        <label className="field">
+          <span>{t('inspector.buttonImage')}</span>
+          <select
+            value={look.imageAssetId ?? ''}
+            onChange={(e) => setLook(preview, { imageAssetId: (e.target.value || null) as never })}
+            data-testid="button-image"
+          >
+            <option value="">{isNormal ? t('inspector.noImage') : inherit}</option>
+            {images.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name} ({a.category})
+              </option>
+            ))}
+          </select>
+        </label>
+        <Row>
+          <NumberField
+            label={t('inspector.scale')}
+            value={Math.round((look.scale ?? p.normal.scale ?? 1) * 100)}
+            min={10}
+            max={500}
+            suffix="%"
+            onCommit={(v) => setLook(preview, { scale: v / 100 })}
+          />
+          <NumberField
+            label={t('inspector.opacity')}
+            value={Math.round((look.opacity ?? p.normal.opacity ?? 1) * 100)}
+            min={0}
+            max={100}
+            suffix="%"
+            onCommit={(v) => setLook(preview, { opacity: v / 100 })}
+          />
+        </Row>
+      </div>
+      <small className="muted">{t('inspector.buttonTargetLater')}</small>
+    </>
+  )
+}
+
+/** Farbe, die auch „wie normal“ (null) sein kann. */
+function OptionalColor({
+  label,
+  value,
+  inherit,
+  allowNone = false,
+  onChange,
+}: {
+  label: string
+  value: string | null
+  inherit: string
+  allowNone?: boolean
+  onChange: (value: string | null) => void
+}): React.JSX.Element {
+  const { t } = useTranslation()
+  return (
+    <div className="optional-color">
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={value !== null}
+          onChange={(e) => onChange(e.target.checked ? '#ffffff' : null)}
+        />
+        {label}
+        {value === null && (
+          <small className="muted">({allowNone ? t('inspector.none') : inherit})</small>
+        )}
+      </label>
+      {value !== null && <ColorField label="" value={value} onCommit={onChange} />}
+    </div>
+  )
+}
+
+function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.JSX.Element {
+  const { t } = useTranslation()
+  const { media } = useProject()
+  const p = element.props
+  const videos = media?.assets.filter((a) => a.kind === 'video') ?? []
+  const asset = videos.find((a) => a.id === p.assetId)
+  const toggle = (key: 'autoplay' | 'loop' | 'muted' | 'controls'): void =>
+    update({ props: { [key]: !p[key] } }, 'commands.formatVideo')
+
+  return (
+    <>
+      <label className="field">
+        <span>{t('inspector.video')}</span>
+        <select
+          value={p.assetId ?? ''}
+          onChange={(e) =>
+            update({ props: { assetId: e.target.value || null } }, 'commands.changeVideo')
+          }
+          data-testid="video-select"
+        >
+          <option value="">{t('inspector.noVideo')}</option>
+          {videos.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name} ({a.category})
+            </option>
+          ))}
+        </select>
+      </label>
+      {p.assetId && !asset && (
+        <p className="message warning small">{t('inspector.videoMissing')}</p>
+      )}
+      <label className="field">
+        <span>{t('inspector.fit')}</span>
+        <select
+          value={p.fit}
+          onChange={(e) => update({ props: { fit: e.target.value } }, 'commands.formatVideo')}
+        >
+          <option value="contain">{t('inspector.fit_contain')}</option>
+          <option value="cover">{t('inspector.fit_cover')}</option>
+        </select>
+      </label>
+      {(['autoplay', 'loop', 'muted', 'controls'] as const).map((key) => (
+        <label key={key} className="check">
+          <input type="checkbox" checked={p[key]} onChange={() => toggle(key)} />
+          {t(`inspector.video_${key}`)}
+        </label>
+      ))}
+      {asset?.width && asset.height && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            update(
+              {
+                frame: { height: Math.round((element.frame.width * asset.height!) / asset.width!) },
+              },
+              'commands.resizeElement',
+            )
+          }
+        >
+          {t('inspector.useVideoRatio')}
+        </button>
+      )}
+      <small className="muted">{t('inspector.videoHint')}</small>
+    </>
+  )
+}
+
 registerInspector('text', TextInspector)
 registerInspector('image', ImageInspector)
+registerInspector('button', ButtonInspector)
+registerInspector('video', VideoInspector)

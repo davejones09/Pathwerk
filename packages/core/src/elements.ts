@@ -19,6 +19,21 @@ export interface Frame {
   rotation: number
 }
 
+/**
+ * Verankerung (Grundregel 9): Wo bleibt ein Element, wenn der Bildschirm breiter oder höher ist als die
+ * Arbeitsfläche und das Spiel den ganzen Bildschirm füllt? „start“ = links/oben, „end“ = rechts/unten,
+ * „center“ = bleibt mittig, „stretch“ = wird mit dem Bildschirm breiter/höher.
+ */
+export type AnchorMode = 'start' | 'center' | 'end' | 'stretch'
+export const ANCHOR_MODES: readonly AnchorMode[] = ['start', 'center', 'end', 'stretch']
+
+export interface Anchor {
+  horizontal: AnchorMode
+  vertical: AnchorMode
+}
+
+export const DEFAULT_ANCHOR: Anchor = { horizontal: 'center', vertical: 'center' }
+
 export interface PageElement<P = Record<string, unknown>> {
   id: Id
   type: string
@@ -29,6 +44,9 @@ export interface PageElement<P = Record<string, unknown>> {
   opacity: number
   hidden: boolean
   locked: boolean
+  anchor: Anchor
+  /** Elemente mit derselben Gruppen-ID werden zusammen ausgewählt und verschoben */
+  groupId: Id | null
   props: P
 }
 
@@ -153,6 +171,157 @@ registerElementType<TextProps>({
     return errors
   },
   assetIds: () => [],
+})
+
+// ---------------------------------------------------------------------------
+// Etappe 2b: Button und Video
+// ---------------------------------------------------------------------------
+
+export type ButtonState = 'normal' | 'hover' | 'pressed' | 'disabled'
+export const BUTTON_STATES: readonly ButtonState[] = ['normal', 'hover', 'pressed', 'disabled']
+
+/** Aussehen eines Buttons in einem Zustand. Bei „hover“, „pressed“, „disabled“ gilt: `null` = wie normal. */
+export interface ButtonLook {
+  backgroundColor: string | null
+  textColor: string | null
+  borderColor: string | null
+  imageAssetId: Id | null
+  /** Vergrößern/Verkleinern, z. B. 1.05 beim Drüberfahren */
+  scale: number | null
+  opacity: number | null
+}
+
+export interface ButtonProps {
+  label: LocalizedText
+  fontFamily: string
+  fontSize: number
+  bold: boolean
+  borderWidth: number
+  borderRadius: number
+  shadow: boolean
+  normal: ButtonLook
+  hover: ButtonLook
+  pressed: ButtonLook
+  disabled: ButtonLook
+}
+
+const emptyLook = (): ButtonLook => ({
+  backgroundColor: null,
+  textColor: null,
+  borderColor: null,
+  imageAssetId: null,
+  scale: null,
+  opacity: null,
+})
+
+export interface ResolvedButtonLook {
+  backgroundColor: string | null
+  textColor: string
+  borderColor: string | null
+  imageAssetId: Id | null
+  scale: number
+  opacity: number
+}
+
+/** Aussehen in einem Zustand – fehlende Werte kommen vom Normalzustand. */
+export function resolveButtonLook(p: ButtonProps, state: ButtonState): ResolvedButtonLook {
+  const n = p.normal
+  const s = state === 'normal' ? n : p[state]
+  return {
+    backgroundColor: s.backgroundColor ?? n.backgroundColor,
+    textColor: s.textColor ?? n.textColor ?? '#ffffff',
+    borderColor: s.borderColor ?? n.borderColor,
+    imageAssetId: s.imageAssetId ?? n.imageAssetId,
+    scale: s.scale ?? n.scale ?? 1,
+    opacity: s.opacity ?? n.opacity ?? 1,
+  }
+}
+
+export type VideoFit = 'contain' | 'cover'
+
+export interface VideoProps {
+  assetId: Id | null
+  fit: VideoFit
+  autoplay: boolean
+  loop: boolean
+  muted: boolean
+  /** Abspiel-Leiste für den Spieler anzeigen */
+  controls: boolean
+}
+
+const isLook = (l: unknown): boolean => {
+  const x = l as Partial<ButtonLook> | null
+  return (
+    !!x &&
+    [x.backgroundColor, x.textColor, x.borderColor].every((c) => c === null || isColor(c)) &&
+    (x.imageAssetId === null || isId(x.imageAssetId, 'asset')) &&
+    (x.scale === null || isNum(x.scale, 0.1, 5)) &&
+    (x.opacity === null || isNum(x.opacity, 0, 1))
+  )
+}
+
+registerElementType<ButtonProps>({
+  type: 'button',
+  labelKey: 'elements.button',
+  defaultSize: () => ({ width: 420, height: 110 }),
+  createProps: () => ({
+    label: {},
+    fontFamily: 'Inter',
+    fontSize: 44,
+    bold: true,
+    borderWidth: 0,
+    borderRadius: 18,
+    shadow: true,
+    normal: {
+      ...emptyLook(),
+      backgroundColor: '#c25a12',
+      textColor: '#ffffff',
+      borderColor: '#ffffff',
+      scale: 1,
+      opacity: 1,
+    },
+    hover: { ...emptyLook(), backgroundColor: '#d96a1d', scale: 1.04 },
+    pressed: { ...emptyLook(), backgroundColor: '#a94c0d', scale: 0.97 },
+    disabled: { ...emptyLook(), backgroundColor: '#55575d', textColor: '#b8b8b8', opacity: 0.8 },
+  }),
+  validateProps(props) {
+    const p = props as Partial<ButtonProps> | null
+    if (!p) return ['props']
+    const errors: string[] = []
+    if (typeof p.label !== 'object' || p.label === null) errors.push('label')
+    if (typeof p.fontFamily !== 'string') errors.push('fontFamily')
+    if (!isNum(p.fontSize, 1, 2000)) errors.push('fontSize')
+    if (!isNum(p.borderWidth, 0, 200) || !isNum(p.borderRadius, 0)) errors.push('border')
+    for (const state of BUTTON_STATES) if (!isLook(p[state])) errors.push(state)
+    return errors
+  },
+  assetIds: (p) =>
+    BUTTON_STATES.map((s) => p[s].imageAssetId).filter((id): id is Id => id !== null),
+})
+
+registerElementType<VideoProps>({
+  type: 'video',
+  labelKey: 'elements.video',
+  defaultSize: () => ({ width: 960, height: 540 }),
+  createProps: () => ({
+    assetId: null,
+    fit: 'contain',
+    autoplay: true,
+    loop: false,
+    muted: false,
+    controls: false,
+  }),
+  validateProps(props) {
+    const p = props as Partial<VideoProps> | null
+    if (!p) return ['props']
+    const errors: string[] = []
+    if (p.assetId !== null && !isId(p.assetId, 'asset')) errors.push('assetId')
+    if (!['contain', 'cover'].includes(p.fit as string)) errors.push('fit')
+    for (const key of ['autoplay', 'loop', 'muted', 'controls'] as const)
+      if (typeof p[key] !== 'boolean') errors.push(key)
+    return errors
+  },
+  assetIds: (p) => (p.assetId ? [p.assetId] : []),
 })
 
 // ---------------------------------------------------------------------------

@@ -385,8 +385,15 @@ export function LayerList(): React.JSX.Element | null {
             data-testid="layer"
           >
             <span className="layer-type" aria-hidden="true">
-              {el.type === 'text' ? 'T' : el.type === 'image' ? '▣' : '◆'}
+              {{ text: 'T', image: '▣', button: '◉', video: '▶' }[el.type] ?? '◆'}
             </span>
+            {el.groupId && (
+              <span
+                className="group-dot"
+                title={t('layers.grouped')}
+                style={{ background: `hsl(${parseInt(el.groupId.slice(4, 8), 36) % 360} 60% 55%)` }}
+              />
+            )}
             <InlineName
               value={el.name}
               editing={renaming === el.id}

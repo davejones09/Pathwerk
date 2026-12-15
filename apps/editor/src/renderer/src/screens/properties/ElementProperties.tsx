@@ -1,4 +1,5 @@
 import {
+  type AnchorMode,
   deleteElements,
   getElementType,
   updateElements,
@@ -54,6 +55,11 @@ export function ElementProperties(): React.JSX.Element | null {
           max={100}
           suffix="%"
           onCommit={(v) => updateAll({ opacity: v / 100 })}
+        />
+        <AnchorPicker
+          horizontal={selected[0]!.anchor.horizontal}
+          vertical={selected[0]!.anchor.vertical}
+          onChange={(anchor) => updateAll({ anchor }, 'commands.anchorElement')}
         />
         <button type="button" className="btn" onClick={remove}>
           {t('inspector.delete')}
@@ -131,9 +137,76 @@ export function ElementProperties(): React.JSX.Element | null {
         />
       </Row>
       {Inspector ? createElement(Inspector, { element: el, update }) : null}
+      <AnchorPicker
+        horizontal={el.anchor.horizontal}
+        vertical={el.anchor.vertical}
+        onChange={(anchor) => update({ anchor }, 'commands.anchorElement')}
+      />
+      {el.groupId && <small className="muted">{t('inspector.inGroup')}</small>}
       <button type="button" className="btn" onClick={remove} data-testid="delete-element">
         {t('inspector.delete')}
       </button>
+    </div>
+  )
+}
+
+const MODES: AnchorMode[] = ['start', 'center', 'end']
+
+/**
+ * Verankerung: 3 × 3 Felder (links/mitte/rechts × oben/mitte/unten) plus „mitziehen“ je Richtung.
+ * Wirkt, wenn das Spiel einen Bildschirm in anderem Format füllt (zum Ausprobieren: Vorschau).
+ */
+function AnchorPicker({
+  horizontal,
+  vertical,
+  onChange,
+}: {
+  horizontal: AnchorMode
+  vertical: AnchorMode
+  onChange: (anchor: { horizontal?: AnchorMode; vertical?: AnchorMode }) => void
+}): React.JSX.Element {
+  const { t } = useTranslation()
+  return (
+    <div className="field">
+      <span>{t('inspector.anchor')}</span>
+      <div className="anchor-row">
+        <div className="anchor-grid" role="group" aria-label={t('inspector.anchor')}>
+          {MODES.map((v) =>
+            MODES.map((h) => (
+              <button
+                key={`${h}-${v}`}
+                type="button"
+                aria-pressed={
+                  (horizontal === h || horizontal === 'stretch') &&
+                  (vertical === v || vertical === 'stretch')
+                }
+                onClick={() => onChange({ horizontal: h, vertical: v })}
+                title={t(`inspector.anchor_${v}_${h}`)}
+                data-testid={`anchor-${h}-${v}`}
+              />
+            )),
+          )}
+        </div>
+        <div className="anchor-stretch">
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={horizontal === 'stretch'}
+              onChange={(e) => onChange({ horizontal: e.target.checked ? 'stretch' : 'center' })}
+            />
+            {t('inspector.stretchH')}
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={vertical === 'stretch'}
+              onChange={(e) => onChange({ vertical: e.target.checked ? 'stretch' : 'center' })}
+            />
+            {t('inspector.stretchV')}
+          </label>
+        </div>
+      </div>
+      <small className="muted">{t('inspector.anchorHint')}</small>
     </div>
   )
 }

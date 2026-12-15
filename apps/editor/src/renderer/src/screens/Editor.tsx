@@ -16,6 +16,7 @@ import { Canvas } from '../canvas/Canvas'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 import { LayerList, PageList } from './PagesPanel'
+import { PreviewDialog } from './PreviewDialog'
 import { ElementProperties, PageProperties } from './properties/ElementProperties'
 import './properties/inspectors'
 import { AssetProperties } from './media/AssetProperties'
@@ -203,7 +204,7 @@ export function Editor(): React.JSX.Element | null {
   const { t } = useTranslation()
   const data = useProject((s) => s.data)
   const assetSelected = useProject((s) => s.selectedAssetId !== null)
-  const { currentPageId, selectedIds, setPage, rightTab, setRightTab } = useEditorUi()
+  const { currentPageId, selectedIds, setPage, rightTab, setRightTab, previewOpen } = useEditorUi()
   const [tab, setTab] = useState<BottomTab>('media')
 
   // Aktuelle Seite gibt es nicht (mehr)? Dann die erste nehmen.
@@ -273,6 +274,7 @@ export function Editor(): React.JSX.Element | null {
           <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
         )}
       </section>
+      {previewOpen && <PreviewDialog />}
     </main>
   )
 }

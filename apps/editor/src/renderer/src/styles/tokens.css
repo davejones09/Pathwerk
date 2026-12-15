@@ -15,6 +15,7 @@
   --pw-overlay: rgb(0 0 0 / 55%);
   --pw-grid: rgb(255 255 255 / 12%);
   --pw-guide: #ff3fa4;
+  --pw-preview-bg: #0b0c0e;
   --pw-danger: #d9534f;
   --pw-danger-soft: rgb(217 83 79 / 15%);
   color-scheme: dark;
@@ -34,6 +35,7 @@
   --pw-overlay: rgb(0 0 0 / 30%);
   --pw-grid: rgb(0 0 0 / 10%);
   --pw-guide: #e0157f;
+  --pw-preview-bg: #2a2b2f;
   --pw-danger: #b3261e;
   --pw-danger-soft: rgb(179 38 30 / 10%);
   color-scheme: light;

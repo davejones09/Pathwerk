@@ -1,4 +1,4 @@
-import type { Id, Language, PageElement } from '@pathwerk/core'
+import type { ButtonState, Id, Language, PageElement } from '@pathwerk/core'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
@@ -17,6 +17,9 @@ interface EditorUiState {
   clipboard: PageElement[]
   collapsedFolders: string[]
   rightTab: 'properties' | 'project'
+  /** Welcher Button-Zustand auf der Arbeitsfläche gezeigt wird (nur Ansicht) */
+  buttonPreview: Record<string, ButtonState>
+  previewOpen: boolean
   // Gemerkte Vorlieben
   showGrid: boolean
   snap: boolean
@@ -31,6 +34,8 @@ interface EditorUiState {
   setClipboard(elements: PageElement[]): void
   toggleFolder(folder: string): void
   setRightTab(tab: 'properties' | 'project'): void
+  setButtonPreview(id: Id, state: ButtonState): void
+  setPreviewOpen(open: boolean): void
   setGrid(change: Partial<Pick<EditorUiState, 'showGrid' | 'snap' | 'gridSize'>>): void
   reset(): void
 }
@@ -51,6 +56,8 @@ export const useEditorUi = create<EditorUiState>()(
       clipboard: [],
       collapsedFolders: [],
       rightTab: 'properties',
+      buttonPreview: {},
+      previewOpen: false,
       showGrid: false,
       snap: true,
       gridSize: 40,
@@ -69,6 +76,9 @@ export const useEditorUi = create<EditorUiState>()(
             : [...s.collapsedFolders, folder],
         })),
       setRightTab: (tab) => set({ rightTab: tab }),
+      setButtonPreview: (id, state) =>
+        set((s) => ({ buttonPreview: { ...s.buttonPreview, [id]: state } })),
+      setPreviewOpen: (open) => set({ previewOpen: open }),
       setGrid: (change) => set(change),
       reset: () =>
         set((s) => ({
@@ -79,6 +89,8 @@ export const useEditorUi = create<EditorUiState>()(
           fitRequest: s.fitRequest + 1,
           collapsedFolders: [],
           rightTab: 'properties',
+          buttonPreview: {},
+          previewOpen: false,
         })),
     }),
     {

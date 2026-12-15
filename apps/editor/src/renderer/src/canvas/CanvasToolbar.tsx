@@ -1,114 +1,233 @@
-import type { MediaAsset, OrderMove } from '@pathwerk/core'
-import { useEffect, useRef, useState } from 'react'
+import type { AlignMode, MediaAsset, MediaKind, OrderMove } from '@pathwerk/core'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES } from '../i18n'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 
+type ArrangeMode = AlignMode | 'distribute-h' | 'distribute-v'
+
 interface Props {
   onAddText: () => void
   onAddImage: (asset: MediaAsset) => void
+  onAddButton: () => void
+  onAddVideo: (asset: MediaAsset) => void
   onFit: () => void
   onReorder: (move: OrderMove) => void
-  hasSelection: boolean
+  onArrange: (mode: ArrangeMode) => void
+  onGroup: (on: boolean) => void
+  selectionCount: number
+  groupSelected: boolean
 }
 
-/** Leiste über der Arbeitsfläche: Elemente einfügen, Reihenfolge, Ansicht, Raster, Sprache. */
-export function CanvasToolbar({
-  onAddText,
-  onAddImage,
-  onFit,
-  onReorder,
-  hasSelection,
-}: Props): React.JSX.Element {
-  const { t } = useTranslation()
-  const { dir, data } = useProject()
-  const ui = useEditorUi()
-  const [picking, setPicking] = useState(false)
-  const pickerRef = useRef<HTMLDivElement>(null)
-  const images = data?.media.assets.filter((a) => a.kind === 'image') ?? []
-  const languages = data?.project.languages ?? []
-
+/** Aufklapp-Menü, das sich bei einem Klick daneben schließt. */
+function Dropdown({
+  label,
+  testId,
+  disabled,
+  children,
+}: {
+  label: ReactNode
+  testId?: string
+  disabled?: boolean
+  children: (close: () => void) => ReactNode
+}): React.JSX.Element {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!picking) return
+    if (!open) return
     const close = (e: PointerEvent): void => {
-      if (!pickerRef.current?.contains(e.target as Node)) setPicking(false)
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
     }
     window.addEventListener('pointerdown', close)
     return () => window.removeEventListener('pointerdown', close)
-  }, [picking])
+  }, [open])
+  return (
+    <div className="picker" ref={ref}>
+      <button
+        type="button"
+        className="tool"
+        disabled={disabled}
+        onClick={() => setOpen((v) => !v)}
+        data-testid={testId}
+      >
+        {label}
+      </button>
+      {open && children(() => setOpen(false))}
+    </div>
+  )
+}
+
+function MediaPicker({
+  kind,
+  onPick,
+  close,
+  testId,
+}: {
+  kind: MediaKind
+  onPick: (a: MediaAsset) => void
+  close: () => void
+  testId: string
+}): React.JSX.Element {
+  const { t } = useTranslation()
+  const { dir, data } = useProject()
+  const assets = data?.media.assets.filter((a) => a.kind === kind) ?? []
+  return (
+    <div className="picker-menu" data-testid={testId}>
+      {assets.length === 0 && (
+        <p className="muted">{t(kind === 'image' ? 'canvas.noImages' : 'canvas.noVideos')}</p>
+      )}
+      {assets.map((a) => (
+        <button
+          key={a.id}
+          type="button"
+          onClick={() => {
+            close()
+            onPick(a)
+          }}
+        >
+          {dir && kind === 'image' && (
+            <img src={window.pathwerk?.media.previewUrl(dir, a.id)} alt="" />
+          )}
+          {dir && kind === 'video' && (
+            <video src={window.pathwerk?.media.previewUrl(dir, a.id)} preload="metadata" muted />
+          )}
+          <span>{a.name}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Leiste über der Arbeitsfläche: Elemente einfügen, Anordnen, Ansicht, Raster, Sprache, Vorschau. */
+export function CanvasToolbar(props: Props): React.JSX.Element {
+  const { t } = useTranslation()
+  const { data } = useProject()
+  const ui = useEditorUi()
+  const languages = data?.project.languages ?? []
+  const has = props.selectionCount > 0
+
+  const align: { mode: ArrangeMode; icon: string; key: string }[] = [
+    { mode: 'left', icon: '⇤', key: 'alignLeft' },
+    { mode: 'center', icon: '↔', key: 'alignCenter' },
+    { mode: 'right', icon: '⇥', key: 'alignRight' },
+    { mode: 'top', icon: '⤒', key: 'alignTop' },
+    { mode: 'middle', icon: '↕', key: 'alignMiddle' },
+    { mode: 'bottom', icon: '⤓', key: 'alignBottom' },
+  ]
+  const order: { move: OrderMove; icon: string; key: string; keys: string }[] = [
+    { move: 'front', icon: '⤒', key: 'toFront', keys: 'Ctrl+Shift+]' },
+    { move: 'forward', icon: '↑', key: 'forward', keys: 'Ctrl+]' },
+    { move: 'backward', icon: '↓', key: 'backward', keys: 'Ctrl+[' },
+    { move: 'back', icon: '⤓', key: 'toBack', keys: 'Ctrl+Shift+[' },
+  ]
 
   return (
     <div className="canvas-toolbar">
-      <button type="button" className="tool" onClick={onAddText} data-testid="add-text">
+      <button type="button" className="tool" onClick={props.onAddText} data-testid="add-text">
         <span aria-hidden="true">T</span> {t('canvas.addText')}
       </button>
-      <div className="picker" ref={pickerRef}>
-        <button
-          type="button"
-          className="tool"
-          onClick={() => setPicking((v) => !v)}
-          data-testid="add-image"
-        >
-          <span aria-hidden="true">▣</span> {t('canvas.addImage')}
-        </button>
-        {picking && (
-          <div className="picker-menu" data-testid="image-picker">
-            {images.length === 0 && <p className="muted">{t('canvas.noImages')}</p>}
-            {images.map((a) => (
+      <Dropdown
+        label={
+          <>
+            <span aria-hidden="true">▣</span> {t('canvas.addImage')}
+          </>
+        }
+        testId="add-image"
+      >
+        {(close) => (
+          <MediaPicker kind="image" onPick={props.onAddImage} close={close} testId="image-picker" />
+        )}
+      </Dropdown>
+      <button type="button" className="tool" onClick={props.onAddButton} data-testid="add-button">
+        <span aria-hidden="true">◉</span> {t('canvas.addButton')}
+      </button>
+      <Dropdown
+        label={
+          <>
+            <span aria-hidden="true">▶</span> {t('canvas.addVideo')}
+          </>
+        }
+        testId="add-video"
+      >
+        {(close) => (
+          <MediaPicker kind="video" onPick={props.onAddVideo} close={close} testId="video-picker" />
+        )}
+      </Dropdown>
+
+      <span className="tool-separator" />
+      <Dropdown label={t('canvas.arrange')} disabled={!has} testId="arrange">
+        {(close) => (
+          <div className="context-menu toolbar-menu" data-testid="arrange-menu">
+            <small className="menu-hint">
+              {props.selectionCount === 1 ? t('canvas.alignToPage') : t('canvas.alignToSelection')}
+            </small>
+            {align.map((a) => (
               <button
-                key={a.id}
+                key={a.mode}
                 type="button"
                 onClick={() => {
-                  setPicking(false)
-                  onAddImage(a)
+                  close()
+                  props.onArrange(a.mode)
+                }}
+                data-testid={`arrange-${a.mode}`}
+              >
+                <span className="menu-icon">{a.icon}</span> {t(`canvas.${a.key}`)}
+              </button>
+            ))}
+            <hr />
+            {(['distribute-h', 'distribute-v'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                disabled={props.selectionCount < 3}
+                onClick={() => {
+                  close()
+                  props.onArrange(mode)
                 }}
               >
-                {dir && <img src={window.pathwerk?.media.previewUrl(dir, a.id)} alt="" />}
-                <span>{a.name}</span>
+                <span className="menu-icon">{mode === 'distribute-h' ? '⋯' : '⋮'}</span>{' '}
+                {t(mode === 'distribute-h' ? 'canvas.distributeH' : 'canvas.distributeV')}
+              </button>
+            ))}
+            <hr />
+            {order.map((o) => (
+              <button
+                key={o.move}
+                type="button"
+                onClick={() => {
+                  close()
+                  props.onReorder(o.move)
+                }}
+              >
+                <span className="menu-icon">{o.icon}</span> {t(`canvas.${o.key}`)}{' '}
+                <kbd>{o.keys}</kbd>
               </button>
             ))}
           </div>
         )}
-      </div>
-
-      <span className="tool-separator" />
+      </Dropdown>
       <button
         type="button"
-        className="tool icon"
-        disabled={!hasSelection}
-        onClick={() => onReorder('front')}
-        title={`${t('canvas.toFront')} (Ctrl+Shift+])`}
+        className="tool"
+        disabled={props.selectionCount < 2}
+        onClick={() => props.onGroup(true)}
+        title="Ctrl+G"
+        data-testid="group"
       >
-        ⤒
+        {t('canvas.group')}
       </button>
-      <button
-        type="button"
-        className="tool icon"
-        disabled={!hasSelection}
-        onClick={() => onReorder('forward')}
-        title={`${t('canvas.forward')} (Ctrl+])`}
-      >
-        ↑
-      </button>
-      <button
-        type="button"
-        className="tool icon"
-        disabled={!hasSelection}
-        onClick={() => onReorder('backward')}
-        title={`${t('canvas.backward')} (Ctrl+[)`}
-      >
-        ↓
-      </button>
-      <button
-        type="button"
-        className="tool icon"
-        disabled={!hasSelection}
-        onClick={() => onReorder('back')}
-        title={`${t('canvas.toBack')} (Ctrl+Shift+[)`}
-      >
-        ⤓
-      </button>
+      {props.groupSelected && (
+        <button
+          type="button"
+          className="tool"
+          onClick={() => props.onGroup(false)}
+          title="Ctrl+Shift+G"
+          data-testid="ungroup"
+        >
+          {t('canvas.ungroup')}
+        </button>
+      )}
 
       <span className="spacer" />
 
@@ -163,12 +282,26 @@ export function CanvasToolbar({
         {t('canvas.snap')}
       </button>
       <span className="tool-separator" />
-      <button type="button" className="tool" onClick={onFit} title={`${t('canvas.fit')} (Ctrl+0)`}>
+      <button
+        type="button"
+        className="tool"
+        onClick={props.onFit}
+        title={`${t('canvas.fit')} (Ctrl+0)`}
+      >
         {t('canvas.fit')}
       </button>
       <span className="zoom-label" data-testid="zoom">
         {Math.round(ui.zoom * 100)} %
       </span>
+      <button
+        type="button"
+        className="tool primary-tool"
+        onClick={() => ui.setPreviewOpen(true)}
+        data-testid="open-preview"
+        title="F5"
+      >
+        {t('canvas.preview')}
+      </button>
     </div>
   )
 }

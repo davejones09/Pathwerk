@@ -18,6 +18,7 @@ export const ID_PREFIX = {
   rule: 'rul',
   asset: 'ast',
   achievement: 'ach',
+  group: 'grp',
 } as const
 
 export type IdKind = keyof typeof ID_PREFIX

@@ -1,6 +1,10 @@
 import {
   ARTBOARD,
   addElements,
+  alignFrames,
+  distributeFrames,
+  expandToGroups,
+  type AlignMode,
   createElement,
   deleteElements,
   reorderIds,
@@ -108,9 +112,15 @@ export function Canvas(): React.JSX.Element {
       mode: 'editor',
       resolveAsset: (id) =>
         dir && assets.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null,
-      placeholders: { text: t('canvas.textPlaceholder'), image: t('canvas.imagePlaceholder') },
+      placeholders: {
+        text: t('canvas.textPlaceholder'),
+        image: t('canvas.imagePlaceholder'),
+        video: t('canvas.videoPlaceholder'),
+        button: t('canvas.buttonPlaceholder'),
+      },
+      previewStates: ui.buttonPreview,
     }),
-    [language, project?.mainLanguage, orientation, dir, assets, t],
+    [language, project?.mainLanguage, orientation, dir, assets, t, ui.buttonPreview],
   )
 
   // ---------------------------------------------------------------------------
@@ -191,8 +201,20 @@ export function Canvas(): React.JSX.Element {
   )
 
   const addNew = useCallback(
-    (elements: PageElement[], labelKey?: string) => {
+    (elements: PageElement[], labelKey?: string, avoidOverlap = false) => {
       if (!data || !page) return
+      if (avoidOverlap) {
+        // Liegt an der Stelle schon ein Element, rückt das neue um 40 px nach rechts unten (wie in PowerPoint)
+        const taken = new Set(page.elements.map((e) => `${e.frame.x},${e.frame.y}`))
+        elements = elements.map((el) => {
+          const frame = { ...el.frame }
+          while (taken.has(`${frame.x},${frame.y}`)) {
+            frame.x += 40
+            frame.y += 40
+          }
+          return { ...el, frame }
+        })
+      }
       execute(addElements(data, page.id, elements, labelKey))
       ui.select(elements.map((e) => e.id))
       useProject.getState().selectAsset(null)
@@ -213,7 +235,7 @@ export function Canvas(): React.JSX.Element {
         ),
       },
     )
-    addNew([el])
+    addNew([el], undefined, true)
     ui.setEditingText(el.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, project, language, orientation, addNew, t])
@@ -234,9 +256,91 @@ export function Canvas(): React.JSX.Element {
           ...(center ? { center } : {}),
         },
       )
-      addNew([{ ...el, props: { ...el.props, assetId: asset.id } }])
+      addNew([{ ...el, props: { ...el.props, assetId: asset.id } }], undefined, !center)
     },
     [page, board, language, orientation, addNew],
+  )
+
+  const addButton = useCallback(() => {
+    if (!page) return
+    const el = createElement(
+      'button',
+      { language, orientation },
+      {
+        name: uniqueName(
+          t('elements.button'),
+          page.elements.map((e) => e.name),
+        ),
+      },
+    )
+    addNew(
+      [{ ...el, props: { ...el.props, label: { [language]: t('canvas.buttonDefault') } } }],
+      undefined,
+      true,
+    )
+  }, [page, language, orientation, addNew, t])
+
+  const addVideo = useCallback(
+    (asset: MediaAsset, center?: Point) => {
+      if (!page) return
+      const size = fitSize({ width: asset.width ?? 1920, height: asset.height ?? 1080 }, board, 0.5)
+      const el = createElement(
+        'video',
+        { language, orientation },
+        {
+          name: uniqueName(
+            asset.name,
+            page.elements.map((e) => e.name),
+          ),
+          size,
+          ...(center ? { center } : {}),
+        },
+      )
+      addNew([{ ...el, props: { ...el.props, assetId: asset.id } }], undefined, !center)
+    },
+    [page, board, language, orientation, addNew],
+  )
+
+  const arrange = useCallback(
+    (mode: AlignMode | 'distribute-h' | 'distribute-v') => {
+      if (!data || !page) return
+      const items = page.elements.filter((e) => ui.selectedIds.includes(e.id) && !e.locked)
+      if (items.length === 0) return
+      const frames =
+        mode === 'distribute-h' || mode === 'distribute-v'
+          ? distributeFrames(
+              items.map((e) => e.frame),
+              mode === 'distribute-h' ? 'horizontal' : 'vertical',
+            )
+          : alignFrames(
+              items.map((e) => e.frame),
+              mode,
+              board,
+            )
+      commitFrames(
+        new Map(items.map((e, i) => [e.id, frames[i]!])),
+        mode.startsWith('distribute') ? 'commands.distributeElements' : 'commands.alignElements',
+      )
+    },
+    [data, page, ui.selectedIds, board, commitFrames],
+  )
+
+  const group = useCallback(
+    (on: boolean) => {
+      if (!data || !page) return
+      const ids = expandToGroups(page.elements, ui.selectedIds)
+      if (on && ids.length < 2) return
+      const groupId = on ? createId('group') : null
+      execute(
+        updateElements(
+          data,
+          page.id,
+          ids.map((id) => ({ id, change: { groupId } })),
+          on ? 'commands.group' : 'commands.ungroup',
+        ),
+      )
+    },
+    [data, page, ui.selectedIds, execute],
   )
 
   const reorder = useCallback(
@@ -254,7 +358,12 @@ export function Canvas(): React.JSX.Element {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
-      if (isTyping(e.target) || document.querySelector('.modal-backdrop')) return
+      if (isTyping(e.target) || document.querySelector('.modal-backdrop, .preview')) return
+      if (e.key === 'F5') {
+        e.preventDefault()
+        ui.setPreviewOpen(true)
+        return
+      }
       if (e.code === 'Space') {
         spaceDown.current = true
         setSpaceHeld(true)
@@ -318,6 +427,9 @@ export function Canvas(): React.JSX.Element {
         e.preventDefault()
         const forward = e.code === 'BracketRight'
         reorder(e.shiftKey ? (forward ? 'front' : 'back') : forward ? 'forward' : 'backward')
+      } else if (mod && key === 'g') {
+        e.preventDefault()
+        group(!e.shiftKey)
       } else if (mod && key === '0') {
         e.preventDefault()
         fit()
@@ -396,10 +508,14 @@ export function Canvas(): React.JSX.Element {
     if (hit) {
       useProject.getState().selectAsset(null)
       const additive = e.shiftKey || e.ctrlKey || e.metaKey
+      // Klick auf ein Gruppenmitglied wählt die ganze Gruppe – mit Alt nur das eine Element
+      const targets = e.altKey ? [hit.id] : expandToGroups(page.elements, [hit.id])
       let ids = ui.selectedIds
-      if (additive)
-        ids = ids.includes(hit.id) ? ids.filter((id) => id !== hit.id) : [...ids, hit.id]
-      else if (!ids.includes(hit.id)) ids = [hit.id]
+      if (additive) {
+        ids = ids.includes(hit.id)
+          ? ids.filter((id) => !targets.includes(id))
+          : [...new Set([...ids, ...targets])]
+      } else if (!ids.includes(hit.id)) ids = targets
       ui.select(ids)
       const moving = page.elements.filter((el) => ids.includes(el.id) && !el.locked)
       if (moving.length > 0 && ids.includes(hit.id)) {
@@ -486,7 +602,7 @@ export function Canvas(): React.JSX.Element {
       const inside = page.elements
         .filter((el) => !el.locked && !el.hidden && intersects(box, boundsOf([el.frame])!))
         .map((el) => el.id)
-      ui.select([...new Set([...it.base, ...inside])])
+      ui.select(expandToGroups(page.elements, [...new Set([...it.base, ...inside])]))
     }
   }
 
@@ -520,9 +636,10 @@ export function Canvas(): React.JSX.Element {
   function onDrop(e: React.DragEvent): void {
     const id = e.dataTransfer.getData(ASSET_DRAG_TYPE)
     const asset = assets.get(id)
-    if (!asset || asset.kind !== 'image') return
+    if (!asset || (asset.kind !== 'image' && asset.kind !== 'video')) return
     e.preventDefault()
-    addImage(asset, toBoard(e.clientX, e.clientY))
+    if (asset.kind === 'image') addImage(asset, toBoard(e.clientX, e.clientY))
+    else addVideo(asset, toBoard(e.clientX, e.clientY))
   }
 
   // ---------------------------------------------------------------------------
@@ -545,9 +662,14 @@ export function Canvas(): React.JSX.Element {
       <CanvasToolbar
         onAddText={addText}
         onAddImage={(a) => addImage(a)}
+        onAddButton={addButton}
+        onAddVideo={(a) => addVideo(a)}
         onFit={fit}
         onReorder={reorder}
-        hasSelection={selected.length > 0}
+        onArrange={arrange}
+        onGroup={group}
+        selectionCount={selected.length}
+        groupSelected={selected.some((el) => el.groupId !== null)}
       />
       <div
         ref={viewport}
@@ -648,6 +770,22 @@ export function Canvas(): React.JSX.Element {
                 </div>
               )
             })}
+            {selected.length > 1 &&
+              (() => {
+                const b = boundsOf(selected.map(frameOf))!
+                return (
+                  <div
+                    className="selection-group"
+                    style={{
+                      left: b.x,
+                      top: b.y,
+                      width: b.width,
+                      height: b.height,
+                      borderWidth: line,
+                    }}
+                  />
+                )
+              })()}
             {draft.guides.vertical.map((x) => (
               <div
                 key={`v${x}`}
