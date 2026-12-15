@@ -30,7 +30,12 @@ export interface RenderContext {
   /** Medien-ID → Adresse der Datei (Grundregel 3: nur die Medienverwaltung kennt Pfade) */
   resolveAsset: (id: string) => string | null
   /** Im Editor zeigen leere Elemente einen Platzhalter */
-  mode: 'editor' | 'play'
+  /**
+   * editor = Arbeitsfläche (Platzhalter, nichts spielt ab)
+   * play = Spiel und Vorschau (Videos laufen, Buttons reagieren)
+   * thumbnail = Vorschaubildchen in Listen (still: nichts spielt ab, keine Platzhalter, kein Ton)
+   */
+  mode: 'editor' | 'play' | 'thumbnail'
   /** Platzhalter-Texte für den Editor (übersetzt vom Editor) */
   placeholders?: { text: string; image: string; video: string; button: string }
   /** Editor: Button-Zustand, der gerade angesehen wird (Element-ID → Zustand) */
@@ -230,12 +235,23 @@ function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
   return (
     <video
       src={url}
-      // Im Editor nur das erste Bild zeigen, im Spiel nach den Einstellungen abspielen
+      // Außerhalb des Spiels immer stumm und angehalten – auch falls der Browser `muted` nicht übernimmt
+      ref={(el) => {
+        if (el && !playing) {
+          el.muted = true
+          el.pause()
+        }
+      }}
+      // Im Editor und in Vorschaubildern nur das erste Bild zeigen, im Spiel nach den Einstellungen abspielen
       preload={playing ? 'auto' : 'metadata'}
       autoPlay={playing && p.autoplay}
       loop={playing && p.loop}
       muted={!playing || p.muted}
       controls={playing && p.controls}
+      // Im Spiel: kein „Herunterladen“ in der Abspiel-Leiste, kein Bild-im-Bild, kein Rechtsklick-Menü
+      controlsList="nodownload noplaybackrate noremoteplayback"
+      disablePictureInPicture
+      onContextMenu={(e) => e.preventDefault()}
       playsInline
       style={{
         width: '100%',
@@ -331,7 +347,11 @@ export function PageView({
 }) {
   const { board, extra, width, height } = pageLayout(context.orientation, screen)
   return (
-    <div style={{ position: 'relative', width, height, overflow: 'hidden' }}>
+    <div
+      style={{ position: 'relative', width, height, overflow: 'hidden', userSelect: 'none' }}
+      // Im Spiel kein Rechtsklick-Menü – sonst ließen sich Bilder und Videos „speichern unter …“
+      onContextMenu={context.mode === 'play' ? (e) => e.preventDefault() : undefined}
+    >
       <PageBackgroundView page={page} context={context} />
       <div
         style={{

@@ -115,7 +115,8 @@ export function PageList(): React.JSX.Element | null {
       language: data.project.mainLanguage,
       fallbackLanguage: data.project.mainLanguage,
       orientation: data.project.orientation,
-      mode: 'play',
+      // Vorschaubildchen: still – Videos spielen hier nie (sonst läuft unsichtbarer Ton)
+      mode: 'thumbnail',
       resolveAsset: (id) =>
         ids.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null,
     }

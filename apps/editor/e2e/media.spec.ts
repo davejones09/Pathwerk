@@ -147,3 +147,57 @@ test('Umbenennen verschiebt die Datei, Löschen lässt sich rückgängig machen'
     await exists(join(projectDir, 'medien/bilder/portrait/portrait_anna_hochzeit_01.jpg')),
   ).toBe(true)
 })
+
+test('Videos spielen im Editor nie mit Ton – nur in der Vorschau', async () => {
+  // Kurzes Video mit Ton erzeugen und importieren
+  const film = join(sources, 'Film mit Ton.mp4')
+  execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc=size=640x360:rate=10:duration=4',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:duration=4',
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:a',
+    'aac',
+    '-shortest',
+    film,
+  ])
+  await app.evaluate((_electron, path) => {
+    process.env['PATHWERK_E2E_FILES'] = path
+  }, film)
+  await page.getByTestId('import-media').click()
+  await page.getByTestId('start-import').click()
+  await expect(page.getByTestId('asset-card')).toHaveCount(4, { timeout: 20_000 })
+
+  await page.getByTestId('add-page').click()
+  await page.getByTestId('add-video').click()
+  await page.getByTestId('video-picker').getByRole('button').first().click()
+  await expect(page.locator('[data-testid="board"] video')).toHaveCount(1)
+  await page.waitForTimeout(1500)
+
+  const silent = () =>
+    page.evaluate(() => [...document.querySelectorAll('video')].every((v) => v.paused && v.muted))
+  expect(await silent()).toBe(true)
+
+  await page.getByTestId('open-preview').click()
+  const previewVideo = page.getByTestId('preview').locator('video')
+  await expect
+    .poll(() => previewVideo.evaluate((v: HTMLVideoElement) => !v.paused && !v.muted))
+    .toBe(true)
+  // Kein Herunterladen im Spiel: Abspiel-Leiste ohne Download, kein Rechtsklick-Menü
+  expect(await previewVideo.getAttribute('controlslist')).toContain('nodownload')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('preview')).toBeHidden()
+  expect(await silent()).toBe(true)
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+})

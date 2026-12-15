@@ -13,9 +13,6 @@ export const openedProjectDirs = new Set<string>()
 
 export const MEDIA_SCHEME = 'pwmedia'
 
-// Für automatische Oberflächen-Tests: Datei-Dialog wird übersprungen
-const E2E_FILES = process.env['PATHWERK_E2E_FILES']
-
 /** Muss vor `app.whenReady()` aufgerufen werden. */
 export function registerMediaScheme(): void {
   protocol.registerSchemesAsPrivileged([
@@ -66,7 +63,9 @@ export function registerMediaIpc(): void {
   })
 
   ipcMain.handle('media:pick-files', async (event) => {
-    if (E2E_FILES) return describe(E2E_FILES.split('|'))
+    // Für automatische Oberflächen-Tests: Datei-Dialog wird übersprungen (bei jedem Aufruf neu gelesen)
+    const e2eFiles = process.env['PATHWERK_E2E_FILES']
+    if (e2eFiles) return describe(e2eFiles.split('|'))
     const window = BrowserWindow.fromWebContents(event.sender)
     const options: Electron.OpenDialogOptions = {
       properties: ['openFile', 'multiSelections'],
