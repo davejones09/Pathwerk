@@ -28,6 +28,7 @@ import { StyleOverridesContext } from '../../components/StyleMark'
 import { PageMusicSection } from '../../components/MusicFields'
 import { AnimationFields } from '../../components/MotionFields'
 import { StyleSection, TemplateInfo } from './StyleSection'
+import { ObjectSelect } from '../../components/ObjectSelect'
 
 /** Eigenschaften der ausgewählten Elemente (Position, Größe … plus die Felder der jeweiligen Art). */
 export function ElementProperties(): React.JSX.Element | null {
@@ -179,6 +180,12 @@ export function ElementProperties(): React.JSX.Element | null {
         onCommit={(visibleIf) => update({ visibleIf }, 'commands.visibleIf')}
         testId="visible-if"
       />
+      <ObjectSelect
+        value={el.context}
+        onChange={(context) => update({ context }, 'commands.appliesTo')}
+        emptyLabel={t('objects.likePage')}
+        testId="element-context"
+      />
       <AnchorPicker
         horizontal={el.anchor.horizontal}
         vertical={el.anchor.vertical}
@@ -296,6 +303,16 @@ export function PageProperties(): React.JSX.Element | null {
           )
         }
       />
+      {!isTemplate && (
+        <ObjectSelect
+          value={page.context}
+          onChange={(context) =>
+            execute(updatePage(data, page.id, { context }, 'commands.appliesTo'))
+          }
+          help={t('help.pageAppliesTo')}
+          testId="page-context"
+        />
+      )}
       {isTemplate ? (
         <>
           <label className="check">

@@ -9,7 +9,7 @@ export const FORMAT_VERSIONS = {
   /** medien.json – Version 2: Ordner im Medien-Reiter (Etappe 5a); Version 3: Untertitel (5f) */
   media: 3,
   /** seiten/<id>.json – Version 2: Verankerung und Gruppe (Etappe 2b); Version 3: Button-Ziel `target` (Etappe 3); Version 4: Seitenhöhe, mitwachsende Texte; Version 5: Sichtbarkeit, Button-Bedingung und -Aktionen (Etappe 4); Version 6: Button-Ziel kann ein Logik-Knoten sein (Etappe 4d); Version 7: Bilder/Videos mit gesperrtem Seitenverhältnis; Version 8: Layout-Vorlagen und Stile (Etappe 4½); Version 9: Musik je Seite (Etappe 5b); Version 10: Klicksound je Button (5c); Version 11: Video-Musik + Effekte (5d); Version 12: Animationen + Übergänge (5e); Version 13: Schieberegler/Schalter (5f) */
-  page: 14,
+  page: 15,
   /** farben.json – Farbbibliotheken des Projekts (Etappe 3) */
   colors: 1,
   /** ablauf.json – Positionen im Node-Editor (Etappe 3) */
@@ -19,7 +19,7 @@ export const FORMAT_VERSIONS = {
   /** kalender.json – Spielzeit, Kalender und wiederkehrende Ereignisse (Etappe 4g); Version 2: Datumsformat */
   calendar: 2,
   /** knoten/<id>.json – Logik-Knoten im Ablauf (Etappe 4d) */
-  node: 2,
+  node: 3,
   /** regeln/<id>.json – globale Regeln (Etappe 4e) */
   rule: 1,
   /** vorlagen/<id>.json – Layout-Vorlagen (Etappe 4½) */

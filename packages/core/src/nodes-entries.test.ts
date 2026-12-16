@@ -134,8 +134,11 @@ describe('„Werte ändern“ mit mehreren Einträgen', () => {
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.data['props']).toEqual({
-      entries: [{ id: 'out', name: '', actions: [{ type: 'change', formula: 'geld -= 1' }] }],
+      entries: [
+        { id: 'out', name: '', actions: [{ type: 'change', formula: 'geld -= 1' }], context: null },
+      ],
     })
+    expect(r.data['context']).toBeNull()
     expect(validateNode(r.data)).toEqual([])
     expect(nodeInputs(r.data as never)).toEqual([])
   })

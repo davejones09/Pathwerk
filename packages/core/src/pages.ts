@@ -49,6 +49,8 @@ export interface Page extends VersionedFile {
   backgroundLinked: boolean
   /** Was passiert mit der Musik beim Betreten der Seite (Etappe 5b) */
   music: PageMusic
+  /** „Gilt für“: Objekt der ganzen Seite – `null` = das zuletzt angeklickte (aktuelles Objekt) */
+  context?: Id | null
 }
 
 /** Größte erlaubte Seitenlänge (10 Bildschirme quer). */
@@ -77,6 +79,7 @@ export function createPage(name: string, folder = ''): Page {
     templateId: null,
     backgroundLinked: false,
     music: defaultPageMusic(),
+    context: null,
   }
 }
 
@@ -114,6 +117,7 @@ export function createElement(
     visibleIf: '',
     fromTemplate: null,
     animation: defaultAnimation(),
+    context: null,
     props: definition.createProps(context) as Record<string, unknown>,
   }
 }
@@ -134,8 +138,12 @@ export function validatePage(data: unknown): string[] {
   if (p['templateId'] !== null && !isId(p['templateId'], 'template')) errors.push('templateId')
   if (typeof p['backgroundLinked'] !== 'boolean') errors.push('backgroundLinked')
   if (!isPageMusic(p['music'])) errors.push('music')
+  if (!isContext(p['context'])) errors.push('context')
   return errors
 }
+
+/** „Gilt für“: fehlt, `null` oder ein Objekt */
+export const isContext = (v: unknown): boolean => v === undefined || v === null || isId(v, 'object')
 
 /** Gemeinsame Prüfung für Seiten und Layout-Vorlagen (beide haben Hintergrund und Elemente). */
 export function validateBoard(data: unknown, kind: 'page' | 'template', version: number): string[] {
@@ -173,6 +181,7 @@ export function validateBoard(data: unknown, kind: 'page' | 'template', version:
       !ANCHOR_MODES.includes(el.anchor.vertical as AnchorMode) ||
       (el.groupId !== null && !isId(el.groupId, 'group')) ||
       typeof el.visibleIf !== 'string' ||
+      !isContext(el.context) ||
       !isAnimation(el.animation) ||
       !(
         el.fromTemplate === null ||

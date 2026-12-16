@@ -29,6 +29,11 @@ import {
   listProjectFormulas,
 } from './variables'
 import { addRule, createRule } from './rules'
+import { addElements, addPage } from './page-commands'
+import { createElement, createPage } from './pages'
+import { addNode, createNode, setNodeOutput, updateNode } from './nodes'
+import { followButton, setButtonTarget, startGame } from './flow'
+import type { PageElement } from './elements'
 
 function shop() {
   const h = new CommandHistory<ProjectData>()
@@ -130,5 +135,63 @@ describe('Personen, Orte & Objekte', () => {
     expect(suggestKey('Profi-Kamera Ü', () => false)).toBe('profikameraue')
     expect(suggestKey('Anna', (k) => k === 'anna')).toBe('anna2')
     expect(removeObjectType(s.d, s.kamera.id)).toBeNull()
+  })
+
+  it('„Gilt für“ am Button → aktuelles Objekt; ein Kasten rechnet mit geld -= preis', () => {
+    const s = shop()
+    const ctx = { language: 'de' as const, orientation: 'landscape' as const }
+    let d = s.d
+    const run = (c: { apply: (x: ProjectData) => ProjectData } | null) => (d = c!.apply(d))
+    const laden = createPage('Laden')
+    run(addPage(d, laden))
+    const buyPro = { ...createElement('button', ctx, { name: 'Profi' }), context: s.profi.id }
+    const buyEin = {
+      ...createElement('button', ctx, { name: 'Einsteiger' }),
+      context: s.einsteiger.id,
+    }
+    buyPro.props = { ...buyPro.props, enabledIf: 'geld >= preis und nicht besitzt' }
+    buyEin.props = { ...buyEin.props, enabledIf: 'geld >= preis und nicht besitzt' }
+    run(addElements(d, laden.id, [buyPro, buyEin]))
+    const kauf = createNode(d, 'actions', 'Kaufen')
+    run(addNode(d, kauf, { x: 0, y: 0 }))
+    run(
+      updateNode(d, kauf.id, {
+        props: {
+          entries: [
+            {
+              id: 'out',
+              name: '',
+              context: null,
+              actions: [
+                { type: 'change', formula: 'geld -= preis' },
+                { type: 'change', formula: 'besitzt = wahr' },
+              ],
+            },
+          ],
+        },
+      }),
+    )
+    run(setNodeOutput(d, kauf.id, 'out', { kind: 'page', pageId: laden.id }))
+    for (const b of [buyPro, buyEin]) run(setButtonTarget(d, laden.id, b.id, kauf.id))
+    const lang = { language: 'de' as const, fallbackLanguage: 'de' as const }
+    const geld = d.variables.variables[0]!.id
+    const btn = (id: string) => d.pages[0]!.elements.find((e) => e.id === id) as PageElement
+    let g = startGame(d, undefined, lang)
+    g = followButton(d, g, btn(buyPro.id), lang)
+    expect(g.values[geld]).toBe(100)
+    g = followButton(d, g, btn(buyEin.id), lang)
+    expect(g.values[geld]).toBe(0)
+    // Beide gekauft → zweiter Klick auf Profi ist gesperrt (besitzt = wahr), Geld bleibt
+    g = followButton(d, g, btn(buyPro.id), lang)
+    expect(g.values[geld]).toBe(0)
+    const env = gameEnvironment(d, g.values)
+    expect([env.get('profikamera.besitzt'), env.get('einsteiger.besitzt')]).toEqual([true, true])
+
+    // Kasten mit festem „Gilt für“ ändert nur kurz das aktuelle Objekt
+    run(updateNode(d, kauf.id, { context: s.einsteiger.id }))
+    g = startGame(d, undefined, lang)
+    g = followButton(d, g, btn(buyPro.id), lang)
+    expect(g.values[geld]).toBe(900) // 1000 - Einsteiger-Preis 100
+    expect(g.values[CONTEXT_KEY]).toBe(s.profi.id)
   })
 })

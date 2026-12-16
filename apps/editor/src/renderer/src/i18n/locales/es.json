@@ -210,7 +210,8 @@
     "updateObject": "TODO: Objekt ändern",
     "renameObject": "TODO: Kurzname ändern",
     "removeObject": "TODO: Objekt löschen",
-    "moveObject": "TODO: Objekt verschieben"
+    "moveObject": "TODO: Objekt verschieben",
+    "appliesTo": "TODO: „Gilt für“ ändern"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -652,7 +653,11 @@
     "objectDescription": "TODO: Erscheint in Texten mit {info}.",
     "objectValues": "TODO: Die Werte dieses Objekts. Leere Werte bekommen den Startwert der Art.",
     "objectImage": "TODO: Das Bild, das für dieses Objekt steht (wie ein Icon, nur als richtiges Bild). Ein Bild-Element kann „Hauptbild des Objekts“ zeigen.",
-    "objectFolders": "TODO: Weitere Bilder zum Objekt, sortiert in Ordnern (z. B. „Shooting“). Gleich benannte Ordner bei allen Objekten einer Art – dann kann ein Bild-Element „zufällig aus Ordner Shooting“ für jedes Objekt zeigen."
+    "objectFolders": "TODO: Weitere Bilder zum Objekt, sortiert in Ordnern (z. B. „Shooting“). Gleich benannte Ordner bei allen Objekten einer Art – dann kann ein Bild-Element „zufällig aus Ordner Shooting“ für jedes Objekt zeigen.",
+    "appliesTo": "TODO: Für welches Objekt (Person, Ort, Kamera …) dieses Element gilt. Dann reicht {preis} oder {name} statt {profikamera.preis}. Ein Button mit „Gilt für“ macht das Objekt beim Klick zum aktuellen Objekt – die Kästen danach rechnen damit.",
+    "pageAppliesTo": "TODO: Für welches Objekt die ganze Seite gilt. Leer = das aktuelle Objekt, also das zuletzt angeklickte (z. B. die Kamera, deren „Details“-Button man gedrückt hat).",
+    "nodeAppliesTo": "TODO: Für welches Objekt dieser Kasten rechnet. Leer = das aktuelle Objekt (vom angeklickten Button). Dann heißt es einfach geld -= preis.",
+    "entryAppliesTo": "TODO: Für welches Objekt dieser Eintrag rechnet – z. B. je Kamera ein Eintrag mit geld -= preis."
   },
   "flow": {
     "view": "Vista central",
@@ -1225,6 +1230,11 @@
     "removeImage": "TODO: Bild aus dem Ordner nehmen",
     "addImage": "TODO: Bild hinzufügen",
     "newFolder": "TODO: Ordner",
-    "addFolder": "TODO: Ordner"
+    "addFolder": "TODO: Ordner",
+    "appliesTo": "TODO: Gilt für",
+    "currentObject": "TODO: – aktuelles Objekt –",
+    "likePage": "TODO: – wie die Seite –",
+    "likeNode": "TODO: – wie der Kasten –",
+    "contextMissing": "TODO: Dieses Objekt gibt es nicht mehr."
   }
 }

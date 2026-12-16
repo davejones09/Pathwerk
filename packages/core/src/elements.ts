@@ -59,6 +59,8 @@ export interface PageElement<P = Record<string, unknown>> {
   fromTemplate: TemplateLink | null
   /** Wie das Element beim Betreten der Seite erscheint (Etappe 5e) */
   animation: ElementAnimation
+  /** „Gilt für“: Objekt, dessen Felder hier kurz heißen (`{preis}`) – `null` = wie die Seite */
+  context?: Id | null
   props: P
 }
 

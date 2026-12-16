@@ -73,6 +73,8 @@ export interface RenderContext {
   onButtonClick?: (element: PageElement) => void
   /** Spiel: aktuelle Werte – `{geld}` in Texten wird damit gefüllt (im Editor bleibt `{geld}` sichtbar) */
   env?: FormulaEnvironment
+  /** „Gilt für“: Werte aus Sicht eines Objekts (`{preis}` = Preis dieses Objekts) */
+  envFor?: (objectId: string | null | undefined) => FormulaEnvironment
 }
 
 /** Text für die Anzeige: im Spiel mit eingesetzten Werten, sonst wie geschrieben. */
@@ -842,6 +844,19 @@ export function pageLayout(
 }
 
 /** Eine komplette Seite in Originalgröße. Skalieren übernimmt der Aufrufer (siehe `pageLayout`). */
+/** Element mit „Gilt für“: eigene Formel-Umgebung und das Objekt am Element (für den Klick) */
+function withObject(
+  el: PageElement,
+  objectId: string | null,
+  context: RenderContext,
+): { el: PageElement; ctx: RenderContext } {
+  if (!objectId || !context.envFor) return { el, ctx: context }
+  return {
+    el: el.context === objectId ? el : { ...el, context: objectId as PageElement['context'] },
+    ctx: { ...context, env: context.envFor(objectId) },
+  }
+}
+
 export function PageView({
   page,
   context,
@@ -870,11 +885,11 @@ export function PageView({
         }}
       >
         {page.elements
+          // „Gilt für“: Element → Seite → (sonst) aktuelles Objekt aus dem Spielstand
+          .map((el) => withObject(el, el.context ?? page.context ?? null, context))
           // Im Spiel: „Sichtbar nur wenn …“ und ausgeblendete gesperrte Buttons
-          .filter(
-            (el) => context.mode !== 'play' || !context.env || isElementVisible(el, context.env),
-          )
-          .map((el) => (
+          .filter(({ el, ctx }) => ctx.mode !== 'play' || !ctx.env || isElementVisible(el, ctx.env))
+          .map(({ el, ctx }) => (
             <ElementView
               key={el.id}
               element={
@@ -882,7 +897,7 @@ export function PageView({
                   ? { ...el, frame: anchoredFrame(el.frame, el.anchor, extra) }
                   : el
               }
-              context={context}
+              context={ctx}
             />
           ))}
       </div>

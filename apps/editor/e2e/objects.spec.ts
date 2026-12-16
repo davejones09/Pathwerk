@@ -104,3 +104,26 @@ test('Reiter „Objekte“: Art mit Feldern, Objekt mit Kurzname und Werten', as
     })
     .toEqual(['Kamera', ['preis:fixed', 'besitzt:state'], 'profikamera', [900], 'Für Profis'])
 })
+
+test('„Gilt für“ an Element, Seite und Logik-Kasten', async () => {
+  await page.getByTestId('add-page').click()
+  await page.getByTestId('add-text').click()
+  await page.getByTestId('element-context').selectOption({ label: 'Profi-Kamera (profikamera)' })
+  await page.getByTestId('center-flow').click()
+  await page.getByTestId('add-node').click()
+  await page.getByTestId('add-node-actions').click()
+  await page.getByTestId('node-context').selectOption({ label: 'Profi-Kamera (profikamera)' })
+  await page.getByTestId('center-page').click()
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const pages = await readFolder('seiten')
+      const nodes = await readFolder('knoten')
+      if (!pages?.length || !nodes?.length) return null
+      const objects = (await readFolder('objekte'))!
+      const id = objects[0]!['id']
+      const el = (pages[0]!['elements'] as { context: string }[])[0]!
+      return [el.context === id, nodes[0]!['context'] === id, nodes[0]!['formatVersion']]
+    })
+    .toEqual([true, true, 3])
+})

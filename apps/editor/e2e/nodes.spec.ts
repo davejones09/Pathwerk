@@ -181,7 +181,7 @@ test('Springer: Absprung → neuer Landepunkt, Linie nur bei Auswahl', async () 
     files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'knoten', f), 'utf8'))),
   )
   const cond = nodes.find((n) => n.type === 'condition')
-  expect(cond).toMatchObject({ formatVersion: 2, props: { condition: 'geld >= 100' } })
+  expect(cond).toMatchObject({ formatVersion: 3, props: { condition: 'geld >= 100' } })
   expect(cond.next.yes.kind).toBe('node')
   const jump = nodes.find((n) => n.type === 'jump')
   const landing = nodes.find((n) => n.type === 'landing')
@@ -190,7 +190,7 @@ test('Springer: Absprung → neuer Landepunkt, Linie nur bei Auswahl', async () 
   const pages = await readdir(join(projectDir, 'seiten'))
   for (const f of pages) {
     const saved = JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))
-    expect(saved.formatVersion).toBe(14)
+    expect(saved.formatVersion).toBe(15)
   }
 })
 

@@ -9,7 +9,7 @@ import { resolveText, type Language } from './i18n'
 import { createId, isId, type Id } from './ids'
 import type { Page } from './pages'
 import type { ProjectData } from './project-data'
-import { gameEnvironment, registerFormulaWalker, type GameValues } from './variables'
+import { CONTEXT_KEY, gameEnvironment, registerFormulaWalker, type GameValues } from './variables'
 
 /**
  * Logik-Knoten im Ablauf (Etappe 4d): Bedingung, Werte ändern, Zurück, Zeit vorspulen,
@@ -26,6 +26,8 @@ export interface LogicNode extends VersionedFile {
   props: Record<string, unknown>
   /** Ausgang → Ziel */
   next: Record<string, FlowTarget>
+  /** „Gilt für“: Objekt, für das der Kasten rechnet – `null` = das aktuelle Objekt */
+  context?: Id | null
 }
 
 export interface NodeOutput {
@@ -146,6 +148,7 @@ export function createNode(data: ProjectData, type: string, name: string): Logic
     name,
     props: definition.create(data) as Record<string, unknown>,
     next: {},
+    context: null,
   }
 }
 
@@ -161,6 +164,8 @@ export function validateNode(data: unknown): string[] {
   else if (!definition.validate(n.props)) errors.push('props')
   if (!n.next || typeof n.next !== 'object' || !Object.values(n.next).every(isFlowTarget))
     errors.push('next')
+  if (!(n.context === undefined || n.context === null || isId(n.context, 'object')))
+    errors.push('context')
   return errors
 }
 
@@ -194,11 +199,21 @@ registerNodeType<ConditionNodeProps>({
   }),
 })
 
+/** `$ctx` wieder auf den vorigen Stand setzen */
+export function withContext(values: GameValues, ctx: unknown): GameValues {
+  const next = { ...values }
+  if (typeof ctx === 'string') next[CONTEXT_KEY] = ctx
+  else delete next[CONTEXT_KEY]
+  return next
+}
+
 /** Ein Eintrag in „Werte ändern“: eigener Eingang und Ausgang (beide mit der ID des Eintrags) */
 export interface ActionsEntry {
   id: string
   name: string
   actions: Action[]
+  /** „Gilt für“ nur für diesen Eintrag (z. B. je Kamera ein Eintrag) – `null` = wie der Kasten */
+  context?: Id | null
 }
 
 export interface ActionsNodeProps {
@@ -216,6 +231,7 @@ function validEntries(p: unknown): boolean {
   for (const e of entries) {
     if (!e || typeof e.id !== 'string' || e.id === '' || ids.has(e.id)) return false
     if (typeof e.name !== 'string' || !validateActions(e.actions)) return false
+    if (!(e.context === undefined || e.context === null || isId(e.context, 'object'))) return false
     ids.add(e.id)
   }
   return true
@@ -274,7 +290,15 @@ registerNodeType<ActionsNodeProps>({
   run: (p, ctx, input) => {
     // Unbekannter oder fehlender Eingang → erster Eintrag (bei nur einem Eintrag ohnehin)
     const entry = p.entries.find((e) => e.id === input) ?? p.entries[0]!
-    return runNodeActions(entry.actions, ctx, entry.id)
+    if (!entry.context) return runNodeActions(entry.actions, ctx, entry.id)
+    // „Gilt für“ dieses Eintrags gilt nur hier – danach ist wieder das vorige Objekt aktuell
+    const before = ctx.values[CONTEXT_KEY]
+    const step = runNodeActions(
+      entry.actions,
+      { ...ctx, values: { ...ctx.values, [CONTEXT_KEY]: entry.context } },
+      entry.id,
+    )
+    return { ...step, values: withContext(step.values, before) }
   },
 })
 
@@ -541,6 +565,7 @@ export function addNode(data: ProjectData, node: LogicNode, position: Point): Co
 export interface NodeChange {
   name?: string
   props?: Record<string, unknown>
+  context?: Id | null
 }
 
 export function updateNode(
@@ -554,6 +579,7 @@ export function updateNode(
     ...before,
     ...(change.name !== undefined ? { name: change.name } : {}),
     ...(change.props ? { props: { ...before.props, ...change.props } } : {}),
+    ...(change.context !== undefined ? { context: change.context } : {}),
   }
   if (JSON.stringify(after) === JSON.stringify(before)) return null
   return {

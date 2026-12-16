@@ -3,7 +3,14 @@ import { setFieldCommand, type Command } from './commands'
 import type { ButtonProps, PageElement } from './elements'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import type { Id } from './ids'
-import { getNodeType, isFlowTarget, nodeInputs, targetFromId, type LogicNode } from './nodes'
+import {
+  getNodeType,
+  isFlowTarget,
+  nodeInputs,
+  targetFromId,
+  withContext,
+  type LogicNode,
+} from './nodes'
 import { MAX_RULE_DEPTH, changedNames, runRules, type RuleEvent } from './rules'
 import { updateElements } from './page-commands'
 import type { Page } from './pages'
@@ -19,6 +26,7 @@ import {
   gameEnvironment,
   initialValues,
   type GameValues,
+  CONTEXT_KEY,
 } from './variables'
 import { writeSetting } from './settings'
 import type { Value } from './formula'
@@ -307,6 +315,9 @@ export function followButton(
 ): GameState {
   const props = element.props as unknown as ButtonProps
   const variables = data.variables ?? EMPTY_VARIABLES
+  // „Gilt für“: Button (oder seine Seite) gehört zu einem Objekt → das wird das aktuelle Objekt
+  const context = element.context ?? data.pages.find((p) => p.id === state.pageId)?.context ?? null
+  if (context) state = { ...state, values: { ...state.values, [CONTEXT_KEY]: context } }
   const env = gameEnvironment({ ...data, variables }, state.values)
   if (!isButtonEnabled(element, env)) {
     const hint = resolveText(props.disabledHint ?? {}, lang.language, lang.fallbackLanguage)
@@ -397,16 +408,19 @@ export function enterTarget(
     const node = data.nodes?.find((n) => n.id === nodeId)
     const definition = node && getNodeType(node.type)
     if (!node || !definition) return current
-    const result = definition.run(
+    // „Gilt für“ am Kasten gilt nur, solange er rechnet
+    const ctxBefore = current.values[CONTEXT_KEY]
+    const raw = definition.run(
       node.props as never,
       {
         data: { ...data, variables },
-        values: current.values,
+        values: node.context ? { ...current.values, [CONTEXT_KEY]: node.context } : current.values,
         messages: current.messages,
         ...lang,
       },
       t.input,
     )
+    const result = node.context ? { ...raw, values: withContext(raw.values, ctxBefore) } : raw
     const pageBefore = current.pageId
     current = afterValueChange(
       data,

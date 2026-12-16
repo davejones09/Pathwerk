@@ -230,6 +230,18 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 14,
+    description: 'Personen, Orte & Objekte: „Gilt für“ an Seite und Elementen (vorher: keins)',
+    migrate: (data) => ({
+      ...data,
+      context: null,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) => ({
+        ...el,
+        context: null,
+      })),
+    }),
+  },
 ]
 
 /** medien.json */
@@ -272,6 +284,21 @@ export const NODE_MIGRATIONS: readonly Migration[] = [
       return {
         ...data,
         props: { ...rest, entries: [{ id: 'out', name: '', actions: actions ?? [] }] },
+      }
+    },
+  },
+  {
+    from: 2,
+    description: 'Personen, Orte & Objekte: „Gilt für“ an Kästen und Einträgen (vorher: keins)',
+    migrate: (data) => {
+      const props = (data['props'] as Record<string, unknown> | undefined) ?? {}
+      const entries = props['entries'] as Record<string, unknown>[] | undefined
+      return {
+        ...data,
+        context: null,
+        props: Array.isArray(entries)
+          ? { ...props, entries: entries.map((e) => ({ ...e, context: null })) }
+          : props,
       }
     },
   },

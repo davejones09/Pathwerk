@@ -121,11 +121,19 @@ export function GameView({
     resolveAsset,
     isVideo: (id) => data.media?.assets.some((a) => a.id === id && a.kind === 'video') ?? false,
     env: gameEnvironment({ ...data, variables: data.variables ?? EMPTY_VARIABLES }, state.values),
+    // „Gilt für“: Elemente eines Objekts rechnen mit dessen Feldern (`{preis}`)
+    envFor: (objectId) =>
+      gameEnvironment(
+        { ...data, variables: data.variables ?? EMPTY_VARIABLES },
+        state.values,
+        objectId ?? undefined,
+      ),
     onButtonClick: (element) => {
+      const env = context.envFor?.(element.context) ?? context.env
       // Solange eine Meldung offen ist, reagieren Buttons dahinter nicht
       if (state.messages.length > 0) return
       // Klicksound (Etappe 5c) – beeinflusst die Musik nie
-      if (context.env && isButtonEnabled(element, context.env)) {
+      if (env && isButtonEnabled(element, env)) {
         const click = clickSoundOf(element, data.project)
         const url = click ? resolveAsset(click) : null
         if (url) playSound(url, volumeOf(state.values, 'effekte'))
@@ -133,7 +141,7 @@ export function GameView({
       const next = followButton(data, state, element, lang)
       // Nichts passiert und der Button ist frei → er hat weder Ziel noch Aktionen
       if (next === state) {
-        if (context.env && isButtonEnabled(element, context.env)) onDeadEnd?.(element)
+        if (env && isButtonEnabled(element, env)) onDeadEnd?.(element)
       } else {
         if (next.pageId !== state.pageId)
           nextTransition.current = transitionFor(

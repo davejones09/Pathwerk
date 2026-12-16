@@ -30,6 +30,7 @@ import { TextField, Toggles } from '../components/Fields'
 import { FormulaField } from '../components/FormulaField'
 import { FieldLabel } from '../components/Help'
 import { TargetSelect } from '../components/TargetSelect'
+import { ObjectSelect } from '../components/ObjectSelect'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 
@@ -146,6 +147,14 @@ registerNodeInspector('actions', function ActionsInspector({ node, change }) {
             placeholder: t('nodes.entryNamePlaceholder'),
             onCommit: (name: string) => update(i, { name }),
             testId: `node-entry-name-${i}`,
+          }),
+        !single &&
+          h(ObjectSelect, {
+            value: entry.context,
+            onChange: (context: Id | null) => update(i, { context }),
+            emptyLabel: t('objects.likeNode'),
+            help: t('help.entryAppliesTo'),
+            testId: `entry-context-${i}`,
           }),
         h(ActionsEditor, {
           actions: entry.actions,
@@ -465,6 +474,14 @@ export function NodeProperties({ id }: { id: Id }): React.JSX.Element | null {
           value={node.name}
           testId="node-name"
           onCommit={(name) => execute(updateNode(data, id, { name }))}
+        />
+      )}
+      {node.type !== 'jump' && node.type !== 'landing' && node.type !== 'back' && (
+        <ObjectSelect
+          value={node.context}
+          onChange={(context) => execute(updateNode(data, id, { context }))}
+          help={t('help.nodeAppliesTo')}
+          testId="node-context"
         />
       )}
       {Inspector && h(Inspector, { node, change })}
