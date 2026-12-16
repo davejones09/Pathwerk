@@ -215,7 +215,8 @@
     "formatRepeater": "Wiederholer ändern",
     "chance": "Wahrscheinlichkeit ändern",
     "formatBar": "Balken ändern",
-    "formatChart": "Diagramm ändern"
+    "formatChart": "Diagramm ändern",
+    "levelImage": "Bild mit Stufen ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -362,7 +363,8 @@
     "toggle": "Schalter",
     "repeater": "Wiederholer",
     "bar": "Balken",
-    "chart": "Diagramm"
+    "chart": "Diagramm",
+    "levelImage": "Bild mit Stufen"
   },
   "pages": {
     "newName": "Seite",
@@ -725,7 +727,10 @@
     "inventoryObject": "Welches Objekt ins Inventar kommt. „– aktuelles Objekt –“ ist z. B. im Wiederholer das Objekt der angeklickten Zelle.",
     "inventoryMode": "Hinzufügen, wegnehmen (nie unter 0) oder die Anzahl genau festlegen.",
     "inventoryAmount": "Wie viele – leer = 1. Auch Formeln gehen, z. B. zufall(1, 3). In Formeln heißt die Anzahl z. B. akku.anzahl (im Objekt kurz anzahl).",
-    "objectsTable": "Alle Objekte dieser Art wie in Excel: Name, Kurzname und jedes Feld. Änderungen gelten sofort (Strg+Z macht sie rückgängig). ⟳ = ändert sich im Spiel (hier steht der Startwert)."
+    "objectsTable": "Alle Objekte dieser Art wie in Excel: Name, Kurzname und jedes Feld. Änderungen gelten sofort (Strg+Z macht sie rückgängig). ⟳ = ändert sich im Spiel (hier steht der Startwert).",
+    "addLevelImage": "Ein Bild, das je nach Wert eine andere Stufe zeigt – z. B. bessere Kamera = besseres Foto. Je Stufe mehrere Varianten, eine davon zufällig.",
+    "levelImageLevel": "Eine Formel, z. B. qualitaet_aktiv oder ruf. Gezeigt wird die höchste Stufe, deren „ab Wert“ erreicht ist. Im Editor siehst du die Stufe für die Startwerte.",
+    "levelImageLevels": "Jede Stufe gilt ab einem Wert (z. B. 0, 40, 70, 90) und hat ein oder mehrere Bilder. Bei mehreren wird bei jedem Betreten der Seite zufällig eins gezeigt."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -1413,5 +1418,16 @@
     "mode_set": "Anzahl festlegen (=)",
     "amount": "Menge",
     "noObjects": "Lege zuerst im Reiter „Objekte“ etwas an (z. B. Akku, Objektiv)."
+  },
+  "levelImage": {
+    "level": "Stufe nach",
+    "levelPlaceholder": "z. B. qualitaet_aktiv",
+    "levels": "Stufen",
+    "name": "Name",
+    "namePlaceholder": "Stufe {{n}}",
+    "from": "ab Wert",
+    "addVariant": "Variante (Bild)",
+    "addLevel": "Stufe",
+    "removeLevel": "Stufe löschen"
   }
 }

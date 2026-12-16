@@ -34,6 +34,8 @@ import {
   type RepeaterProps,
   type ChartPoint,
   type ChartProps,
+  type LevelImageProps,
+  levelFor,
 } from '@pathwerk/core'
 import { holdMusic } from './sounds'
 import { animationStyle } from './motion'
@@ -513,6 +515,38 @@ function useVideoMusicHold(
   }, [ref, active, mode, url])
 }
 
+/** Etappe 6d: Bild mit Stufen – Stufe per Formel, Variante zufällig je Seitenbesuch */
+function LevelImageRenderer({ element, context }: ElementRendererProps<LevelImageProps>) {
+  const p = element.props
+  const level = levelFor(p, context.env ?? context.previewEnv ?? null)
+  const variants = level?.assetIds ?? []
+  // Eine Zufallszahl je Seitenbesuch – passt zu jeder Stufe, auch wenn sie sich ändert
+  const [roll] = useState(() => Math.random())
+  const assetId =
+    variants.length === 0
+      ? null
+      : context.mode === 'play'
+        ? variants[Math.min(variants.length - 1, Math.floor(roll * variants.length))]!
+        : variants[0]!
+  return (
+    <ImageRenderer
+      element={{
+        ...element,
+        props: {
+          assetId,
+          fit: p.fit,
+          borderRadius: p.borderRadius,
+          lockRatio: p.lockRatio,
+          fromObject: null,
+          shake: p.shake,
+          quality: p.quality,
+        },
+      }}
+      context={context}
+    />
+  )
+}
+
 function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMediaProps>) {
   const p = element.props
   // Bei jedem Betreten der Seite neu würfeln (die Seite wird dann neu aufgebaut) – nach Gewichten
@@ -780,6 +814,7 @@ registerElementRenderer('slider', SliderRenderer)
 registerElementRenderer('toggle', ToggleRenderer)
 registerElementRenderer('randomMedia', RandomMediaRenderer)
 registerElementRenderer('repeater', RepeaterRenderer)
+registerElementRenderer('levelImage', LevelImageRenderer)
 
 /** Wiederholer: im Editor ein gestrichelter Rahmen (= eine Zelle), im Spiel unsichtbar */
 function RepeaterRenderer({ context }: ElementRendererProps<RepeaterProps>) {

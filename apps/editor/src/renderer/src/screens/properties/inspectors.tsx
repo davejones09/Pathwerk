@@ -1,5 +1,5 @@
 import { BarFields, ChartFields } from '../../components/ChartFields'
-import type { BarProps, ChartProps } from '@pathwerk/core'
+import type { BarProps, ChartProps, LevelImageProps } from '@pathwerk/core'
 import { AssetPicker } from '../../components/AssetPicker'
 import {
   BUTTON_STATES,
@@ -34,6 +34,7 @@ import { SliderFields, ToggleFields } from '../../components/ControlFields'
 import { RepeaterFields } from '../../components/RepeaterFields'
 import {
   EffectFields,
+  LevelImageFields,
   RandomMediaFields,
   VideoMusicField,
 } from '../../components/MediaEffectFields'
@@ -779,6 +780,15 @@ registerInspector(
   },
 )
 
+registerInspector(
+  'levelImage',
+  function LevelImageInspector({
+    element,
+    update,
+  }: InspectorProps<LevelImageProps>): React.JSX.Element {
+    return <LevelImageFields props={element.props} update={update} />
+  },
+)
 registerInspector(
   'bar',
   function BarInspector({ element, update }: InspectorProps<BarProps>): React.JSX.Element {

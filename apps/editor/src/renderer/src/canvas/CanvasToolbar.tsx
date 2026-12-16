@@ -18,7 +18,7 @@ interface Props {
   onAddButton: () => void
   onAddVideo: (asset: MediaAsset) => void
   onAddRandom: () => void
-  onAddControl: (type: 'slider' | 'toggle' | 'bar' | 'chart') => void
+  onAddControl: (type: 'slider' | 'toggle' | 'bar' | 'chart' | 'levelImage') => void
   onFit: () => void
   onReorder: (move: OrderMove) => void
   onArrange: (mode: ArrangeMode) => void
@@ -175,6 +175,17 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
                 props.onAddObjectImage()
               }}
             />
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddControl('levelImage')
+              }}
+              data-testid="add-level-image"
+              title={t('help.addLevelImage')}
+            >
+              🪜 {t('elements.levelImage')}
+            </button>
             <MediaPicker
               kind="image"
               onPick={props.onAddImage}

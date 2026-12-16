@@ -33,7 +33,7 @@ export function withMediaRadius<E extends { type: string; props: Record<string, 
   element: E,
   project: Pick<Project, 'mediaRadius'>,
 ): E {
-  if (!['image', 'video', 'randomMedia'].includes(element.type)) return element
+  if (!['image', 'video', 'randomMedia', 'levelImage'].includes(element.type)) return element
   return { ...element, props: { ...element.props, borderRadius: project.mediaRadius } }
 }
 

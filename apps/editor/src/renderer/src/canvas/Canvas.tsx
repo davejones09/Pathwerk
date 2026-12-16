@@ -461,7 +461,7 @@ export function Canvas(): React.JSX.Element {
 
   /** Etappe 5f: Schieberegler oder Schalter (Wert wählt man rechts) */
   const addControl = useCallback(
-    (type: 'slider' | 'toggle' | 'bar' | 'chart') => {
+    (type: 'slider' | 'toggle' | 'bar' | 'chart' | 'levelImage') => {
       if (!page) return
       const el = createElement(
         type,

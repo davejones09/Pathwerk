@@ -215,7 +215,8 @@
     "formatRepeater": "TODO: Wiederholer ändern",
     "chance": "TODO: Wahrscheinlichkeit ändern",
     "formatBar": "TODO: Balken ändern",
-    "formatChart": "TODO: Diagramm ändern"
+    "formatChart": "TODO: Diagramm ändern",
+    "levelImage": "TODO: Bild mit Stufen ändern"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -362,7 +363,8 @@
     "toggle": "TODO: Interruptor",
     "repeater": "TODO: Wiederholer",
     "bar": "TODO: Balken",
-    "chart": "TODO: Diagramm"
+    "chart": "TODO: Diagramm",
+    "levelImage": "TODO: Bild mit Stufen"
   },
   "pages": {
     "newName": "Página",
@@ -725,7 +727,10 @@
     "inventoryObject": "TODO: Welches Objekt ins Inventar kommt. „– aktuelles Objekt –“ ist z. B. im Wiederholer das Objekt der angeklickten Zelle.",
     "inventoryMode": "TODO: Hinzufügen, wegnehmen (nie unter 0) oder die Anzahl genau festlegen.",
     "inventoryAmount": "TODO: Wie viele – leer = 1. Auch Formeln gehen, z. B. zufall(1, 3). In Formeln heißt die Anzahl z. B. akku.anzahl (im Objekt kurz anzahl).",
-    "objectsTable": "TODO: Alle Objekte dieser Art wie in Excel: Name, Kurzname und jedes Feld. Änderungen gelten sofort (Strg+Z macht sie rückgängig). ⟳ = ändert sich im Spiel (hier steht der Startwert)."
+    "objectsTable": "TODO: Alle Objekte dieser Art wie in Excel: Name, Kurzname und jedes Feld. Änderungen gelten sofort (Strg+Z macht sie rückgängig). ⟳ = ändert sich im Spiel (hier steht der Startwert).",
+    "addLevelImage": "TODO: Ein Bild, das je nach Wert eine andere Stufe zeigt – z. B. bessere Kamera = besseres Foto. Je Stufe mehrere Varianten, eine davon zufällig.",
+    "levelImageLevel": "TODO: Eine Formel, z. B. qualitaet_aktiv oder ruf. Gezeigt wird die höchste Stufe, deren „ab Wert“ erreicht ist. Im Editor siehst du die Stufe für die Startwerte.",
+    "levelImageLevels": "TODO: Jede Stufe gilt ab einem Wert (z. B. 0, 40, 70, 90) und hat ein oder mehrere Bilder. Bei mehreren wird bei jedem Betreten der Seite zufällig eins gezeigt."
   },
   "flow": {
     "view": "Vista central",
@@ -1413,5 +1418,16 @@
     "mode_set": "TODO: Anzahl festlegen (=)",
     "amount": "TODO: Menge",
     "noObjects": "TODO: Lege zuerst im Reiter „Objekte“ etwas an (z. B. Akku, Objektiv)."
+  },
+  "levelImage": {
+    "level": "TODO: Stufe nach",
+    "levelPlaceholder": "TODO: z. B. qualitaet_aktiv",
+    "levels": "TODO: Stufen",
+    "name": "TODO: Name",
+    "namePlaceholder": "TODO: Stufe {{n}}",
+    "from": "TODO: ab Wert",
+    "addVariant": "TODO: Variante (Bild)",
+    "addLevel": "TODO: Stufe",
+    "removeLevel": "TODO: Stufe löschen"
   }
 }

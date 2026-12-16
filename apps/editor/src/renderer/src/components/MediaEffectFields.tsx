@@ -1,6 +1,9 @@
 import { AssetPicker } from './AssetPicker'
 import {
   mediaWeights,
+  createImageLevel,
+  type ImageLevel,
+  type LevelImageProps,
   type EffectProps,
   type Id,
   type MusicDuring,
@@ -12,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { FormulaField } from './FormulaField'
 import { FieldLabel, Help } from './Help'
 import { MusicDuringField } from './SoundFields'
-import { NumberField } from './Fields'
+import { NumberField, Row, TextField } from './Fields'
 import { useProject } from '../store/project'
 
 type Update = (change: { props: Record<string, unknown> }, labelKey?: string) => void
@@ -223,3 +226,127 @@ registerActionEditor('video', function VideoActionEditor({ action, onChange, ind
     />
   )
 })
+
+/** Etappe 6d: Bild mit Stufen – Formel wählt die Stufe, je Stufe beliebig viele Varianten */
+export function LevelImageFields({ props, update }: { props: LevelImageProps; update: Update }) {
+  const { t } = useTranslation()
+  const { dir } = useProject()
+  const set = (change: Partial<LevelImageProps>): void =>
+    update({ props: change }, 'commands.levelImage')
+  const setLevel = (i: number, change: Partial<ImageLevel>): void =>
+    set({ levels: props.levels.map((l, j) => (j === i ? { ...l, ...change } : l)) })
+  const preview = (id: Id): string =>
+    dir ? (window.pathwerk?.media.previewUrl(dir, id) ?? '') : ''
+  return (
+    <>
+      <FormulaField
+        label={t('levelImage.level')}
+        help={t('help.levelImageLevel')}
+        value={props.level}
+        kind="expression"
+        placeholder={t('levelImage.levelPlaceholder')}
+        onCommit={(level) => set({ level })}
+        testId="level-image-formula"
+      />
+      <FieldLabel text={t('levelImage.levels')} help={t('help.levelImageLevels')} />
+      <div className="node-cases">
+        {props.levels.map((level, i) => (
+          <div key={level.id} className="node-case" data-testid="level-image-level">
+            <div className="node-case-head">
+              <strong>{i + 1}.</strong>
+              <span className="spacer" />
+              <button
+                type="button"
+                className="icon-button small"
+                title={t('levelImage.removeLevel')}
+                onClick={() => set({ levels: props.levels.filter((_, j) => j !== i) })}
+              >
+                ✕
+              </button>
+            </div>
+            <Row>
+              <TextField
+                label={t('levelImage.name')}
+                value={level.name}
+                placeholder={t('levelImage.namePlaceholder', { n: i + 1 })}
+                onCommit={(name) => setLevel(i, { name })}
+              />
+              <NumberField
+                label={t('levelImage.from')}
+                value={level.from}
+                onCommit={(from) => setLevel(i, { from })}
+                testId={`level-image-from-${i}`}
+              />
+            </Row>
+            <div className="object-thumbs">
+              {level.assetIds.map((id, k) => (
+                <span key={`${id}-${k}`} className="object-thumb">
+                  <img src={preview(id)} alt="" />
+                  <button
+                    type="button"
+                    className="icon-button small"
+                    title={t('randomMedia.remove')}
+                    onClick={() =>
+                      setLevel(i, { assetIds: level.assetIds.filter((_, j) => j !== k) })
+                    }
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+            </div>
+            <AssetPicker
+              kinds={['image']}
+              addLabel={t('levelImage.addVariant')}
+              onChange={(id) => id && setLevel(i, { assetIds: [...level.assetIds, id] })}
+              testId={`level-image-add-${i}`}
+            />
+          </div>
+        ))}
+        <button
+          type="button"
+          className="btn small"
+          onClick={() => {
+            const top = Math.max(0, ...props.levels.map((l) => l.from))
+            set({
+              levels: [
+                ...props.levels,
+                createImageLevel(props.levels.length + 1, props.levels.length ? top + 10 : 0),
+              ],
+            })
+          }}
+          data-testid="level-image-add-level"
+        >
+          + {t('levelImage.addLevel')}
+        </button>
+      </div>
+      <label className="field">
+        <FieldLabel text={t('inspector.fit')} help={t('help.fit')} />
+        <select
+          value={props.fit}
+          onChange={(e) => set({ fit: e.target.value as 'contain' | 'cover' })}
+        >
+          <option value="contain">{t('inspector.fit_contain')}</option>
+          <option value="cover">{t('inspector.fit_cover')}</option>
+        </select>
+      </label>
+      <NumberField
+        label={t('inspector.radius')}
+        help={t('help.radius')}
+        value={props.borderRadius}
+        min={0}
+        suffix="px"
+        onCommit={(borderRadius) => set({ borderRadius })}
+      />
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={props.lockRatio}
+          onChange={() => set({ lockRatio: !props.lockRatio })}
+        />
+        {t('inspector.lockRatio')}
+      </label>
+      <EffectFields props={props} update={update} />
+    </>
+  )
+}

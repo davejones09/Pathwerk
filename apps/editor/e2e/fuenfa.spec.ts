@@ -123,6 +123,13 @@ test('Etappe 6b: Balken und Diagramm auf die Seite legen', async () => {
   await expect(page.getByTestId('chart-row')).toHaveCount(1)
   await commit('chart-row-formula-0', '7')
   await expect(page.getByTestId('board').getByTestId('game-chart')).toHaveAttribute('data-points', '1')
+  // Etappe 6d: Bild mit Stufen
+  await page.getByTestId('add-image').click()
+  await page.getByTestId('add-level-image').click()
+  await expect(page.getByTestId('level-image-level')).toHaveCount(2)
+  await page.getByTestId('level-image-add-level').click()
+  await expect(page.getByTestId('level-image-level')).toHaveCount(3)
+  await expect(page.getByTestId('level-image-from-2')).toHaveValue('60')
   await page.getByTestId('center-flow').click()
 })
 
