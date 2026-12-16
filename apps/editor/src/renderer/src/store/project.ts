@@ -1,4 +1,5 @@
 import {
+  createAchievementFile,
   CommandHistory,
   addAsset,
   onProject,
@@ -136,6 +137,7 @@ export const useProject = create<ProjectState>()((set, get) => {
       objectTypes,
       objects,
       characters,
+      achievements,
       migratedFrom,
     }) {
       history.clear()
@@ -157,6 +159,7 @@ export const useProject = create<ProjectState>()((set, get) => {
           objectTypes,
           objects,
           characters: characters ?? [],
+          achievements: achievements ?? createAchievementFile(),
         }),
         migratedFrom,
         saveStatus: 'idle',

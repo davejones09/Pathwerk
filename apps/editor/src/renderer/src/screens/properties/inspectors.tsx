@@ -1,6 +1,17 @@
 import { BarFields, ChartFields } from '../../components/ChartFields'
-import type { BarProps, ChartProps, DialogBoxProps, LevelImageProps } from '@pathwerk/core'
-import { DialogBoxFields } from '../../components/DialogFields'
+import type {
+  AchievementListProps,
+  BarProps,
+  ChartProps,
+  DialogBoxProps,
+  LevelImageProps,
+  TutorialHintProps,
+} from '@pathwerk/core'
+import {
+  AchievementListFields,
+  DialogBoxFields,
+  TutorialHintFields,
+} from '../../components/DialogFields'
 import { AssetPicker } from '../../components/AssetPicker'
 import {
   BUTTON_STATES,
@@ -781,6 +792,24 @@ registerInspector(
   },
 )
 
+registerInspector(
+  'tutorialHint',
+  function TutorialHintInspector({
+    element,
+    update,
+  }: InspectorProps<TutorialHintProps>): React.JSX.Element {
+    return <TutorialHintFields props={element.props} update={update} />
+  },
+)
+registerInspector(
+  'achievementList',
+  function AchievementListInspector({
+    element,
+    update,
+  }: InspectorProps<AchievementListProps>): React.JSX.Element {
+    return <AchievementListFields props={element.props} update={update} />
+  },
+)
 registerInspector(
   'dialogBox',
   function DialogBoxInspector({

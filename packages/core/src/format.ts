@@ -30,6 +30,8 @@ export const FORMAT_VERSIONS = {
   objectType: 1,
   /** figuren/<id>.json – Figuren (Etappe 6e) */
   character: 1,
+  /** erfolge.json – Erfolge (Etappe 6f) */
+  achievements: 1,
   /** objekte/<id>.json */
   object: 1,
 } as const

@@ -4,6 +4,7 @@ export * from './render'
 export * from './game'
 import './charts'
 export * from './dialog'
+export * from './achievements'
 
 /**
  * Der Player spielt ab Etappe 3 echte Projekte ab.

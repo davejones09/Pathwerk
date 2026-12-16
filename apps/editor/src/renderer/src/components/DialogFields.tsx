@@ -9,6 +9,9 @@ import {
   type DialogNodeProps,
   type ElementChange,
   type Id,
+  type TutorialHintProps,
+  type HintArrow,
+  type AchievementListProps,
 } from '@pathwerk/core'
 import { useTranslation } from 'react-i18next'
 import { registerNodeInspector } from '../flow/NodeProperties'
@@ -318,3 +321,120 @@ registerNodeInspector('dialog', function DialogInspector({ node, change }) {
     </div>
   )
 })
+
+/** Etappe 6f: Tutorial-Hinweis */
+export function TutorialHintFields({
+  props: p,
+  update,
+}: {
+  props: TutorialHintProps
+  update: Update
+}) {
+  const { t } = useTranslation()
+  const project = useProject((s) => s.project)
+  const set = (change: Partial<TutorialHintProps>, labelKey = 'commands.formatHint'): void =>
+    update({ props: change }, labelKey)
+  const languages = project
+    ? [project.mainLanguage, ...project.languages.filter((l) => l !== project.mainLanguage)]
+    : []
+  return (
+    <>
+      <p className="muted small-text">{t('hint.about')}</p>
+      {languages.map((lang) => (
+        <TextField
+          key={lang}
+          multiline
+          label={
+            languages.length > 1
+              ? `${t('dialog.text')} · ${LANGUAGE_NAMES[lang]}`
+              : t('dialog.text')
+          }
+          help={t('help.hintText')}
+          value={p.text[lang] ?? ''}
+          onCommit={(v) => set({ text: { ...p.text, [lang]: v } }, 'commands.editText')}
+          testId={`hint-text-${lang}`}
+        />
+      ))}
+      <label className="field">
+        <FieldLabel text={t('hint.arrow')} help={t('help.hintArrow')} />
+        <select value={p.arrow} onChange={(e) => set({ arrow: e.target.value as HintArrow })}>
+          {(['none', 'up', 'down', 'left', 'right'] as const).map((a) => (
+            <option key={a} value={a}>
+              {t(`hint.arrow_${a}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ColorField
+        label={t('dialog.backColor')}
+        value={p.backColor}
+        onCommit={(backColor) => set({ backColor })}
+      />
+      <ColorField
+        label={t('inspector.color')}
+        value={p.textColor}
+        onCommit={(textColor) => set({ textColor })}
+      />
+      <Row>
+        <NumberField
+          label={t('inspector.fontSize')}
+          value={p.fontSize}
+          min={8}
+          suffix="px"
+          onCommit={(fontSize) => set({ fontSize })}
+        />
+      </Row>
+    </>
+  )
+}
+
+/** Etappe 6f: Erfolgsliste */
+export function AchievementListFields({
+  props: p,
+  update,
+}: {
+  props: AchievementListProps
+  update: Update
+}) {
+  const { t } = useTranslation()
+  const set = (change: Partial<AchievementListProps>): void =>
+    update({ props: change }, 'commands.formatAchievementList')
+  return (
+    <>
+      <p className="muted small-text">{t('achievements.listAbout')}</p>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={p.showLocked}
+          onChange={() => set({ showLocked: !p.showLocked })}
+        />
+        {t('achievements.showLocked')}
+      </label>
+      <ColorField
+        label={t('dialog.backColor')}
+        value={p.backColor}
+        alpha
+        onCommit={(backColor) => set({ backColor })}
+      />
+      <ColorField
+        label={t('inspector.color')}
+        value={p.textColor}
+        onCommit={(textColor) => set({ textColor })}
+      />
+      <ColorField
+        label={t('achievements.accent')}
+        value={p.accentColor}
+        onCommit={(accentColor) => set({ accentColor })}
+      />
+      <Row>
+        <NumberField
+          label={t('inspector.fontSize')}
+          value={p.fontSize}
+          min={8}
+          suffix="px"
+          onCommit={(fontSize) => set({ fontSize })}
+        />
+      </Row>
+    </>
+  )
+}

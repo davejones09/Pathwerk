@@ -166,6 +166,30 @@ test('Etappe 6e: Figur anlegen, Dialogbox auf der Seite, Dialog-Kasten mit Antwo
   await expect(box.getByTestId('flow-logic-output').first()).toContainText('Gerne')
 })
 
+test('Etappe 6f: Erfolg anlegen, Tutorial-Hinweis und Erfolgsliste auf der Seite', async () => {
+  await page.getByTestId('bottom-tab-achievements').click()
+  await page.getByTestId('add-achievement').click()
+  await commit('achievement-name', 'Erstes Shooting')
+  await commit('achievement-condition', 'geld >= 100')
+  await expect(page.getByTestId('achievement-item')).toContainText('Erstes Shooting')
+  await expect(page.getByTestId('achievement-item')).toContainText('automatisch')
+
+  await page.getByTestId('center-page').click()
+  await page.getByTestId('add-display').click()
+  await page.getByTestId('add-tutorial-hint').click()
+  await page.getByTestId('hint-text-de').fill('Klick hier!')
+  await page.getByTestId('hint-text-de').blur()
+  await expect(page.getByTestId('board').getByTestId('game-tutorial-hint')).toContainText(
+    'Klick hier!',
+  )
+  await page.getByTestId('add-display').click()
+  await page.getByTestId('add-achievement-list').click()
+  await expect(page.getByTestId('board').getByTestId('game-achievement-item')).toContainText(
+    'Erstes Shooting',
+  )
+  await page.getByTestId('center-flow').click()
+})
+
 test('Regeln erscheinen als Kasten im Ablauf, Klick öffnet die Regel', async () => {
   await page.getByTestId('bottom-tab-rules').click()
   await page.getByTestId('add-rule').click()

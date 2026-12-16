@@ -1,3 +1,4 @@
+import { createAchievementFile } from '@pathwerk/core'
 import { execFileSync } from 'node:child_process'
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -290,6 +291,7 @@ describe('Dateien beim Speichern einsortieren', () => {
       objectTypes: [],
       objects: [],
       characters: [],
+      achievements: createAchievementFile(),
     }
     data = h.execute(data, addAsset(data, imported.asset))
     const save = () => withMediaLock(dir, () => reconcileMedia(dir, data.media))
@@ -330,6 +332,7 @@ describe('Dateien beim Speichern einsortieren', () => {
       objectTypes: [],
       objects: [],
       characters: [],
+      achievements: createAchievementFile(),
     }
     const ghost = addAsset(data, {
       id: 'ast_000000000000' as never,

@@ -1,3 +1,4 @@
+import { createAchievementFile } from './achievements'
 import { createStyleFile } from './styles'
 import { createColorFile } from './colors'
 import { createCalendarFile } from './calendar'
@@ -47,6 +48,7 @@ const empty = (): ProjectData => ({
   objectTypes: [],
   objects: [],
   characters: [],
+  achievements: createAchievementFile(),
 })
 
 describe('Seiten und Elemente anlegen', () => {

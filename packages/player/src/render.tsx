@@ -37,6 +37,7 @@ import {
   type LevelImageProps,
   levelFor,
   type ProjectData,
+  type GameValues,
 } from '@pathwerk/core'
 import { holdMusic } from './sounds'
 import { animationStyle } from './motion'
@@ -70,6 +71,8 @@ export interface RenderContext {
     randomMedia?: string
     objectImage?: string
     repeater?: string
+    achievements?: string
+    hintOk?: string
   }
   /** Ist dieses Medium ein Video? (für das Zufalls-Medium) */
   isVideo?: (id: string) => boolean
@@ -91,6 +94,10 @@ export interface RenderContext {
   objectId?: string | null
   /** Spiel: Seite mit aufgelösten Wiederholern (je Objekt eine Kopie der Zelle) */
   expandPage?: (page: Page) => RepeatedElement[]
+  /** Etappe 6f: aktuelle Werte (Erfolgsliste, Tutorial-Hinweise) */
+  gameValues?: GameValues
+  /** Etappe 6f: Tutorial-Hinweis weggeklickt */
+  onDismissHint?: (elementId: string) => void
   /** Etappe 6e: Figuren für Dialogboxen */
   dialogData?: () => Pick<ProjectData, 'variables'> & Partial<ProjectData>
   /** Etappe 6e: Textgeschwindigkeit 0 … 100 (Einstellung des Spielers) */

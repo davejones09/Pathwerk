@@ -38,12 +38,14 @@ import { CalendarSettingsSection, EventsPanel } from './CalendarPanels'
 import { RulesPanel } from './RulesPanel'
 import { ObjectsPanel } from './ObjectsPanel'
 import { CharactersPanel } from './CharactersPanel'
+import { AchievementsPanel } from './AchievementsPanel'
 
 const BOTTOM_TABS: { id: BottomTab; stage: string }[] = [
   { id: 'media', stage: '1' },
   { id: 'variables', stage: '4' },
   { id: 'objects', stage: '5' },
   { id: 'characters', stage: '6' },
+  { id: 'achievements', stage: '6' },
   { id: 'calendar', stage: '4' },
   { id: 'rules', stage: '4' },
 ]
@@ -361,6 +363,8 @@ export function Editor(): React.JSX.Element | null {
           <ObjectsPanel />
         ) : tab === 'characters' ? (
           <CharactersPanel />
+        ) : tab === 'achievements' ? (
+          <AchievementsPanel />
         ) : (
           <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
         )}

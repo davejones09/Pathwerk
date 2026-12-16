@@ -1,3 +1,4 @@
+import { createAchievementFile } from './achievements'
 import { MEDIA_MIGRATIONS, migrateFile } from './migrations'
 import { FORMAT_VERSIONS } from './format'
 import { createStyleFile } from './styles'
@@ -172,6 +173,7 @@ describe('Medien-Befehle', () => {
     objectTypes: [],
     objects: [],
     characters: [],
+    achievements: createAchievementFile(),
   }
 
   it('Ordner (Etappe 5a): anlegen, Medien hineinziehen, umbenennen, leere entfernen', () => {

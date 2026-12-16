@@ -20,6 +20,7 @@ import type {
   VariableFile,
   GameObject,
   Character,
+  AchievementFile,
   ObjectType,
 } from '@pathwerk/core'
 
@@ -74,6 +75,7 @@ export interface OpenedProject {
   objectTypes: ObjectType[]
   objects: GameObject[]
   characters: Character[]
+  achievements: AchievementFile
   migratedFrom: number | null
 }
 

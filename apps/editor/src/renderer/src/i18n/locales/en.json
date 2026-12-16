@@ -87,7 +87,8 @@
     "calendar": "Calendar",
     "rules": "Rules",
     "objects": "TODO: Objekte",
-    "characters": "TODO: Figuren"
+    "characters": "TODO: Figuren",
+    "achievements": "TODO: Erfolge"
   },
   "status": {
     "saved": "Saved at {{time}}",
@@ -222,7 +223,13 @@
     "renameCharacter": "TODO: Figur umbenennen",
     "removeCharacter": "TODO: Figur löschen",
     "moveCharacter": "TODO: Figur verschieben",
-    "formatDialog": "TODO: Dialogbox ändern"
+    "formatDialog": "TODO: Dialogbox ändern",
+    "addAchievement": "TODO: Erfolg anlegen",
+    "updateAchievement": "TODO: Erfolg ändern",
+    "removeAchievement": "TODO: Erfolg löschen",
+    "unlockSound": "TODO: Erfolgs-Ton ändern",
+    "formatHint": "TODO: Tutorial-Hinweis ändern",
+    "formatAchievementList": "TODO: Erfolgsliste ändern"
   },
   "backups": {
     "title": "Backups",
@@ -371,7 +378,9 @@
     "bar": "TODO: Balken",
     "chart": "TODO: Diagramm",
     "levelImage": "TODO: Bild mit Stufen",
-    "dialogBox": "TODO: Dialogbox"
+    "dialogBox": "TODO: Dialogbox",
+    "achievementList": "TODO: Erfolgsliste",
+    "tutorialHint": "TODO: Tutorial-Hinweis"
   },
   "pages": {
     "newName": "Page",
@@ -749,7 +758,17 @@
     "dialogText": "TODO: Was die Figur sagt. Werte gehen mit geschweiften Klammern, z. B. „Du hast {geld} €“.",
     "dialogLines": "TODO: Jede Zeile kann eine andere Figur sprechen. Im Spiel geht es mit einem Klick zur nächsten Zeile.",
     "dialogAnswers": "TODO: Antworten erscheinen nach der letzten Zeile als Knöpfe. Jede Antwort ist ein Ausgang im Ablauf – verbinde ihn z. B. mit einem „Werte ändern“-Kasten oder einer Seite.",
-    "dialogAnswerCondition": "TODO: Die Antwort erscheint nur, wenn das stimmt – z. B. geld >= 100 oder anna.sympathie > 50."
+    "dialogAnswerCondition": "TODO: Die Antwort erscheint nur, wenn das stimmt – z. B. geld >= 100 oder anna.sympathie > 50.",
+    "achievements": "TODO: Erfolge belohnen den Spieler, z. B. für das erste Shooting. Freischalten per Aktion „Erfolg freischalten“ oder automatisch mit einer Bedingung. In Formeln: erfolg.kurzname (Ja/Nein), erfolge_punkte, erfolge_anzahl.",
+    "achievementSound": "TODO: Dieser Ton spielt, wenn ein Erfolg eingeblendet wird.",
+    "achievementKey": "TODO: So heißt der Erfolg in Formeln, z. B. erfolg.erstes_foto.",
+    "achievementIcon": "TODO: Kleines Bild in der Einblendung und in der Erfolgsliste. Ohne Bild erscheint ein Pokal.",
+    "achievementPoints": "TODO: Punkte für diesen Erfolg. Zusammen ergeben sie erfolge_punkte.",
+    "achievementCondition": "TODO: Sobald das stimmt, wird der Erfolg von selbst freigeschaltet – z. B. geld >= 10000 oder kamera_aktiv = \"Cinema-Kamera\". Leer = nur über die Aktion „Erfolg freischalten“.",
+    "addTutorialHint": "TODO: Eine Sprechblase, die dem Spieler etwas erklärt – erscheint nur einmal.",
+    "addAchievementList": "TODO: Liste aller Erfolge – z. B. für ein Erfolge-Menü.",
+    "hintText": "TODO: Was erklärt wird, z. B. „Klicke hier, um deine Kamera zu wechseln“.",
+    "hintArrow": "TODO: In welche Richtung die Spitze der Sprechblase zeigt – z. B. auf den Button, um den es geht."
   },
   "flow": {
     "view": "Centre view",
@@ -896,7 +915,8 @@
     "music": "TODO: Music",
     "sound": "TODO: Play sound",
     "video": "TODO: Play video (fullscreen)",
-    "inventory": "TODO: Inventar"
+    "inventory": "TODO: Inventar",
+    "achievement": "TODO: Erfolg freischalten"
   },
   "calendar": {
     "title": "Game time & calendar",
@@ -1124,7 +1144,9 @@
     "project": "TODO: Project › default click sound",
     "pageMusic": "TODO: Music",
     "pageBackground": "TODO: Background",
-    "object": "TODO: Objekt"
+    "object": "TODO: Objekt",
+    "achievement": "TODO: Erfolg",
+    "character": "TODO: Figur"
   },
   "debug": {
     "toggle": "Debug",
@@ -1500,5 +1522,41 @@
     "answerConditionPlaceholder": "TODO: leer = immer",
     "addAnswer": "TODO: Antwort",
     "removeAnswer": "TODO: Antwort löschen"
+  },
+  "achievements": {
+    "title": "TODO: Erfolge",
+    "add": "TODO: Erfolg",
+    "newName": "TODO: Erfolg",
+    "empty": "TODO: Noch keine Erfolge – z. B. „Erstes Shooting“ oder „10.000 € verdient“.",
+    "auto": "TODO: automatisch",
+    "byAction": "TODO: per Aktion",
+    "total": "TODO: Zusammen {{points}} Punkte",
+    "sound": "TODO: Ton bei der Einblendung",
+    "name": "TODO: Name",
+    "description": "TODO: Beschreibung",
+    "key": "TODO: Kurzname (für Formeln)",
+    "icon": "TODO: Icon",
+    "defaultIcon": "TODO: – Pokal 🏆 –",
+    "points": "TODO: Punkte",
+    "hidden": "TODO: Versteckt (erst nach dem Freischalten sichtbar)",
+    "condition": "TODO: Automatisch freischalten, wenn",
+    "conditionPlaceholder": "TODO: leer = nur per Aktion, z. B. geld >= 10000",
+    "remove": "TODO: Erfolg löschen",
+    "noneYet": "TODO: Lege zuerst im Reiter „Erfolge“ einen Erfolg an.",
+    "choose": "TODO: – Erfolg wählen –",
+    "listPlaceholder": "TODO: Hier erscheinen die Erfolge.",
+    "hintOk": "TODO: OK, verstanden",
+    "listAbout": "TODO: Zeigt alle Erfolge des Spiels – freigeschaltete hell, gesperrte blass, versteckte als „???“.",
+    "showLocked": "TODO: Gesperrte Erfolge auch zeigen",
+    "accent": "TODO: Akzentfarbe (Punkte, Icon)"
+  },
+  "hint": {
+    "about": "TODO: Erscheint im Spiel nur einmal: Ein Klick darauf („OK, verstanden“) blendet ihn für immer aus. Schaltet der Spieler „Tutorials“ in den Einstellungen aus, erscheint er gar nicht.",
+    "arrow": "TODO: Pfeil",
+    "arrow_none": "TODO: kein Pfeil",
+    "arrow_up": "TODO: nach oben",
+    "arrow_down": "TODO: nach unten",
+    "arrow_left": "TODO: nach links",
+    "arrow_right": "TODO: nach rechts"
   }
 }

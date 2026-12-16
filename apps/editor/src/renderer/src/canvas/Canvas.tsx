@@ -141,6 +141,8 @@ export function Canvas(): React.JSX.Element {
         randomMedia: t('canvas.randomMediaPlaceholder'),
         objectImage: t('canvas.objectImagePlaceholder'),
         repeater: t('elements.repeater'),
+        achievements: t('achievements.listPlaceholder'),
+        hintOk: t('achievements.hintOk'),
       },
       previewStates: ui.buttonPreview,
       objectId: page?.context ?? null,
@@ -462,7 +464,10 @@ export function Canvas(): React.JSX.Element {
 
   /** Etappe 5f: Schieberegler oder Schalter (Wert wählt man rechts) */
   const addControl = useCallback(
-    (type: 'slider' | 'toggle' | 'bar' | 'chart' | 'levelImage') => {
+    (
+      type:
+        'slider' | 'toggle' | 'bar' | 'chart' | 'levelImage' | 'achievementList' | 'tutorialHint',
+    ) => {
       if (!page) return
       const el = createElement(
         type,

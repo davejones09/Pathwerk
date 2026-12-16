@@ -44,6 +44,9 @@ import {
   NODE_MIGRATIONS,
   OBJECTS_FOLDER,
   CHARACTERS_FOLDER,
+  ACHIEVEMENTS_FILE,
+  validateAchievementFile,
+  createAchievementFile,
   validateCharacter,
   type Character,
   TYPES_FOLDER,
@@ -235,6 +238,13 @@ export async function readProject(dir: string): Promise<LoadedProject> {
         FORMAT_VERSIONS.object,
         validateGameObject,
       ),
+    ),
+    achievements: await readOptionalFile(
+      dir,
+      ACHIEVEMENTS_FILE,
+      FORMAT_VERSIONS.achievements,
+      validateAchievementFile,
+      createAchievementFile,
     ),
     characters: ordered(
       await readFolder<Character & { order?: number }>(
@@ -490,6 +500,11 @@ export async function saveProject(
       dir,
       OBJECTS_FOLDER,
       data.objects.map((o, order) => ({ ...o, order })),
+    )
+    // Etappe 6f: Erfolge
+    await writeFileSafely(
+      join(dir, ACHIEVEMENTS_FILE),
+      toProjectJson(data.achievements ?? createAchievementFile()),
     )
     // Etappe 6e: Figuren
     await writeFolder(

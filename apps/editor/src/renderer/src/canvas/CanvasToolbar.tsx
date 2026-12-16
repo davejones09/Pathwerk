@@ -19,7 +19,9 @@ interface Props {
   onAddButton: () => void
   onAddVideo: (asset: MediaAsset) => void
   onAddRandom: () => void
-  onAddControl: (type: 'slider' | 'toggle' | 'bar' | 'chart' | 'levelImage') => void
+  onAddControl: (
+    type: 'slider' | 'toggle' | 'bar' | 'chart' | 'levelImage' | 'achievementList' | 'tutorialHint',
+  ) => void
   onFit: () => void
   onReorder: (move: OrderMove) => void
   onArrange: (mode: ArrangeMode) => void
@@ -311,6 +313,28 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
               title={t('help.addDialogBox')}
             >
               💬 {t('elements.dialogBox')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddControl('tutorialHint')
+              }}
+              data-testid="add-tutorial-hint"
+              title={t('help.addTutorialHint')}
+            >
+              💡 {t('elements.tutorialHint')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddControl('achievementList')
+              }}
+              data-testid="add-achievement-list"
+              title={t('help.addAchievementList')}
+            >
+              🏆 {t('elements.achievementList')}
             </button>
           </div>
         )}

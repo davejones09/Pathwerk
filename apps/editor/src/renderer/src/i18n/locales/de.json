@@ -87,7 +87,8 @@
     "calendar": "Kalender",
     "rules": "Regeln",
     "objects": "Objekte",
-    "characters": "Figuren"
+    "characters": "Figuren",
+    "achievements": "Erfolge"
   },
   "status": {
     "saved": "Gespeichert um {{time}}",
@@ -222,7 +223,13 @@
     "renameCharacter": "Figur umbenennen",
     "removeCharacter": "Figur löschen",
     "moveCharacter": "Figur verschieben",
-    "formatDialog": "Dialogbox ändern"
+    "formatDialog": "Dialogbox ändern",
+    "addAchievement": "Erfolg anlegen",
+    "updateAchievement": "Erfolg ändern",
+    "removeAchievement": "Erfolg löschen",
+    "unlockSound": "Erfolgs-Ton ändern",
+    "formatHint": "Tutorial-Hinweis ändern",
+    "formatAchievementList": "Erfolgsliste ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -371,7 +378,9 @@
     "bar": "Balken",
     "chart": "Diagramm",
     "levelImage": "Bild mit Stufen",
-    "dialogBox": "Dialogbox"
+    "dialogBox": "Dialogbox",
+    "achievementList": "Erfolgsliste",
+    "tutorialHint": "Tutorial-Hinweis"
   },
   "pages": {
     "newName": "Seite",
@@ -749,7 +758,17 @@
     "dialogText": "Was die Figur sagt. Werte gehen mit geschweiften Klammern, z. B. „Du hast {geld} €“.",
     "dialogLines": "Jede Zeile kann eine andere Figur sprechen. Im Spiel geht es mit einem Klick zur nächsten Zeile.",
     "dialogAnswers": "Antworten erscheinen nach der letzten Zeile als Knöpfe. Jede Antwort ist ein Ausgang im Ablauf – verbinde ihn z. B. mit einem „Werte ändern“-Kasten oder einer Seite.",
-    "dialogAnswerCondition": "Die Antwort erscheint nur, wenn das stimmt – z. B. geld >= 100 oder anna.sympathie > 50."
+    "dialogAnswerCondition": "Die Antwort erscheint nur, wenn das stimmt – z. B. geld >= 100 oder anna.sympathie > 50.",
+    "achievements": "Erfolge belohnen den Spieler, z. B. für das erste Shooting. Freischalten per Aktion „Erfolg freischalten“ oder automatisch mit einer Bedingung. In Formeln: erfolg.kurzname (Ja/Nein), erfolge_punkte, erfolge_anzahl.",
+    "achievementSound": "Dieser Ton spielt, wenn ein Erfolg eingeblendet wird.",
+    "achievementKey": "So heißt der Erfolg in Formeln, z. B. erfolg.erstes_foto.",
+    "achievementIcon": "Kleines Bild in der Einblendung und in der Erfolgsliste. Ohne Bild erscheint ein Pokal.",
+    "achievementPoints": "Punkte für diesen Erfolg. Zusammen ergeben sie erfolge_punkte.",
+    "achievementCondition": "Sobald das stimmt, wird der Erfolg von selbst freigeschaltet – z. B. geld >= 10000 oder kamera_aktiv = \"Cinema-Kamera\". Leer = nur über die Aktion „Erfolg freischalten“.",
+    "addTutorialHint": "Eine Sprechblase, die dem Spieler etwas erklärt – erscheint nur einmal.",
+    "addAchievementList": "Liste aller Erfolge – z. B. für ein Erfolge-Menü.",
+    "hintText": "Was erklärt wird, z. B. „Klicke hier, um deine Kamera zu wechseln“.",
+    "hintArrow": "In welche Richtung die Spitze der Sprechblase zeigt – z. B. auf den Button, um den es geht."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -896,7 +915,8 @@
     "music": "Musik",
     "sound": "Sound abspielen",
     "video": "Video abspielen (Vollbild)",
-    "inventory": "Inventar"
+    "inventory": "Inventar",
+    "achievement": "Erfolg freischalten"
   },
   "calendar": {
     "title": "Spielzeit & Kalender",
@@ -1124,7 +1144,9 @@
     "project": "Projekt › Standard-Klicksound",
     "pageMusic": "Musik",
     "pageBackground": "Hintergrund",
-    "object": "Objekt"
+    "object": "Objekt",
+    "achievement": "Erfolg",
+    "character": "Figur"
   },
   "debug": {
     "toggle": "Debug",
@@ -1500,5 +1522,41 @@
     "answerConditionPlaceholder": "leer = immer",
     "addAnswer": "Antwort",
     "removeAnswer": "Antwort löschen"
+  },
+  "achievements": {
+    "title": "Erfolge",
+    "add": "Erfolg",
+    "newName": "Erfolg",
+    "empty": "Noch keine Erfolge – z. B. „Erstes Shooting“ oder „10.000 € verdient“.",
+    "auto": "automatisch",
+    "byAction": "per Aktion",
+    "total": "Zusammen {{points}} Punkte",
+    "sound": "Ton bei der Einblendung",
+    "name": "Name",
+    "description": "Beschreibung",
+    "key": "Kurzname (für Formeln)",
+    "icon": "Icon",
+    "defaultIcon": "– Pokal 🏆 –",
+    "points": "Punkte",
+    "hidden": "Versteckt (erst nach dem Freischalten sichtbar)",
+    "condition": "Automatisch freischalten, wenn",
+    "conditionPlaceholder": "leer = nur per Aktion, z. B. geld >= 10000",
+    "remove": "Erfolg löschen",
+    "noneYet": "Lege zuerst im Reiter „Erfolge“ einen Erfolg an.",
+    "choose": "– Erfolg wählen –",
+    "listPlaceholder": "Hier erscheinen die Erfolge.",
+    "hintOk": "OK, verstanden",
+    "listAbout": "Zeigt alle Erfolge des Spiels – freigeschaltete hell, gesperrte blass, versteckte als „???“.",
+    "showLocked": "Gesperrte Erfolge auch zeigen",
+    "accent": "Akzentfarbe (Punkte, Icon)"
+  },
+  "hint": {
+    "about": "Erscheint im Spiel nur einmal: Ein Klick darauf („OK, verstanden“) blendet ihn für immer aus. Schaltet der Spieler „Tutorials“ in den Einstellungen aus, erscheint er gar nicht.",
+    "arrow": "Pfeil",
+    "arrow_none": "kein Pfeil",
+    "arrow_up": "nach oben",
+    "arrow_down": "nach unten",
+    "arrow_left": "nach links",
+    "arrow_right": "nach rechts"
   }
 }

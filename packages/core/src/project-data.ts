@@ -1,3 +1,4 @@
+import type { AchievementFile } from './achievements'
 import type { Character } from './characters'
 import type { Command } from './commands'
 import {
@@ -53,6 +54,8 @@ export interface ProjectData {
   objects: GameObject[]
   /** Figuren in Listen-Reihenfolge (figuren/<id>.json) – Etappe 6e */
   characters: Character[]
+  /** Erfolge (erfolge.json) – Etappe 6f */
+  achievements: AchievementFile
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */

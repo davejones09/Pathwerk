@@ -37,6 +37,12 @@ export function useLocationLabel(): (location: UsageLocation) => string {
       }
       if (location.kind === 'rule')
         return `${t('locations.rule')}: ${data.rules.find((r) => r.id === location.id)?.name ?? '?'}`
+      if (location.kind === 'achievement')
+        return `${t('locations.achievement')}: ${
+          data.achievements.achievements.find((a) => a.id === location.id)?.key ?? '?'
+        }`
+      if (location.kind === 'character')
+        return `${t('locations.character')}: ${data.characters.find((c) => c.id === location.id)?.key ?? '?'}`
       if (location.kind === 'event')
         return `${t('locations.event')}: ${data.calendar.events.find((e) => e.id === location.id)?.name ?? '?'}`
       return location.kind
@@ -69,6 +75,15 @@ export function useGoToLocation(): (location: UsageLocation) => void {
       }
       if (location.kind === 'project') {
         ui.setRightTab('project')
+        return
+      }
+      if (location.kind === 'achievement') {
+        ui.setBottomTab('achievements')
+        ui.setFocus({ kind: 'achievement', id: location.id as Id })
+        return
+      }
+      if (location.kind === 'character') {
+        ui.setBottomTab('characters')
         return
       }
       if (location.kind === 'node') {

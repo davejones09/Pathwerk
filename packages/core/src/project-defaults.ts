@@ -1,3 +1,4 @@
+import { createAchievementFile } from './achievements'
 import { createColorFile } from './colors'
 import { createFlowLayout } from './flow'
 import { createMediaRegistry } from './media'
@@ -24,5 +25,6 @@ export function emptyProjectData(project: Project): ProjectData {
     objectTypes: [],
     objects: [],
     characters: [],
+    achievements: createAchievementFile(),
   }
 }

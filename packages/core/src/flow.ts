@@ -13,6 +13,7 @@ import {
 } from './nodes'
 import { MAX_RULE_DEPTH, changedNames, runRules, type RuleEvent } from './rules'
 import { recordHistory } from './charts'
+import { checkAchievements } from './achievements'
 import { updateElements } from './page-commands'
 import type { Page } from './pages'
 import { onProject, type ProjectData } from './project-data'
@@ -273,13 +274,10 @@ function applyRules(
   return next
 }
 
-/** Etappe 6b: Verläufe für Diagramme mitschreiben */
+/** Etappe 6b/6f: Verläufe für Diagramme mitschreiben, Erfolge mit Bedingung prüfen */
 function withHistory(data: RunData, before: GameValues | null, state: GameState): GameState {
-  const values = recordHistory(
-    { ...data, variables: data.variables ?? EMPTY_VARIABLES },
-    before,
-    state.values,
-  )
+  const full = { ...data, variables: data.variables ?? EMPTY_VARIABLES }
+  const values = checkAchievements(full, recordHistory(full, before, state.values))
   return values === state.values ? state : { ...state, values }
 }
 

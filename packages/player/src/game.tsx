@@ -25,6 +25,7 @@ import {
   objectImages,
   chartData,
   shownDialog,
+  dismissHint,
   answerDialog,
   expandRepeaters,
 } from '@pathwerk/core'
@@ -34,6 +35,13 @@ import { MusicPlayer } from './music'
 import { SoundPlayer, playSound } from './sounds'
 import { VideoOverlay } from './video-overlay'
 import { DialogOverlay } from './dialog'
+import { AchievementToast } from './achievements'
+
+const ACHIEVEMENT_LABEL: Record<string, string> = {
+  de: 'Erfolg freigeschaltet',
+  en: 'Achievement unlocked',
+  es: 'Logro desbloqueado',
+}
 import { PageView, pageLayout, type RenderContext } from './render'
 
 const EMPTY_VARIABLES = createVariableFile()
@@ -139,6 +147,8 @@ export function GameView({
       typeof state.values[CONTEXT_KEY] === 'string' ? (state.values[CONTEXT_KEY] as string) : null,
     objectImages: (objectId, folder) => objectImages(data, objectId, folder),
     dialogData: () => ({ ...data, variables: data.variables ?? EMPTY_VARIABLES }),
+    gameValues: state.values,
+    onDismissHint: (id) => onStateChange({ ...state, values: dismissHint(state.values, id) }),
     dialogSpeed: Number(readSetting(state.values, 'textgeschwindigkeit') ?? 50),
     chartData: (props) =>
       chartData(
@@ -280,6 +290,17 @@ export function GameView({
         resolveAsset={resolveAsset}
         volume={volumeOf(state.values, 'video')}
         subtitles={subtitles}
+      />
+      {/* Etappe 6f: Erfolg freigeschaltet */}
+      <AchievementToast
+        values={state.values}
+        achievements={data.achievements?.achievements ?? []}
+        unlockSound={data.achievements?.unlockSound ?? null}
+        resolveAsset={resolveAsset}
+        volume={volumeOf(state.values, 'effekte')}
+        language={playLanguage}
+        fallbackLanguage={data.project.mainLanguage}
+        label={ACHIEVEMENT_LABEL[playLanguage] ?? ACHIEVEMENT_LABEL.de!}
       />
       {/* Etappe 6e: Dialog-Kasten – erst nach den Meldungen */}
       {state.dialog && message === undefined && dialog && (
