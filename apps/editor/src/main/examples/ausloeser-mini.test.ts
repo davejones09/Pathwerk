@@ -3,6 +3,9 @@ import { join, resolve } from 'node:path'
 import {
   PROJECT_FOLDERS,
   checkFlow,
+  checkMedia,
+  readSetting,
+  setValueByName,
   checkProjectFormulas,
   dismissMessage,
   followButton,
@@ -50,6 +53,7 @@ describe('Testspiel „Auslöser Mini“ wird automatisch durchgespielt', () => 
     const { data } = await load()
     expect(checkFlow(data)).toEqual([])
     expect(checkProjectFormulas(data, 'de')).toEqual([])
+    expect(checkMedia(data)).toEqual([])
   })
 
   it('Kamera kaufen, Shootings, Miete alle 7 Tage, Versicherung am Monatsersten', async () => {
@@ -113,5 +117,21 @@ describe('Testspiel „Auslöser Mini“ wird automatisch durchgespielt', () => 
     s = press(s, 'Neues Spiel')
     expect(value(s, 'geld')).toBe(300)
     expect(value(s, 'kamera')).toBe(false)
+  })
+
+  it('Einstellungsmenü: Regler und Schalter ändern die Einstellungen des Spielers', async () => {
+    const { data, lang, page, press } = await load()
+    let s = startGame(data, undefined, lang)
+    s = press(s, 'Einstellungen')
+    expect(page(s).name).toBe('Einstellungen')
+    const slider = page(s).elements.find((e) => e.name === 'Musik')!
+    const toggle = page(s).elements.find((e) => e.name === 'Untertitel')!
+    expect(readSetting(s.values, 'lautstaerke_musik', data)).toBe(80)
+    s = setValueByName(data, s, (slider.props as { target: string }).target, 35, lang)
+    s = setValueByName(data, s, (toggle.props as { target: string }).target, false, lang)
+    expect(readSetting(s.values, 'lautstaerke_musik', data)).toBe(35)
+    expect(readSetting(s.values, 'untertitel', data)).toBe(false)
+    s = press(s, 'Fertig')
+    expect(page(s).name).toBe('Titel')
   })
 })

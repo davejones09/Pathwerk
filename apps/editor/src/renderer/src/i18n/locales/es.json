@@ -673,7 +673,18 @@
     "nodeOutputOpen": "TODO: Caja lógica «{{node}}»: la salida «{{output}}» no lleva a ningún sitio.",
     "nodeTargetMissing": "TODO: Caja lógica «{{node}}»: el destino de «{{output}}» ya no existe.",
     "jumpWithoutLanding": "TODO: Un salto no tiene punto de llegada.",
-    "formula": "TODO: Fórmula en «{{where}}»: {{message}}"
+    "formula": "TODO: Fórmula en «{{where}}»: {{message}}",
+    "media": {
+      "missing": "TODO: Falta {{media}} en «{{where}}».",
+      "empty": "TODO: {{media}} en «{{where}}»: sin archivo.",
+      "kind": {
+        "sound": "TODO: Sonido",
+        "music": "TODO: Música",
+        "video": "TODO: Vídeo",
+        "image": "TODO: Imagen",
+        "media": "TODO: Medio"
+      }
+    }
   },
   "colors": {
     "libraries": "Bibliotecas de colores",
@@ -944,7 +955,10 @@
   "locations": {
     "node": "Caja lógica",
     "rule": "Regla",
-    "event": "Evento"
+    "event": "Evento",
+    "project": "TODO: Proyecto › clic",
+    "pageMusic": "TODO: Música",
+    "pageBackground": "TODO: Fondo"
   },
   "debug": {
     "toggle": "Debug",

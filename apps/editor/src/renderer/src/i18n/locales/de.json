@@ -72,7 +72,7 @@
     "testOptions": "Wo soll der Test beginnen?",
     "testFromStart": "▶ Ab Spielstart (Strg+F5)",
     "testFromCurrent": "▶ Ab dieser Seite (Strg+Umschalt+F5)",
-    "checkHint": "Sucht Fehler im Ablauf: Buttons ohne Ziel, Seiten, die man nie erreicht, fehlende Startseite."
+    "checkHint": "Sucht Fehler: Buttons ohne Ziel, Seiten, die man nie erreicht, fehlende Startseite, kaputte Formeln, fehlende Ton-, Bild- und Videodateien."
   },
   "editor": {
     "pages": "Seiten",
@@ -673,7 +673,18 @@
     "nodeOutputOpen": "Logik-Kasten „{{node}}“: Ausgang „{{output}}“ führt nirgendwohin – das Spiel bleibt dann einfach auf der Seite stehen.",
     "nodeTargetMissing": "Logik-Kasten „{{node}}“: Das Ziel von „{{output}}“ gibt es nicht mehr.",
     "jumpWithoutLanding": "Ein Absprung hat keinen Landepunkt.",
-    "formula": "Formel in „{{where}}“: {{message}}"
+    "formula": "Formel in „{{where}}“: {{message}}",
+    "media": {
+      "missing": "{{media}} in „{{where}}“ fehlt – die Datei wurde aus den Medien gelöscht.",
+      "empty": "{{media}} in „{{where}}“: noch keine Datei gewählt.",
+      "kind": {
+        "sound": "Sound",
+        "music": "Musik",
+        "video": "Video",
+        "image": "Bild",
+        "media": "Medium"
+      }
+    }
   },
   "colors": {
     "libraries": "Farbbibliotheken",
@@ -944,7 +955,10 @@
   "locations": {
     "node": "Logik-Kasten",
     "rule": "Regel",
-    "event": "Ereignis"
+    "event": "Ereignis",
+    "project": "Projekt › Standard-Klicksound",
+    "pageMusic": "Musik",
+    "pageBackground": "Hintergrund"
   },
   "debug": {
     "toggle": "Debug",

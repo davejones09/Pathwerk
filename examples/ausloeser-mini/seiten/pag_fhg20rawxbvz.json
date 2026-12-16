@@ -1,0 +1,235 @@
+{
+  "formatVersion": 13,
+  "id": "pag_fhg20rawxbvz",
+  "name": "Titel",
+  "folder": "",
+  "background": {
+    "color": "#202227",
+    "assetId": null,
+    "fit": "cover"
+  },
+  "elements": [
+    {
+      "id": "elm_eh0ohblt95to",
+      "type": "text",
+      "name": "Titel",
+      "frame": {
+        "x": 510,
+        "y": 220,
+        "width": 900,
+        "height": 160,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "props": {
+        "text": {
+          "de": "Auslöser Mini"
+        },
+        "fontFamily": "Inter",
+        "fontSize": 64,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 1.25,
+        "backgroundColor": null,
+        "padding": 0,
+        "borderRadius": 0,
+        "shadow": false,
+        "autoHeight": true,
+        "styleId": null,
+        "styleOverrides": []
+      }
+    },
+    {
+      "id": "elm_ksqrq1f0ukwd",
+      "type": "button",
+      "name": "Neues Spiel",
+      "frame": {
+        "x": 750,
+        "y": 545,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "props": {
+        "label": {
+          "de": "Neues Spiel"
+        },
+        "target": {
+          "kind": "node",
+          "nodeId": "nod_hoq0k9t9nkuj"
+        },
+        "enabledIf": "",
+        "whenDisabled": "grey",
+        "disabledHint": {},
+        "actions": [],
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "bold": true,
+        "borderWidth": 0,
+        "borderRadius": 18,
+        "shadow": true,
+        "normal": {
+          "backgroundColor": "#c25a12",
+          "textColor": "#ffffff",
+          "borderColor": "#ffffff",
+          "imageAssetId": null,
+          "scale": 1,
+          "opacity": 1
+        },
+        "hover": {
+          "backgroundColor": "#d96a1d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 1.04,
+          "opacity": null
+        },
+        "pressed": {
+          "backgroundColor": "#a94c0d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 0.97,
+          "opacity": null
+        },
+        "disabled": {
+          "backgroundColor": "#55575d",
+          "textColor": "#b8b8b8",
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": null,
+          "opacity": 0.8
+        },
+        "styleId": null,
+        "styleOverrides": [],
+        "clickSound": "default",
+        "transition": "default"
+      }
+    },
+    {
+      "id": "elm_t3jfgss0sttv",
+      "type": "button",
+      "name": "Einstellungen",
+      "frame": {
+        "x": 750,
+        "y": 705,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "props": {
+        "label": {
+          "de": "Einstellungen"
+        },
+        "target": {
+          "kind": "page",
+          "pageId": "pag_nf0hana56ltc"
+        },
+        "enabledIf": "",
+        "whenDisabled": "grey",
+        "disabledHint": {},
+        "actions": [],
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "bold": true,
+        "borderWidth": 0,
+        "borderRadius": 18,
+        "shadow": true,
+        "normal": {
+          "backgroundColor": "#c25a12",
+          "textColor": "#ffffff",
+          "borderColor": "#ffffff",
+          "imageAssetId": null,
+          "scale": 1,
+          "opacity": 1
+        },
+        "hover": {
+          "backgroundColor": "#d96a1d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 1.04,
+          "opacity": null
+        },
+        "pressed": {
+          "backgroundColor": "#a94c0d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 0.97,
+          "opacity": null
+        },
+        "disabled": {
+          "backgroundColor": "#55575d",
+          "textColor": "#b8b8b8",
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": null,
+          "opacity": 0.8
+        },
+        "styleId": null,
+        "styleOverrides": [],
+        "clickSound": "default",
+        "transition": "default"
+      }
+    }
+  ],
+  "alternateLayout": null,
+  "height": null,
+  "templateId": null,
+  "backgroundLinked": false,
+  "music": {
+    "mode": "keep",
+    "tracks": [],
+    "shuffle": false,
+    "loop": true,
+    "fade": 1000
+  }
+}

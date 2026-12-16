@@ -22,6 +22,11 @@ export function useLocationLabel(): (location: UsageLocation) => string {
         const title = el?.name ?? '?'
         return `${page?.name ?? '?'} › ${name && name !== title ? `${title} („${name}“)` : title}`
       }
+      if (location.kind === 'project') return t('locations.project')
+      if (location.kind === 'page')
+        return `${data.pages.find((p) => p.id === location.id)?.name ?? '?'} › ${t(
+          location.where === 'music' ? 'locations.pageMusic' : 'locations.pageBackground',
+        )}`
       if (location.kind === 'node') {
         const node = data.nodes.find((n) => n.id === location.id)
         return `${t('locations.node')}: ${node ? nodeTitle(node, data.nodes) || node.name : '?'}`
@@ -45,6 +50,16 @@ export function useGoToLocation(): (location: UsageLocation) => void {
         ui.setPage(location.pageId)
         if (ui.centerMode === 'flow') ui.setCenterMode('page')
         ui.select([location.elementId])
+        return
+      }
+      if (location.kind === 'page') {
+        ui.setPage(location.id as Id)
+        if (ui.centerMode === 'flow') ui.setCenterMode('page')
+        ui.select([])
+        return
+      }
+      if (location.kind === 'project') {
+        ui.setRightTab('project')
         return
       }
       if (location.kind === 'node') {

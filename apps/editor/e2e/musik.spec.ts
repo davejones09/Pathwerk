@@ -119,6 +119,12 @@ test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound�
   const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
   expect(project.formatVersion).toBe(4)
   expect(project.clickSound).toBeNull()
+
+  // Etappe 5g: Prüfen meldet die Aktionen ohne Datei
+  await page.getByTestId('check').click()
+  await expect(page.getByTestId('check-media-issue').first()).toContainText('noch keine Datei')
+  await page.getByTestId('check-dialog').getByRole('button', { name: 'Schließen' }).click()
+  await expect(page.getByTestId('check-dialog')).toBeHidden()
 })
 
 test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', async () => {
@@ -141,9 +147,13 @@ test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', asy
       return [saved.formatVersion, random?.props.shake, random?.props.quality]
     })
     .toEqual([13, '40', '100 - 20'])
-  const [node] = await readdir(join(projectDir, 'knoten'))
-  const saved = JSON.parse(await readFile(join(projectDir, 'knoten', node!), 'utf8'))
-  expect(saved.type).toBe('video')
+  await expect
+    .poll(async () => {
+      const [node] = await readdir(join(projectDir, 'knoten')).catch(() => [])
+      if (!node) return null
+      return JSON.parse(await readFile(join(projectDir, 'knoten', node), 'utf8')).type
+    })
+    .toBe('video')
 })
 
 test('Etappe 5e: Animation am Element, Übergang am Button und im Projekt', async () => {

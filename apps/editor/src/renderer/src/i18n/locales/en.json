@@ -673,7 +673,18 @@
     "nodeOutputOpen": "Logic box “{{node}}”: output “{{output}}” leads nowhere – the game simply stays on the page.",
     "nodeTargetMissing": "Logic box “{{node}}”: the target of “{{output}}” no longer exists.",
     "jumpWithoutLanding": "A jump has no landing point.",
-    "formula": "Formula in “{{where}}”: {{message}}"
+    "formula": "Formula in “{{where}}”: {{message}}",
+    "media": {
+      "missing": "TODO: {{media}} in “{{where}}” is missing – the file was deleted from the media.",
+      "empty": "TODO: {{media}} in “{{where}}”: no file chosen yet.",
+      "kind": {
+        "sound": "TODO: Sound",
+        "music": "TODO: Music",
+        "video": "TODO: Video",
+        "image": "TODO: Image",
+        "media": "TODO: Media"
+      }
+    }
   },
   "colors": {
     "libraries": "Colour libraries",
@@ -944,7 +955,10 @@
   "locations": {
     "node": "Logic box",
     "rule": "Rule",
-    "event": "Event"
+    "event": "Event",
+    "project": "TODO: Project › default click sound",
+    "pageMusic": "TODO: Music",
+    "pageBackground": "TODO: Background"
   },
   "debug": {
     "toggle": "Debug",

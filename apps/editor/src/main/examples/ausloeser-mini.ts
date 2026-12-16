@@ -29,7 +29,7 @@ import {
 /**
  * Testspiel „Auslöser Mini“ (CLAUDE.md, Testprojekt): eine kleine Version des Fotografen-Spiels –
  * Geld, Ruf, Kamera-Shop mit Preis, Shootings über den Tag, Miete alle 7 Tage, Versicherung jeden
- * Monatsersten, Pleite bei Schulden. Ohne Medien, damit es klein bleibt.
+ * Monatsersten, Pleite bei Schulden, Einstellungsmenü mit Regler und Schalter. Ohne Medien, damit es klein bleibt.
  * Erzeugt wird es aus denselben Befehlen wie im Editor; gespeichert liegt es in `examples/ausloeser-mini/`.
  */
 
@@ -72,7 +72,8 @@ export function buildAusloeserMini(): ProjectData {
   const studio = createPage('Studio')
   const shop = createPage('Shop')
   const broke = createPage('Pleite')
-  for (const p of [title, studio, shop, broke]) run(addPage(d, p))
+  const options = createPage('Einstellungen')
+  for (const p of [title, studio, shop, broke, options]) run(addPage(d, p))
   run(setStartPage(d, title.id))
 
   const text = (name: string, y: number): PageElement =>
@@ -82,7 +83,8 @@ export function buildAusloeserMini(): ProjectData {
 
   const titleText = text('Titel', 300)
   const newGame = button('Neues Spiel', 960, 600)
-  run(addElements(d, title.id, [titleText, newGame]))
+  const toOptions = button('Einstellungen', 960, 760)
+  run(addElements(d, title.id, [titleText, newGame, toOptions]))
 
   const status = text('Status', 120)
   const toShop = button('Zum Shop', 560, 820)
@@ -100,12 +102,34 @@ export function buildAusloeserMini(): ProjectData {
   const toMenu = button('Zum Hauptmenü', 960, 700)
   run(addElements(d, broke.id, [brokeText, toMenu]))
 
+  // Einstellungsmenü (Etappe 5f): Regler für die Musik, Schalter für Untertitel
+  const optionsText = text('Überschrift', 200)
+  const musicSlider = createElement('slider', ctx, { name: 'Musik', center: { x: 960, y: 420 } })
+  const subtitleToggle = createElement('toggle', ctx, {
+    name: 'Untertitel',
+    center: { x: 960, y: 580 },
+  })
+  const optionsBack = button('Fertig', 960, 820)
+  run(addElements(d, options.id, [optionsText, musicSlider, subtitleToggle, optionsBack]))
+
   const label = (de: string) => ({ label: { de } })
   const say = (de: string) => ({ text: { de } })
   run(
     updateElements(d, title.id, [
       { id: titleText.id, change: { props: say('Auslöser Mini') } },
       { id: newGame.id, change: { props: label('Neues Spiel') } },
+      { id: toOptions.id, change: { props: label('Einstellungen') } },
+    ]),
+  )
+  run(
+    updateElements(d, options.id, [
+      {
+        id: optionsText.id,
+        change: { props: say('Einstellungen\nMusik: {lautstaerke_musik} %') },
+      },
+      { id: musicSlider.id, change: { props: { target: 'lautstaerke_musik' } } },
+      { id: subtitleToggle.id, change: { props: { target: 'untertitel' } } },
+      { id: optionsBack.id, change: { props: label('Fertig') } },
     ]),
   )
   run(
@@ -209,6 +233,8 @@ export function buildAusloeserMini(): ProjectData {
   run(setNodeOutput(d, purchase, 'out', { kind: 'node', nodeId: goBack }))
   run(setButtonTarget(d, shop.id, back.id, goBack))
   run(setButtonTarget(d, broke.id, toMenu.id, title.id))
+  run(setButtonTarget(d, title.id, toOptions.id, options.id))
+  run(setButtonTarget(d, options.id, optionsBack.id, title.id))
 
   // Regeln: Miete alle 7 Tage, Pleite bei Schulden
   run(

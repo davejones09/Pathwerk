@@ -1,6 +1,7 @@
 import {
   checkFlow,
   checkProjectFormulas,
+  checkMedia,
   type Language,
   effectiveStartPage,
   nodeOutputs,
@@ -153,6 +154,7 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
   if (!data) return null
   const issues = checkFlow(data)
   const formulaIssues = checkProjectFormulas(data, i18n.language as Language)
+  const mediaIssues = checkMedia(data)
   const language = contentLanguage ?? data.project.mainLanguage
   const pageName = (id: Id): string => data.pages.find((p) => p.id === id)?.name ?? '?'
   // Name wie in der Ebenenliste, die Beschriftung für den Spieler in Klammern
@@ -235,14 +237,16 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
         </button>
       }
     >
-      {issues.length === 0 && formulaIssues.length === 0 ? (
+      {issues.length === 0 && formulaIssues.length === 0 && mediaIssues.length === 0 ? (
         <p className="message success" data-testid="check-ok">
           {t('check.allGood', { count: data.pages.length, start: start ? start.name : '' })}
         </p>
       ) : (
         <>
           <p className="muted">
-            {t('check.intro', { count: issues.length + formulaIssues.length })}
+            {t('check.intro', {
+              count: issues.length + formulaIssues.length + mediaIssues.length,
+            })}
           </p>
           <ul className="check-list">
             {issues.map((issue, i) => (
@@ -272,6 +276,25 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
                   <span aria-hidden="true">⚠</span>{' '}
                   {t('check.formula', { where: where(issue.location), message: issue.message })}
                   <code className="check-src">{issue.src}</code>
+                </button>
+              </li>
+            ))}
+            {mediaIssues.map((issue, i) => (
+              <li key={`m${i}`}>
+                <button
+                  type="button"
+                  className="check-issue"
+                  onClick={() => {
+                    goTo(issue.location)
+                    onClose()
+                  }}
+                  data-testid="check-media-issue"
+                >
+                  <span aria-hidden="true">⚠</span>{' '}
+                  {t(`check.media.${issue.kind}`, {
+                    where: where(issue.location),
+                    media: t(`check.media.kind.${issue.media}`),
+                  })}
                 </button>
               </li>
             ))}
