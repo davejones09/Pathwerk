@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "id": "art_8cyoyhivtbyn",
+  "name": "Kamera",
+  "icon": "📷",
+  "fields": [
+    {
+      "id": "fu04kygp4",
+      "name": "preis",
+      "kind": "number",
+      "mode": "fixed",
+      "initial": 0
+    },
+    {
+      "id": "fc56pef9z",
+      "name": "qualitaet",
+      "kind": "number",
+      "mode": "fixed",
+      "initial": 1
+    },
+    {
+      "id": "fpd3ixy4a",
+      "name": "besitzt",
+      "kind": "bool",
+      "mode": "state",
+      "initial": false
+    }
+  ],
+  "order": 0
+}

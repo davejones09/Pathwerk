@@ -245,3 +245,25 @@ describe('Wiederholer', () => {
     ).toEqual(['einsteiger'])
   })
 })
+
+describe('Prüfen: Objekte', () => {
+  it('meldet gelöschtes „Gilt für“, Wiederholer ohne Art oder Inhalt, fehlende Bilder', async () => {
+    const { checkObjects } = await import('./object-check')
+    const s = shop()
+    const ctx = { language: 'de' as const, orientation: 'landscape' as const }
+    const page = createPage('P')
+    const box = createElement('repeater', ctx, { name: 'Liste' })
+    const text = {
+      ...createElement('text', ctx, { name: 'T' }),
+      context: 'obj_zzzzzzzzzzzz' as never,
+    }
+    text.frame = { ...text.frame, x: 1500, y: 900, width: 100, height: 40 }
+    page.elements = [box, text]
+    const objects = s.d.objects.map((o, i) =>
+      i === 0 ? { ...o, image: 'ast_gonegonegone' as never } : o,
+    )
+    const kinds = checkObjects({ ...s.d, pages: [page], objects }).map((i) => i.kind)
+    expect(kinds).toEqual(['repeaterNoType', 'repeaterEmpty', 'contextMissing', 'imageMissing'])
+    expect(checkObjects(s.d)).toEqual([])
+  })
+})

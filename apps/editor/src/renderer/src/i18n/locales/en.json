@@ -297,7 +297,8 @@
     "folderName": "TODO: Folder name",
     "removeFolder": "TODO: Remove empty folder",
     "folderHint": "TODO: Click = show only this folder · double-click = rename · drag media here = move",
-    "stabilize": "TODO: Stabilise videos (against shaking)"
+    "stabilize": "TODO: Stabilise videos (against shaking)",
+    "usedByObjects": "TODO: Benutzt von Objekten: {{names}}"
   },
   "canvas": {
     "textPlaceholder": "Text – double-click to type",
@@ -748,7 +749,13 @@
         "media": "TODO: Media"
       }
     },
-    "doubleTime": "TODO: Button “{{button}}” on “{{page}}” advances time and then leads into a box that advances it again."
+    "doubleTime": "TODO: Button “{{button}}” on “{{page}}” advances time and then leads into a box that advances it again.",
+    "objects": {
+      "contextMissing": "TODO: „Gilt für“ in „{{where}}“ zeigt auf ein gelöschtes Objekt.",
+      "repeaterNoType": "TODO: Wiederholer „{{where}}“: keine Art gewählt – er zeigt nichts.",
+      "repeaterEmpty": "TODO: Wiederholer „{{where}}“: im Rahmen liegt nichts, was wiederholt werden könnte.",
+      "imageMissing": "TODO: {{where}}: ein Bild (Hauptbild oder Ordner) gibt es nicht mehr in den Medien."
+    }
   },
   "colors": {
     "libraries": "Colour libraries",
@@ -1028,7 +1035,8 @@
     "event": "Event",
     "project": "TODO: Project › default click sound",
     "pageMusic": "TODO: Music",
-    "pageBackground": "TODO: Background"
+    "pageBackground": "TODO: Background",
+    "object": "TODO: Objekt"
   },
   "debug": {
     "toggle": "Debug",

@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "id": "obj_7c5i5npo5xrq",
+  "typeId": "art_8cyoyhivtbyn",
+  "key": "vollformat",
+  "name": {
+    "de": "Vollformat"
+  },
+  "description": {
+    "de": "Beste Bildqualität."
+  },
+  "image": null,
+  "folders": [],
+  "values": {
+    "fu04kygp4": 1500,
+    "fc56pef9z": 3
+  },
+  "order": 2
+}

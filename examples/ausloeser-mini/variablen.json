@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "variables": [
     {
-      "id": "var_nhtnimxn6x9r",
+      "id": "var_7e5snk8sgwyp",
       "name": "geld",
       "type": "number",
       "initial": 300,
@@ -11,7 +11,7 @@
       "description": "Kontostand in Euro"
     },
     {
-      "id": "var_uhwa8vao6chb",
+      "id": "var_kgnnqhhu81g9",
       "name": "ruf",
       "type": "number",
       "initial": 0,
@@ -20,7 +20,7 @@
       "description": "Ansehen als Fotograf"
     },
     {
-      "id": "var_ltbrxs4amcdf",
+      "id": "var_9ulznmdag31e",
       "name": "kamera",
       "type": "bool",
       "initial": false,
@@ -29,7 +29,7 @@
       "description": ""
     },
     {
-      "id": "var_awzwedmu3fka",
+      "id": "var_f97ibpsggkkc",
       "name": "preis",
       "type": "number",
       "initial": 250,
@@ -38,7 +38,7 @@
       "description": "Preis der Einsteiger-Kamera"
     },
     {
-      "id": "var_j3416ozll53x",
+      "id": "var_70loq6raygb3",
       "name": "profi",
       "type": "bool",
       "initial": false,
@@ -47,7 +47,7 @@
       "description": ""
     },
     {
-      "id": "var_48auf6rhca0q",
+      "id": "var_uj5ssu0i2hrn",
       "name": "profipreis",
       "type": "number",
       "initial": 900,

@@ -1,7 +1,7 @@
 {
-  "formatVersion": 14,
-  "id": "pag_gvzgej7fb75x",
-  "name": "Titel",
+  "formatVersion": 16,
+  "id": "pag_yxmr38sciijz",
+  "name": "Kameraladen",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,14 +10,14 @@
   },
   "elements": [
     {
-      "id": "elm_0moj52o8yzej",
-      "type": "text",
-      "name": "Titel",
+      "id": "elm_mkn81j0b5xec",
+      "type": "repeater",
+      "name": "Kameraliste",
       "frame": {
-        "x": 510,
-        "y": 220,
-        "width": 900,
-        "height": 160,
+        "x": 140,
+        "y": 300,
+        "width": 520,
+        "height": 300,
         "rotation": 0
       },
       "opacity": 1,
@@ -35,9 +35,48 @@
         "delay": 0,
         "duration": 500
       },
+      "context": null,
+      "props": {
+        "typeId": "art_8cyoyhivtbyn",
+        "filter": "nicht besitzt",
+        "sortBy": "preis",
+        "descending": false,
+        "columns": 3,
+        "gapX": 40,
+        "gapY": 40,
+        "maxItems": 0
+      }
+    },
+    {
+      "id": "elm_uicl4jml50xg",
+      "type": "text",
+      "name": "Kamera",
+      "frame": {
+        "x": 160,
+        "y": 320,
+        "width": 480,
+        "height": 120,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
       "props": {
         "text": {
-          "de": "Auslöser Mini"
+          "de": "{name} – {preis} €"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -57,14 +96,14 @@
       }
     },
     {
-      "id": "elm_8gqkm5f2zq8o",
+      "id": "elm_mxt3b7gu44wq",
       "type": "button",
-      "name": "Neues Spiel",
+      "name": "Kamera kaufen",
       "frame": {
-        "x": 750,
-        "y": 545,
-        "width": 420,
-        "height": 110,
+        "x": 250,
+        "y": 485,
+        "width": 300,
+        "height": 90,
         "rotation": 0
       },
       "opacity": 1,
@@ -82,17 +121,20 @@
         "delay": 0,
         "duration": 500
       },
+      "context": null,
       "props": {
         "label": {
-          "de": "Neues Spiel"
+          "de": "Kaufen"
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_i81gzgtz0w73"
+          "nodeId": "nod_lr1us2ikt8kx"
         },
-        "enabledIf": "",
+        "enabledIf": "geld >= preis",
         "whenDisabled": "grey",
-        "disabledHint": {},
+        "disabledHint": {
+          "de": "{name} kostet {preis} € – du hast nur {geld} €."
+        },
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
@@ -139,12 +181,12 @@
       }
     },
     {
-      "id": "elm_qft1pnzgkwfm",
+      "id": "elm_9kwkgao47kdc",
       "type": "button",
-      "name": "Einstellungen",
+      "name": "Zurück ins Studio",
       "frame": {
         "x": 750,
-        "y": 705,
+        "y": 905,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -164,13 +206,14 @@
         "delay": 0,
         "duration": 500
       },
+      "context": null,
       "props": {
         "label": {
-          "de": "Einstellungen"
+          "de": "Zurück ins Studio"
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_ra01d7b54dso"
+          "pageId": "pag_gq4af3yagkzc"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -231,5 +274,6 @@
     "shuffle": false,
     "loop": true,
     "fade": 1000
-  }
+  },
+  "context": null
 }

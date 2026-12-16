@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "id": "obj_acot6itu3rkp",
+  "typeId": "art_8cyoyhivtbyn",
+  "key": "spiegelreflex",
+  "name": {
+    "de": "Spiegelreflex"
+  },
+  "description": {
+    "de": "Der Klassiker für Profis."
+  },
+  "image": null,
+  "folders": [],
+  "values": {
+    "fu04kygp4": 600,
+    "fc56pef9z": 2
+  },
+  "order": 1
+}

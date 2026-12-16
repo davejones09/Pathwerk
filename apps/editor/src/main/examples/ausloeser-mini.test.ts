@@ -4,6 +4,9 @@ import {
   PROJECT_FOLDERS,
   checkFlow,
   checkMedia,
+  checkObjects,
+  expandRepeaters,
+  gameEnvironment,
   readSetting,
   setValueByName,
   checkProjectFormulas,
@@ -54,6 +57,7 @@ describe('Testspiel „Auslöser Mini“ wird automatisch durchgespielt', () => 
     expect(checkFlow(data)).toEqual([])
     expect(checkProjectFormulas(data, 'de')).toEqual([])
     expect(checkMedia(data)).toEqual([])
+    expect(checkObjects(data)).toEqual([])
   })
 
   it('Kamera kaufen, Shootings, Miete alle 7 Tage, Versicherung am Monatsersten', async () => {
@@ -149,5 +153,34 @@ describe('Testspiel „Auslöser Mini“ wird automatisch durchgespielt', () => 
     expect(value(s, 'kamera')).toBe(true)
     s = press(s, 'Shooting')
     expect(value(s, 'geld')).toBe(100 + 80 + 50)
+  })
+
+  it('Kameraladen: Wiederholer zeigt alle Kameras, ein Kasten kauft die angeklickte', async () => {
+    const { data, lang, page, press, value } = await load()
+    let s = startGame(data, undefined, lang)
+    s = press(s, 'Neues Spiel')
+    s = press(s, 'Kameraladen')
+    expect(page(s).name).toBe('Kameraladen')
+    const buttons = () =>
+      expandRepeaters(data, s.values, page(s))
+        .map((r) => r.element)
+        .filter((e) => e.name === 'Kamera kaufen')
+    // Sortiert nach Preis, alle drei noch nicht gekauft
+    const keys = () => buttons().map((b) => data.objects.find((o) => o.id === b.context)!.key)
+    expect(keys()).toEqual(['kompakt', 'spiegelreflex', 'vollformat'])
+    // Vollformat ist zu teuer → nur der Hinweis mit Name und Preis
+    let next = followButton(data, s, buttons()[2]!, lang)
+    expect(next.messages[0]).toBe('Vollformat kostet 1.500 € – du hast nur 300 €.')
+    // Kompaktkamera kaufen
+    next = followButton(data, s, buttons()[0]!, lang)
+    expect(next.messages[0]).toBe('Kompaktkamera gekauft! Restguthaben 150 €.')
+    while (next.messages.length > 0) next = dismissMessage(next)
+    s = next
+    expect(value(s, 'geld')).toBe(150)
+    expect(value(s, 'kamera')).toBe(true)
+    expect(gameEnvironment(data, s.values).get('kompakt.besitzt')).toBe(true)
+    expect(keys()).toEqual(['spiegelreflex', 'vollformat'])
+    s = press(s, 'Zurück ins Studio')
+    expect(page(s).name).toBe('Studio')
   })
 })

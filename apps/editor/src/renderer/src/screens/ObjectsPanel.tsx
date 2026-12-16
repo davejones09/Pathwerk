@@ -39,9 +39,25 @@ export function ObjectsPanel(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { data, execute } = useProject()
   const lang = useEditorUi((s) => s.contentLanguage)
-  const [typeId, setTypeId] = useState<Id | null>(null)
-  const [objectId, setObjectId] = useState<Id | null>(null)
+  const [picked, setPicked] = useState<{ typeId: Id | null; objectId: Id | null }>({
+    typeId: null,
+    objectId: null,
+  })
+  const focus = useEditorUi((s) => s.focus)
+  const setFocus = useEditorUi((s) => s.setFocus)
   if (!data) return null
+  // Aus „Prüfen“ angesprungen? Dann dieses Objekt zeigen
+  const focused = focus?.kind === 'object' ? data.objects.find((o) => o.id === focus.id) : undefined
+  const typeId = focused ? focused.typeId : picked.typeId
+  const objectId = focused ? focused.id : picked.objectId
+  const setTypeId = (id: Id | null): void => {
+    setFocus(null)
+    setPicked((p) => ({ ...p, typeId: id }))
+  }
+  const setObjectId = (id: Id | null): void => {
+    setFocus(null)
+    setPicked({ typeId, objectId: id })
+  }
   const main = lang ?? data.project.mainLanguage
   const type = data.objectTypes.find((x) => x.id === typeId) ?? data.objectTypes[0] ?? null
   const objects = type ? objectsOfType(data, type.id) : []

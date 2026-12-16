@@ -297,7 +297,8 @@
     "folderName": "Name des Ordners",
     "removeFolder": "Leeren Ordner entfernen",
     "folderHint": "Klick = nur diesen Ordner zeigen · Doppelklick = umbenennen · Medien hierher ziehen = verschieben",
-    "stabilize": "Videos stabilisieren (gegen Wackeln)"
+    "stabilize": "Videos stabilisieren (gegen Wackeln)",
+    "usedByObjects": "Benutzt von Objekten: {{names}}"
   },
   "canvas": {
     "textPlaceholder": "Text – Doppelklick zum Schreiben",
@@ -748,7 +749,13 @@
         "media": "Medium"
       }
     },
-    "doubleTime": "Button „{{button}}“ auf „{{page}}“ spult die Zeit vor und führt danach in einen Kasten, der die Zeit noch einmal vorspult – dabei wird eine Tageszeit übersprungen. Entferne eins von beidem, falls das nicht gewollt ist."
+    "doubleTime": "Button „{{button}}“ auf „{{page}}“ spult die Zeit vor und führt danach in einen Kasten, der die Zeit noch einmal vorspult – dabei wird eine Tageszeit übersprungen. Entferne eins von beidem, falls das nicht gewollt ist.",
+    "objects": {
+      "contextMissing": "„Gilt für“ in „{{where}}“ zeigt auf ein gelöschtes Objekt.",
+      "repeaterNoType": "Wiederholer „{{where}}“: keine Art gewählt – er zeigt nichts.",
+      "repeaterEmpty": "Wiederholer „{{where}}“: im Rahmen liegt nichts, was wiederholt werden könnte.",
+      "imageMissing": "{{where}}: ein Bild (Hauptbild oder Ordner) gibt es nicht mehr in den Medien."
+    }
   },
   "colors": {
     "libraries": "Farbbibliotheken",
@@ -1028,7 +1035,8 @@
     "event": "Ereignis",
     "project": "Projekt › Standard-Klicksound",
     "pageMusic": "Musik",
-    "pageBackground": "Hintergrund"
+    "pageBackground": "Hintergrund",
+    "object": "Objekt"
   },
   "debug": {
     "toggle": "Debug",

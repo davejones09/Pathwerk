@@ -1,5 +1,10 @@
 import {
   addCalendarEvent,
+  addObject,
+  addObjectType,
+  createField,
+  createGameObject,
+  createObjectType,
   addElements,
   addNode,
   addPage,
@@ -309,5 +314,76 @@ export function buildAusloeserMini(): ProjectData {
       ],
     }),
   )
+  // Personen, Orte & Objekte: Kameras als Objekte, Kameraladen mit Wiederholer
+  const kamera = createObjectType('Kamera', '📷')
+  const preisFeld = { ...createField('preis'), initial: 0 }
+  const qualitaet = { ...createField('qualitaet'), initial: 1 }
+  const besitzt = { ...createField('besitzt', 'bool'), mode: 'state' as const }
+  kamera.fields = [preisFeld, qualitaet, besitzt]
+  run(addObjectType(d, kamera))
+  for (const [key, name, preis, q, info] of [
+    ['kompakt', 'Kompaktkamera', 150, 1, 'Klein und günstig.'],
+    ['spiegelreflex', 'Spiegelreflex', 600, 2, 'Der Klassiker für Profis.'],
+    ['vollformat', 'Vollformat', 1500, 3, 'Beste Bildqualität.'],
+  ] as const) {
+    const o = createGameObject(kamera, key, name, 'de')
+    o.values = { [preisFeld.id]: preis, [qualitaet.id]: q }
+    o.description = { de: info }
+    run(addObject(d, o))
+  }
+  const laden = createPage('Kameraladen')
+  run(addPage(d, laden))
+  const liste = createElement('repeater', ctx, {
+    name: 'Kameraliste',
+    center: { x: 400, y: 450 },
+    size: { width: 520, height: 300 },
+  })
+  liste.props = { ...liste.props, typeId: kamera.id, filter: 'nicht besitzt', sortBy: 'preis' }
+  const zeile = createElement('text', ctx, {
+    name: 'Kamera',
+    center: { x: 400, y: 380 },
+    size: { width: 480, height: 120 },
+  })
+  const kaufen = createElement('button', ctx, {
+    name: 'Kamera kaufen',
+    center: { x: 400, y: 530 },
+    size: { width: 300, height: 90 },
+  })
+  const fertig = button('Zurück ins Studio', 960, 960)
+  run(addElements(d, laden.id, [liste, zeile, kaufen, fertig]))
+  run(
+    updateElements(d, laden.id, [
+      { id: zeile.id, change: { props: say('{name} – {preis} €') } },
+      {
+        id: kaufen.id,
+        change: {
+          props: {
+            ...label('Kaufen'),
+            enabledIf: 'geld >= preis',
+            disabledHint: { de: '{name} kostet {preis} € – du hast nur {geld} €.' },
+          },
+        },
+      },
+      { id: fertig.id, change: { props: label('Zurück ins Studio') } },
+    ]),
+  )
+  const toLaden = button('Kameraladen', 960, 960)
+  run(addElements(d, studio.id, [toLaden]))
+  run(updateElements(d, studio.id, [{ id: toLaden.id, change: { props: label('Kameraladen') } }]))
+  // Ein Kasten für alle Kameras: rechnet mit der Kamera des angeklickten Buttons
+  const ladenKauf = node(
+    'actions',
+    'Kamera aus dem Laden',
+    single([
+      { type: 'change', formula: 'geld -= preis' },
+      { type: 'change', formula: 'besitzt = wahr' },
+      { type: 'change', formula: 'kamera = wahr' },
+      { type: 'message', text: { de: '{name} gekauft! Restguthaben {geld} €.' } },
+    ]),
+  )
+  run(setButtonTarget(d, laden.id, kaufen.id, ladenKauf))
+  run(setNodeOutput(d, ladenKauf, 'out', { kind: 'page', pageId: laden.id }))
+  run(setButtonTarget(d, laden.id, fertig.id, studio.id))
+  run(setButtonTarget(d, studio.id, toLaden.id, laden.id))
   return d
 }

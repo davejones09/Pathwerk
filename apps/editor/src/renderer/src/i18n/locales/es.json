@@ -297,7 +297,8 @@
     "folderName": "TODO: Nombre de la carpeta",
     "removeFolder": "TODO: Quitar carpeta vacía",
     "folderHint": "TODO: Clic = mostrar solo esta carpeta · doble clic = renombrar · arrastra medios aquí = mover",
-    "stabilize": "TODO: Estabilizar vídeos"
+    "stabilize": "TODO: Estabilizar vídeos",
+    "usedByObjects": "TODO: Benutzt von Objekten: {{names}}"
   },
   "canvas": {
     "textPlaceholder": "Texto: doble clic para escribir",
@@ -748,7 +749,13 @@
         "media": "TODO: Medio"
       }
     },
-    "doubleTime": "TODO: El botón «{{button}}» en «{{page}}» adelanta el tiempo dos veces."
+    "doubleTime": "TODO: El botón «{{button}}» en «{{page}}» adelanta el tiempo dos veces.",
+    "objects": {
+      "contextMissing": "TODO: „Gilt für“ in „{{where}}“ zeigt auf ein gelöschtes Objekt.",
+      "repeaterNoType": "TODO: Wiederholer „{{where}}“: keine Art gewählt – er zeigt nichts.",
+      "repeaterEmpty": "TODO: Wiederholer „{{where}}“: im Rahmen liegt nichts, was wiederholt werden könnte.",
+      "imageMissing": "TODO: {{where}}: ein Bild (Hauptbild oder Ordner) gibt es nicht mehr in den Medien."
+    }
   },
   "colors": {
     "libraries": "Bibliotecas de colores",
@@ -1028,7 +1035,8 @@
     "event": "Evento",
     "project": "TODO: Proyecto › clic",
     "pageMusic": "TODO: Música",
-    "pageBackground": "TODO: Fondo"
+    "pageBackground": "TODO: Fondo",
+    "object": "TODO: Objekt"
   },
   "debug": {
     "toggle": "Debug",

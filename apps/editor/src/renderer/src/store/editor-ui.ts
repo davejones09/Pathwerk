@@ -29,7 +29,7 @@ interface EditorUiState {
   /** Reiter unten (Medien, Variablen, Kalender, Regeln …) */
   bottomTab: BottomTab
   /** Eintrag, zu dem gesprungen werden soll (Regel oder Ereignis) */
-  focus: { kind: 'rule' | 'event'; id: Id } | null
+  focus: { kind: 'rule' | 'event' | 'object'; id: Id } | null
   /** Wert, dessen Verwendung gerade hervorgehoben wird (z. B. aus der Variablenliste) */
   highlightName: string | null
   /** Bereich, der zuletzt angeklickt wurde – Tastenkürzel wirken nur dort */
@@ -55,7 +55,7 @@ interface EditorUiState {
   setPreviewOpen(open: boolean, screen?: string): void
   setActiveArea(area: 'canvas' | 'flow'): void
   setBottomTab(tab: BottomTab): void
-  setFocus(focus: { kind: 'rule' | 'event'; id: Id } | null): void
+  setFocus(focus: { kind: 'rule' | 'event' | 'object'; id: Id } | null): void
   setHighlightName(name: string | null): void
   setCenterMode(mode: 'page' | 'flow' | 'split'): void
   setGrid(change: Partial<Pick<EditorUiState, 'showGrid' | 'snap' | 'gridSize'>>): void

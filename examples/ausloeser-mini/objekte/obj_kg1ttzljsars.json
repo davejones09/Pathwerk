@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "id": "obj_kg1ttzljsars",
+  "typeId": "art_8cyoyhivtbyn",
+  "key": "kompakt",
+  "name": {
+    "de": "Kompaktkamera"
+  },
+  "description": {
+    "de": "Klein und günstig."
+  },
+  "image": null,
+  "folders": [],
+  "values": {
+    "fu04kygp4": 150,
+    "fc56pef9z": 1
+  },
+  "order": 0
+}

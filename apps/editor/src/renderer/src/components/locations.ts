@@ -23,6 +23,10 @@ export function useLocationLabel(): (location: UsageLocation) => string {
         return `${page?.name ?? '?'} › ${name && name !== title ? `${title} („${name}“)` : title}`
       }
       if (location.kind === 'project') return t('locations.project')
+      if (location.kind === 'object')
+        return `${t('locations.object')}: ${data.objects.find((o) => o.id === location.id)?.key ?? '?'}`
+      if (location.kind === 'page' && location.where === 'context')
+        return `${data.pages.find((p) => p.id === location.id)?.name ?? '?'} › ${t('objects.appliesTo')}`
       if (location.kind === 'page')
         return `${data.pages.find((p) => p.id === location.id)?.name ?? '?'} › ${t(
           location.where === 'music' ? 'locations.pageMusic' : 'locations.pageBackground',
@@ -56,6 +60,11 @@ export function useGoToLocation(): (location: UsageLocation) => void {
         ui.setPage(location.id as Id)
         if (ui.centerMode === 'flow') ui.setCenterMode('page')
         ui.select([])
+        return
+      }
+      if (location.kind === 'object') {
+        ui.setBottomTab('objects')
+        ui.setFocus({ kind: 'object', id: location.id as Id })
         return
       }
       if (location.kind === 'project') {

@@ -1,5 +1,6 @@
 import {
   categoriesOf,
+  objectAssetIds,
   pagesUsingAsset,
   removeAsset,
   renameAsset,
@@ -144,12 +145,28 @@ export function AssetProperties(): React.JSX.Element | null {
       <small className="muted">{t('media.renameHint')}</small>
       {(() => {
         const used = pagesUsingAsset(data.pages, asset.id)
+        const objs = data.objects.filter((o) => objectAssetIds(o).includes(asset.id))
         return (
-          <small className={used.length > 0 ? 'message small' : 'muted'} data-testid="asset-usage">
-            {used.length > 0
-              ? t('media.usedOn', { count: used.length, pages: used.map((p) => p.name).join(', ') })
-              : t('media.unused')}
-          </small>
+          <>
+            <small
+              className={used.length + objs.length > 0 ? 'message small' : 'muted'}
+              data-testid="asset-usage"
+            >
+              {used.length > 0
+                ? t('media.usedOn', {
+                    count: used.length,
+                    pages: used.map((p) => p.name).join(', '),
+                  })
+                : objs.length === 0
+                  ? t('media.unused')
+                  : ''}
+            </small>
+            {objs.length > 0 && (
+              <small className="message small">
+                {t('media.usedByObjects', { names: objs.map((o) => o.key).join(', ') })}
+              </small>
+            )}
+          </>
         )
       })()}
 
@@ -184,7 +201,8 @@ export function AssetProperties(): React.JSX.Element | null {
       {confirmDelete ? (
         <div className="confirm-box">
           <p>{t('media.deleteConfirm')}</p>
-          {pagesUsingAsset(data.pages, asset.id).length > 0 && (
+          {(pagesUsingAsset(data.pages, asset.id).length > 0 ||
+            data.objects.some((o) => objectAssetIds(o).includes(asset.id))) && (
             <p>{t('media.deleteUsedWarning')}</p>
           )}
           <div className="row">

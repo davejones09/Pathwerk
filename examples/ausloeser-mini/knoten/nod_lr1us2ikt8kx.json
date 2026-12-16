@@ -1,0 +1,41 @@
+{
+  "formatVersion": 3,
+  "id": "nod_lr1us2ikt8kx",
+  "type": "actions",
+  "name": "Kamera aus dem Laden",
+  "props": {
+    "entries": [
+      {
+        "id": "out",
+        "name": "",
+        "actions": [
+          {
+            "type": "change",
+            "formula": "geld -= preis"
+          },
+          {
+            "type": "change",
+            "formula": "besitzt = wahr"
+          },
+          {
+            "type": "change",
+            "formula": "kamera = wahr"
+          },
+          {
+            "type": "message",
+            "text": {
+              "de": "{name} gekauft! Restguthaben {geld} €."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "out": {
+      "kind": "page",
+      "pageId": "pag_yxmr38sciijz"
+    }
+  },
+  "context": null
+}

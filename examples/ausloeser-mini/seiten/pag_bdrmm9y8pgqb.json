@@ -1,7 +1,7 @@
 {
-  "formatVersion": 14,
-  "id": "pag_rl00k9e5qyjm",
-  "name": "Studio",
+  "formatVersion": 16,
+  "id": "pag_bdrmm9y8pgqb",
+  "name": "Einstellungen",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,12 +10,12 @@
   },
   "elements": [
     {
-      "id": "elm_ux1w72egyy1m",
+      "id": "elm_icpndhbhh5nk",
       "type": "text",
-      "name": "Status",
+      "name": "Überschrift",
       "frame": {
         "x": 510,
-        "y": 40,
+        "y": 120,
         "width": 900,
         "height": 160,
         "rotation": 0
@@ -35,9 +35,10 @@
         "delay": 0,
         "duration": 500
       },
+      "context": null,
       "props": {
         "text": {
-          "de": "{datum} · {tageszeit}\nGeld: {geld} € · Ruf: {ruf}"
+          "de": "Einstellungen\nMusik: {lautstaerke_musik} %"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -57,14 +58,14 @@
       }
     },
     {
-      "id": "elm_9zvnwp4mbrbw",
-      "type": "button",
-      "name": "Zum Shop",
+      "id": "elm_p25saliazhd0",
+      "type": "slider",
+      "name": "Musik",
       "frame": {
-        "x": 350,
-        "y": 765,
-        "width": 420,
-        "height": 110,
+        "x": 640,
+        "y": 388,
+        "width": 640,
+        "height": 64,
         "rotation": 0
       },
       "opacity": 1,
@@ -82,66 +83,58 @@
         "delay": 0,
         "duration": 500
       },
+      "context": null,
       "props": {
-        "label": {
-          "de": "Zum Shop"
-        },
-        "target": {
-          "kind": "page",
-          "pageId": "pag_apfsmi83h0go"
-        },
-        "enabledIf": "",
-        "whenDisabled": "grey",
-        "disabledHint": {},
-        "actions": [],
-        "fontFamily": "Inter",
-        "fontSize": 44,
-        "bold": true,
-        "borderWidth": 0,
-        "borderRadius": 18,
-        "shadow": true,
-        "normal": {
-          "backgroundColor": "#c25a12",
-          "textColor": "#ffffff",
-          "borderColor": "#ffffff",
-          "imageAssetId": null,
-          "scale": 1,
-          "opacity": 1
-        },
-        "hover": {
-          "backgroundColor": "#d96a1d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 1.04,
-          "opacity": null
-        },
-        "pressed": {
-          "backgroundColor": "#a94c0d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 0.97,
-          "opacity": null
-        },
-        "disabled": {
-          "backgroundColor": "#55575d",
-          "textColor": "#b8b8b8",
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": null,
-          "opacity": 0.8
-        },
-        "styleId": null,
-        "styleOverrides": [],
-        "clickSound": "default",
-        "transition": "default"
+        "target": "lautstaerke_musik",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "showValue": true,
+        "trackColor": "#3a3c42",
+        "fillColor": "#c25a12",
+        "knobColor": "#ffffff",
+        "textColor": "#ffffff",
+        "fontSize": 32
       }
     },
     {
-      "id": "elm_uh2f6jcjpc1n",
+      "id": "elm_psy9bap4r78c",
+      "type": "toggle",
+      "name": "Untertitel",
+      "frame": {
+        "x": 880,
+        "y": 540,
+        "width": 160,
+        "height": 80,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "target": "untertitel",
+        "onColor": "#c25a12",
+        "offColor": "#3a3c42",
+        "knobColor": "#ffffff"
+      }
+    },
+    {
+      "id": "elm_ymt4u13c3mjy",
       "type": "button",
-      "name": "Shooting",
+      "name": "Fertig",
       "frame": {
         "x": 750,
         "y": 765,
@@ -164,107 +157,19 @@
         "delay": 0,
         "duration": 500
       },
+      "context": null,
       "props": {
         "label": {
-          "de": "Shooting machen"
+          "de": "Fertig"
         },
         "target": {
-          "kind": "node",
-          "nodeId": "nod_nkicz5xtvth8"
+          "kind": "page",
+          "pageId": "pag_i7fxl3r1vlns"
         },
-        "enabledIf": "kamera",
-        "whenDisabled": "grey",
-        "disabledHint": {
-          "de": "Ohne Kamera kein Shooting – kauf dir erst eine im Shop!"
-        },
-        "actions": [],
-        "fontFamily": "Inter",
-        "fontSize": 44,
-        "bold": true,
-        "borderWidth": 0,
-        "borderRadius": 18,
-        "shadow": true,
-        "normal": {
-          "backgroundColor": "#c25a12",
-          "textColor": "#ffffff",
-          "borderColor": "#ffffff",
-          "imageAssetId": null,
-          "scale": 1,
-          "opacity": 1
-        },
-        "hover": {
-          "backgroundColor": "#d96a1d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 1.04,
-          "opacity": null
-        },
-        "pressed": {
-          "backgroundColor": "#a94c0d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 0.97,
-          "opacity": null
-        },
-        "disabled": {
-          "backgroundColor": "#55575d",
-          "textColor": "#b8b8b8",
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": null,
-          "opacity": 0.8
-        },
-        "styleId": null,
-        "styleOverrides": [],
-        "clickSound": "default",
-        "transition": "default"
-      }
-    },
-    {
-      "id": "elm_tvyu6g9ey4d6",
-      "type": "button",
-      "name": "Schlafen",
-      "frame": {
-        "x": 1150,
-        "y": 765,
-        "width": 420,
-        "height": 110,
-        "rotation": 0
-      },
-      "opacity": 1,
-      "hidden": false,
-      "locked": false,
-      "anchor": {
-        "horizontal": "center",
-        "vertical": "center"
-      },
-      "groupId": null,
-      "visibleIf": "",
-      "fromTemplate": null,
-      "animation": {
-        "kind": "none",
-        "delay": 0,
-        "duration": 500
-      },
-      "props": {
-        "label": {
-          "de": "Schlafen"
-        },
-        "target": null,
         "enabledIf": "",
         "whenDisabled": "grey",
         "disabledHint": {},
-        "actions": [
-          {
-            "type": "time",
-            "mode": "nextDay",
-            "amount": 1,
-            "unit": "days",
-            "target": 0
-          }
-        ],
+        "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
         "bold": true,
@@ -320,5 +225,6 @@
     "shuffle": false,
     "loop": true,
     "fade": 1000
-  }
+  },
+  "context": null
 }
