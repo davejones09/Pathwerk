@@ -2726,7 +2726,8 @@ input.invalid {
 }
 
 .flow-logic.type-condition,
-.flow-logic.type-timeBranch {
+.flow-logic.type-timeBranch,
+.flow-logic.type-cases {
   border-left-color: #7b5cd6;
 }
 
@@ -3058,4 +3059,109 @@ input.invalid {
 .style-list input {
   flex: 1;
   min-width: 0;
+}
+
+/* Etappe 5a: Regeln als Kästen im Ablauf, „Fälle“-Kasten */
+.flow-logic.type-rule {
+  border-left-color: #d6a72f;
+  border-style: dashed;
+  border-left-style: solid;
+}
+
+.flow-logic.type-rule.disabled {
+  opacity: 0.55;
+}
+
+.react-flow .flow-edge.rule path {
+  stroke-dasharray: 6 4;
+}
+
+.node-cases {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.node-case {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--pw-border);
+  border-radius: 8px;
+}
+
+.node-case-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.node-case-head .spacer {
+  flex: 1;
+}
+
+/* Etappe 5a: Ordner im Medien-Reiter */
+.media-body {
+  flex: 1;
+  display: flex;
+  gap: var(--pw-space-2);
+  min-height: 0;
+}
+
+.media-body .asset-grid,
+.media-body .media-empty {
+  flex: 1;
+}
+
+.media-folders {
+  flex: 0 0 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  border-right: 1px solid var(--pw-border);
+  padding-right: var(--pw-space-2);
+}
+
+.media-folders-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.media-folder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: var(--pw-radius-s);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--pw-text);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.media-folder span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-folder:hover {
+  background: var(--pw-surface-raised);
+}
+
+.media-folder.selected {
+  border-color: var(--pw-accent);
+}
+
+.media-folder.drop-over {
+  background: var(--pw-accent-soft);
+  border-color: var(--pw-accent);
 }

@@ -40,6 +40,7 @@ import {
   createStyleFile,
   validateStyleFile,
   PAGE_MIGRATIONS,
+  MEDIA_MIGRATIONS,
   validatePage,
   type Page,
   FORMAT_VERSIONS,
@@ -315,7 +316,7 @@ async function readMedia(dir: string): Promise<MediaRegistry> {
   } catch {
     throw new ProjectError('invalid')
   }
-  const result = migrateFile(raw, [], FORMAT_VERSIONS.media)
+  const result = migrateFile(raw, MEDIA_MIGRATIONS, FORMAT_VERSIONS.media)
   if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
   if (validateMediaRegistry(result.data).length > 0) throw new ProjectError('invalid')
   return result.data as unknown as MediaRegistry

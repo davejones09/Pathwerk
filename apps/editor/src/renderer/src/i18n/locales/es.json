@@ -186,7 +186,10 @@
     "updateStyle": "TODO: Cambiar estilo",
     "renameStyle": "TODO: Renombrar estilo",
     "removeStyle": "TODO: Eliminar estilo",
-    "moveStyle": "TODO: Mover estilo"
+    "moveStyle": "TODO: Mover estilo",
+    "addMediaFolder": "TODO: Crear carpeta",
+    "renameMediaFolder": "TODO: Renombrar carpeta",
+    "removeMediaFolder": "TODO: Quitar carpeta"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -264,7 +267,13 @@
     "usedOn_one": "Se usa en 1 página: {{pages}}",
     "usedOn_other": "Se usa en {{count}} páginas: {{pages}}",
     "unused": "Aún no se usa en ninguna página.",
-    "deleteUsedWarning": "Atención: el medio aún se usa. Allí aparecerá un marcador."
+    "deleteUsedWarning": "Atención: el medio aún se usa. Allí aparecerá un marcador.",
+    "folders": "TODO: Carpetas",
+    "allFolders": "TODO: Todas",
+    "addFolder": "TODO: Carpeta",
+    "folderName": "TODO: Nombre de la carpeta",
+    "removeFolder": "TODO: Quitar carpeta vacía",
+    "folderHint": "TODO: Clic = mostrar solo esta carpeta · doble clic = renombrar · arrastra medios aquí = mover"
   },
   "canvas": {
     "textPlaceholder": "Texto: doble clic para escribir",
@@ -572,7 +581,12 @@
     "textStyleSheet": "TODO: Un estilo es como un estilo de Word: define fuente, tamaño, color, alineación y fondo. Si cambias el estilo, cambian todos los textos que lo usan. Lo que cambies aquí directamente solo afecta a este texto (barra naranja en el campo).",
     "templateDefault": "TODO: Las páginas nuevas reciben esta plantilla automáticamente. Solo puede haber una plantilla predeterminada.",
     "pageTemplate": "TODO: La plantilla coloca un fondo y elementos fijos (p. ej. barra de estado, botón de menú) en la página. Están bloqueados y cambian con la plantilla. Los destinos de los botones se fijan en cada página.",
-    "styles": "TODO: Estilos de botón y de texto de este proyecto. El estilo superior de cada tipo se usa para elementos nuevos."
+    "styles": "TODO: Estilos de botón y de texto de este proyecto. El estilo superior de cada tipo se usa para elementos nuevos.",
+    "nodeCases": "TODO: Los casos se comprueban de arriba abajo. El primero cuya condición se cumple ejecuta sus acciones y sigue por su propia salida. Si ninguno se cumple, sigue por «Si no».",
+    "nodeCaseName": "TODO: Nombre de la salida de este caso en el flujo. Vacío = se muestra la condición.",
+    "nodeCaseCondition": "TODO: Fórmula, p. ej. «ESYS» o «geld >= 500». Vacío = siempre.",
+    "nodeCaseActions": "TODO: Qué ocurre si este caso se cumple, p. ej. «geld += 80».",
+    "mediaFolders": "TODO: Las carpetas ordenan tus medios. Arrastra un medio a una carpeta para moverlo: el archivo se mueve al guardar. Las referencias en las páginas se mantienen."
   },
   "flow": {
     "view": "Vista central",
@@ -588,7 +602,11 @@
     "anchorStay": "No necesita destino: el botón ejecuta acciones y te quedas en la página.",
     "pagesGroup": "Páginas",
     "nodesGroup": "Cajas lógicas",
-    "deleteEdge": "Borrar conexión"
+    "deleteEdge": "Borrar conexión",
+    "rule": "TODO: Regla",
+    "ruleHint": "TODO: Regla global: al hacer clic se abre abajo en la pestaña «Reglas». Arrastra la línea para cambiar «Después ir a la página».",
+    "ruleOff": "TODO: desactivada",
+    "ruleGoto": "TODO: después ir a la página"
   },
   "test": {
     "loading": "Cargando prueba …",
@@ -803,7 +821,8 @@
       "back": "TODO: Vuelve a la página anterior.",
       "timeBranch": "TODO: Una salida por día, momento del día u horario.",
       "jump": "TODO: Salta de forma invisible a un punto de llegada.",
-      "landing": "TODO: Aquí llegan los saltos."
+      "landing": "TODO: Aquí llegan los saltos.",
+      "cases": "TODO: Varios «si … entonces cambiar valores» en una caja: cada caso tiene su propia salida, más «Si no»."
     },
     "yes": "Sí",
     "no": "No",
@@ -831,7 +850,18 @@
     "newLanding": "+ Nuevo punto de llegada",
     "landingHint_one": "TODO: {{count}} salto lleva aquí.",
     "landingHint_other": "TODO: {{count}} saltos llevan aquí.",
-    "conditionPlaceholder": "TODO: vacío = siempre «Sí»"
+    "conditionPlaceholder": "TODO: vacío = siempre «Sí»",
+    "cases": "TODO: Casos",
+    "casesLabel": "TODO: Casos (gana la primera fila que se cumpla)",
+    "caseUp": "TODO: Subir (se comprueba antes)",
+    "caseDown": "TODO: Bajar (se comprueba después)",
+    "caseRemove": "TODO: Eliminar fila",
+    "caseName": "TODO: Nombre en la salida",
+    "caseNamePlaceholder": "TODO: vacío = se muestra la condición",
+    "caseCondition": "TODO: Si",
+    "caseConditionPlaceholder": "TODO: p. ej. ESYS  (vacío = siempre)",
+    "caseActions": "TODO: Entonces",
+    "caseAdd": "TODO: Caso"
   },
   "rules": {
     "add": "Regla",

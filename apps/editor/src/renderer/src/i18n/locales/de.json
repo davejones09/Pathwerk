@@ -186,7 +186,10 @@
     "updateStyle": "Stil ändern",
     "renameStyle": "Stil umbenennen",
     "removeStyle": "Stil löschen",
-    "moveStyle": "Stil verschieben"
+    "moveStyle": "Stil verschieben",
+    "addMediaFolder": "Ordner anlegen",
+    "renameMediaFolder": "Ordner umbenennen",
+    "removeMediaFolder": "Ordner entfernen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -264,7 +267,13 @@
     "usedOn_one": "Wird auf 1 Seite benutzt: {{pages}}",
     "usedOn_other": "Wird auf {{count}} Seiten benutzt: {{pages}}",
     "unused": "Wird noch auf keiner Seite benutzt.",
-    "deleteUsedWarning": "Achtung: Das Medium wird noch benutzt. Dort erscheint dann ein Platzhalter."
+    "deleteUsedWarning": "Achtung: Das Medium wird noch benutzt. Dort erscheint dann ein Platzhalter.",
+    "folders": "Ordner",
+    "allFolders": "Alle",
+    "addFolder": "Ordner",
+    "folderName": "Name des Ordners",
+    "removeFolder": "Leeren Ordner entfernen",
+    "folderHint": "Klick = nur diesen Ordner zeigen · Doppelklick = umbenennen · Medien hierher ziehen = verschieben"
   },
   "canvas": {
     "textPlaceholder": "Text – Doppelklick zum Schreiben",
@@ -572,7 +581,12 @@
     "textStyleSheet": "Ein Stil ist wie eine Formatvorlage in Word: Er legt Schrift, Größe, Farbe, Ausrichtung und Hintergrund fest. Änderst du den Stil, ändern sich alle Texte mit diesem Stil. Was du hier direkt änderst, gilt nur für diesen Text (oranger Strich am Feld).",
     "templateDefault": "Neue Seiten bekommen automatisch diese Vorlage. Es kann nur eine Standard-Vorlage geben.",
     "pageTemplate": "Die Vorlage legt Hintergrund und feste Elemente (z. B. Statusleiste, Menü-Button) auf die Seite. Sie sind gesperrt und ändern sich mit der Vorlage. Ziele von Buttons legst du auf jeder Seite selbst fest.",
-    "styles": "Button- und Text-Stile dieses Projekts. Der oberste Stil jeder Art wird für neue Elemente benutzt."
+    "styles": "Button- und Text-Stile dieses Projekts. Der oberste Stil jeder Art wird für neue Elemente benutzt.",
+    "nodeCases": "Die Fälle werden von oben nach unten geprüft. Der erste Fall, dessen Bedingung stimmt, führt seine Aktionen aus und geht über seinen eigenen Ausgang weiter. Stimmt keiner, geht es über „Sonst“. Tipp: den wichtigsten Fall (z. B. die beste Kamera) nach oben.",
+    "nodeCaseName": "So heißt der Ausgang dieses Falls im Ablauf. Leer = die Bedingung steht dort.",
+    "nodeCaseCondition": "Formel, z. B. „ESYS“ oder „geld >= 500“. Leer = trifft immer zu.",
+    "nodeCaseActions": "Was passiert, wenn dieser Fall zutrifft, z. B. „geld += 80“.",
+    "mediaFolders": "Ordner sortieren deine Medien (z. B. „altstadt“, „shootings“). Zieh ein Medium auf einen Ordner, um es zu verschieben – die Datei zieht beim Speichern mit in den passenden Ordner im Projekt. Verweise auf Seiten bleiben erhalten."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -588,7 +602,11 @@
     "anchorStay": "Kein Ziel nötig: Der Button führt Aktionen aus und man bleibt auf der Seite.",
     "pagesGroup": "Seiten",
     "nodesGroup": "Logik-Kästen",
-    "deleteEdge": "Verbindung löschen"
+    "deleteEdge": "Verbindung löschen",
+    "rule": "Regel",
+    "ruleHint": "Globale Regel – klicken öffnet sie unten im Reiter „Regeln“. Linie ziehen = „Danach zur Seite“ ändern.",
+    "ruleOff": "aus",
+    "ruleGoto": "danach zur Seite"
   },
   "test": {
     "loading": "Test wird geladen …",
@@ -803,7 +821,8 @@
       "back": "Führt zurück zur Seite, auf der der Spieler vorher war.",
       "timeBranch": "Ein Ausgang je Wochentag, Tageszeit oder Uhrzeit-Bereich.",
       "jump": "Springt unsichtbar zu einem Landepunkt – gegen Linien-Wirrwarr.",
-      "landing": "Hier kommen Absprünge an. Mehrere Absprünge dürfen hierher führen."
+      "landing": "Hier kommen Absprünge an. Mehrere Absprünge dürfen hierher führen.",
+      "cases": "Mehrere „Wenn … dann Werte ändern“ in einem Kasten – jeder Fall hat einen eigenen Ausgang, dazu „Sonst“."
     },
     "yes": "Ja",
     "no": "Nein",
@@ -831,7 +850,18 @@
     "newLanding": "+ Neuen Landepunkt anlegen",
     "landingHint_one": "{{count}} Absprung führt hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindung zu sehen.",
     "landingHint_other": "{{count}} Absprünge führen hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindungen zu sehen.",
-    "conditionPlaceholder": "leer = immer „Ja“"
+    "conditionPlaceholder": "leer = immer „Ja“",
+    "cases": "Fälle",
+    "casesLabel": "Fälle (die erste passende Zeile zählt)",
+    "caseUp": "Nach oben (wird früher geprüft)",
+    "caseDown": "Nach unten (wird später geprüft)",
+    "caseRemove": "Zeile löschen",
+    "caseName": "Name am Ausgang",
+    "caseNamePlaceholder": "leer = Bedingung wird angezeigt",
+    "caseCondition": "Wenn",
+    "caseConditionPlaceholder": "z. B. ESYS  (leer = immer)",
+    "caseActions": "Dann",
+    "caseAdd": "Fall"
   },
   "rules": {
     "add": "Regel",

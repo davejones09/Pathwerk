@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "id": "nod_xyjcrl1z1ynk",
+  "id": "nod_xyvohr05rrap",
   "type": "actions",
   "name": "Kamera kaufen",
   "props": {
@@ -24,7 +24,7 @@
   "next": {
     "out": {
       "kind": "node",
-      "nodeId": "nod_zq9zk3vy9buh"
+      "nodeId": "nod_3o7hal28odaf"
     }
   }
 }

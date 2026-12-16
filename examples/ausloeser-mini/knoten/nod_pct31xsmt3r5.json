@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "id": "nod_tpicbwiy9c13",
+  "id": "nod_pct31xsmt3r5",
   "type": "actions",
   "name": "Neues Spiel",
   "props": {
@@ -22,7 +22,7 @@
   "next": {
     "out": {
       "kind": "page",
-      "pageId": "pag_nkae863qhlru"
+      "pageId": "pag_iy0bisavoo4p"
     }
   }
 }

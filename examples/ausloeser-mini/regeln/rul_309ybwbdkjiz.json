@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "id": "rul_s0kghkaey47y",
+  "id": "rul_309ybwbdkjiz",
   "name": "Pleite",
   "enabled": true,
   "trigger": {
@@ -10,6 +10,6 @@
   "condition": "geld < 0",
   "actions": [],
   "once": false,
-  "goto": "pag_4f4zk4usikhc",
+  "goto": "pag_5e8nn0ay668d",
   "order": 1
 }

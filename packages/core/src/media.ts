@@ -49,10 +49,22 @@ export interface MediaAsset {
 
 export interface MediaRegistry extends VersionedFile {
   assets: MediaAsset[]
+  /**
+   * Etappe 5a: Ordner im Medien-Reiter = Kategorien. Hier stehen zusätzlich die Ordner, die man
+   * angelegt hat, auch solange sie noch leer sind.
+   */
+  folders: string[]
 }
 
 export function createMediaRegistry(): MediaRegistry {
-  return { formatVersion: FORMAT_VERSIONS.media, assets: [] }
+  return { formatVersion: FORMAT_VERSIONS.media, assets: [], folders: [] }
+}
+
+/** Alle Ordner im Medien-Reiter: angelegte und die Kategorien vorhandener Medien, sortiert. */
+export function mediaFolders(registry: MediaRegistry): string[] {
+  return [...new Set([...(registry.folders ?? []), ...registry.assets.map((a) => a.category)])]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, 'de'))
 }
 
 const KIND_FOLDERS: Record<MediaKind, string> = {
@@ -149,6 +161,8 @@ export function validateMediaRegistry(data: unknown): string[] {
   const r = data as Record<string, unknown>
   const errors: string[] = []
   if (r['formatVersion'] !== FORMAT_VERSIONS.media) errors.push('formatVersion')
+  if (!Array.isArray(r['folders']) || !r['folders'].every((f) => typeof f === 'string'))
+    errors.push('folders')
   if (!Array.isArray(r['assets'])) return [...errors, 'assets']
   const ids = new Set<string>()
   r['assets'].forEach((a: unknown, i) => {

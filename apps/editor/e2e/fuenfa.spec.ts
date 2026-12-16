@@ -1,0 +1,116 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test'
+
+test.describe.configure({ mode: 'serial' })
+
+let workDir: string
+let userData: string
+let app: ElectronApplication
+let page: Page
+let projectDir: string
+
+test.beforeAll(async () => {
+  workDir = await mkdtemp(join(tmpdir(), 'pathwerk-e2e-5a-'))
+  userData = await mkdtemp(join(tmpdir(), 'pathwerk-userdata-'))
+  app = await electron.launch({
+    args: [resolve(__dirname, '..')],
+    env: { ...process.env, PATHWERK_E2E_FOLDER: workDir, PATHWERK_USER_DATA: userData },
+  })
+  page = await app.firstWindow()
+  page.setDefaultTimeout(10_000)
+  await page.waitForSelector('[data-testid="welcome-title"]')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'pathwerk.settings',
+      JSON.stringify({ state: { language: 'de', theme: 'dark' }, version: 1 }),
+    ),
+  )
+  await page.reload()
+  await page.getByTestId('new-project').click()
+  await page.getByTestId('project-name').fill('Fuenfa')
+  await page.getByTestId('choose-folder').click()
+  await page.getByTestId('create-project').click()
+  await expect(page.getByTestId('editor')).toBeVisible()
+  projectDir = join(workDir, 'Fuenfa')
+})
+
+test.afterAll(async () => {
+  await app?.evaluate(({ app }) => app.exit(0)).catch(() => undefined)
+  await app?.close().catch(() => undefined)
+  for (const dir of [workDir, userData]) await rm(dir, { recursive: true, force: true })
+})
+
+async function commit(testId: string, value: string): Promise<void> {
+  await page.getByTestId(testId).fill(value)
+  await page.getByTestId(testId).press('Enter')
+}
+
+async function renamePage(index: number, name: string): Promise<void> {
+  await page.getByTestId('page-item').nth(index).dblclick()
+  const input = page.getByTestId('page-item').nth(index).locator('input')
+  await input.fill(name)
+  await input.press('Enter')
+}
+
+test('Fälle-Kasten: je Kamera ein Ausgang, Sonst', async () => {
+  await page.getByTestId('bottom-tab-variables').click()
+  await page.getByTestId('add-variable').click()
+  const row = page.getByTestId('variable-row').first()
+  await row.getByTestId('variable-name').fill('geld')
+  await row.getByTestId('variable-name').press('Enter')
+
+  await page.getByTestId('add-page').click()
+  await renamePage(0, 'Studio')
+  await page.getByTestId('add-page').click()
+  await renamePage(1, 'Pleite')
+
+  await page.getByTestId('center-flow').click()
+  await page.getByTestId('add-node').click()
+  await page.getByTestId('add-node-cases').click()
+  await expect(page.getByTestId('node-case')).toHaveCount(2)
+  await commit('node-case-name-0', 'Reich')
+  await commit('node-case-condition-0', 'geld >= 500')
+  await commit('node-case-condition-1', 'geld >= 100')
+  await page.getByTestId('node-case-add').click()
+  await expect(page.getByTestId('node-case')).toHaveCount(3)
+  const box = page.getByTestId('flow-logic').filter({ hasText: 'Fälle 1' })
+  await expect(box.getByTestId('flow-logic-output')).toHaveCount(4)
+  await expect(box.getByTestId('flow-logic-output').first()).toContainText('Reich')
+  await expect(box.getByTestId('flow-logic-output').nth(1)).toContainText('geld >= 100')
+  await expect(box.getByTestId('flow-logic-output').last()).toContainText('Sonst')
+})
+
+test('Regeln erscheinen als Kasten im Ablauf, Klick öffnet die Regel', async () => {
+  await page.getByTestId('bottom-tab-rules').click()
+  await page.getByTestId('add-rule').click()
+  await commit('rule-name', 'Pleite-Regel')
+  await page.getByTestId('rule-goto').selectOption({ label: 'Pleite' })
+  const rule = page.getByTestId('flow-rule').filter({ hasText: 'Pleite-Regel' })
+  await expect(rule).toBeVisible()
+  await expect(rule.getByTestId('flow-rule-output')).toHaveClass(/ok/)
+  await expect(page.locator('.react-flow__edge.flow-edge.rule')).toHaveCount(1)
+  await page.getByTestId('bottom-tab-variables').click()
+  await rule.click()
+  await expect(page.getByTestId('rule-editor')).toBeVisible()
+  await expect(page.getByTestId('rule-name')).toHaveValue('Pleite-Regel')
+})
+
+test('Medien-Ordner anlegen wird gespeichert', async () => {
+  await page.getByTestId('bottom-tab-media').click()
+  await page.getByTestId('add-media-folder').click()
+  await page.getByTestId('media-folder-name').fill('Altstadt')
+  await page.getByTestId('media-folder-name').press('Enter')
+  await expect(page.getByTestId('media-folder')).toHaveText(/altstadt/)
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => JSON.parse(await readFile(join(projectDir, 'medien.json'), 'utf8')).folders)
+    .toEqual(['altstadt'])
+})

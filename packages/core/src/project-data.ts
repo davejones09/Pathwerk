@@ -1,5 +1,11 @@
 import type { Command } from './commands'
-import { assignFile, cleanMediaName, type MediaAsset, type MediaRegistry } from './media'
+import {
+  assignFile,
+  cleanMediaName,
+  mediaFolders,
+  type MediaAsset,
+  type MediaRegistry,
+} from './media'
 import type { ColorFile } from './colors'
 import type { FlowLayout } from './flow'
 import type { VariableFile } from './variables'
@@ -142,4 +148,78 @@ export function removeAsset(data: ProjectData, id: Id): Command<ProjectData> | n
       return withAssets(state, assets)
     },
   }
+}
+
+// ---------------------------------------------------------------------------
+// Etappe 5a: Ordner im Medien-Reiter (= Kategorien; Dateien ziehen beim Speichern mit um)
+// ---------------------------------------------------------------------------
+
+function mediaSnapshot(
+  labelKey: string,
+  before: ProjectData,
+  after: MediaRegistry,
+): Command<ProjectData> {
+  return {
+    labelKey,
+    apply: (state) => ({ ...state, media: after }),
+    revert: (state) => ({ ...state, media: before.media }),
+  }
+}
+
+/** Neuen (leeren) Ordner anlegen */
+export function addMediaFolder(data: ProjectData, name: string): Command<ProjectData> | null {
+  const clean = cleanMediaName(name, '')
+  if (!clean || mediaFolders(data.media).includes(clean)) return null
+  return mediaSnapshot('commands.addMediaFolder', data, {
+    ...data.media,
+    folders: [...data.media.folders, clean],
+  })
+}
+
+/** Medien in einen Ordner verschieben (ein Rückgängig-Schritt) */
+export function moveAssetsToFolder(
+  data: ProjectData,
+  ids: readonly Id[],
+  folder: string,
+): Command<ProjectData> | null {
+  const clean = cleanMediaName(folder, '')
+  if (!clean) return null
+  let media = data.media
+  for (const id of ids) {
+    const asset = media.assets.find((a) => a.id === id)
+    if (!asset || asset.category === clean) continue
+    const moved = assignFile(media, { ...asset, category: clean })
+    media = { ...media, assets: media.assets.map((a) => (a.id === id ? moved : a)) }
+  }
+  if (media === data.media) return null
+  return mediaSnapshot('commands.moveAsset', data, media)
+}
+
+/** Ordner umbenennen – alle Medien darin wandern mit */
+export function renameMediaFolder(
+  data: ProjectData,
+  from: string,
+  to: string,
+): Command<ProjectData> | null {
+  const clean = cleanMediaName(to, '')
+  if (!clean || clean === from || mediaFolders(data.media).includes(clean)) return null
+  let media: MediaRegistry = {
+    ...data.media,
+    folders: data.media.folders.map((f) => (f === from ? clean : f)),
+  }
+  for (const asset of data.media.assets.filter((a) => a.category === from)) {
+    const moved = assignFile(media, { ...asset, category: clean })
+    media = { ...media, assets: media.assets.map((a) => (a.id === asset.id ? moved : a)) }
+  }
+  return mediaSnapshot('commands.renameMediaFolder', data, media)
+}
+
+/** Leeren Ordner entfernen (Ordner mit Medien bleiben – erst Medien verschieben oder löschen) */
+export function removeMediaFolder(data: ProjectData, name: string): Command<ProjectData> | null {
+  if (data.media.assets.some((a) => a.category === name)) return null
+  if (!data.media.folders.includes(name)) return null
+  return mediaSnapshot('commands.removeMediaFolder', data, {
+    ...data.media,
+    folders: data.media.folders.filter((f) => f !== name),
+  })
 }

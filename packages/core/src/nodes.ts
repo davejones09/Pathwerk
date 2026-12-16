@@ -315,6 +315,81 @@ registerNodeType<TimeBranchProps>({
   },
 })
 
+/**
+ * „Fälle“ (Etappe 5a, Davids Wunsch): mehrere Zeilen „Wenn … dann Werte ändern“ in einem Kasten.
+ * Die erste Zeile, deren Bedingung stimmt, führt ihre Aktionen aus und geht über ihren eigenen Ausgang
+ * weiter. Stimmt keine, geht es über „Sonst“. Ausgänge heißen nach der festen ID der Zeile, damit
+ * Verbindungen beim Umsortieren erhalten bleiben.
+ */
+export interface CaseRow {
+  id: string
+  /** Anzeigename am Ausgang (leer = Bedingung wird angezeigt) */
+  name: string
+  condition: string
+  actions: Action[]
+}
+
+export interface CasesNodeProps {
+  cases: CaseRow[]
+}
+
+export function createCaseRow(): CaseRow {
+  return { id: `c${createId('node').slice(4, 12)}`, name: '', condition: '', actions: [] }
+}
+
+registerNodeType<CasesNodeProps>({
+  type: 'cases',
+  labelKey: 'nodes.cases',
+  icon: '☰',
+  hasInput: true,
+  create: () => ({ cases: [createCaseRow(), createCaseRow()] }),
+  validate: (p) => {
+    const c = p as CasesNodeProps
+    if (!c || !Array.isArray(c.cases)) return false
+    const ids = new Set<string>()
+    return c.cases.every((row) => {
+      const ok =
+        !!row &&
+        typeof row.id === 'string' &&
+        /^c[a-z0-9]+$/.test(row.id) &&
+        !ids.has(row.id) &&
+        typeof row.name === 'string' &&
+        typeof row.condition === 'string' &&
+        validateActions(row.actions)
+      ids.add(row.id)
+      return ok
+    })
+  },
+  outputs: (p) => [
+    ...p.cases.map((row, i) => ({
+      id: row.id,
+      text: row.name.trim() || row.condition.trim() || `${i + 1}.`,
+    })),
+    { id: 'else', labelKey: 'nodes.otherwise' },
+  ],
+  mapFormulas: (p, map) => {
+    let changed = false
+    const cases = p.cases.map((row, i) => {
+      const condition = map(row.condition, 'expression', `cases.${i}.condition`)
+      const actions = mapActionFormulas(row.actions, map, `cases.${i}.actions`)
+      if (condition === row.condition && actions === row.actions) return row
+      changed = true
+      return { ...row, condition, actions }
+    })
+    return changed ? { ...p, cases } : p
+  },
+  run: (p, ctx) => {
+    const env = gameEnvironment(ctx.data, ctx.values)
+    // Leere Bedingung = trifft immer zu (wie bei Regeln)
+    const row = p.cases.find(
+      (r) => r.condition.trim() === '' || evaluateCondition(r.condition, env),
+    )
+    if (!row) return { values: ctx.values, messages: ctx.messages, output: 'else' }
+    const step = runNodeActions(row.actions, ctx)
+    return step.then ? step : { ...step, output: row.id }
+  },
+})
+
 /** Absprung: führt unsichtbar zu einem Landepunkt (gegen Linien-Wirrwarr) */
 export interface JumpNodeProps {
   landingId: Id | null

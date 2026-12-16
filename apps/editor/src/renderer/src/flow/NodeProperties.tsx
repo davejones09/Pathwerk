@@ -1,5 +1,6 @@
 import {
   addLandingFor,
+  createCaseRow,
   formatClock,
   getNodeType,
   nodeOutputs,
@@ -9,6 +10,8 @@ import {
   targetFromId,
   updateNode,
   type Action,
+  type CaseRow,
+  type CasesNodeProps,
   type ClockRange,
   type Id,
   type LogicNode,
@@ -72,6 +75,103 @@ registerNodeInspector('actions', function ActionsInspector({ node, change }) {
     label: t('nodes.actionsLabel'),
     help: t('help.nodeActions'),
   })
+})
+
+registerNodeInspector('cases', function CasesInspector({ node, change }) {
+  const { t } = useTranslation()
+  const rows = (node.props as unknown as CasesNodeProps).cases
+  const set = (next: CaseRow[]): void => change({ cases: next })
+  const update = (i: number, row: Partial<CaseRow>): void =>
+    set(rows.map((r, j) => (j === i ? { ...r, ...row } : r)))
+  const move = (i: number, by: number): void => {
+    const next = [...rows]
+    const [row] = next.splice(i, 1)
+    next.splice(i + by, 0, row!)
+    set(next)
+  }
+  return h(
+    'div',
+    { className: 'node-cases' },
+    h(FieldLabel, { text: t('nodes.casesLabel'), help: t('help.nodeCases') }),
+    rows.map((row, i) =>
+      h(
+        'div',
+        { key: row.id, className: 'node-case', 'data-testid': 'node-case' },
+        h(
+          'div',
+          { className: 'node-case-head' },
+          h('strong', null, `${i + 1}.`),
+          h('span', { className: 'spacer' }),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'icon-button small',
+              disabled: i === 0,
+              title: t('nodes.caseUp'),
+              onClick: () => move(i, -1),
+            },
+            '↑',
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'icon-button small',
+              disabled: i === rows.length - 1,
+              title: t('nodes.caseDown'),
+              onClick: () => move(i, 1),
+            },
+            '↓',
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'icon-button small',
+              title: t('nodes.caseRemove'),
+              onClick: () => set(rows.filter((_, j) => j !== i)),
+              'data-testid': 'node-case-remove',
+            },
+            '✕',
+          ),
+        ),
+        h(TextField, {
+          label: t('nodes.caseName'),
+          help: t('help.nodeCaseName'),
+          value: row.name,
+          placeholder: t('nodes.caseNamePlaceholder'),
+          onCommit: (name: string) => update(i, { name }),
+          testId: `node-case-name-${i}`,
+        }),
+        h(FormulaField, {
+          label: t('nodes.caseCondition'),
+          help: t('help.nodeCaseCondition'),
+          value: row.condition,
+          kind: 'expression',
+          placeholder: t('nodes.caseConditionPlaceholder'),
+          onCommit: (condition: string) => update(i, { condition }),
+          testId: `node-case-condition-${i}`,
+        }),
+        h(ActionsEditor, {
+          actions: row.actions,
+          onChange: (actions: Action[]) => update(i, { actions }),
+          label: t('nodes.caseActions'),
+          help: t('help.nodeCaseActions'),
+        }),
+      ),
+    ),
+    h(
+      'button',
+      {
+        type: 'button',
+        className: 'btn small',
+        onClick: () => set([...rows, createCaseRow()]),
+        'data-testid': 'node-case-add',
+      },
+      `+ ${t('nodes.caseAdd')}`,
+    ),
+  )
 })
 
 registerNodeInspector('time', function TimeInspector({ node, change }) {

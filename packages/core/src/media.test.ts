@@ -1,3 +1,5 @@
+import { MEDIA_MIGRATIONS, migrateFile } from './migrations'
+import { FORMAT_VERSIONS } from './format'
 import { createStyleFile } from './styles'
 import { createColorFile } from './colors'
 import { createCalendarFile } from './calendar'
@@ -11,6 +13,7 @@ import {
   buildFileName,
   createMediaRegistry,
   detectSourceKind,
+  mediaFolders,
   planAudio,
   planImage,
   planVideo,
@@ -20,7 +23,11 @@ import {
 import { createProject } from './project'
 import {
   addAsset,
+  addMediaFolder,
+  moveAssetsToFolder,
   removeAsset,
+  removeMediaFolder,
+  renameMediaFolder,
   renameAsset,
   setAssetLicense,
   type ProjectData,
@@ -161,6 +168,30 @@ describe('Medien-Befehle', () => {
     styles: createStyleFile(),
   }
 
+  it('Ordner (Etappe 5a): anlegen, Medien hineinziehen, umbenennen, leere entfernen', () => {
+    const h = new CommandHistory<ProjectData>()
+    const a = asset({ category: 'portrait' })
+    const b = asset({ category: 'portrait', name: 'ben' })
+    let d = h.execute(start, addAsset(start, a))
+    d = h.execute(d, addAsset(d, b))
+    d = h.execute(d, addMediaFolder(d, 'Hochzeit')!)
+    expect(mediaFolders(d.media)).toEqual(['hochzeit', 'portrait'])
+    expect(addMediaFolder(d, 'portrait')).toBeNull()
+    d = h.execute(d, moveAssetsToFolder(d, [a.id, b.id], 'hochzeit')!)
+    expect(d.media.assets.map((x) => x.file)).toEqual([
+      'medien/bilder/hochzeit/hochzeit_anna_01.jpg',
+      'medien/bilder/hochzeit/hochzeit_ben_01.jpg',
+    ])
+    expect(removeMediaFolder(d, 'hochzeit')).toBeNull()
+    d = h.execute(d, renameMediaFolder(d, 'hochzeit', 'Feier')!)
+    expect(mediaFolders(d.media)).toEqual(['feier'])
+    expect(d.media.assets[0]!.file).toBe('medien/bilder/feier/feier_anna_01.jpg')
+    d = h.undo(d)
+    d = h.undo(d)
+    expect(d.media.assets[0]!.category).toBe('portrait')
+    expect(validateMediaRegistry(d.media)).toEqual([])
+  })
+
   it('importieren, umbenennen, verschieben, löschen – alles rückgängig machbar', () => {
     const h = new CommandHistory<ProjectData>()
     const a = asset()
@@ -202,6 +233,15 @@ describe('Medien-Befehle', () => {
 })
 
 describe('validateMediaRegistry', () => {
+  it('Migration 1 → 2 ergänzt die Ordnerliste', () => {
+    const result = migrateFile(
+      { formatVersion: 1, assets: [] },
+      MEDIA_MIGRATIONS,
+      FORMAT_VERSIONS.media,
+    )
+    expect(result.ok && validateMediaRegistry(result.data)).toEqual([])
+  })
+
   it('akzeptiert gültige Register und lehnt gefährliche Pfade ab', () => {
     const reg = createMediaRegistry()
     reg.assets.push(assignFile(reg, asset()))

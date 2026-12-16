@@ -8,11 +8,13 @@ import {
   ruleTriggerKinds,
   updateRule,
   type Id,
+  type Page,
   type Rule,
   type RuleTrigger,
 } from '@pathwerk/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { ActionsEditor } from '../components/ActionsEditor'
 import { Toggles } from '../components/Fields'
 import { FormulaField } from '../components/FormulaField'
@@ -20,24 +22,26 @@ import { FieldLabel } from '../components/Help'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 
+/** Wann löst die Regel aus? z. B. „Wenn tag sich ändert“ (auch für die Regel-Kästen im Ablauf) */
+export function ruleWhen(rule: Rule, pages: readonly Page[], t: TFunction): string {
+  const tr = rule.trigger
+  return tr.kind === 'start'
+    ? t('rules.summary.start')
+    : tr.kind === 'enterPage'
+      ? t('rules.summary.enterPage', {
+          page: pages.find((p) => p.id === tr['pageId'])?.name ?? t('rules.anyPage'),
+        })
+      : tr.kind === 'valueChange'
+        ? t('rules.summary.valueChange', { name: String(tr['name'] || '?') })
+        : tr.kind
+}
+
 /** Kurze Beschreibung einer Regel, z. B. „Wenn tag sich ändert · jedes Mal“ */
 function useRuleSummary(): (rule: Rule) => string {
   const { t } = useTranslation()
   const pages = useProject((s) => s.data?.pages ?? [])
-  return (rule) => {
-    const tr = rule.trigger
-    const when =
-      tr.kind === 'start'
-        ? t('rules.summary.start')
-        : tr.kind === 'enterPage'
-          ? t('rules.summary.enterPage', {
-              page: pages.find((p) => p.id === tr['pageId'])?.name ?? t('rules.anyPage'),
-            })
-          : tr.kind === 'valueChange'
-            ? t('rules.summary.valueChange', { name: String(tr['name'] || '?') })
-            : tr.kind
-    return `${when} · ${rule.once ? t('rules.once') : t('rules.always')}`
-  }
+  return (rule) =>
+    `${ruleWhen(rule, pages, t)} · ${rule.once ? t('rules.once') : t('rules.always')}`
 }
 
 /** Reiter „Regeln“ unten: Liste links, Bearbeiten rechts */

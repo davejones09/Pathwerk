@@ -8,6 +8,7 @@ import { PAGE_MIGRATIONS, migrateFile } from './migrations'
 import {
   addNode,
   createNode,
+  nodeOutputs,
   removeNodes,
   setNodeOutput,
   updateNode,
@@ -204,5 +205,97 @@ describe('Logik-Knoten', () => {
     const page = { ...createPage('Alt'), formatVersion: 5 }
     const r = migrateFile(page, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
     expect(r.ok && r.data['formatVersion']).toBe(FORMAT_VERSIONS.page)
+  })
+})
+
+describe('Fälle-Kasten (Etappe 5a)', () => {
+  function cameraShop() {
+    const h = new CommandHistory<ProjectData>()
+    let d = emptyProjectData(createProject({ name: 'Fälle' }))
+    const run = (c: ReturnType<typeof addNode> | null) => (d = h.execute(d, c!))
+    const studio = createPage('Studio')
+    const shooting = createPage('Shooting')
+    const nothing = createPage('Keine Kamera')
+    for (const p of [studio, shooting, nothing]) run(addPage(d, p))
+    const geld = createVariable('geld', 'number', 0)
+    const dslr = createVariable('dslr', 'bool', false)
+    const analog = createVariable('analog', 'bool', false)
+    for (const v of [geld, dslr, analog]) run(addVariable(d, v))
+    const btn = createElement('button', ctx, { name: 'Shooting' })
+    run(addElements(d, studio.id, [btn]))
+    const cases = createNode(d, 'cases', 'Honorar')
+    run(addNode(d, cases, { x: 0, y: 0 }))
+    const [a, b] = (cases.props as { cases: { id: string }[] }).cases
+    run(
+      updateNode(d, cases.id, {
+        props: {
+          cases: [
+            {
+              id: a!.id,
+              name: 'DSLR',
+              condition: 'dslr',
+              actions: [{ type: 'change', formula: 'geld += 60' }],
+            },
+            {
+              id: b!.id,
+              name: '',
+              condition: 'analog',
+              actions: [{ type: 'change', formula: 'geld += 20' }],
+            },
+          ],
+        },
+      }),
+    )
+    run(setButtonTarget(d, studio.id, btn.id, cases.id))
+    run(setNodeOutput(d, cases.id, a!.id, { kind: 'page', pageId: shooting.id }))
+    run(setNodeOutput(d, cases.id, b!.id, { kind: 'page', pageId: shooting.id }))
+    run(setNodeOutput(d, cases.id, 'else', { kind: 'page', pageId: nothing.id }))
+    const button = () => d.pages[0]!.elements.find((e) => e.id === btn.id) as PageElement
+    return {
+      get d() {
+        return d
+      },
+      studio,
+      shooting,
+      nothing,
+      geld,
+      dslr,
+      analog,
+      cases,
+      a: a!,
+      b: b!,
+      button,
+    }
+  }
+
+  it('erste passende Zeile gewinnt, sonst „Sonst“', () => {
+    const s = cameraShop()
+    let g = followButton(s.d, startGame(s.d), s.button())
+    expect(g.pageId).toBe(s.nothing.id)
+    g = {
+      ...startGame(s.d),
+      values: { ...startGame(s.d).values, [s.analog.id]: true, [s.dslr.id]: true },
+    }
+    g = followButton(s.d, g, s.button())
+    expect(g.pageId).toBe(s.shooting.id)
+    expect(g.values[s.geld.id]).toBe(60)
+    g = { ...startGame(s.d), values: { ...startGame(s.d).values, [s.analog.id]: true } }
+    g = followButton(s.d, g, s.button())
+    expect(g.values[s.geld.id]).toBe(20)
+    expect(validateNode(s.d.nodes[0])).toEqual([])
+  })
+
+  it('Ausgänge zeigen Name oder Bedingung, Prüfen ist sauber, Umbenennen ändert Formeln', () => {
+    const s = cameraShop()
+    const node = s.d.nodes[0]!
+    const outs = nodeOutputs(node, s.d).map((o) => o.text ?? o.labelKey)
+    expect(outs).toEqual(['DSLR', 'analog', 'nodes.otherwise'])
+    expect(checkFlow(s.d).filter((i) => i.kind === 'nodeOutputOpen')).toEqual([])
+    const renamed = new CommandHistory<ProjectData>().execute(
+      s.d,
+      updateVariable(s.d, s.dslr.id, { name: 'spiegelreflex' })!,
+    )
+    const props = renamed.nodes[0]!.props as { cases: { condition: string }[] }
+    expect(props.cases[0]!.condition).toBe('spiegelreflex')
   })
 })

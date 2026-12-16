@@ -186,7 +186,10 @@
     "updateStyle": "TODO: Change style",
     "renameStyle": "TODO: Rename style",
     "removeStyle": "TODO: Delete style",
-    "moveStyle": "TODO: Move style"
+    "moveStyle": "TODO: Move style",
+    "addMediaFolder": "TODO: Add folder",
+    "renameMediaFolder": "TODO: Rename folder",
+    "removeMediaFolder": "TODO: Remove folder"
   },
   "backups": {
     "title": "Backups",
@@ -264,7 +267,13 @@
     "usedOn_one": "Used on 1 page: {{pages}}",
     "usedOn_other": "Used on {{count}} pages: {{pages}}",
     "unused": "Not used on any page yet.",
-    "deleteUsedWarning": "Careful: this media file is still in use. A placeholder will appear there."
+    "deleteUsedWarning": "Careful: this media file is still in use. A placeholder will appear there.",
+    "folders": "TODO: Folders",
+    "allFolders": "TODO: All",
+    "addFolder": "TODO: Folder",
+    "folderName": "TODO: Folder name",
+    "removeFolder": "TODO: Remove empty folder",
+    "folderHint": "TODO: Click = show only this folder · double-click = rename · drag media here = move"
   },
   "canvas": {
     "textPlaceholder": "Text – double-click to type",
@@ -572,7 +581,12 @@
     "textStyleSheet": "TODO: A style is like a Word style: it sets font, size, colour, alignment and background. Change the style and all texts using it change too. What you change here directly applies to this text only (orange bar at the field).",
     "templateDefault": "TODO: New pages get this template automatically. There can only be one default template.",
     "pageTemplate": "TODO: The template puts a background and fixed elements (e.g. status bar, menu button) on the page. They are locked and change with the template. Button targets are set on each page.",
-    "styles": "TODO: Button and text styles of this project. The top style of each kind is used for new elements."
+    "styles": "TODO: Button and text styles of this project. The top style of each kind is used for new elements.",
+    "nodeCases": "TODO: Cases are checked top to bottom. The first case whose condition is true runs its actions and continues through its own output. If none matches, it continues through “Otherwise”. Tip: put the most important case (e.g. the best camera) on top.",
+    "nodeCaseName": "TODO: The name of this case's output in the flow. Empty = the condition is shown.",
+    "nodeCaseCondition": "TODO: Formula, e.g. “ESYS” or “geld >= 500”. Empty = always true.",
+    "nodeCaseActions": "TODO: What happens when this case matches, e.g. “geld += 80”.",
+    "mediaFolders": "TODO: Folders sort your media (e.g. “oldtown”, “shootings”). Drag a medium onto a folder to move it – the file moves into the matching project folder when you save. References on pages stay intact."
   },
   "flow": {
     "view": "Centre view",
@@ -588,7 +602,11 @@
     "anchorStay": "No target needed: the button runs actions and you stay on the page.",
     "pagesGroup": "Pages",
     "nodesGroup": "Logic boxes",
-    "deleteEdge": "Delete connection"
+    "deleteEdge": "Delete connection",
+    "rule": "TODO: Rule",
+    "ruleHint": "TODO: Global rule – click to open it in the “Rules” tab below. Drag the line to change “Then go to page”.",
+    "ruleOff": "TODO: off",
+    "ruleGoto": "TODO: then go to page"
   },
   "test": {
     "loading": "Loading test …",
@@ -803,7 +821,8 @@
       "back": "TODO: Returns to the page the player was on before.",
       "timeBranch": "TODO: One output per weekday, time of day or clock range.",
       "jump": "TODO: Jumps invisibly to a landing point – against line clutter.",
-      "landing": "TODO: Jumps arrive here. Several jumps may lead here."
+      "landing": "TODO: Jumps arrive here. Several jumps may lead here.",
+      "cases": "TODO: Several “if … then change values” in one box – each case has its own output, plus “Otherwise”."
     },
     "yes": "Yes",
     "no": "No",
@@ -831,7 +850,18 @@
     "newLanding": "+ Create new landing point",
     "landingHint_one": "TODO: {{count}} jump leads here.",
     "landingHint_other": "TODO: {{count}} jumps lead here.",
-    "conditionPlaceholder": "empty = always “Yes”"
+    "conditionPlaceholder": "empty = always “Yes”",
+    "cases": "TODO: Cases",
+    "casesLabel": "TODO: Cases (the first matching row wins)",
+    "caseUp": "TODO: Move up (checked earlier)",
+    "caseDown": "TODO: Move down (checked later)",
+    "caseRemove": "TODO: Delete row",
+    "caseName": "TODO: Name at the output",
+    "caseNamePlaceholder": "TODO: empty = show the condition",
+    "caseCondition": "TODO: If",
+    "caseConditionPlaceholder": "TODO: e.g. ESYS  (empty = always)",
+    "caseActions": "TODO: Then",
+    "caseAdd": "TODO: Case"
   },
   "rules": {
     "add": "Rule",

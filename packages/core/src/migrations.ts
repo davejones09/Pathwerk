@@ -148,6 +148,15 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
   },
 ]
 
+/** medien.json */
+export const MEDIA_MIGRATIONS: readonly Migration[] = [
+  {
+    from: 1,
+    description: 'Etappe 5a: Ordner im Medien-Reiter (leere, selbst angelegte Ordner)',
+    migrate: (data) => ({ ...data, folders: [] }),
+  },
+]
+
 /** kalender.json */
 export const CALENDAR_MIGRATIONS: readonly Migration[] = [
   {

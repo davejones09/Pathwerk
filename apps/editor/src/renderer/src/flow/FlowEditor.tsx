@@ -13,7 +13,9 @@ import {
   nodeTypes as logicNodeTypes,
   pageButtons,
   removeNodes,
+  removeRule,
   resolveText,
+  updateRule,
   setButtonTarget,
   setNodeOutput,
   setStartPage,
@@ -24,6 +26,7 @@ import {
   type LogicNode,
   type Page,
   type PageElement,
+  type Rule,
 } from '@pathwerk/core'
 import { PageView, type RenderContext } from '@pathwerk/player'
 import {
@@ -54,6 +57,7 @@ import { useProject } from '../store/project'
 import { useSettings } from '../store/settings'
 import { Popover } from '../components/Popover'
 import { nodeTitle, useOutputLabel } from './NodeProperties'
+import { ruleWhen } from '../screens/RulesPanel'
 
 const THUMB_WIDTH = 220
 
@@ -245,6 +249,54 @@ const LogicNodeView = memo(function LogicNodeView({ data, selected }: NodeProps<
   )
 })
 
+type RuleNodeData = {
+  rule: Rule
+  when: string
+  /** Name der Zielseite – leer = bleibt auf der Seite */
+  target: string
+}
+type RuleNodeType = Node<RuleNodeData, 'rule'>
+
+/**
+ * Etappe 5a: Jede globale Regel erscheint automatisch als Kasten im Ablauf (Davids Wunsch) –
+ * so sieht man, warum das Spiel z. B. auf „Pleite“ springt. Ausgang = „Danach zur Seite“.
+ */
+const RuleNodeView = memo(function RuleNodeView({ data, selected }: NodeProps<RuleNodeType>) {
+  const { t } = useTranslation()
+  const { rule, when, target } = data
+  return (
+    <div
+      className={['flow-logic', 'type-rule', selected && 'selected', !rule.enabled && 'disabled']
+        .filter(Boolean)
+        .join(' ')}
+      data-testid="flow-rule"
+      title={t('flow.ruleHint')}
+    >
+      <div className="flow-logic-head">
+        <span aria-hidden="true">⚡</span>
+        <span>{t('flow.rule')}</span>
+        {!rule.enabled && <small className="muted">({t('flow.ruleOff')})</small>}
+      </div>
+      <div className="flow-logic-title">{rule.name}</div>
+      <div className="flow-logic-summary">
+        {when}
+        {rule.condition.trim() && ` · ${rule.condition}`}
+      </div>
+      <ul className="flow-anchors">
+        <li className={`flow-anchor ${target ? 'ok' : 'stay'}`} data-testid="flow-rule-output">
+          <span>{t('flow.ruleGoto')}</span>
+          <Handle
+            type="source"
+            position={Position.Right}
+            id="goto"
+            className={`flow-handle out ${target ? 'ok' : 'stay'}`}
+          />
+        </li>
+      </ul>
+    </div>
+  )
+})
+
 const StartNode = memo(function StartNode({ data, selected }: NodeProps<StartNodeType>) {
   const { t } = useTranslation()
   return (
@@ -260,7 +312,7 @@ const StartNode = memo(function StartNode({ data, selected }: NodeProps<StartNod
   )
 })
 
-const nodeTypes = { page: PageNode, start: StartNode, logic: LogicNodeView }
+const nodeTypes = { page: PageNode, start: StartNode, logic: LogicNodeView, rule: RuleNodeView }
 
 /** Verbindung mit ✕-Knopf, solange sie ausgewählt ist – so sieht man, wie man sie löscht */
 function DeletableEdge(props: EdgeProps): React.JSX.Element {
@@ -311,6 +363,8 @@ function FlowInner(): React.JSX.Element | null {
     selectedNodeId,
     selectNode,
     highlightName,
+    setBottomTab,
+    setFocus,
   } = useEditorUi()
   const outputLabel = useOutputLabel()
   const flow = useReactFlow()
@@ -351,6 +405,13 @@ function FlowInner(): React.JSX.Element | null {
     if (selectedLogic?.type === 'landing')
       for (const n of data.nodes)
         if (n.type === 'jump' && n.props['landingId'] === selectedLogic.id) linked.add(n.id)
+    // Regeln ohne gespeicherten Platz: in einer Reihe unter allem anderen
+    const all = Object.values(positions).concat(Object.values(data.flow.positions), [
+      data.flow.start,
+    ])
+    const bottom = all.reduce((m, p) => Math.max(m, p.y), 0) + 360
+    const left = all.reduce((m, p) => Math.min(m, p.x), 0)
+    const ruleSpot = (i: number) => ({ x: left + i * 280, y: bottom })
     const startId =
       data.project.startPageId && pageIds.has(data.project.startPageId)
         ? data.project.startPageId
@@ -399,6 +460,17 @@ function FlowInner(): React.JSX.Element | null {
             }
           }),
           highlighted: linked.has(node.id) || using.has(node.id),
+        },
+      })),
+      ...data.rules.map<RuleNodeType>((rule, i) => ({
+        id: rule.id,
+        type: 'rule',
+        position: data.flow.positions[rule.id] ?? ruleSpot(i),
+        deletable: true,
+        data: {
+          rule,
+          when: ruleWhen(rule, data.pages, t),
+          target: data.pages.find((p) => p.id === rule.goto)?.name ?? '',
         },
       })),
     ]
@@ -464,8 +536,20 @@ function FlowInner(): React.JSX.Element | null {
         })
       }
     }
+    for (const rule of data.rules) {
+      if (!rule.goto || !pageIds.has(rule.goto)) continue
+      edges.push({
+        id: `${rule.id}:goto`,
+        source: rule.id,
+        sourceHandle: 'goto',
+        target: rule.goto,
+        targetHandle: 'in',
+        markerEnd: marker,
+        className: 'flow-edge rule',
+      })
+    }
     return { nodes, edges }
-  }, [data, context, currentPageId, selectedNodeId, outputLabel, highlightName])
+  }, [data, context, currentPageId, selectedNodeId, outputLabel, highlightName, t])
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(derived.nodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(derived.edges)
@@ -488,6 +572,12 @@ function FlowInner(): React.JSX.Element | null {
       const target = data.nodes.find((n) => n.id === c.target)
       // Landepunkte erreicht man nur über Absprünge
       if (target && !getNodeType(target.type)?.hasInput) return
+      if (isId(c.source, 'rule')) {
+        // Regeln springen nur auf Seiten
+        if (!target && data.pages.some((p) => p.id === c.target))
+          execute(updateRule(data, c.source as Id, { goto: c.target as Id }))
+        return
+      }
       if (c.source === START_NODE) {
         // Das Spiel beginnt immer auf einer Seite
         if (!target) execute(setStartPage(data, c.target as Id))
@@ -504,6 +594,8 @@ function FlowInner(): React.JSX.Element | null {
       if (!data) return
       for (const edge of removed) {
         if (edge.source === START_NODE) execute(setStartPage(useProject.getState().data!, null))
+        else if (isId(edge.source, 'rule'))
+          execute(updateRule(useProject.getState().data!, edge.source as Id, { goto: null }))
         else if (isId(edge.source, 'node') && edge.sourceHandle)
           execute(setNodeOutput(useProject.getState().data!, edge.source, edge.sourceHandle, null))
         else if (edge.sourceHandle) {
@@ -623,6 +715,8 @@ function FlowInner(): React.JSX.Element | null {
         edgesReconnectable
         onEdgesDelete={removeEdges}
         onNodesDelete={(removed) => {
+          for (const rule of removed.filter((n) => n.type === 'rule'))
+            execute(removeRule(useProject.getState().data!, rule.id as Id))
           const ids = removed.filter((n) => n.type === 'logic').map((n) => n.id as Id)
           if (ids.length === 0) return
           execute(removeNodes(useProject.getState().data!, ids))
@@ -657,6 +751,12 @@ function FlowInner(): React.JSX.Element | null {
         onNodeClick={(_e, node) => {
           if (node.type === 'page') setPage(node.id as Id)
           else if (node.type === 'logic') selectNode(node.id as Id)
+          else if (node.type === 'rule') {
+            // Regel unten im Reiter „Regeln“ öffnen
+            selectNode(null)
+            setBottomTab('rules')
+            setFocus({ kind: 'rule', id: node.id as Id })
+          }
         }}
         onNodeDoubleClick={(_e, node) => {
           if (node.type !== 'page') return
