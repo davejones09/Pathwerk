@@ -39,10 +39,13 @@ describe('Bild mit Stufen (Etappe 6d)', () => {
     expect(levelFor({ ...p, level: '' }, env(95))!.id).toBe(levels[0]!.id)
     expect(levelFor({ ...p, levels: [] }, env(95))).toBeUndefined()
     // Alle Bilder zählen als benutzte Medien
-    expect(getElementType('levelImage')!.assetIds(p)).toHaveLength(4)
+    expect(getElementType('levelImage')!.assetIds(p as never)).toHaveLength(4)
     // Formel wird beim Umbenennen mitgeändert
     const map: FormulaMapper = (src) => src.replace('qualitaet', 'q')
-    const mapped = getElementType('levelImage')!.mapFormulas!(p as never, map) as LevelImageProps
+    const mapped = getElementType('levelImage')!.mapFormulas!(
+      p as never,
+      map,
+    ) as unknown as LevelImageProps
     expect(mapped.level).toBe('q')
   })
 })

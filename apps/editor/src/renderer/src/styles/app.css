@@ -3574,3 +3574,51 @@ input.invalid {
   width: 110px;
   min-width: 60px;
 }
+
+/* Etappe 6e: Figuren */
+.character-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.character-portrait {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.character-portrait img,
+.character-portrait-empty {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--pw-surface-raised);
+  font-size: 24px;
+}
+
+.character-portrait-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fields-table td {
+  padding: 2px 3px;
+}
+
+.dialog-line-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--pw-border);
+  border-radius: 8px;
+}

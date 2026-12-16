@@ -84,10 +84,10 @@
     "showInFolder": "Open folder",
     "media": "Media",
     "variables": "Variables",
-    "tables": "Tables",
     "calendar": "Calendar",
     "rules": "Rules",
-    "objects": "TODO: Objekte"
+    "objects": "TODO: Objekte",
+    "characters": "TODO: Figuren"
   },
   "status": {
     "saved": "Saved at {{time}}",
@@ -216,7 +216,13 @@
     "chance": "TODO: Wahrscheinlichkeit ändern",
     "formatBar": "TODO: Balken ändern",
     "formatChart": "TODO: Diagramm ändern",
-    "levelImage": "TODO: Bild mit Stufen ändern"
+    "levelImage": "TODO: Bild mit Stufen ändern",
+    "addCharacter": "TODO: Figur anlegen",
+    "updateCharacter": "TODO: Figur ändern",
+    "renameCharacter": "TODO: Figur umbenennen",
+    "removeCharacter": "TODO: Figur löschen",
+    "moveCharacter": "TODO: Figur verschieben",
+    "formatDialog": "TODO: Dialogbox ändern"
   },
   "backups": {
     "title": "Backups",
@@ -364,7 +370,8 @@
     "repeater": "TODO: Wiederholer",
     "bar": "TODO: Balken",
     "chart": "TODO: Diagramm",
-    "levelImage": "TODO: Bild mit Stufen"
+    "levelImage": "TODO: Bild mit Stufen",
+    "dialogBox": "TODO: Dialogbox"
   },
   "pages": {
     "newName": "Page",
@@ -730,7 +737,19 @@
     "objectsTable": "TODO: Alle Objekte dieser Art wie in Excel: Name, Kurzname und jedes Feld. Änderungen gelten sofort (Strg+Z macht sie rückgängig). ⟳ = ändert sich im Spiel (hier steht der Startwert).",
     "addLevelImage": "TODO: Ein Bild, das je nach Wert eine andere Stufe zeigt – z. B. bessere Kamera = besseres Foto. Je Stufe mehrere Varianten, eine davon zufällig.",
     "levelImageLevel": "TODO: Eine Formel, z. B. qualitaet_aktiv oder ruf. Gezeigt wird die höchste Stufe, deren „ab Wert“ erreicht ist. Im Editor siehst du die Stufe für die Startwerte.",
-    "levelImageLevels": "TODO: Jede Stufe gilt ab einem Wert (z. B. 0, 40, 70, 90) und hat ein oder mehrere Bilder. Bei mehreren wird bei jedem Betreten der Seite zufällig eins gezeigt."
+    "levelImageLevels": "TODO: Jede Stufe gilt ab einem Wert (z. B. 0, 40, 70, 90) und hat ein oder mehrere Bilder. Bei mehreren wird bei jedem Betreten der Seite zufällig eins gezeigt.",
+    "characters": "TODO: Figuren sind Personen, die in Dialogen sprechen: Name, Farbe, Portraits je Stimmung, ein Stimmgeräusch und eigene Werte (z. B. sympathie). Zieh eine Figur auf die Seite, dann entsteht eine Dialogbox.",
+    "characterKey": "TODO: So heißt die Figur in Formeln, z. B. anna → anna.sympathie oder {anna.name}.",
+    "characterColor": "TODO: In dieser Farbe steht der Name über dem Text im Dialog.",
+    "characterPortraits": "TODO: Ein Bild je Stimmung (z. B. normal, froh, sauer). In Dialogen wählst du die Stimmung – das erste Portrait ist der Standard.",
+    "characterVoice": "TODO: Kurzer Ton, der am Anfang jeder Dialogzeile dieser Figur spielt (Lautstärke: Einstellung „Stimme“).",
+    "characterValues": "TODO: Werte, die sich im Spiel ändern – z. B. leben, staerke, sympathie. In Formeln: anna.sympathie += 5.",
+    "addDialogBox": "TODO: Eine Figur sagt etwas auf der Seite. Schneller: Figur aus dem Reiter „Figuren“ auf die Seite ziehen.",
+    "dialogCharacter": "TODO: Wer spricht. „Erzähler“ = ohne Namen und Bild.",
+    "dialogText": "TODO: Was die Figur sagt. Werte gehen mit geschweiften Klammern, z. B. „Du hast {geld} €“.",
+    "dialogLines": "TODO: Jede Zeile kann eine andere Figur sprechen. Im Spiel geht es mit einem Klick zur nächsten Zeile.",
+    "dialogAnswers": "TODO: Antworten erscheinen nach der letzten Zeile als Knöpfe. Jede Antwort ist ein Ausgang im Ablauf – verbinde ihn z. B. mit einem „Werte ändern“-Kasten oder einer Seite.",
+    "dialogAnswerCondition": "TODO: Die Antwort erscheint nur, wenn das stimmt – z. B. geld >= 100 oder anna.sympathie > 50."
   },
   "flow": {
     "view": "Centre view",
@@ -993,7 +1012,8 @@
       "cases": "TODO: Several “if … then change values” in one box – each case has its own output, plus “Otherwise”.",
       "video": "TODO: Shows a video in fullscreen. The game already moves on – when the video ends you see the next page.",
       "random": "TODO: Würfelt einen von mehreren Ausgängen aus – z. B. 70 % „klappt“, 30 % „Panne“.",
-      "calc": "TODO: Rechnet Werte aus und speichert sie – mit Runden, Mindest- und Höchstwert (z. B. Honorar-Deckel)."
+      "calc": "TODO: Rechnet Werte aus und speichert sie – mit Runden, Mindest- und Höchstwert (z. B. Honorar-Deckel).",
+      "dialog": "TODO: Figuren sprechen Zeile für Zeile – danach wählt der Spieler eine Antwort. Jede Antwort ist ein eigener Ausgang."
     },
     "yes": "Yes",
     "no": "No",
@@ -1061,7 +1081,8 @@
     "calcMin": "TODO: Mindestens",
     "calcMax": "TODO: Höchstens",
     "calcNoLimit": "TODO: keine Grenze",
-    "calcAdd": "TODO: Rechnung"
+    "calcAdd": "TODO: Rechnung",
+    "dialog": "TODO: Dialog"
   },
   "rules": {
     "add": "Rule",
@@ -1429,5 +1450,55 @@
     "addVariant": "TODO: Variante (Bild)",
     "addLevel": "TODO: Stufe",
     "removeLevel": "TODO: Stufe löschen"
+  },
+  "characters": {
+    "title": "TODO: Figuren",
+    "add": "TODO: Figur",
+    "newName": "TODO: Figur",
+    "empty": "TODO: Noch keine Figuren – lege z. B. deine Kundin Anna an.",
+    "dragHint": "TODO: Tipp: Figur auf die Seite ziehen = Dialogbox.",
+    "name": "TODO: Name",
+    "key": "TODO: Kurzname (für Formeln)",
+    "color": "TODO: Farbe (Name im Dialog)",
+    "portraits": "TODO: Portraits je Stimmung",
+    "mood": "TODO: Stimmung",
+    "moodPlaceholder": "TODO: z. B. froh",
+    "addPortrait": "TODO: Portrait",
+    "removePortrait": "TODO: Portrait löschen",
+    "voice": "TODO: Stimmgeräusch",
+    "noVoice": "TODO: – keins –",
+    "values": "TODO: Eigene Werte (ändern sich im Spiel)",
+    "valueName": "TODO: wert",
+    "valueNamePlaceholder": "TODO: z. B. sympathie",
+    "addValue": "TODO: Wert",
+    "removeValue": "TODO: Wert löschen",
+    "remove": "TODO: Figur löschen",
+    "moveUp": "TODO: Nach oben"
+  },
+  "dialog": {
+    "narrator": "TODO: – Erzähler –",
+    "character": "TODO: Wer spricht",
+    "mood": "TODO: Stimmung",
+    "moodDefault": "TODO: – Standard-Portrait –",
+    "text": "TODO: Text",
+    "textPlaceholder": "TODO: Was gesagt wird – auch mit {werten}",
+    "portraitSide": "TODO: Portrait",
+    "left": "TODO: links",
+    "right": "TODO: rechts",
+    "showPortrait": "TODO: Portrait zeigen",
+    "showName": "TODO: Namen zeigen",
+    "typewriter": "TODO: Text erscheint Buchstabe für Buchstabe",
+    "backColor": "TODO: Hintergrund",
+    "lines": "TODO: Zeilen (nacheinander, Klick = weiter)",
+    "addLine": "TODO: Zeile",
+    "removeLine": "TODO: Zeile löschen",
+    "answers": "TODO: Antworten",
+    "noAnswers": "TODO: Keine Antworten – nach der letzten Zeile geht es über „Weiter“.",
+    "answerText": "TODO: Antwort",
+    "answerPlaceholder": "TODO: z. B. Gerne!",
+    "answerCondition": "TODO: Nur zeigen, wenn",
+    "answerConditionPlaceholder": "TODO: leer = immer",
+    "addAnswer": "TODO: Antwort",
+    "removeAnswer": "TODO: Antwort löschen"
   }
 }

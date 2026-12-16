@@ -12,7 +12,7 @@ import { FieldLabel } from './Help'
 import { useProject } from '../store/project'
 
 /** Etappe 5c: Sound auswählen (nur Medien der Art „Sound“) */
-function SoundSelect({
+export function SoundSelect({
   value,
   onChange,
   extra,

@@ -84,10 +84,10 @@
     "showInFolder": "Ordner öffnen",
     "media": "Medien",
     "variables": "Variablen",
-    "tables": "Tabellen",
     "calendar": "Kalender",
     "rules": "Regeln",
-    "objects": "Objekte"
+    "objects": "Objekte",
+    "characters": "Figuren"
   },
   "status": {
     "saved": "Gespeichert um {{time}}",
@@ -216,7 +216,13 @@
     "chance": "Wahrscheinlichkeit ändern",
     "formatBar": "Balken ändern",
     "formatChart": "Diagramm ändern",
-    "levelImage": "Bild mit Stufen ändern"
+    "levelImage": "Bild mit Stufen ändern",
+    "addCharacter": "Figur anlegen",
+    "updateCharacter": "Figur ändern",
+    "renameCharacter": "Figur umbenennen",
+    "removeCharacter": "Figur löschen",
+    "moveCharacter": "Figur verschieben",
+    "formatDialog": "Dialogbox ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -364,7 +370,8 @@
     "repeater": "Wiederholer",
     "bar": "Balken",
     "chart": "Diagramm",
-    "levelImage": "Bild mit Stufen"
+    "levelImage": "Bild mit Stufen",
+    "dialogBox": "Dialogbox"
   },
   "pages": {
     "newName": "Seite",
@@ -730,7 +737,19 @@
     "objectsTable": "Alle Objekte dieser Art wie in Excel: Name, Kurzname und jedes Feld. Änderungen gelten sofort (Strg+Z macht sie rückgängig). ⟳ = ändert sich im Spiel (hier steht der Startwert).",
     "addLevelImage": "Ein Bild, das je nach Wert eine andere Stufe zeigt – z. B. bessere Kamera = besseres Foto. Je Stufe mehrere Varianten, eine davon zufällig.",
     "levelImageLevel": "Eine Formel, z. B. qualitaet_aktiv oder ruf. Gezeigt wird die höchste Stufe, deren „ab Wert“ erreicht ist. Im Editor siehst du die Stufe für die Startwerte.",
-    "levelImageLevels": "Jede Stufe gilt ab einem Wert (z. B. 0, 40, 70, 90) und hat ein oder mehrere Bilder. Bei mehreren wird bei jedem Betreten der Seite zufällig eins gezeigt."
+    "levelImageLevels": "Jede Stufe gilt ab einem Wert (z. B. 0, 40, 70, 90) und hat ein oder mehrere Bilder. Bei mehreren wird bei jedem Betreten der Seite zufällig eins gezeigt.",
+    "characters": "Figuren sind Personen, die in Dialogen sprechen: Name, Farbe, Portraits je Stimmung, ein Stimmgeräusch und eigene Werte (z. B. sympathie). Zieh eine Figur auf die Seite, dann entsteht eine Dialogbox.",
+    "characterKey": "So heißt die Figur in Formeln, z. B. anna → anna.sympathie oder {anna.name}.",
+    "characterColor": "In dieser Farbe steht der Name über dem Text im Dialog.",
+    "characterPortraits": "Ein Bild je Stimmung (z. B. normal, froh, sauer). In Dialogen wählst du die Stimmung – das erste Portrait ist der Standard.",
+    "characterVoice": "Kurzer Ton, der am Anfang jeder Dialogzeile dieser Figur spielt (Lautstärke: Einstellung „Stimme“).",
+    "characterValues": "Werte, die sich im Spiel ändern – z. B. leben, staerke, sympathie. In Formeln: anna.sympathie += 5.",
+    "addDialogBox": "Eine Figur sagt etwas auf der Seite. Schneller: Figur aus dem Reiter „Figuren“ auf die Seite ziehen.",
+    "dialogCharacter": "Wer spricht. „Erzähler“ = ohne Namen und Bild.",
+    "dialogText": "Was die Figur sagt. Werte gehen mit geschweiften Klammern, z. B. „Du hast {geld} €“.",
+    "dialogLines": "Jede Zeile kann eine andere Figur sprechen. Im Spiel geht es mit einem Klick zur nächsten Zeile.",
+    "dialogAnswers": "Antworten erscheinen nach der letzten Zeile als Knöpfe. Jede Antwort ist ein Ausgang im Ablauf – verbinde ihn z. B. mit einem „Werte ändern“-Kasten oder einer Seite.",
+    "dialogAnswerCondition": "Die Antwort erscheint nur, wenn das stimmt – z. B. geld >= 100 oder anna.sympathie > 50."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -993,7 +1012,8 @@
       "cases": "Mehrere „Wenn … dann Werte ändern“ in einem Kasten – jeder Fall hat einen eigenen Ausgang, dazu „Sonst“.",
       "video": "Zeigt ein Video im Vollbild. Das Spiel geht dabei schon weiter – ist das Video zu Ende, sieht man die nächste Seite.",
       "random": "Würfelt einen von mehreren Ausgängen aus – z. B. 70 % „klappt“, 30 % „Panne“.",
-      "calc": "Rechnet Werte aus und speichert sie – mit Runden, Mindest- und Höchstwert (z. B. Honorar-Deckel)."
+      "calc": "Rechnet Werte aus und speichert sie – mit Runden, Mindest- und Höchstwert (z. B. Honorar-Deckel).",
+      "dialog": "Figuren sprechen Zeile für Zeile – danach wählt der Spieler eine Antwort. Jede Antwort ist ein eigener Ausgang."
     },
     "yes": "Ja",
     "no": "Nein",
@@ -1061,7 +1081,8 @@
     "calcMin": "Mindestens",
     "calcMax": "Höchstens",
     "calcNoLimit": "keine Grenze",
-    "calcAdd": "Rechnung"
+    "calcAdd": "Rechnung",
+    "dialog": "Dialog"
   },
   "rules": {
     "add": "Regel",
@@ -1429,5 +1450,55 @@
     "addVariant": "Variante (Bild)",
     "addLevel": "Stufe",
     "removeLevel": "Stufe löschen"
+  },
+  "characters": {
+    "title": "Figuren",
+    "add": "Figur",
+    "newName": "Figur",
+    "empty": "Noch keine Figuren – lege z. B. deine Kundin Anna an.",
+    "dragHint": "Tipp: Figur auf die Seite ziehen = Dialogbox.",
+    "name": "Name",
+    "key": "Kurzname (für Formeln)",
+    "color": "Farbe (Name im Dialog)",
+    "portraits": "Portraits je Stimmung",
+    "mood": "Stimmung",
+    "moodPlaceholder": "z. B. froh",
+    "addPortrait": "Portrait",
+    "removePortrait": "Portrait löschen",
+    "voice": "Stimmgeräusch",
+    "noVoice": "– keins –",
+    "values": "Eigene Werte (ändern sich im Spiel)",
+    "valueName": "wert",
+    "valueNamePlaceholder": "z. B. sympathie",
+    "addValue": "Wert",
+    "removeValue": "Wert löschen",
+    "remove": "Figur löschen",
+    "moveUp": "Nach oben"
+  },
+  "dialog": {
+    "narrator": "– Erzähler –",
+    "character": "Wer spricht",
+    "mood": "Stimmung",
+    "moodDefault": "– Standard-Portrait –",
+    "text": "Text",
+    "textPlaceholder": "Was gesagt wird – auch mit {werten}",
+    "portraitSide": "Portrait",
+    "left": "links",
+    "right": "rechts",
+    "showPortrait": "Portrait zeigen",
+    "showName": "Namen zeigen",
+    "typewriter": "Text erscheint Buchstabe für Buchstabe",
+    "backColor": "Hintergrund",
+    "lines": "Zeilen (nacheinander, Klick = weiter)",
+    "addLine": "Zeile",
+    "removeLine": "Zeile löschen",
+    "answers": "Antworten",
+    "noAnswers": "Keine Antworten – nach der letzten Zeile geht es über „Weiter“.",
+    "answerText": "Antwort",
+    "answerPlaceholder": "z. B. Gerne!",
+    "answerCondition": "Nur zeigen, wenn",
+    "answerConditionPlaceholder": "leer = immer",
+    "addAnswer": "Antwort",
+    "removeAnswer": "Antwort löschen"
   }
 }

@@ -6,7 +6,7 @@ import {
   type Completion,
   type FormulaKind,
 } from '@pathwerk/core'
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProject } from '../store/project'
 import { FieldLabel } from './Help'
@@ -52,18 +52,27 @@ export function FormulaField({
     setDraft(null)
   }
 
+  const pendingCursor = useRef<number | null>(null)
+
   function accept(item: Completion): void {
     if (!completion) return
     const suffix = item.kind === 'function' ? '(' : ''
     const next = text.slice(0, completion.from) + item.label + suffix + text.slice(completion.to)
     const pos = completion.from + item.label.length + suffix.length
+    // Cursor gleich nach dem Neuzeichnen setzen (nicht erst im nächsten Bild) – sonst landen
+    // schnell weitergetippte Zeichen hinter dem Cursor
+    pendingCursor.current = pos
     setDraft(next)
     setOpen(false)
-    requestAnimationFrame(() => {
-      input.current?.setSelectionRange(pos, pos)
-      setCursor(pos)
-    })
   }
+
+  useLayoutEffect(() => {
+    const pos = pendingCursor.current
+    if (pos === null) return
+    pendingCursor.current = null
+    input.current?.setSelectionRange(pos, pos)
+    setCursor(pos)
+  }, [draft])
 
   return (
     <div className="field formula-field">

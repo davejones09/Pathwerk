@@ -1,0 +1,321 @@
+import {
+  findCharacter,
+  fontStack,
+  readSetting,
+  resolveText,
+  portraitFor,
+  characterName,
+  renderTemplate,
+  type DialogBoxProps,
+  type ShownDialog,
+  type ShownLine,
+  type GameValues,
+} from '@pathwerk/core'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { playSound } from './sounds'
+import { registerElementRenderer, type ElementRendererProps } from './render'
+
+/**
+ * Etappe 6e: Dialoge im Spiel. `DialogView` zeigt eine Zeile (Portrait, Name in der Figurenfarbe,
+ * Text mit Schreibmaschinen-Effekt). Benutzt von der Dialogbox auf der Seite und vom Dialog-Kasten.
+ */
+
+/** Buchstaben pro Sekunde aus der Einstellung „Textgeschwindigkeit“ (0 … 100; 100 = sofort) */
+export function charsPerSecond(speed: number): number {
+  if (speed >= 100) return Infinity
+  return 12 + Math.max(0, speed) * 1.5
+}
+
+/** Text Buchstabe für Buchstabe; `skip()` zeigt sofort alles */
+function useTypewriter(
+  text: string,
+  cps: number,
+  active: boolean,
+): { shown: string; done: boolean; skip: () => void } {
+  const [count, setCount] = useState(active && Number.isFinite(cps) ? 0 : text.length)
+  useEffect(() => {
+    if (!active || !Number.isFinite(cps)) {
+      setCount(text.length)
+      return
+    }
+    setCount(0)
+    const start = performance.now()
+    const id = window.setInterval(() => {
+      const n = Math.min(text.length, Math.floor(((performance.now() - start) / 1000) * cps))
+      setCount(n)
+      if (n >= text.length) window.clearInterval(id)
+    }, 30)
+    return () => window.clearInterval(id)
+  }, [text, cps, active])
+  return {
+    shown: text.slice(0, count),
+    done: count >= text.length,
+    skip: () => setCount(text.length),
+  }
+}
+
+export interface DialogStyle {
+  backColor: string
+  textColor: string
+  fontSize: number
+  fontFamily: string
+  borderRadius: number
+  portraitSide: 'left' | 'right'
+  showPortrait: boolean
+  showName: boolean
+}
+
+export const DEFAULT_DIALOG_STYLE: DialogStyle = {
+  backColor: '#000000cc',
+  textColor: '#ffffff',
+  fontSize: 36,
+  fontFamily: 'Inter',
+  borderRadius: 18,
+  portraitSide: 'left',
+  showPortrait: true,
+  showName: true,
+}
+
+export function DialogView({
+  line,
+  style,
+  portraitUrl,
+  cps,
+  typewriter,
+  height,
+  footer,
+  onClick,
+  testId,
+}: {
+  line: ShownLine
+  style: DialogStyle
+  portraitUrl: string | null
+  cps: number
+  typewriter: boolean
+  height: number
+  footer?: React.ReactNode
+  onClick?: (done: boolean, skip: () => void) => void
+  testId?: string
+}) {
+  const tw = useTypewriter(line.text, cps, typewriter)
+  const portrait = style.showPortrait && portraitUrl
+  const img = portrait ? (
+    <img
+      src={portraitUrl}
+      alt=""
+      draggable={false}
+      style={{
+        height: '100%',
+        aspectRatio: '1',
+        objectFit: 'cover',
+        borderRadius: style.borderRadius,
+        flex: 'none',
+      }}
+    />
+  ) : null
+  const box: CSSProperties = {
+    width: '100%',
+    height: '100%',
+    display: 'flex',
+    flexDirection: style.portraitSide === 'right' ? 'row-reverse' : 'row',
+    gap: height * 0.08,
+    padding: height * 0.08,
+    boxSizing: 'border-box',
+    background: style.backColor,
+    color: style.textColor,
+    borderRadius: style.borderRadius,
+    fontFamily: fontStack(style.fontFamily),
+    fontSize: style.fontSize,
+    cursor: onClick ? 'pointer' : 'default',
+    userSelect: 'none',
+  }
+  return (
+    <div
+      style={box}
+      data-testid={testId}
+      data-done={tw.done ? 'true' : 'false'}
+      onClick={() => onClick?.(tw.done, tw.skip)}
+    >
+      {img}
+      <div
+        style={{
+          flex: 1,
+          minWidth: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: style.fontSize * 0.3,
+        }}
+      >
+        {style.showName && line.name && (
+          <strong style={{ color: line.color, fontSize: style.fontSize * 1.05 }}>
+            {line.name}
+          </strong>
+        )}
+        <div
+          style={{
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'break-word',
+            lineHeight: 1.35,
+            flex: 1,
+            overflow: 'hidden',
+          }}
+        >
+          {tw.shown}
+        </div>
+        {footer}
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Dialogbox auf der Seite
+// ---------------------------------------------------------------------------
+
+function DialogBoxRenderer({ element, context }: ElementRendererProps<DialogBoxProps>) {
+  const p = element.props
+  const data = context.dialogData?.()
+  const character = data ? findCharacter(data, p.characterId) : undefined
+  const raw = resolveText(p.text, context.language, context.fallbackLanguage)
+  const text =
+    context.env && context.mode === 'play'
+      ? renderTemplate(raw, context.env, context.language)
+      : raw
+  const line: ShownLine = {
+    id: element.id,
+    name: character ? characterName(data!, character) : '',
+    color: character?.color ?? '#ffffff',
+    portraitAssetId: character ? portraitFor(character, p.mood) : null,
+    voiceAssetId: character?.voiceAssetId ?? null,
+    text: text || (context.mode === 'editor' ? (context.placeholders?.text ?? '…') : ''),
+  }
+  const portraitUrl = line.portraitAssetId ? context.resolveAsset(line.portraitAssetId) : null
+  const speed = context.dialogSpeed ?? 50
+  return (
+    <DialogView
+      line={line}
+      style={p}
+      portraitUrl={portraitUrl}
+      cps={charsPerSecond(speed)}
+      typewriter={p.typewriter && context.mode === 'play'}
+      height={element.frame.height}
+      onClick={context.mode === 'play' ? (done, skip) => !done && skip() : undefined}
+      testId="game-dialog-box"
+    />
+  )
+}
+
+registerElementRenderer('dialogBox', DialogBoxRenderer)
+
+// ---------------------------------------------------------------------------
+// Dialog-Kasten: liegt im Spiel über der Seite
+// ---------------------------------------------------------------------------
+
+export function DialogOverlay({
+  dialog,
+  resolveAsset,
+  values,
+  voiceVolume,
+  width,
+  height,
+  onAnswer,
+}: {
+  dialog: ShownDialog
+  resolveAsset: (id: string) => string | null
+  values: GameValues
+  voiceVolume: number
+  width: number
+  height: number
+  onAnswer: (answerId: string | null) => void
+}) {
+  const [index, setIndex] = useState(0)
+  const line = dialog.lines[index]
+  const last = index >= dialog.lines.length - 1
+  const speed = Number(readSetting(values, 'textgeschwindigkeit') ?? 50)
+  const played = useRef<string | null>(null)
+  // Stimmgeräusch am Anfang jeder Zeile
+  useEffect(() => {
+    const key = `${dialog.nodeId}:${index}`
+    if (!line?.voiceAssetId || played.current === key) return
+    played.current = key
+    const url = resolveAsset(line.voiceAssetId)
+    if (url) playSound(url, voiceVolume)
+  }, [dialog.nodeId, index, line, resolveAsset, voiceVolume])
+  // Neuer Dialog → wieder bei Zeile 1
+  useEffect(() => setIndex(0), [dialog.nodeId])
+
+  const boxHeight = Math.min(height * 0.32, 340)
+  const fontSize = Math.max(16, Math.round(boxHeight * 0.11))
+  const showAnswers = last && dialog.answers.length > 0
+  const empty: ShownLine = {
+    id: '',
+    name: '',
+    color: '#fff',
+    portraitAssetId: null,
+    voiceAssetId: null,
+    text: '',
+  }
+  return (
+    <div
+      data-testid="game-dialog"
+      style={{ position: 'absolute', inset: 0, zIndex: 9, background: 'rgba(0,0,0,0.25)' }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          left: width * 0.05,
+          right: width * 0.05,
+          bottom: height * 0.04,
+          height: boxHeight,
+        }}
+      >
+        <DialogView
+          key={`${dialog.nodeId}-${index}`}
+          line={line ?? empty}
+          style={{ ...DEFAULT_DIALOG_STYLE, fontSize }}
+          portraitUrl={line?.portraitAssetId ? resolveAsset(line.portraitAssetId) : null}
+          cps={charsPerSecond(speed)}
+          typewriter
+          height={boxHeight}
+          testId="game-dialog-line"
+          onClick={(done, skip) => {
+            if (!done) return skip()
+            if (!last) return setIndex(index + 1)
+            if (dialog.answers.length === 0) onAnswer(null)
+          }}
+          footer={
+            showAnswers ? (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: fontSize * 0.4 }}>
+                {dialog.answers.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    data-testid="game-dialog-answer"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onAnswer(a.id)
+                    }}
+                    style={{
+                      font: 'inherit',
+                      fontSize: fontSize * 0.85,
+                      padding: `${fontSize * 0.25}px ${fontSize * 0.7}px`,
+                      borderRadius: 999,
+                      border: 'none',
+                      background: '#c25a12',
+                      color: '#fff',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {a.text}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div style={{ textAlign: 'right', opacity: 0.7, fontSize: fontSize * 0.7 }}>▼</div>
+            )
+          }
+        />
+      </div>
+    </div>
+  )
+}

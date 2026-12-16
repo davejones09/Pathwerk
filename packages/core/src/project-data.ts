@@ -1,3 +1,4 @@
+import type { Character } from './characters'
 import type { Command } from './commands'
 import {
   assignFile,
@@ -50,6 +51,8 @@ export interface ProjectData {
   objectTypes: ObjectType[]
   /** Objekte in Listen-Reihenfolge (objekte/<id>.json) */
   objects: GameObject[]
+  /** Figuren in Listen-Reihenfolge (figuren/<id>.json) – Etappe 6e */
+  characters: Character[]
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */

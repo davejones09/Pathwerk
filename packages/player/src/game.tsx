@@ -24,6 +24,8 @@ import {
   CONTEXT_KEY,
   objectImages,
   chartData,
+  shownDialog,
+  answerDialog,
   expandRepeaters,
 } from '@pathwerk/core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -31,6 +33,7 @@ import { transitionStyles } from './motion'
 import { MusicPlayer } from './music'
 import { SoundPlayer, playSound } from './sounds'
 import { VideoOverlay } from './video-overlay'
+import { DialogOverlay } from './dialog'
 import { PageView, pageLayout, type RenderContext } from './render'
 
 const EMPTY_VARIABLES = createVariableFile()
@@ -135,6 +138,8 @@ export function GameView({
     objectId:
       typeof state.values[CONTEXT_KEY] === 'string' ? (state.values[CONTEXT_KEY] as string) : null,
     objectImages: (objectId, folder) => objectImages(data, objectId, folder),
+    dialogData: () => ({ ...data, variables: data.variables ?? EMPTY_VARIABLES }),
+    dialogSpeed: Number(readSetting(state.values, 'textgeschwindigkeit') ?? 50),
     chartData: (props) =>
       chartData(
         { ...data, variables: data.variables ?? EMPTY_VARIABLES },
@@ -147,8 +152,8 @@ export function GameView({
       expandRepeaters({ ...data, variables: data.variables ?? EMPTY_VARIABLES }, state.values, p),
     onButtonClick: (element) => {
       const env = context.envFor?.(element.context) ?? context.env
-      // Solange eine Meldung offen ist, reagieren Buttons dahinter nicht
-      if (state.messages.length > 0) return
+      // Solange eine Meldung oder ein Dialog offen ist, reagieren Buttons dahinter nicht
+      if (state.messages.length > 0 || state.dialog) return
       // Klicksound (Etappe 5c) – beeinflusst die Musik nie
       if (env && isButtonEnabled(element, env)) {
         const click = clickSoundOf(element, data.project)
@@ -170,6 +175,15 @@ export function GameView({
     },
   }
   const message = state.messages[0]
+  const dialog = state.dialog
+    ? shownDialog(
+        { ...data, variables: data.variables ?? EMPTY_VARIABLES },
+        state.values,
+        state.dialog.nodeId,
+        playLanguage,
+        data.project.mainLanguage,
+      )
+    : null
   const layout = pageLayout(data.project.orientation, screen, page)
   const scale = layout.scale
   return (
@@ -267,6 +281,18 @@ export function GameView({
         volume={volumeOf(state.values, 'video')}
         subtitles={subtitles}
       />
+      {/* Etappe 6e: Dialog-Kasten – erst nach den Meldungen */}
+      {state.dialog && message === undefined && dialog && (
+        <DialogOverlay
+          dialog={dialog}
+          resolveAsset={resolveAsset}
+          values={state.values}
+          voiceVolume={volumeOf(state.values, 'stimme')}
+          width={screen.width}
+          height={screen.height}
+          onAnswer={(answerId) => onStateChange(answerDialog(data, state, answerId, lang))}
+        />
+      )}
       {/* Außerhalb des Scroll-Bereichs, damit die Meldung immer mittig im Bild steht */}
       {message !== undefined && (
         <MessageBox text={message} onOk={() => onStateChange(dismissMessage(state))} />

@@ -2,7 +2,7 @@ import type { ButtonState, Id, Language, PageElement } from '@pathwerk/core'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
-export type BottomTab = 'media' | 'variables' | 'objects' | 'calendar' | 'rules' | 'tables'
+export type BottomTab = 'media' | 'variables' | 'objects' | 'characters' | 'calendar' | 'rules'
 
 /** Zustand der Bearbeitung, der nicht ins Projekt gespeichert wird (aktuelle Seite, Auswahl, Ansicht). */
 interface EditorUiState {

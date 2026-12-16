@@ -37,14 +37,15 @@ import { VariablesPanel } from './VariablesPanel'
 import { CalendarSettingsSection, EventsPanel } from './CalendarPanels'
 import { RulesPanel } from './RulesPanel'
 import { ObjectsPanel } from './ObjectsPanel'
+import { CharactersPanel } from './CharactersPanel'
 
 const BOTTOM_TABS: { id: BottomTab; stage: string }[] = [
   { id: 'media', stage: '1' },
   { id: 'variables', stage: '4' },
   { id: 'objects', stage: '5' },
+  { id: 'characters', stage: '6' },
   { id: 'calendar', stage: '4' },
   { id: 'rules', stage: '4' },
-  { id: 'tables', stage: '6' },
 ]
 
 /** Werkzeugleiste in der Kopfzeile. */
@@ -358,6 +359,8 @@ export function Editor(): React.JSX.Element | null {
           <RulesPanel />
         ) : tab === 'objects' ? (
           <ObjectsPanel />
+        ) : tab === 'characters' ? (
+          <CharactersPanel />
         ) : (
           <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
         )}

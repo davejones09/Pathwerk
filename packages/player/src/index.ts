@@ -3,6 +3,7 @@ import { FORMAT_VERSION } from '@pathwerk/core'
 export * from './render'
 export * from './game'
 import './charts'
+export * from './dialog'
 
 /**
  * Der Player spielt ab Etappe 3 echte Projekte ab.

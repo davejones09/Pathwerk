@@ -191,6 +191,8 @@ export interface GameState {
   messages: string[]
   /** Einmal-Regeln, die schon ausgelöst haben (fehlt, solange keine) */
   firedRules?: Id[]
+  /** Etappe 6e: Das Spiel steht an diesem Dialog-Kasten und wartet auf eine Antwort */
+  dialog?: { nodeId: Id }
 }
 
 /** Sprache, in der das Spiel gerade läuft (für Meldungen mit Werten) */
@@ -441,6 +443,8 @@ export function enterTarget(
       lang,
     )
     if (current.pageId !== pageBefore) return current
+    // Dialog: anhalten – die Seite bleibt, darüber liegt der Dialog
+    if (result.wait) return { ...current, dialog: { nodeId: node.id } }
     if (result.then === 'back') return goBack(current)
     t =
       result.then !== undefined
@@ -450,6 +454,25 @@ export function enterTarget(
           : null
   }
   return current
+}
+
+/**
+ * Etappe 6e: Antwort im Dialog gewählt (`null` = „Weiter“ ohne Antworten) → dem Ausgang folgen.
+ * Führt der Ausgang ins Leere, bleibt man auf der Seite.
+ */
+export function answerDialog(
+  data: Pick<ProjectData, 'pages'> & Partial<ProjectData>,
+  state: GameState,
+  answerId: string | null,
+  lang: PlayLanguage = { language: 'de', fallbackLanguage: 'de' },
+): GameState {
+  if (!state.dialog) return state
+  const node = data.nodes?.find((n) => n.id === state.dialog!.nodeId)
+  const rest: GameState = { ...state }
+  delete rest.dialog
+  if (!node) return rest
+  const target = node.next[answerId ?? 'out'] ?? null
+  return target ? enterTarget(data, rest, target, lang) : rest
 }
 
 /** Erste Meldung als gelesen markieren */

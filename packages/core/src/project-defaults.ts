@@ -23,5 +23,6 @@ export function emptyProjectData(project: Project): ProjectData {
     styles: createStyleFile(),
     objectTypes: [],
     objects: [],
+    characters: [],
   }
 }

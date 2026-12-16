@@ -19,6 +19,7 @@ import type {
   SourceKind,
   VariableFile,
   GameObject,
+  Character,
   ObjectType,
 } from '@pathwerk/core'
 
@@ -72,6 +73,7 @@ export interface OpenedProject {
   styles: StyleFile
   objectTypes: ObjectType[]
   objects: GameObject[]
+  characters: Character[]
   migratedFrom: number | null
 }
 

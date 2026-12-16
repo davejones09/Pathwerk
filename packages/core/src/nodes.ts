@@ -53,6 +53,8 @@ export interface NodeStep {
   output?: string | null
   /** … oder direkt hierhin ('back' = vorherige Seite) */
   then?: FlowTarget | 'back'
+  /** Etappe 6e: hier anhalten (Dialog), bis der Spieler antwortet */
+  wait?: boolean
 }
 
 export interface NodeRunContext {

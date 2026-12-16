@@ -28,6 +28,8 @@ export const FORMAT_VERSIONS = {
   styles: 1,
   /** arten/<id>.json – Arten von Objekten (Personen, Orte & Objekte) */
   objectType: 1,
+  /** figuren/<id>.json – Figuren (Etappe 6e) */
+  character: 1,
   /** objekte/<id>.json */
   object: 1,
 } as const

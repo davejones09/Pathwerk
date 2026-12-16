@@ -43,7 +43,7 @@ import {
 } from '@pathwerk/player'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ASSET_DRAG_TYPE } from '../lib/dnd'
+import { CHARACTER_DRAG_TYPE, ASSET_DRAG_TYPE } from '../lib/dnd'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 import { CanvasToolbar } from './CanvasToolbar'
@@ -149,6 +149,7 @@ export function Canvas(): React.JSX.Element {
       ...(data
         ? {
             previewEnv: gameEnvironment(data, initialValues(data.variables.variables)),
+            dialogData: () => data,
             chartData: (props: ChartProps) =>
               chartData(
                 data,
@@ -476,6 +477,26 @@ export function Canvas(): React.JSX.Element {
       addNew([el], undefined, true)
     },
     [page, language, orientation, addNew, t],
+  )
+
+  /** Etappe 6e: Dialogbox – aus dem Reiter „Figuren“ gezogen oder über die Werkzeugleiste */
+  const addDialogBox = useCallback(
+    (characterId: Id | null, center?: Point) => {
+      if (!page) return
+      const el = createElement(
+        'dialogBox',
+        { language, orientation },
+        {
+          name: uniqueName(
+            t('elements.dialogBox'),
+            page.elements.map((e) => e.name),
+          ),
+          ...(center ? { center } : { center: { x: board.width / 2, y: board.height - 200 } }),
+        },
+      )
+      addNew([{ ...el, props: { ...el.props, characterId } }], 'commands.addElement', !center)
+    },
+    [page, language, orientation, addNew, t, board],
   )
 
   const addVideo = useCallback(
@@ -861,6 +882,12 @@ export function Canvas(): React.JSX.Element {
   }
 
   function onDrop(e: React.DragEvent): void {
+    const characterId = e.dataTransfer.getData(CHARACTER_DRAG_TYPE)
+    if (characterId) {
+      e.preventDefault()
+      addDialogBox(characterId as Id, toBoard(e.clientX, e.clientY))
+      return
+    }
     const id = e.dataTransfer.getData(ASSET_DRAG_TYPE)
     const asset = assets.get(id)
     if (!asset || (asset.kind !== 'image' && asset.kind !== 'video')) return
@@ -890,6 +917,7 @@ export function Canvas(): React.JSX.Element {
         onAddText={addText}
         onAddImage={(a) => addImage(a)}
         onAddObjectImage={addObjectImage}
+        onAddDialogBox={() => addDialogBox(null)}
         onAddRepeater={addRepeater}
         onAddButton={addButton}
         onAddVideo={(a) => addVideo(a)}
@@ -911,7 +939,11 @@ export function Canvas(): React.JSX.Element {
         onPointerCancel={onPointerUp}
         onDoubleClick={onDoubleClick}
         onDragOver={(e) => {
-          if (e.dataTransfer.types.includes(ASSET_DRAG_TYPE)) e.preventDefault()
+          if (
+            e.dataTransfer.types.includes(ASSET_DRAG_TYPE) ||
+            e.dataTransfer.types.includes(CHARACTER_DRAG_TYPE)
+          )
+            e.preventDefault()
         }}
         onDrop={onDrop}
         data-testid="canvas"

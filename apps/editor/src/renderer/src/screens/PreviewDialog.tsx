@@ -92,6 +92,7 @@ export function PreviewDialog(): React.JSX.Element | null {
     objectImages: (objectId, folder) => objectImages(data, objectId, folder),
     objectId: page.context ?? null,
     previewEnv: gameEnvironment(data, initialValues(data.variables.variables)),
+    dialogData: () => data,
     chartData: (props) =>
       chartData(data, initialValues(data.variables.variables), props, lang, main),
     onButtonClick: (el: PageElement) => {

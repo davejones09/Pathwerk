@@ -135,6 +135,7 @@ export const useProject = create<ProjectState>()((set, get) => {
       styles,
       objectTypes,
       objects,
+      characters,
       migratedFrom,
     }) {
       history.clear()
@@ -155,6 +156,7 @@ export const useProject = create<ProjectState>()((set, get) => {
           styles,
           objectTypes,
           objects,
+          characters: characters ?? [],
         }),
         migratedFrom,
         saveStatus: 'idle',

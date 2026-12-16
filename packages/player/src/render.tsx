@@ -36,6 +36,7 @@ import {
   type ChartProps,
   type LevelImageProps,
   levelFor,
+  type ProjectData,
 } from '@pathwerk/core'
 import { holdMusic } from './sounds'
 import { animationStyle } from './motion'
@@ -90,6 +91,10 @@ export interface RenderContext {
   objectId?: string | null
   /** Spiel: Seite mit aufgelösten Wiederholern (je Objekt eine Kopie der Zelle) */
   expandPage?: (page: Page) => RepeatedElement[]
+  /** Etappe 6e: Figuren für Dialogboxen */
+  dialogData?: () => Pick<ProjectData, 'variables'> & Partial<ProjectData>
+  /** Etappe 6e: Textgeschwindigkeit 0 … 100 (Einstellung des Spielers) */
+  dialogSpeed?: number
   /** Etappe 6b: Werte für Balken/Diagramme im Editor und in der Vorschau (Startwerte) */
   previewEnv?: FormulaEnvironment
   /** Etappe 6b: Daten eines Diagramms (Spiel: aktuelle Werte, Editor: Startwerte) */

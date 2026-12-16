@@ -13,6 +13,7 @@ interface Props {
   onAddImage: (asset: MediaAsset) => void
   /** Bild-Element, das sein Bild aus einem Objekt holt (Personen, Orte & Objekte) */
   onAddObjectImage: () => void
+  onAddDialogBox: () => void
   /** Wiederholer (Liste aus allen Objekten einer Art) */
   onAddRepeater: () => void
   onAddButton: () => void
@@ -299,6 +300,17 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
               data-testid="add-chart"
             >
               📊 {t('elements.chart')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddDialogBox()
+              }}
+              data-testid="add-dialog-box"
+              title={t('help.addDialogBox')}
+            >
+              💬 {t('elements.dialogBox')}
             </button>
           </div>
         )}

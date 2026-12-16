@@ -1,5 +1,6 @@
 import { BarFields, ChartFields } from '../../components/ChartFields'
-import type { BarProps, ChartProps, LevelImageProps } from '@pathwerk/core'
+import type { BarProps, ChartProps, DialogBoxProps, LevelImageProps } from '@pathwerk/core'
+import { DialogBoxFields } from '../../components/DialogFields'
 import { AssetPicker } from '../../components/AssetPicker'
 import {
   BUTTON_STATES,
@@ -780,6 +781,15 @@ registerInspector(
   },
 )
 
+registerInspector(
+  'dialogBox',
+  function DialogBoxInspector({
+    element,
+    update,
+  }: InspectorProps<DialogBoxProps>): React.JSX.Element {
+    return <DialogBoxFields props={element.props} update={update} />
+  },
+)
 registerInspector(
   'levelImage',
   function LevelImageInspector({

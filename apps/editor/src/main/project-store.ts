@@ -43,6 +43,9 @@ import {
   PAGE_MIGRATIONS,
   NODE_MIGRATIONS,
   OBJECTS_FOLDER,
+  CHARACTERS_FOLDER,
+  validateCharacter,
+  type Character,
   TYPES_FOLDER,
   validateGameObject,
   validateObjectType,
@@ -231,6 +234,14 @@ export async function readProject(dir: string): Promise<LoadedProject> {
         OBJECTS_FOLDER,
         FORMAT_VERSIONS.object,
         validateGameObject,
+      ),
+    ),
+    characters: ordered(
+      await readFolder<Character & { order?: number }>(
+        dir,
+        CHARACTERS_FOLDER,
+        FORMAT_VERSIONS.character,
+        validateCharacter,
       ),
     ),
     migratedFrom: result.migratedFrom,
@@ -479,6 +490,12 @@ export async function saveProject(
       dir,
       OBJECTS_FOLDER,
       data.objects.map((o, order) => ({ ...o, order })),
+    )
+    // Etappe 6e: Figuren
+    await writeFolder(
+      dir,
+      CHARACTERS_FOLDER,
+      (data.characters ?? []).map((c, order) => ({ ...c, order })),
     )
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
     await pruneBackups(dir, now)
