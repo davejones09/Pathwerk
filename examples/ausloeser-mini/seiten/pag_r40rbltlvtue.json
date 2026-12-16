@@ -1,6 +1,6 @@
 {
   "formatVersion": 17,
-  "id": "pag_weeykydsucgp",
+  "id": "pag_r40rbltlvtue",
   "name": "Kameraladen",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_8zddk9omll6x",
+      "id": "elm_mtfgn15lrhy5",
       "type": "repeater",
       "name": "Kameraliste",
       "frame": {
@@ -38,7 +38,7 @@
       },
       "context": null,
       "props": {
-        "typeId": "art_umv5gsqmvbe1",
+        "typeId": "art_mt44xkfwiihk",
         "filter": "nicht besitzt",
         "sortBy": "preis",
         "descending": false,
@@ -49,7 +49,7 @@
       }
     },
     {
-      "id": "elm_2vlkpjxufop8",
+      "id": "elm_0xn5m3ai75a4",
       "type": "text",
       "name": "Kamera",
       "frame": {
@@ -98,7 +98,7 @@
       }
     },
     {
-      "id": "elm_ryt5vte2b9e8",
+      "id": "elm_m6o1iz6yy6jg",
       "type": "button",
       "name": "Kamera kaufen",
       "frame": {
@@ -131,7 +131,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_cf13ey3ita9o"
+          "nodeId": "nod_qcgkfpq3n03p"
         },
         "enabledIf": "geld >= preis",
         "whenDisabled": "grey",
@@ -184,7 +184,7 @@
       }
     },
     {
-      "id": "elm_o5k9aj1gu8lx",
+      "id": "elm_ekzgum7t4cdk",
       "type": "button",
       "name": "Zurück ins Studio",
       "frame": {
@@ -217,7 +217,7 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_2u7tgqlhs1xf"
+          "pageId": "pag_jgcwvg8572s8"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

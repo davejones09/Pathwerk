@@ -1,0 +1,27 @@
+{
+  "formatVersion": 3,
+  "id": "nod_fftcbtydqcf4",
+  "type": "actions",
+  "name": "Fotos verkauft",
+  "props": {
+    "entries": [
+      {
+        "id": "out",
+        "name": "",
+        "actions": [
+          {
+            "type": "change",
+            "formula": "geld += 20"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "out": {
+      "kind": "page",
+      "pageId": "pag_jgcwvg8572s8"
+    }
+  },
+  "context": null
+}

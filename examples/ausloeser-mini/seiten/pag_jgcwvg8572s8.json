@@ -1,6 +1,6 @@
 {
   "formatVersion": 17,
-  "id": "pag_2u7tgqlhs1xf",
+  "id": "pag_jgcwvg8572s8",
   "name": "Studio",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_bei8kl1qodvd",
+      "id": "elm_1ko9mmxjo3ra",
       "type": "text",
       "name": "Status",
       "frame": {
@@ -59,7 +59,7 @@
       }
     },
     {
-      "id": "elm_47hrts9lsmyz",
+      "id": "elm_1f7jytadjzgw",
       "type": "button",
       "name": "Zum Shop",
       "frame": {
@@ -92,7 +92,7 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_27p4y1siqlyc"
+          "pageId": "pag_ig34y1kqof9h"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -143,7 +143,7 @@
       }
     },
     {
-      "id": "elm_cf4o7ri91xmh",
+      "id": "elm_tvf0zgf01vuo",
       "type": "button",
       "name": "Shooting",
       "frame": {
@@ -176,7 +176,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_lj156h7vyf5o"
+          "nodeId": "nod_5i7kk06vymtt"
         },
         "enabledIf": "kamera",
         "whenDisabled": "grey",
@@ -229,7 +229,7 @@
       }
     },
     {
-      "id": "elm_wnw6z3csg6xw",
+      "id": "elm_ahyycyrdu2dw",
       "type": "button",
       "name": "Schlafen",
       "frame": {
@@ -318,7 +318,7 @@
       }
     },
     {
-      "id": "elm_0tqerakv33k2",
+      "id": "elm_tyz98s4cstam",
       "type": "button",
       "name": "Kameraladen",
       "frame": {
@@ -351,7 +351,312 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_weeykydsucgp"
+          "pageId": "pag_r40rbltlvtue"
+        },
+        "enabledIf": "",
+        "whenDisabled": "grey",
+        "disabledHint": {},
+        "actions": [],
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "bold": true,
+        "borderWidth": 0,
+        "borderRadius": 18,
+        "shadow": true,
+        "normal": {
+          "backgroundColor": "#c25a12",
+          "textColor": "#ffffff",
+          "borderColor": "#ffffff",
+          "imageAssetId": null,
+          "scale": 1,
+          "opacity": 1
+        },
+        "hover": {
+          "backgroundColor": "#d96a1d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 1.04,
+          "opacity": null
+        },
+        "pressed": {
+          "backgroundColor": "#a94c0d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 0.97,
+          "opacity": null
+        },
+        "disabled": {
+          "backgroundColor": "#55575d",
+          "textColor": "#b8b8b8",
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": null,
+          "opacity": 0.8
+        },
+        "styleId": null,
+        "styleOverrides": [],
+        "clickSound": "default",
+        "transition": "default"
+      }
+    },
+    {
+      "id": "elm_ll8t7j9i6rv7",
+      "type": "bar",
+      "name": "Ruf-Balken",
+      "frame": {
+        "x": 660,
+        "y": 192,
+        "width": 600,
+        "height": 56,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "value": "ruf",
+        "max": "100",
+        "shape": "horizontal",
+        "fillColor": "#4caf6e",
+        "backColor": "#2a2d33",
+        "lowBelow": 25,
+        "lowColor": "#d9534f",
+        "midBelow": 50,
+        "midColor": "#e0a030",
+        "borderRadius": 12,
+        "ringWidth": 24,
+        "label": "value",
+        "textColor": "#ffffff",
+        "fontSize": 28,
+        "fontFamily": "Inter",
+        "animate": true
+      }
+    },
+    {
+      "id": "elm_isr43x5asjcf",
+      "type": "chart",
+      "name": "Kontostand",
+      "frame": {
+        "x": 1200,
+        "y": 300,
+        "width": 600,
+        "height": 300,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "kind": "line",
+        "source": "history",
+        "typeId": null,
+        "field": "",
+        "filter": "",
+        "sortBy": "",
+        "descending": false,
+        "maxItems": 0,
+        "rows": [],
+        "history": "geld",
+        "record": "day",
+        "points": 14,
+        "max": "",
+        "color": "#c25a12",
+        "gridColor": "#ffffff33",
+        "textColor": "#ffffff",
+        "fontSize": 22,
+        "fontFamily": "Inter",
+        "showValues": true,
+        "showLabels": true
+      }
+    },
+    {
+      "id": "elm_imjhrsrjmdjx",
+      "type": "tutorialHint",
+      "name": "Tipp",
+      "frame": {
+        "x": 680,
+        "y": 550,
+        "width": 560,
+        "height": 180,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "text": {
+          "de": "Shootings bringen Geld und Ruf."
+        },
+        "arrow": "down",
+        "backColor": "#c25a12",
+        "textColor": "#ffffff",
+        "fontSize": 28,
+        "fontFamily": "Inter"
+      }
+    },
+    {
+      "id": "elm_jm1kow6er0ji",
+      "type": "button",
+      "name": "Straßenfotos",
+      "frame": {
+        "x": 350,
+        "y": 905,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "label": {
+          "de": "Straßenfotos"
+        },
+        "target": {
+          "kind": "node",
+          "nodeId": "nod_9ju4seef2gqd"
+        },
+        "enabledIf": "",
+        "whenDisabled": "grey",
+        "disabledHint": {},
+        "actions": [],
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "bold": true,
+        "borderWidth": 0,
+        "borderRadius": 18,
+        "shadow": true,
+        "normal": {
+          "backgroundColor": "#c25a12",
+          "textColor": "#ffffff",
+          "borderColor": "#ffffff",
+          "imageAssetId": null,
+          "scale": 1,
+          "opacity": 1
+        },
+        "hover": {
+          "backgroundColor": "#d96a1d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 1.04,
+          "opacity": null
+        },
+        "pressed": {
+          "backgroundColor": "#a94c0d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 0.97,
+          "opacity": null
+        },
+        "disabled": {
+          "backgroundColor": "#55575d",
+          "textColor": "#b8b8b8",
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": null,
+          "opacity": 0.8
+        },
+        "styleId": null,
+        "styleOverrides": [],
+        "clickSound": "default",
+        "transition": "default"
+      }
+    },
+    {
+      "id": "elm_a8vua4o8y55a",
+      "type": "button",
+      "name": "Anna ansprechen",
+      "frame": {
+        "x": 1150,
+        "y": 905,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "label": {
+          "de": "Anna ansprechen"
+        },
+        "target": {
+          "kind": "node",
+          "nodeId": "nod_u52j1qgl1pe2"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

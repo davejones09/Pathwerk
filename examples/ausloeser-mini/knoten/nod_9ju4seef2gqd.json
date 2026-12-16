@@ -1,0 +1,31 @@
+{
+  "formatVersion": 3,
+  "id": "nod_9ju4seef2gqd",
+  "type": "random",
+  "name": "Klappt es?",
+  "props": {
+    "rows": [
+      {
+        "id": "zklappt",
+        "name": "klappt",
+        "weight": "70"
+      },
+      {
+        "id": "zpanne",
+        "name": "Panne",
+        "weight": "30"
+      }
+    ]
+  },
+  "next": {
+    "zklappt": {
+      "kind": "node",
+      "nodeId": "nod_fftcbtydqcf4"
+    },
+    "zpanne": {
+      "kind": "node",
+      "nodeId": "nod_eju3cfpfhter"
+    }
+  },
+  "context": null
+}

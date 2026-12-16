@@ -291,3 +291,40 @@ describe('Prüfen: Objekte', () => {
     expect(checkObjects(s.d)).toEqual([])
   })
 })
+
+describe('Prüfen: Etappe 6', () => {
+  it('meldet gelöschte Figuren, Erfolge, Objekte und leere Anzeigen', async () => {
+    await import('./index')
+    const { checkObjects } = await import('./object-check')
+    const s = shop()
+    const ctx = { language: 'de' as const, orientation: 'landscape' as const }
+    const page = createPage('P')
+    const el = (type: string, props: Record<string, unknown>) => {
+      const e = createElement(type, ctx, { name: type })
+      return { ...e, props: { ...e.props, ...props } }
+    }
+    page.elements = [
+      el('dialogBox', { characterId: 'chr_weg' }),
+      el('chart', { source: 'objects', typeId: null }),
+      el('chart', { source: 'history', history: '' }),
+      el('levelImage', {}),
+      el('bar', { value: '' }),
+      el('button', {
+        actions: [
+          { type: 'inventory', objectId: 'obj_weg', mode: 'add', amount: '' },
+          { type: 'achievement', achievementId: null },
+        ],
+      }),
+    ]
+    const kinds = checkObjects({ ...s.d, pages: [page] }).map((i) => i.kind)
+    expect(kinds).toEqual([
+      'characterMissing',
+      'chartNoType',
+      'chartNoHistory',
+      'levelImageEmpty',
+      'barNoValue',
+      'inventoryObjectMissing',
+      'achievementMissing',
+    ])
+  })
+})

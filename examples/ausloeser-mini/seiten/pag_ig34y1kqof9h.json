@@ -1,6 +1,6 @@
 {
   "formatVersion": 17,
-  "id": "pag_27p4y1siqlyc",
+  "id": "pag_ig34y1kqof9h",
   "name": "Shop",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_cnizgdo1pakt",
+      "id": "elm_objj8a6vukvr",
       "type": "text",
       "name": "Angebot",
       "frame": {
@@ -59,7 +59,7 @@
       }
     },
     {
-      "id": "elm_5h7ts8ace2ns",
+      "id": "elm_wdm9khzdofzj",
       "type": "text",
       "name": "Gekauft",
       "frame": {
@@ -108,7 +108,7 @@
       }
     },
     {
-      "id": "elm_85q0euq7uqmy",
+      "id": "elm_du2qkfbg542t",
       "type": "button",
       "name": "Kaufen",
       "frame": {
@@ -141,7 +141,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_d9shxvwfghyu"
+          "nodeId": "nod_yk52yjfr7aqi"
         },
         "enabledIf": "geld >= preis",
         "whenDisabled": "grey",
@@ -194,7 +194,7 @@
       }
     },
     {
-      "id": "elm_k7mbc4mklymc",
+      "id": "elm_fflbgwfaamsx",
       "type": "button",
       "name": "Profi kaufen",
       "frame": {
@@ -227,7 +227,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_d9shxvwfghyu",
+          "nodeId": "nod_yk52yjfr7aqi",
           "input": "eprofi"
         },
         "enabledIf": "geld >= profipreis",
@@ -281,7 +281,7 @@
       }
     },
     {
-      "id": "elm_te6bymy4cl5r",
+      "id": "elm_t8sgrl4dls3h",
       "type": "button",
       "name": "Zurück",
       "frame": {
@@ -314,7 +314,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_t078x502a36t"
+          "nodeId": "nod_g51ay3dszf4i"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

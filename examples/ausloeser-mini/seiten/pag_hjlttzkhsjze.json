@@ -1,7 +1,7 @@
 {
   "formatVersion": 17,
-  "id": "pag_utihg9wph9ks",
-  "name": "Pleite",
+  "id": "pag_hjlttzkhsjze",
+  "name": "Einstellungen",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,12 +10,12 @@
   },
   "elements": [
     {
-      "id": "elm_0gqs0qjpof8n",
+      "id": "elm_k986yplr1owz",
       "type": "text",
-      "name": "Pleite",
+      "name": "Überschrift",
       "frame": {
         "x": 510,
-        "y": 220,
+        "y": 120,
         "width": 900,
         "height": 160,
         "rotation": 0
@@ -39,7 +39,7 @@
       "context": null,
       "props": {
         "text": {
-          "de": "Pleite! Die Bank hat dein Studio geschlossen."
+          "de": "Einstellungen\nMusik: {lautstaerke_musik} %"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -59,12 +59,88 @@
       }
     },
     {
-      "id": "elm_n7fxvqv1vct5",
+      "id": "elm_7vj99kwpx6m0",
+      "type": "slider",
+      "name": "Musik",
+      "frame": {
+        "x": 640,
+        "y": 388,
+        "width": 640,
+        "height": 64,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "target": "lautstaerke_musik",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "showValue": true,
+        "trackColor": "#3a3c42",
+        "fillColor": "#c25a12",
+        "knobColor": "#ffffff",
+        "textColor": "#ffffff",
+        "fontSize": 32
+      }
+    },
+    {
+      "id": "elm_sc317t5kjif4",
+      "type": "toggle",
+      "name": "Untertitel",
+      "frame": {
+        "x": 880,
+        "y": 540,
+        "width": 160,
+        "height": 80,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "target": "untertitel",
+        "onColor": "#c25a12",
+        "offColor": "#3a3c42",
+        "knobColor": "#ffffff"
+      }
+    },
+    {
+      "id": "elm_d2vx6wxi7wax",
       "type": "button",
-      "name": "Zum Hauptmenü",
+      "name": "Fertig",
       "frame": {
         "x": 750,
-        "y": 645,
+        "y": 765,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -88,11 +164,11 @@
       "context": null,
       "props": {
         "label": {
-          "de": "Zum Hauptmenü"
+          "de": "Fertig"
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_im8vqsqfdu62"
+          "pageId": "pag_91gd69ycnuqp"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

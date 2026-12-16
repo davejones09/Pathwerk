@@ -2,6 +2,13 @@ import { mkdir, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import {
   PROJECT_FOLDERS,
+  answerDialog,
+  chartData,
+  historySources,
+  inventoryCount,
+  isUnlocked,
+  setRandomSource,
+  type ChartProps,
   checkFlow,
   checkMedia,
   checkObjects,
@@ -182,5 +189,54 @@ describe('Testspiel „Auslöser Mini“ wird automatisch durchgespielt', () => 
     expect(keys()).toEqual(['spiegelreflex', 'vollformat'])
     s = press(s, 'Zurück ins Studio')
     expect(page(s).name).toBe('Studio')
+  })
+
+  it('Etappe 6: Erfolg, Dialog mit Anna, Inventar, Zufall und Verlauf', async () => {
+    const { data, lang, page, press, value } = await load()
+    const env = (st: GameState) => gameEnvironment(data, st.values)
+    let s = startGame(data, undefined, lang)
+    s = press(s, 'Neues Spiel')
+    const erfolg = data.achievements.achievements.find((a) => a.key === 'erstes_shooting')!
+    expect(isUnlocked(s.values, erfolg.id)).toBe(false)
+    // Ohne Kamera: Anna fragt, „Gerne!“ ist ausgeblendet
+    s = press(s, 'Anna ansprechen')
+    expect(s.dialog).toBeDefined()
+    s = answerDialog(data, s, 'anein', lang)
+    expect(s.dialog).toBeUndefined()
+    expect(page(s).name).toBe('Studio')
+    // Kamera kaufen, erstes Shooting → Erfolg freigeschaltet
+    s = press(s, 'Zum Shop')
+    s = press(s, 'Kaufen')
+    s = press(s, 'Shooting')
+    expect(isUnlocked(s.values, erfolg.id)).toBe(true)
+    expect(env(s).get('erfolge_punkte')).toBe(10)
+    // Annas Auftrag: Geld, Sympathie, Akku im Inventar
+    const vorher = value(s, 'geld') as number
+    s = press(s, 'Anna ansprechen')
+    s = answerDialog(data, s, 'ajaa', lang)
+    while (s.messages.length > 0) s = dismissMessage(s)
+    expect(value(s, 'geld')).toBe(vorher + 50)
+    expect(env(s).get('anna.sympathie')).toBe(15)
+    const akku = data.objects.find((o) => o.key === 'akku')!
+    expect(inventoryCount(s.values, akku.id)).toBe(1)
+    // Straßenfotos: 70 % klappt, 30 % Panne
+    try {
+      setRandomSource(() => 0.1)
+      const g = value(s, 'geld') as number
+      s = press(s, 'Straßenfotos')
+      expect(value(s, 'geld')).toBe(g + 20)
+      setRandomSource(() => 0.9)
+      const t = press(s, 'Straßenfotos') as GameState & { seen: string[] }
+      expect(t.seen).toEqual(['Mist – die Speicherkarte ist voll.'])
+      expect(value(t, 'geld')).toBe(g + 20)
+    } finally {
+      setRandomSource()
+    }
+    // Kontostand-Verlauf wird mitgeschrieben
+    expect(historySources(data)).toContainEqual({ mode: 'day', name: 'geld' })
+    const chart = page(s).elements.find((e) => e.name === 'Kontostand')!
+    const punkte = chartData(data, s.values, chart.props as unknown as ChartProps, 'de')
+    expect(punkte.length).toBeGreaterThan(0)
+    expect(punkte.at(-1)!.value).toBe(value(s, 'geld'))
   })
 })

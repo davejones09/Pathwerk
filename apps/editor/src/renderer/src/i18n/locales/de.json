@@ -832,7 +832,15 @@
       "contextMissing": "„Gilt für“ in „{{where}}“ zeigt auf ein gelöschtes Objekt.",
       "repeaterNoType": "Wiederholer „{{where}}“: keine Art gewählt – er zeigt nichts.",
       "repeaterEmpty": "Wiederholer „{{where}}“: im Rahmen liegt nichts, was wiederholt werden könnte.",
-      "imageMissing": "{{where}}: ein Bild (Hauptbild oder Ordner) gibt es nicht mehr in den Medien."
+      "imageMissing": "{{where}}: ein Bild (Hauptbild oder Ordner) gibt es nicht mehr in den Medien.",
+      "characterMissing": "{{where}}: Die gewählte Figur gibt es nicht mehr.",
+      "characterMediaMissing": "{{where}}: Ein Portrait oder das Stimmgeräusch wurde gelöscht.",
+      "inventoryObjectMissing": "{{where}}: Die Aktion „Inventar“ nennt ein Objekt, das es nicht mehr gibt.",
+      "achievementMissing": "{{where}}: Bei „Erfolg freischalten“ ist kein (vorhandener) Erfolg gewählt.",
+      "chartNoType": "Diagramm „{{where}}“: Bei „Aus Objekten“ fehlt die Art.",
+      "chartNoHistory": "Diagramm „{{where}}“: Bei „Verlauf“ fehlt der Wert, der mitgeschrieben werden soll.",
+      "levelImageEmpty": "Bild mit Stufen „{{where}}“: Keine Stufe hat ein Bild – es bleibt leer.",
+      "barNoValue": "Balken „{{where}}“: Es ist kein Wert eingetragen – im Spiel bleibt er leer."
     },
     "randomSum": "Zufall „{{node}}“: Die Prozente ergeben zusammen {{sum}} statt 100. Sie zählen dann im Verhältnis zueinander – prüfe, ob das so gewollt ist.",
     "calcIncomplete": "Berechnen „{{node}}“: In Rechnung {{row}} fehlt das Ziel oder die Rechnung."

@@ -1,0 +1,53 @@
+{
+  "formatVersion": 3,
+  "id": "nod_u52j1qgl1pe2",
+  "type": "dialog",
+  "name": "Anna fragt",
+  "props": {
+    "lines": [
+      {
+        "id": "dk91nz8xn",
+        "characterId": "chr_wl06ll51torb",
+        "mood": "",
+        "text": {
+          "de": "Hallo! Machst du Fotos von meinem Café?"
+        }
+      },
+      {
+        "id": "dl28fgyfl",
+        "characterId": "chr_wl06ll51torb",
+        "mood": "",
+        "text": {
+          "de": "Ich zahle 50 € und lege einen Akku drauf."
+        }
+      }
+    ],
+    "answers": [
+      {
+        "id": "ajaa",
+        "text": {
+          "de": "Gerne!"
+        },
+        "condition": "kamera"
+      },
+      {
+        "id": "anein",
+        "text": {
+          "de": "Heute nicht."
+        },
+        "condition": ""
+      }
+    ]
+  },
+  "next": {
+    "ajaa": {
+      "kind": "node",
+      "nodeId": "nod_tnfv0j0g0ot3"
+    },
+    "anein": {
+      "kind": "page",
+      "pageId": "pag_jgcwvg8572s8"
+    }
+  },
+  "context": null
+}

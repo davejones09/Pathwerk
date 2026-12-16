@@ -1,0 +1,29 @@
+{
+  "formatVersion": 3,
+  "id": "nod_eju3cfpfhter",
+  "type": "actions",
+  "name": "Panne",
+  "props": {
+    "entries": [
+      {
+        "id": "out",
+        "name": "",
+        "actions": [
+          {
+            "type": "message",
+            "text": {
+              "de": "Mist – die Speicherkarte ist voll."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "out": {
+      "kind": "page",
+      "pageId": "pag_jgcwvg8572s8"
+    }
+  },
+  "context": null
+}

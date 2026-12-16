@@ -1,8 +1,8 @@
 {
   "formatVersion": 3,
-  "id": "nod_lj156h7vyf5o",
+  "id": "nod_tnfv0j0g0ot3",
   "type": "actions",
-  "name": "Honorar",
+  "name": "Annas Auftrag",
   "props": {
     "entries": [
       {
@@ -11,16 +11,22 @@
         "actions": [
           {
             "type": "change",
-            "formula": "geld += 80 + ruf + wenn(profi; 50; 0)"
+            "formula": "geld += 50"
           },
           {
             "type": "change",
-            "formula": "ruf += 10"
+            "formula": "anna.sympathie += 5"
+          },
+          {
+            "type": "inventory",
+            "objectId": "obj_vkzfrk7ipq9y",
+            "mode": "add",
+            "amount": ""
           },
           {
             "type": "message",
             "text": {
-              "de": "Shooting erledigt! Kontostand {geld} €, Ruf {ruf}."
+              "de": "Anna ist begeistert! Akkus: {akku.anzahl}."
             }
           }
         ]
@@ -29,8 +35,8 @@
   },
   "next": {
     "out": {
-      "kind": "node",
-      "nodeId": "nod_q3uvfli17gg2"
+      "kind": "page",
+      "pageId": "pag_jgcwvg8572s8"
     }
   },
   "context": null

@@ -1,4 +1,11 @@
 import {
+  addAchievement,
+  addCharacter,
+  createAchievement,
+  createCharacter,
+  createCharacterValue,
+  createDialogAnswer,
+  createDialogLine,
   addCalendarEvent,
   addObject,
   addObjectType,
@@ -385,5 +392,106 @@ export function buildAusloeserMini(): ProjectData {
   run(setNodeOutput(d, ladenKauf, 'out', { kind: 'page', pageId: laden.id }))
   run(setButtonTarget(d, laden.id, fertig.id, studio.id))
   run(setButtonTarget(d, studio.id, toLaden.id, laden.id))
+
+  // ---------------------------------------------------------------------------
+  // Etappe 6: Anzeigen, Erfolg, Figur mit Dialog, Inventar, Zufall
+  // ---------------------------------------------------------------------------
+  const rufBalken = createElement('bar', ctx, { name: 'Ruf-Balken', center: { x: 960, y: 220 } })
+  rufBalken.props = { ...rufBalken.props, value: 'ruf', max: '100', label: 'value' }
+  const kontoVerlauf = createElement('chart', ctx, {
+    name: 'Kontostand',
+    center: { x: 1500, y: 450 },
+    size: { width: 600, height: 300 },
+  })
+  kontoVerlauf.props = {
+    ...kontoVerlauf.props,
+    kind: 'line',
+    source: 'history',
+    history: 'geld',
+    record: 'day',
+    points: 14,
+  }
+  const tipp = createElement('tutorialHint', ctx, { name: 'Tipp', center: { x: 960, y: 640 } })
+  tipp.props = { ...tipp.props, text: { de: 'Shootings bringen Geld und Ruf.' }, arrow: 'down' }
+  const strasse = button('Straßenfotos', 560, 960)
+  const ansprechen = button('Anna ansprechen', 1360, 960)
+  run(addElements(d, studio.id, [rufBalken, kontoVerlauf, tipp, strasse, ansprechen]))
+  run(
+    updateElements(d, studio.id, [
+      { id: strasse.id, change: { props: label('Straßenfotos') } },
+      { id: ansprechen.id, change: { props: label('Anna ansprechen') } },
+    ]),
+  )
+
+  // Erfolg: automatisch beim ersten Shooting (Ruf steigt)
+  run(
+    addAchievement(d, {
+      ...createAchievement('erstes_shooting', 'Erstes Shooting', 'de'),
+      description: { de: 'Dein erstes bezahltes Shooting.' },
+      condition: 'ruf >= 10',
+    }),
+  )
+
+  // Zubehör im Inventar
+  const zubehoer = createObjectType('Zubehör', '🔋')
+  run(addObjectType(d, zubehoer))
+  run(addObject(d, createGameObject(zubehoer, 'akku', 'Ersatz-Akku', 'de')))
+
+  // Figur Anna mit Dialog: bezahlter Auftrag nur mit Kamera
+  const anna = { ...createCharacter('anna', 'Anna', 'de'), color: '#4caf6e' }
+  anna.values = [{ ...createCharacterValue('sympathie'), initial: 10 }]
+  run(addCharacter(d, anna))
+  const gespraech = node('dialog', 'Anna fragt', {
+    lines: [
+      { ...createDialogLine(anna.id), text: { de: 'Hallo! Machst du Fotos von meinem Café?' } },
+      { ...createDialogLine(anna.id), text: { de: 'Ich zahle 50 € und lege einen Akku drauf.' } },
+    ],
+    answers: [
+      { ...createDialogAnswer(), id: 'ajaa', text: { de: 'Gerne!' }, condition: 'kamera' },
+      { ...createDialogAnswer(), id: 'anein', text: { de: 'Heute nicht.' }, condition: '' },
+    ],
+  })
+  const annaAuftrag = node(
+    'actions',
+    'Annas Auftrag',
+    single([
+      { type: 'change', formula: 'geld += 50' },
+      { type: 'change', formula: 'anna.sympathie += 5' },
+      {
+        type: 'inventory',
+        objectId: d.objects.find((o) => o.key === 'akku')!.id,
+        mode: 'add',
+        amount: '',
+      },
+      { type: 'message', text: { de: 'Anna ist begeistert! Akkus: {akku.anzahl}.' } },
+    ]),
+  )
+  run(setButtonTarget(d, studio.id, ansprechen.id, gespraech))
+  run(setNodeOutput(d, gespraech, 'ajaa', { kind: 'node', nodeId: annaAuftrag }))
+  run(setNodeOutput(d, gespraech, 'anein', { kind: 'page', pageId: studio.id }))
+  run(setNodeOutput(d, annaAuftrag, 'out', { kind: 'page', pageId: studio.id }))
+
+  // Straßenfotos: 70 % klappt, 30 % Panne
+  const glueck = node('random', 'Klappt es?', {
+    rows: [
+      { id: 'zklappt', name: 'klappt', weight: '70' },
+      { id: 'zpanne', name: 'Panne', weight: '30' },
+    ],
+  })
+  const verkauft = node(
+    'actions',
+    'Fotos verkauft',
+    single([{ type: 'change', formula: 'geld += 20' }]),
+  )
+  const panne = node(
+    'actions',
+    'Panne',
+    single([{ type: 'message', text: { de: 'Mist – die Speicherkarte ist voll.' } }]),
+  )
+  run(setButtonTarget(d, studio.id, strasse.id, glueck))
+  run(setNodeOutput(d, glueck, 'zklappt', { kind: 'node', nodeId: verkauft }))
+  run(setNodeOutput(d, glueck, 'zpanne', { kind: 'node', nodeId: panne }))
+  run(setNodeOutput(d, verkauft, 'out', { kind: 'page', pageId: studio.id }))
+  run(setNodeOutput(d, panne, 'out', { kind: 'page', pageId: studio.id }))
   return d
 }
