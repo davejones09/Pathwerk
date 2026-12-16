@@ -1,6 +1,6 @@
 {
-  "formatVersion": 9,
-  "id": "pag_jad678n0mp4y",
+  "formatVersion": 10,
+  "id": "pag_fryriexfh32y",
   "name": "Titel",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_bdye7z3mhblo",
+      "id": "elm_qlszhl6uf8ys",
       "type": "text",
       "name": "Titel",
       "frame": {
@@ -52,7 +52,7 @@
       }
     },
     {
-      "id": "elm_vk5dhtngrtj6",
+      "id": "elm_ol1pitcvdbcs",
       "type": "button",
       "name": "Neues Spiel",
       "frame": {
@@ -78,7 +78,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_ee1zo52pogyt"
+          "nodeId": "nod_phdoiwzr8vzg"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -123,7 +123,8 @@
           "opacity": 0.8
         },
         "styleId": null,
-        "styleOverrides": []
+        "styleOverrides": [],
+        "clickSound": "default"
       }
     }
   ],

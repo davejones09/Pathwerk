@@ -190,7 +190,8 @@
     "addMediaFolder": "Ordner anlegen",
     "renameMediaFolder": "Ordner umbenennen",
     "removeMediaFolder": "Ordner entfernen",
-    "pageMusic": "Musik der Seite ändern"
+    "pageMusic": "Musik der Seite ändern",
+    "setClickSound": "Standard-Klicksound ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -590,7 +591,10 @@
     "mediaFolders": "Ordner sortieren deine Medien (z. B. „altstadt“, „shootings“). Zieh ein Medium auf einen Ordner, um es zu verschieben – die Datei zieht beim Speichern mit in den passenden Ordner im Projekt. Verweise auf Seiten bleiben erhalten.",
     "pageMusic": "Was passiert mit der Musik, wenn der Spieler diese Seite betritt? „Weiterlaufen lassen“: die bisherige Musik läuft einfach weiter. „Abspielen“: diese Playlist spielen – läuft sie schon (z. B. auf allen Altstadt-Seiten), geht sie ohne Unterbrechung weiter. „Anhalten“: Musik ausblenden.",
     "musicPlaylist": "Die Titel laufen nacheinander (oder zufällig). Musik importierst du im Medien-Reiter als Art „Musik“.",
-    "musicFade": "Wie lange die alte Musik aus- und die neue eingeblendet wird (in Sekunden). 0 = sofort."
+    "musicFade": "Wie lange die alte Musik aus- und die neue eingeblendet wird (in Sekunden). 0 = sofort.",
+    "defaultClickSound": "Dieser Sound ertönt bei jedem Button-Klick im Spiel – außer ein Button hat einen eigenen oder „keiner“. Klicksounds beeinflussen die Musik nie. Sounds importierst du im Medien-Reiter als Art „Sound“.",
+    "buttonClickSound": "„Standard des Projekts“ nimmt den Klicksound aus dem Reiter „Projekt“. Du kannst für diesen Button einen eigenen wählen oder ihn stumm machen.",
+    "musicDuring": "Was die Musik macht, solange der Sound läuft: weiterspielen, leiser werden oder anhalten – danach geht sie an derselben Stelle weiter."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -714,7 +718,8 @@
     "down": "Nach unten",
     "remove": "Aktion entfernen",
     "time": "Zeit vorspulen",
-    "music": "Musik"
+    "music": "Musik",
+    "sound": "Sound abspielen"
   },
   "calendar": {
     "title": "Spielzeit & Kalender",
@@ -984,5 +989,17 @@
     "fade": "Überblenden",
     "action": "Musik",
     "restart": "Neu beginnen, auch wenn diese Playlist schon läuft"
+  },
+  "sounds": {
+    "defaultClick": "Standard-Klicksound",
+    "none": "– keiner –",
+    "click": "Klicksound",
+    "useDefault": "Standard des Projekts",
+    "musicDuring": "Musik währenddessen",
+    "keep": "weiterspielen",
+    "duck": "leiser",
+    "pause": "anhalten",
+    "choose": "– Sound wählen –",
+    "volume": "Lautstärke"
   }
 }

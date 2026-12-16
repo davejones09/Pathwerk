@@ -190,7 +190,8 @@
     "addMediaFolder": "TODO: Add folder",
     "renameMediaFolder": "TODO: Rename folder",
     "removeMediaFolder": "TODO: Remove folder",
-    "pageMusic": "TODO: Change page music"
+    "pageMusic": "TODO: Change page music",
+    "setClickSound": "TODO: Change default click sound"
   },
   "backups": {
     "title": "Backups",
@@ -590,7 +591,10 @@
     "mediaFolders": "TODO: Folders sort your media (e.g. “oldtown”, “shootings”). Drag a medium onto a folder to move it – the file moves into the matching project folder when you save. References on pages stay intact.",
     "pageMusic": "TODO: What happens to the music when the player enters this page? “Keep playing”: the current music continues. “Play”: play this playlist – if it is already playing (e.g. on all old-town pages) it continues without a break. “Stop”: fade the music out.",
     "musicPlaylist": "TODO: Tracks play one after another (or shuffled). Import music in the media tab as kind “Music”.",
-    "musicFade": "TODO: How long the old music fades out and the new one fades in (seconds). 0 = instantly."
+    "musicFade": "TODO: How long the old music fades out and the new one fades in (seconds). 0 = instantly.",
+    "defaultClickSound": "TODO: This sound plays on every button click in the game – unless a button has its own or “none”. Click sounds never affect the music. Import sounds in the media tab as kind “Sound”.",
+    "buttonClickSound": "TODO: “Project default” uses the click sound from the “Project” tab. You can pick a different one for this button or mute it.",
+    "musicDuring": "TODO: What the music does while the sound plays: keep playing, get quieter or pause – afterwards it continues where it was."
   },
   "flow": {
     "view": "Centre view",
@@ -714,7 +718,8 @@
     "down": "Move down",
     "remove": "Remove action",
     "time": "Advance time",
-    "music": "TODO: Music"
+    "music": "TODO: Music",
+    "sound": "TODO: Play sound"
   },
   "calendar": {
     "title": "Game time & calendar",
@@ -984,5 +989,17 @@
     "fade": "TODO: Crossfade",
     "action": "TODO: Music",
     "restart": "TODO: Start over even if this playlist is already playing"
+  },
+  "sounds": {
+    "defaultClick": "TODO: Default click sound",
+    "none": "TODO: – none –",
+    "click": "TODO: Click sound",
+    "useDefault": "TODO: Project default",
+    "musicDuring": "TODO: Music meanwhile",
+    "keep": "TODO: keep playing",
+    "duck": "TODO: quieter",
+    "pause": "TODO: pause",
+    "choose": "TODO: – choose sound –",
+    "volume": "TODO: Volume"
   }
 }

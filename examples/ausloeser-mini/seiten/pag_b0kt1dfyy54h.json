@@ -1,7 +1,7 @@
 {
-  "formatVersion": 9,
-  "id": "pag_37gsd2pzy6j1",
-  "name": "Studio",
+  "formatVersion": 10,
+  "id": "pag_b0kt1dfyy54h",
+  "name": "Shop",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,12 +10,12 @@
   },
   "elements": [
     {
-      "id": "elm_jlljq67h7r14",
+      "id": "elm_pm6lgtfy0z77",
       "type": "text",
-      "name": "Status",
+      "name": "Angebot",
       "frame": {
         "x": 510,
-        "y": 40,
+        "y": 220,
         "width": 900,
         "height": 160,
         "rotation": 0
@@ -28,11 +28,11 @@
         "vertical": "center"
       },
       "groupId": null,
-      "visibleIf": "",
+      "visibleIf": "nicht kamera",
       "fromTemplate": null,
       "props": {
         "text": {
-          "de": "{datum} · {tageszeit}\nGeld: {geld} € · Ruf: {ruf}"
+          "de": "Einsteiger-Kamera: {preis} €"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -52,12 +52,54 @@
       }
     },
     {
-      "id": "elm_my0bdd2pxm19",
-      "type": "button",
-      "name": "Zum Shop",
+      "id": "elm_opd9hsshq4oh",
+      "type": "text",
+      "name": "Gekauft",
       "frame": {
-        "x": 350,
-        "y": 765,
+        "x": 510,
+        "y": 220,
+        "width": 900,
+        "height": 160,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "kamera",
+      "fromTemplate": null,
+      "props": {
+        "text": {
+          "de": "✔ Kamera gekauft"
+        },
+        "fontFamily": "Inter",
+        "fontSize": 64,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 1.25,
+        "backgroundColor": null,
+        "padding": 0,
+        "borderRadius": 0,
+        "shadow": false,
+        "autoHeight": true,
+        "styleId": null,
+        "styleOverrides": []
+      }
+    },
+    {
+      "id": "elm_ks9wufgbxj98",
+      "type": "button",
+      "name": "Kaufen",
+      "frame": {
+        "x": 750,
+        "y": 545,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -70,19 +112,21 @@
         "vertical": "center"
       },
       "groupId": null,
-      "visibleIf": "",
+      "visibleIf": "nicht kamera",
       "fromTemplate": null,
       "props": {
         "label": {
-          "de": "Zum Shop"
+          "de": "Kaufen"
         },
         "target": {
-          "kind": "page",
-          "pageId": "pag_0npwzypzz42n"
+          "kind": "node",
+          "nodeId": "nod_l08b6ujw9qmd"
         },
-        "enabledIf": "",
+        "enabledIf": "geld >= preis",
         "whenDisabled": "grey",
-        "disabledHint": {},
+        "disabledHint": {
+          "de": "Zu wenig Geld – du hast nur {geld} €."
+        },
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
@@ -123,13 +167,14 @@
           "opacity": 0.8
         },
         "styleId": null,
-        "styleOverrides": []
+        "styleOverrides": [],
+        "clickSound": "default"
       }
     },
     {
-      "id": "elm_1gm6yavxuo9b",
+      "id": "elm_plmphzbrhzch",
       "type": "button",
-      "name": "Shooting",
+      "name": "Zurück",
       "frame": {
         "x": 750,
         "y": 765,
@@ -149,17 +194,15 @@
       "fromTemplate": null,
       "props": {
         "label": {
-          "de": "Shooting machen"
+          "de": "Zurück"
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_800ii6rhrmn1"
+          "nodeId": "nod_wqcizsv9m89g"
         },
-        "enabledIf": "kamera",
+        "enabledIf": "",
         "whenDisabled": "grey",
-        "disabledHint": {
-          "de": "Ohne Kamera kein Shooting – kauf dir erst eine im Shop!"
-        },
+        "disabledHint": {},
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
@@ -200,87 +243,8 @@
           "opacity": 0.8
         },
         "styleId": null,
-        "styleOverrides": []
-      }
-    },
-    {
-      "id": "elm_n89cn7lcf398",
-      "type": "button",
-      "name": "Schlafen",
-      "frame": {
-        "x": 1150,
-        "y": 765,
-        "width": 420,
-        "height": 110,
-        "rotation": 0
-      },
-      "opacity": 1,
-      "hidden": false,
-      "locked": false,
-      "anchor": {
-        "horizontal": "center",
-        "vertical": "center"
-      },
-      "groupId": null,
-      "visibleIf": "",
-      "fromTemplate": null,
-      "props": {
-        "label": {
-          "de": "Schlafen"
-        },
-        "target": null,
-        "enabledIf": "",
-        "whenDisabled": "grey",
-        "disabledHint": {},
-        "actions": [
-          {
-            "type": "time",
-            "mode": "nextDay",
-            "amount": 1,
-            "unit": "days",
-            "target": 0
-          }
-        ],
-        "fontFamily": "Inter",
-        "fontSize": 44,
-        "bold": true,
-        "borderWidth": 0,
-        "borderRadius": 18,
-        "shadow": true,
-        "normal": {
-          "backgroundColor": "#c25a12",
-          "textColor": "#ffffff",
-          "borderColor": "#ffffff",
-          "imageAssetId": null,
-          "scale": 1,
-          "opacity": 1
-        },
-        "hover": {
-          "backgroundColor": "#d96a1d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 1.04,
-          "opacity": null
-        },
-        "pressed": {
-          "backgroundColor": "#a94c0d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 0.97,
-          "opacity": null
-        },
-        "disabled": {
-          "backgroundColor": "#55575d",
-          "textColor": "#b8b8b8",
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": null,
-          "opacity": 0.8
-        },
-        "styleId": null,
-        "styleOverrides": []
+        "styleOverrides": [],
+        "clickSound": "default"
       }
     }
   ],

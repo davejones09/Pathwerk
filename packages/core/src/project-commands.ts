@@ -1,5 +1,6 @@
 import { setFieldCommand, type Command } from './commands'
 import type { Language } from './i18n'
+import type { Id } from './ids'
 import { normalizeLanguages, type Orientation, type Project } from './project'
 
 /** Befehle für die Projekteinstellungen. Jeder lässt sich rückgängig machen. */
@@ -10,6 +11,11 @@ export function renameProject(project: Project, name: string): Command<Project> 
 
 export function setOrientation(project: Project, orientation: Orientation): Command<Project> {
   return setFieldCommand('commands.setOrientation', project, 'orientation', orientation)
+}
+
+/** Standard-Klicksound für alle Buttons (Etappe 5c) */
+export function setClickSound(project: Project, assetId: Id | null): Command<Project> {
+  return setFieldCommand('commands.setClickSound', project, 'clickSound', assetId)
 }
 
 /** Sprachen ändern – die Hauptsprache bleibt immer enthalten. */

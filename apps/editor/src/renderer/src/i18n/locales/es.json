@@ -190,7 +190,8 @@
     "addMediaFolder": "TODO: Crear carpeta",
     "renameMediaFolder": "TODO: Renombrar carpeta",
     "removeMediaFolder": "TODO: Quitar carpeta",
-    "pageMusic": "TODO: Cambiar música de la página"
+    "pageMusic": "TODO: Cambiar música de la página",
+    "setClickSound": "TODO: Cambiar sonido de clic"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -590,7 +591,10 @@
     "mediaFolders": "TODO: Las carpetas ordenan tus medios. Arrastra un medio a una carpeta para moverlo: el archivo se mueve al guardar. Las referencias en las páginas se mantienen.",
     "pageMusic": "TODO: ¿Qué pasa con la música al entrar en esta página? «Seguir sonando»: continúa la música actual. «Reproducir»: esta lista; si ya suena, continúa sin cortes. «Detener»: la música se desvanece.",
     "musicPlaylist": "TODO: Las pistas suenan una tras otra (o al azar). Importa la música en la pestaña de medios como «Música».",
-    "musicFade": "TODO: Duración del fundido en segundos. 0 = al instante."
+    "musicFade": "TODO: Duración del fundido en segundos. 0 = al instante.",
+    "defaultClickSound": "TODO: Este sonido suena con cada clic de botón, salvo que el botón tenga uno propio o «ninguno». Nunca afecta a la música.",
+    "buttonClickSound": "TODO: «El del proyecto» usa el sonido de la pestaña «Proyecto». Puedes elegir otro o silenciarlo.",
+    "musicDuring": "TODO: Qué hace la música mientras suena: seguir, bajar o pausar; después continúa donde estaba."
   },
   "flow": {
     "view": "Vista central",
@@ -714,7 +718,8 @@
     "down": "Bajar",
     "remove": "Quitar acción",
     "time": "Avanzar tiempo",
-    "music": "TODO: Música"
+    "music": "TODO: Música",
+    "sound": "TODO: Reproducir sonido"
   },
   "calendar": {
     "title": "Tiempo y calendario",
@@ -984,5 +989,17 @@
     "fade": "TODO: Fundido",
     "action": "TODO: Música",
     "restart": "TODO: Empezar de nuevo aunque esta lista ya suene"
+  },
+  "sounds": {
+    "defaultClick": "TODO: Sonido de clic por defecto",
+    "none": "TODO: – ninguno –",
+    "click": "TODO: Sonido de clic",
+    "useDefault": "TODO: El del proyecto",
+    "musicDuring": "TODO: Música mientras tanto",
+    "keep": "TODO: seguir",
+    "duck": "TODO: más baja",
+    "pause": "TODO: pausar",
+    "choose": "TODO: – elegir sonido –",
+    "volume": "TODO: Volumen"
   }
 }

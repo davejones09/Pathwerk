@@ -17,3 +17,4 @@ export function getPlayerInfo(): PlayerInfo {
   return { name: 'Pathwerk Player', supportedFormatVersion: FORMAT_VERSION }
 }
 export * from './music'
+export * from './sounds'

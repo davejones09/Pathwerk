@@ -20,6 +20,7 @@ import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleMark } from '../../components/StyleMark'
 import { ActionsEditor } from '../../components/ActionsEditor'
+import { ButtonClickSoundField } from '../../components/SoundFields'
 import { FormulaField } from '../../components/FormulaField'
 import { TargetSelect } from '../../components/TargetSelect'
 import { FieldLabel, Help } from '../../components/Help'
@@ -427,6 +428,10 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           help={t('help.buttonActions')}
           actions={p.actions}
           onChange={(actions, labelKey) => set({ actions }, labelKey)}
+        />
+        <ButtonClickSoundField
+          value={p.clickSound ?? 'default'}
+          onChange={(clickSound) => set({ clickSound })}
         />
       </div>
       <StyleMark k="fontFamily">

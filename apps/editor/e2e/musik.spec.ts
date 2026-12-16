@@ -94,5 +94,29 @@ test('Seiten-Musik und Aktion „Musik“ einstellen und speichern', async () =>
         saved.elements[0]?.props.actions[0]?.type,
       ]
     })
-    .toEqual([9, 'stop', 2000, 'music'])
+    .toEqual([10, 'stop', 2000, 'music'])
+})
+
+test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound“', async () => {
+  await page.getByTestId('project-tab').click()
+  await expect(page.getByTestId('project-click-sound')).toBeVisible()
+  await page.getByRole('tab', { name: 'Eigenschaften' }).click()
+  await page.getByTestId('page-item').first().click()
+  await page.getByTestId('layer').first().click()
+  await page.getByTestId('button-click-sound').selectOption('none')
+  await page.getByTestId('add-action').click()
+  await page.getByTestId('action-type-1').selectOption({ label: 'Sound abspielen' })
+  await expect(page.getByTestId('action-sound-1')).toBeVisible()
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      if (!file) return null
+      const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file), 'utf8'))
+      return [saved.elements[0].props.clickSound, saved.elements[0].props.actions[1]?.type]
+    })
+    .toEqual(['none', 'sound'])
+  const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
+  expect(project.formatVersion).toBe(3)
+  expect(project.clickSound).toBeNull()
 })

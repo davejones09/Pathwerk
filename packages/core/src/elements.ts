@@ -294,6 +294,8 @@ export interface ButtonLook {
 }
 
 export interface ButtonProps extends StyledProps {
+  /** Klicksound: Standard des Projekts, keiner oder ein bestimmter Sound (Etappe 5c) */
+  clickSound: 'default' | 'none' | Id
   label: LocalizedText
   /** Wohin der Button führt (Etappe 3) – `null` = noch nicht verbunden */
   /** Wohin der Button führt: Seite oder Logik-Knoten (Etappe 4d) */
@@ -405,6 +407,7 @@ registerElementType<ButtonProps>({
     disabled: { ...emptyLook(), backgroundColor: '#55575d', textColor: '#b8b8b8', opacity: 0.8 },
     styleId: null,
     styleOverrides: [],
+    clickSound: 'default',
   }),
   validateProps(props) {
     const p = props as Partial<ButtonProps> | null
@@ -430,11 +433,15 @@ registerElementType<ButtonProps>({
     if (!isNum(p.borderWidth, 0, 200) || !isNum(p.borderRadius, 0)) errors.push('border')
     for (const state of BUTTON_STATES) if (!isLook(p[state])) errors.push(state)
     if (!isStyled(p)) errors.push('style')
+    if (!(p.clickSound === 'default' || p.clickSound === 'none' || isId(p.clickSound, 'asset')))
+      errors.push('clickSound')
     return errors
   },
   styleKeys: BUTTON_STYLE_KEYS,
-  assetIds: (p) =>
-    BUTTON_STATES.map((s) => p[s].imageAssetId).filter((id): id is Id => id !== null),
+  assetIds: (p) => [
+    ...BUTTON_STATES.map((s) => p[s].imageAssetId).filter((id): id is Id => id !== null),
+    ...(p.clickSound !== 'default' && p.clickSound !== 'none' ? [p.clickSound] : []),
+  ],
   mapFormulas: (props, map) => {
     const label = mapLocalizedTemplate(props.label, map, 'label')
     const enabledIf = map(props.enabledIf, 'expression', 'enabledIf')

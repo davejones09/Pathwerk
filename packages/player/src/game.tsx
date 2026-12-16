@@ -5,12 +5,15 @@ import {
   gameEnvironment,
   isButtonEnabled,
   readMusic,
+  readSounds,
+  clickSoundOf,
   type GameState,
   type Language,
   type PageElement,
   type ProjectData,
 } from '@pathwerk/core'
 import { MusicPlayer } from './music'
+import { SoundPlayer, playSound } from './sounds'
 import { PageView, pageLayout, type RenderContext } from './render'
 
 const EMPTY_VARIABLES = createVariableFile()
@@ -51,6 +54,12 @@ export function GameView({
     onButtonClick: (element) => {
       // Solange eine Meldung offen ist, reagieren Buttons dahinter nicht
       if (state.messages.length > 0) return
+      // Klicksound (Etappe 5c) – beeinflusst die Musik nie
+      if (context.env && isButtonEnabled(element, context.env)) {
+        const click = clickSoundOf(element, data.project)
+        const url = click ? resolveAsset(click) : null
+        if (url) playSound(url)
+      }
       const next = followButton(data, state, element, {
         language: language ?? data.project.mainLanguage,
         fallbackLanguage: data.project.mainLanguage,
@@ -102,6 +111,7 @@ export function GameView({
       </div>
       {/* Musik läuft außerhalb der Seite weiter (Etappe 5b) */}
       <MusicPlayer music={readMusic(state.values)} resolveAsset={resolveAsset} />
+      <SoundPlayer sounds={readSounds(state.values)} resolveAsset={resolveAsset} />
       {/* Außerhalb des Scroll-Bereichs, damit die Meldung immer mittig im Bild steht */}
       {message !== undefined && (
         <MessageBox text={message} onOk={() => onStateChange(dismissMessage(state))} />

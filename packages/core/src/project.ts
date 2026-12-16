@@ -50,6 +50,8 @@ export interface Project extends VersionedFile {
   startPageId: Id | null
   /** Reihenfolge der Seiten in der Seitenliste (Version 2) */
   pageOrder: Id[]
+  /** Standard-Klicksound für alle Buttons (Etappe 5c) – `null` = keiner */
+  clickSound: Id | null
   createdAt: string
   updatedAt: string
 }
@@ -78,6 +80,7 @@ export function createProject(input: NewProjectInput, now: Date = new Date()): P
     mainLanguage,
     orientation: input.orientation ?? 'landscape',
     startPageId: null,
+    clickSound: null,
     pageOrder: [],
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -106,6 +109,7 @@ export function validateProject(data: unknown): string[] {
   if (!Array.isArray(p['pageOrder']) || !p['pageOrder'].every((id) => isId(id, 'page'))) {
     errors.push('pageOrder')
   }
+  if (p['clickSound'] !== null && !isId(p['clickSound'], 'asset')) errors.push('clickSound')
   if (typeof p['createdAt'] !== 'string') errors.push('createdAt')
   if (typeof p['updatedAt'] !== 'string') errors.push('updatedAt')
   return errors

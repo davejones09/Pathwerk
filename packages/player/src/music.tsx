@@ -1,5 +1,6 @@
 import type { Id, MusicState } from '@pathwerk/core'
 import { useEffect, useRef } from 'react'
+import { subscribeMusicHold } from './sounds'
 
 /**
  * Spielt die Musik, die der Spielstand verlangt (Etappe 5b). Läuft außerhalb der Seiten, damit sie
@@ -122,6 +123,23 @@ export function MusicPlayer({
     const audio = playback.current.audio
     if (audio && !fades.has(audio)) audio.volume = Math.max(0, Math.min(1, volume))
   }, [volume])
+
+  // Sounds können die Musik leiser machen oder anhalten (danach an derselben Stelle weiter)
+  useEffect(
+    () =>
+      subscribeMusicHold((h) => {
+        const audio = playback.current.audio
+        if (!audio) return
+        const vol = Math.max(0, Math.min(1, latest.current.volume))
+        if (h.pause > 0) {
+          fadeTo(audio, 0, 200, () => audio.pause())
+          return
+        }
+        if (audio.paused && audio.src) void audio.play().catch(() => undefined)
+        fadeTo(audio, h.duck > 0 ? vol * 0.3 : vol, 300)
+      }),
+    [],
+  )
 
   // Spiel verlassen (Test-Fenster zu) → Musik aus
   useEffect(

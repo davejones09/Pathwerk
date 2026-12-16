@@ -18,6 +18,11 @@ export const PROJECT_MIGRATIONS: readonly Migration[] = [
     description: 'Etappe 2: Seitenreihenfolge ergänzt',
     migrate: (data) => ({ ...data, pageOrder: [] }),
   },
+  {
+    from: 2,
+    description: 'Etappe 5c: Standard-Klicksound (noch keiner)',
+    migrate: (data) => ({ ...data, clickSound: null }),
+  },
 ]
 
 export type MigrationResult =
@@ -152,6 +157,18 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
     migrate: (data) => ({
       ...data,
       music: { mode: 'keep', tracks: [], shuffle: false, loop: true, fade: 1000 },
+    }),
+  },
+  {
+    from: 9,
+    description: 'Etappe 5c: Klicksound je Button (Standard des Projekts)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        el['type'] === 'button'
+          ? { ...el, props: { clickSound: 'default', ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
     }),
   },
 ]
