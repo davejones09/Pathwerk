@@ -1,14 +1,17 @@
 import type { Command } from './commands'
-import type { PageElement } from './elements'
+import { getElementType, type PageElement } from './elements'
 import type { Id } from './ids'
 import type { Page, PageBackground } from './pages'
 import type { ProjectData } from './project-data'
+import { findBoard, mapBoard, withTemplateSync } from './templates'
 
-/** Befehle für Seiten und Elemente. Alle lassen sich rückgängig machen (Grundregel 6). */
+/**
+ * Befehle für Seiten und Elemente. Alle lassen sich rückgängig machen (Grundregel 6).
+ * Die Element-Befehle und `updatePage` wirken auch auf Layout-Vorlagen (ID `tpl_…`) – die Änderung
+ * wird dann gleich auf alle Seiten mit dieser Vorlage übertragen (Etappe 4½).
+ */
 
-function mapPage(data: ProjectData, pageId: Id, change: (page: Page) => Page): ProjectData {
-  return { ...data, pages: data.pages.map((p) => (p.id === pageId ? change(p) : p)) }
-}
+const mapPage = mapBoard
 
 // ---------------------------------------------------------------------------
 // Seiten
@@ -50,21 +53,26 @@ export function updatePage(
   change: PageChange,
   labelKey = 'commands.updatePage',
 ): Command<ProjectData> | null {
-  const before = data.pages.find((p) => p.id === pageId)
+  const before = findBoard(data, pageId)
   if (!before) return null
+  const background = { ...before.background, ...change.background }
   const after: Page = {
     ...before,
     ...(change.name !== undefined ? { name: change.name.trim() || before.name } : {}),
     ...(change.folder !== undefined ? { folder: change.folder.trim() } : {}),
     ...(change.height !== undefined ? { height: change.height } : {}),
-    background: { ...before.background, ...change.background },
+    background,
+    // Eigener Hintergrund auf der Seite → folgt der Vorlage nicht mehr
+    ...(JSON.stringify(background) !== JSON.stringify(before.background)
+      ? { backgroundLinked: false }
+      : {}),
   }
   if (JSON.stringify(after) === JSON.stringify(before)) return null
-  return {
+  return withTemplateSync(data, pageId, {
     labelKey,
     apply: (state) => mapPage(state, pageId, () => after),
     revert: (state) => mapPage(state, pageId, () => before),
-  }
+  })
 }
 
 export function deletePage(data: ProjectData, pageId: Id): Command<ProjectData> | null {
@@ -119,15 +127,15 @@ export function addElements(
   elements: PageElement[],
   labelKey = 'commands.addElement',
 ): Command<ProjectData> | null {
-  if (elements.length === 0 || !data.pages.some((p) => p.id === pageId)) return null
+  if (elements.length === 0 || !findBoard(data, pageId)) return null
   const ids = new Set<string>(elements.map((e) => e.id))
-  return {
+  return withTemplateSync(data, pageId, {
     labelKey,
     apply: (state) =>
       mapPage(state, pageId, (p) => ({ ...p, elements: [...p.elements, ...elements] })),
     revert: (state) =>
       mapPage(state, pageId, (p) => ({ ...p, elements: p.elements.filter((e) => !ids.has(e.id)) })),
-  }
+  })
 }
 
 /** Änderung an einem Element: alles außer ID und Art; `props` werden zusammengeführt. */
@@ -139,7 +147,49 @@ export type ElementChange = Partial<
   props?: Record<string, unknown>
 }
 
+/** Änderungen, nach denen eine Vorlagen-Kopie noch der Vorlage folgt (seiteneigene Dinge). */
+function keepsTemplateLink(el: PageElement, change: ElementChange): boolean {
+  const { props, frame } = change
+  const other = Object.keys(change).filter(
+    (k) => !['locked', 'hidden', 'props', 'frame'].includes(k),
+  )
+  if (other.length > 0) return false
+  if (props && Object.keys(props).some((k) => k !== 'target')) return false
+  if (frame) {
+    // Mitwachsende Texte: die Arbeitsfläche passt nur die Höhe an – das ist keine eigene Änderung
+    const onlyHeight = Object.keys(frame).every((k) => k === 'height')
+    if (!(onlyHeight && el.props['autoHeight'] === true)) return false
+  }
+  return true
+}
+
 export function applyElementChange(el: PageElement, change: ElementChange): PageElement {
+  const next = applyBasicChange(el, change)
+  // Etappe 4½: direkt geänderte Stil-Eigenschaften merken (sie folgen dem Stil nicht mehr)
+  if (el.props['styleId'] && change.props && !('styleOverrides' in change.props)) {
+    const keys = getElementType(el.type)?.styleKeys ?? []
+    const before = (el.props['styleOverrides'] as string[] | undefined) ?? []
+    const touched = Object.keys(change.props).filter(
+      (k) =>
+        keys.includes(k) &&
+        !before.includes(k) &&
+        JSON.stringify(change.props![k]) !== JSON.stringify(el.props[k]),
+    )
+    if (touched.length > 0) next.props = { ...next.props, styleOverrides: [...before, ...touched] }
+  }
+  // Vorlagen-Kopie auf der Seite geändert → gilt nur hier, folgt der Vorlage nicht mehr
+  if (
+    el.fromTemplate &&
+    !el.fromTemplate.detached &&
+    !keepsTemplateLink(el, change) &&
+    JSON.stringify(next) !== JSON.stringify(el)
+  ) {
+    next.fromTemplate = { ...el.fromTemplate, detached: true }
+  }
+  return next
+}
+
+function applyBasicChange(el: PageElement, change: ElementChange): PageElement {
   return {
     ...el,
     ...(change.name !== undefined ? { name: change.name } : {}),
@@ -161,7 +211,7 @@ export function updateElements(
   changes: { id: Id; change: ElementChange }[],
   labelKey = 'commands.updateElement',
 ): Command<ProjectData> | null {
-  const page = data.pages.find((p) => p.id === pageId)
+  const page = findBoard(data, pageId)
   if (!page) return null
   const before = new Map<string, PageElement>()
   const after = new Map<string, PageElement>()
@@ -176,11 +226,11 @@ export function updateElements(
   if (after.size === 0) return null
   const swap = (state: ProjectData, map: Map<string, PageElement>): ProjectData =>
     mapPage(state, pageId, (p) => ({ ...p, elements: p.elements.map((e) => map.get(e.id) ?? e) }))
-  return {
+  return withTemplateSync(data, pageId, {
     labelKey,
     apply: (state) => swap(state, after),
     revert: (state) => swap(state, before),
-  }
+  })
 }
 
 export function deleteElements(
@@ -188,14 +238,14 @@ export function deleteElements(
   pageId: Id,
   ids: Id[],
 ): Command<ProjectData> | null {
-  const page = data.pages.find((p) => p.id === pageId)
+  const page = findBoard(data, pageId)
   if (!page) return null
   const removed = page.elements
     .map((e, index) => ({ e, index }))
     .filter(({ e }) => ids.includes(e.id))
   if (removed.length === 0) return null
   const gone = new Set<string>(removed.map(({ e }) => e.id))
-  return {
+  return withTemplateSync(data, pageId, {
     labelKey: 'commands.deleteElement',
     apply: (state) =>
       mapPage(state, pageId, (p) => ({
@@ -208,7 +258,7 @@ export function deleteElements(
         for (const { e, index } of removed) elements.splice(Math.min(index, elements.length), 0, e)
         return { ...p, elements }
       }),
-  }
+  })
 }
 
 export type OrderMove = 'front' | 'back' | 'forward' | 'backward'
@@ -241,7 +291,7 @@ export function setElementOrder(
   pageId: Id,
   order: Id[],
 ): Command<ProjectData> | null {
-  const page = data.pages.find((p) => p.id === pageId)
+  const page = findBoard(data, pageId)
   if (!page) return null
   const before = page.elements.map((e) => e.id)
   if (before.join() === order.join() || before.length !== order.length) return null
@@ -253,9 +303,9 @@ export function setElementOrder(
         elements: ids.map((id) => byId.get(id)).filter((e): e is PageElement => e !== undefined),
       }
     })
-  return {
+  return withTemplateSync(data, pageId, {
     labelKey: 'commands.reorderElements',
     apply: (state) => arrange(state, order),
     revert: (state) => arrange(state, before),
-  }
+  })
 }

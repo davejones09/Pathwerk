@@ -2,6 +2,8 @@ import {
   ORIENTATIONS,
   SUPPORTED_LANGUAGES,
   isLanguage,
+  isTemplateId,
+  pagesUsingTemplate,
   renameProject,
   setLanguages,
   setMainLanguage,
@@ -10,6 +12,7 @@ import {
 } from '@pathwerk/core'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { StylesSection } from './StylesSection'
 import { FieldLabel } from '../components/Help'
 import { LANGUAGE_NAMES } from '../i18n'
 import { formatTime } from '../lib/format'
@@ -207,6 +210,8 @@ function ProjectProperties(): React.JSX.Element | null {
       <hr className="divider" />
       <ColorLibraries />
       <hr className="divider" />
+      <StylesSection />
+      <hr className="divider" />
       <CalendarSettingsSection />
     </div>
   )
@@ -232,10 +237,21 @@ export function Editor(): React.JSX.Element | null {
 
   // Aktuelle Seite gibt es nicht (mehr)? Dann die erste nehmen.
   const pages = data?.pages
+  const templates = data?.templates
   useEffect(() => {
     if (!pages) return
-    if (!currentPageId || !pages.some((p) => p.id === currentPageId)) setPage(pages[0]?.id ?? null)
-  }, [pages, currentPageId, setPage])
+    const exists =
+      pages.some((p) => p.id === currentPageId) ||
+      (templates ?? []).some((tpl) => tpl.id === currentPageId)
+    if (!currentPageId || !exists) setPage(pages[0]?.id ?? null)
+  }, [pages, templates, currentPageId, setPage])
+
+  // Vorlagen gibt es nur auf der Arbeitsfläche – im reinen Ablauf auf „Seite“ umschalten
+  const editingTemplate = isTemplateId(currentPageId)
+  useEffect(() => {
+    if (editingTemplate && centerMode === 'flow') setCenterMode('page')
+  }, [editingTemplate, centerMode, setCenterMode])
+  const template = editingTemplate ? templates?.find((tpl) => tpl.id === currentPageId) : undefined
 
   if (!data) return null
   const activeTab = BOTTOM_TABS.find((b) => b.id === tab) ?? BOTTOM_TABS[0]!
@@ -270,6 +286,14 @@ export function Editor(): React.JSX.Element | null {
             </button>
           ))}
         </div>
+        {template && data && (
+          <div className="template-banner" data-testid="template-banner">
+            {t('templates.banner', {
+              name: template.name,
+              count: pagesUsingTemplate(data, template.id).length,
+            })}
+          </div>
+        )}
         <div className="center-content">
           {centerMode !== 'flow' && <Canvas />}
           {centerMode !== 'page' && <FlowEditor />}

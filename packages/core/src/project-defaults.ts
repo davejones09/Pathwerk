@@ -5,6 +5,7 @@ import type { Project } from './project'
 import type { ProjectData } from './project-data'
 import { createVariableFile } from './variables'
 import { createCalendarFile } from './calendar'
+import { createStyleFile } from './styles'
 
 /** Alles, was ein frisches Projekt braucht – leere Medien, keine Seiten, leere Farben, leerer Ablauf. */
 export function emptyProjectData(project: Project): ProjectData {
@@ -18,5 +19,7 @@ export function emptyProjectData(project: Project): ProjectData {
     calendar: createCalendarFile(),
     nodes: [],
     rules: [],
+    templates: [],
+    styles: createStyleFile(),
   }
 }

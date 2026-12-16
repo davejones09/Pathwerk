@@ -33,6 +33,12 @@ import {
   validateRule,
   type LogicNode,
   type Rule,
+  TEMPLATES_FOLDER,
+  validateTemplate,
+  type Template,
+  STYLES_FILE,
+  createStyleFile,
+  validateStyleFile,
   PAGE_MIGRATIONS,
   validatePage,
   type Page,
@@ -173,6 +179,27 @@ export async function readProject(dir: string): Promise<LoadedProject> {
         delete copy.order
         return copy
       }),
+    templates: (
+      await readFolder<Template & { order?: number }>(
+        dir,
+        TEMPLATES_FOLDER,
+        FORMAT_VERSIONS.template,
+        validateTemplate,
+      )
+    )
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((template) => {
+        const copy = { ...template }
+        delete copy.order
+        return copy
+      }),
+    styles: await readOptionalFile(
+      dir,
+      STYLES_FILE,
+      FORMAT_VERSIONS.styles,
+      validateStyleFile,
+      createStyleFile,
+    ),
     migratedFrom: result.migratedFrom,
   }
 }
@@ -364,7 +391,9 @@ export async function saveProject(
     validateVariableFile(data.variables).length > 0 ||
     validateCalendarFile(data.calendar).length > 0 ||
     data.nodes.some((n) => validateNode(n).length > 0) ||
-    data.rules.some((r) => validateRule(r).length > 0)
+    data.rules.some((r) => validateRule(r).length > 0) ||
+    data.templates.some((t) => validateTemplate(t).length > 0) ||
+    validateStyleFile(data.styles).length > 0
   ) {
     throw new ProjectError('invalid')
   }
@@ -384,6 +413,12 @@ export async function saveProject(
       RULES_FOLDER,
       data.rules.map((r, order) => ({ ...r, order })),
     )
+    await writeFolder(
+      dir,
+      TEMPLATES_FOLDER,
+      data.templates.map((t, order) => ({ ...t, order })),
+    )
+    await writeFileSafely(join(dir, STYLES_FILE), toProjectJson(data.styles))
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
     await pruneBackups(dir, now)
   } catch (error) {

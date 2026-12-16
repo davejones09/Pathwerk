@@ -16,6 +16,7 @@ import {
 } from './formula'
 import { createId, isId, type Id } from './ids'
 import type { ProjectData } from './project-data'
+import type { Page } from './pages'
 
 /**
  * Variablen: Werte, die sich im Spiel ändern (Geld, Ruf, Kamera …).
@@ -191,28 +192,36 @@ export function mapProjectFormulas(
   data: ProjectData,
   map: (src: string, kind: FormulaKind, location: FormulaLocation | GenericLocation) => string,
 ): ProjectData {
-  let changed = false
-  const pages = data.pages.map((page) => {
-    let pageChanged = false
-    const elements = page.elements.map((el) => {
-      const definition = getElementType(el.type)
-      let next = el
-      const elementMap: FormulaMapper = (src, kind, where) =>
-        map(src, kind, { pageId: page.id, elementId: el.id, where })
-      if (definition?.mapFormulas) {
-        const props = definition.mapFormulas(el.props as never, elementMap)
-        if (props !== el.props) next = { ...next, props }
-      }
-      const visibleIf = elementMap(el.visibleIf, 'expression', 'visibleIf')
-      if (visibleIf !== el.visibleIf) next = { ...next, visibleIf }
-      if (next !== el) pageChanged = true
-      return next
+  // Seiten und Layout-Vorlagen (Etappe 4½) – bei Vorlagen ist `pageId` die Vorlagen-ID
+  const mapBoards = <B extends Page>(boards: readonly B[]): B[] | null => {
+    let changed = false
+    const out = boards.map((page) => {
+      let pageChanged = false
+      const elements = page.elements.map((el) => {
+        const definition = getElementType(el.type)
+        let next = el
+        const elementMap: FormulaMapper = (src, kind, where) =>
+          map(src, kind, { pageId: page.id, elementId: el.id, where })
+        if (definition?.mapFormulas) {
+          const props = definition.mapFormulas(el.props as never, elementMap)
+          if (props !== el.props) next = { ...next, props }
+        }
+        const visibleIf = elementMap(el.visibleIf, 'expression', 'visibleIf')
+        if (visibleIf !== el.visibleIf) next = { ...next, visibleIf }
+        if (next !== el) pageChanged = true
+        return next
+      })
+      if (!pageChanged) return page
+      changed = true
+      return { ...page, elements }
     })
-    if (!pageChanged) return page
-    changed = true
-    return { ...page, elements }
-  })
-  let result = changed ? { ...data, pages } : data
+    return changed ? out : null
+  }
+  const pages = mapBoards(data.pages)
+  const templates = data.templates ? mapBoards(data.templates) : null
+  let result: ProjectData = data
+  if (pages) result = { ...result, pages }
+  if (templates) result = { ...result, templates }
   for (const walker of walkers) result = walker(result, map)
   return result
 }

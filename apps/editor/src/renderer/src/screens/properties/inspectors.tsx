@@ -18,6 +18,7 @@ import {
 } from '@pathwerk/core'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
+import { StyleMark } from '../../components/StyleMark'
 import { ActionsEditor } from '../../components/ActionsEditor'
 import { FormulaField } from '../../components/FormulaField'
 import { TargetSelect } from '../../components/TargetSelect'
@@ -76,63 +77,73 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
           onCommit={(v) => set({ text: { ...p.text, [lang]: v } }, 'commands.editText')}
         />
       ))}
-      <label className="field">
-        <FieldLabel text={t('inspector.font')} help={t('help.font')} />
-        <select
-          value={p.fontFamily}
-          onChange={(e) => set({ fontFamily: e.target.value })}
-          style={{ fontFamily: fontStack(p.fontFamily) }}
-          data-testid="font-select"
-        >
-          {BUILTIN_FONTS.map((f) => (
-            <option key={f.family} value={f.family} style={{ fontFamily: fontStack(f.family) }}>
-              {f.family}
-            </option>
-          ))}
-        </select>
-      </label>
-      <NumberField
-        label={t('inspector.fontSize')}
-        help={t('help.fontSize')}
-        value={p.fontSize}
-        min={1}
-        max={2000}
-        suffix="px"
-        onCommit={(v) => set({ fontSize: v })}
-        testId="font-size"
-      />
-      <ColorField
-        label={t('inspector.color')}
-        help={t('help.color')}
-        value={p.color}
-        onCommit={(v) => set({ color: v })}
-      />
-      <Toggles<'bold' | 'italic' | 'shadow'>
-        label={t('inspector.style')}
-        help={t('help.textStyle')}
-        value={
-          [p.bold && 'bold', p.italic && 'italic', p.shadow && 'shadow'].filter(Boolean) as (
-            'bold' | 'italic' | 'shadow'
-          )[]
-        }
-        options={[
-          { value: 'bold', label: 'B', title: t('inspector.bold') },
-          { value: 'italic', label: 'I', title: t('inspector.italic') },
-          { value: 'shadow', label: 'S', title: t('inspector.shadow') },
-        ]}
-        onChange={(v) => set({ [v]: !p[v] })}
-      />
-      <Toggles<TextAlign>
-        label={t('inspector.align')}
-        help={t('help.align')}
-        value={p.align}
-        options={[
-          { value: 'left', label: '⇤', title: t('inspector.left') },
-          { value: 'center', label: '↔', title: t('inspector.center') },
-          { value: 'right', label: '⇥', title: t('inspector.right') },
-        ]}
-        onChange={(v) => set({ align: v })}
-      />
+      <StyleMark k="fontFamily">
+        <label className="field">
+          <FieldLabel text={t('inspector.font')} help={t('help.font')} />
+          <select
+            value={p.fontFamily}
+            onChange={(e) => set({ fontFamily: e.target.value })}
+            style={{ fontFamily: fontStack(p.fontFamily) }}
+            data-testid="font-select"
+          >
+            {BUILTIN_FONTS.map((f) => (
+              <option key={f.family} value={f.family} style={{ fontFamily: fontStack(f.family) }}>
+                {f.family}
+              </option>
+            ))}
+          </select>
+        </label>
+      </StyleMark>
+      <StyleMark k="fontSize">
+        <NumberField
+          label={t('inspector.fontSize')}
+          help={t('help.fontSize')}
+          value={p.fontSize}
+          min={1}
+          max={2000}
+          suffix="px"
+          onCommit={(v) => set({ fontSize: v })}
+          testId="font-size"
+        />
+      </StyleMark>
+      <StyleMark k="color">
+        <ColorField
+          label={t('inspector.color')}
+          help={t('help.color')}
+          value={p.color}
+          onCommit={(v) => set({ color: v })}
+        />
+      </StyleMark>
+      <StyleMark k={['bold', 'italic', 'shadow']}>
+        <Toggles<'bold' | 'italic' | 'shadow'>
+          label={t('inspector.style')}
+          help={t('help.textStyle')}
+          value={
+            [p.bold && 'bold', p.italic && 'italic', p.shadow && 'shadow'].filter(Boolean) as (
+              'bold' | 'italic' | 'shadow'
+            )[]
+          }
+          options={[
+            { value: 'bold', label: 'B', title: t('inspector.bold') },
+            { value: 'italic', label: 'I', title: t('inspector.italic') },
+            { value: 'shadow', label: 'S', title: t('inspector.shadow') },
+          ]}
+          onChange={(v) => set({ [v]: !p[v] })}
+        />
+      </StyleMark>
+      <StyleMark k="align">
+        <Toggles<TextAlign>
+          label={t('inspector.align')}
+          help={t('help.align')}
+          value={p.align}
+          options={[
+            { value: 'left', label: '⇤', title: t('inspector.left') },
+            { value: 'center', label: '↔', title: t('inspector.center') },
+            { value: 'right', label: '⇥', title: t('inspector.right') },
+          ]}
+          onChange={(v) => set({ align: v })}
+        />
+      </StyleMark>
       <label className="check">
         <input
           type="checkbox"
@@ -145,72 +156,84 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
       </label>
       {/* Senkrechte Ausrichtung braucht eine feste Höhe – beim Mitwachsen passt der Kasten immer genau */}
       {!p.autoHeight && (
-        <Toggles<VerticalAlign>
-          label={t('inspector.verticalAlign')}
-          help={t('help.verticalAlign')}
-          value={p.verticalAlign}
-          options={[
-            { value: 'top', label: '⤒', title: t('inspector.top') },
-            { value: 'middle', label: '↕', title: t('inspector.middle') },
-            { value: 'bottom', label: '⤓', title: t('inspector.bottom') },
-          ]}
-          onChange={(v) => set({ verticalAlign: v })}
-        />
+        <StyleMark k="verticalAlign">
+          <Toggles<VerticalAlign>
+            label={t('inspector.verticalAlign')}
+            help={t('help.verticalAlign')}
+            value={p.verticalAlign}
+            options={[
+              { value: 'top', label: '⤒', title: t('inspector.top') },
+              { value: 'middle', label: '↕', title: t('inspector.middle') },
+              { value: 'bottom', label: '⤓', title: t('inspector.bottom') },
+            ]}
+            onChange={(v) => set({ verticalAlign: v })}
+          />
+        </StyleMark>
       )}
       <Row>
-        <NumberField
-          label={t('inspector.lineHeight')}
-          help={t('help.lineHeight')}
-          value={p.lineHeight}
-          step={0.05}
-          min={0.5}
-          max={5}
-          onCommit={(v) => set({ lineHeight: v })}
-        />
-        <NumberField
-          label={t('inspector.padding')}
-          help={t('help.padding')}
-          value={p.padding}
-          min={0}
-          suffix="px"
-          onCommit={(v) => set({ padding: v })}
-          testId="text-padding"
-        />
-      </Row>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={p.backgroundColor !== null}
-          data-testid="text-background"
-          onChange={(e) =>
-            set(
-              e.target.checked
-                ? // Mit Hintergrund etwas Abstand, damit der Text nicht am Rand klebt
-                  { backgroundColor: '#000000b3', padding: Math.max(p.padding, 24) }
-                : { backgroundColor: null },
-            )
-          }
-        />
-        {t('inspector.background')}
-        <Help text={t('help.textBackground')} />
-      </label>
-      {p.backgroundColor !== null && (
-        <>
-          <ColorField
-            label={t('inspector.backgroundColor')}
-            help={t('help.backgroundColor')}
-            value={p.backgroundColor}
-            alpha
-            onCommit={(v) => set({ backgroundColor: v })}
-          />
+        <StyleMark k="lineHeight">
           <NumberField
-            label={t('inspector.radius')}
-            help={t('help.radius')}
-            value={p.borderRadius}
+            label={t('inspector.lineHeight')}
+            help={t('help.lineHeight')}
+            value={p.lineHeight}
+            step={0.05}
+            min={0.5}
+            max={5}
+            onCommit={(v) => set({ lineHeight: v })}
+          />
+        </StyleMark>
+        <StyleMark k="padding">
+          <NumberField
+            label={t('inspector.padding')}
+            help={t('help.padding')}
+            value={p.padding}
             min={0}
             suffix="px"
-            onCommit={(v) => set({ borderRadius: v })}
+            onCommit={(v) => set({ padding: v })}
+            testId="text-padding"
           />
+        </StyleMark>
+      </Row>
+      <StyleMark k="backgroundColor">
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={p.backgroundColor !== null}
+            data-testid="text-background"
+            onChange={(e) =>
+              set(
+                e.target.checked
+                  ? // Mit Hintergrund etwas Abstand, damit der Text nicht am Rand klebt
+                    { backgroundColor: '#000000b3', padding: Math.max(p.padding, 24) }
+                  : { backgroundColor: null },
+              )
+            }
+          />
+          {t('inspector.background')}
+          <Help text={t('help.textBackground')} />
+        </label>
+      </StyleMark>
+      {p.backgroundColor !== null && (
+        <>
+          <StyleMark k="backgroundColor">
+            <ColorField
+              label={t('inspector.backgroundColor')}
+              help={t('help.backgroundColor')}
+              value={p.backgroundColor}
+              alpha
+              onCommit={(v) => set({ backgroundColor: v })}
+            />
+          </StyleMark>
+          <StyleMark k="borderRadius">
+            <NumberField
+              label={t('inspector.radius')}
+              help={t('help.radius')}
+              value={p.borderRadius}
+              min={0}
+              suffix="px"
+              onCommit={(v) => set({ borderRadius: v })}
+            />
+          </StyleMark>
         </>
       )}
     </>
@@ -406,134 +429,150 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           onChange={(actions, labelKey) => set({ actions }, labelKey)}
         />
       </div>
-      <label className="field">
-        <FieldLabel text={t('inspector.font')} help={t('help.font')} />
-        <select
-          value={p.fontFamily}
-          onChange={(e) => set({ fontFamily: e.target.value })}
-          style={{ fontFamily: fontStack(p.fontFamily) }}
-        >
-          {BUILTIN_FONTS.map((f) => (
-            <option key={f.family} value={f.family} style={{ fontFamily: fontStack(f.family) }}>
-              {f.family}
-            </option>
-          ))}
-        </select>
-      </label>
-      <Row>
-        <NumberField
-          label={t('inspector.fontSize')}
-          help={t('help.fontSize')}
-          value={p.fontSize}
-          min={1}
-          max={2000}
-          suffix="px"
-          onCommit={(v) => set({ fontSize: v })}
-        />
-        <NumberField
-          label={t('inspector.radius')}
-          help={t('help.radius')}
-          value={p.borderRadius}
-          min={0}
-          suffix="px"
-          onCommit={(v) => set({ borderRadius: v })}
-        />
-      </Row>
-      <Row>
-        <NumberField
-          label={t('inspector.borderWidth')}
-          help={t('help.borderWidth')}
-          value={p.borderWidth}
-          min={0}
-          max={200}
-          suffix="px"
-          onCommit={(v) => set({ borderWidth: v })}
-        />
-        <Toggles<'bold' | 'shadow'>
-          label={t('inspector.style')}
-          help={t('help.textStyle')}
-          value={[p.bold && 'bold', p.shadow && 'shadow'].filter(Boolean) as ('bold' | 'shadow')[]}
-          options={[
-            { value: 'bold', label: 'B', title: t('inspector.bold') },
-            { value: 'shadow', label: 'S', title: t('inspector.shadow') },
-          ]}
-          onChange={(v) => set({ [v]: !p[v] })}
-        />
-      </Row>
-
-      <div className="state-box">
-        <Toggles<ButtonState>
-          label={t('inspector.buttonState')}
-          help={t('help.buttonState')}
-          value={preview}
-          options={BUTTON_STATES.map((s) => ({ value: s, label: t(`inspector.state_${s}`) }))}
-          onChange={(s) => setPreview(element.id, s)}
-        />
-        <small className="muted">
-          {t(isNormal ? 'inspector.stateHintNormal' : 'inspector.stateHint')}
-        </small>
-        <OptionalColor
-          label={t('inspector.backgroundColor')}
-          help={t('help.backgroundColor')}
-          value={look.backgroundColor}
-          alpha
-          inherit={inherit}
-          allowNone={isNormal}
-          onChange={(v) => setLook(preview, { backgroundColor: v })}
-        />
-        <OptionalColor
-          label={t('inspector.textColor')}
-          help={t('help.textColor')}
-          value={look.textColor}
-          inherit={inherit}
-          onChange={(v) => setLook(preview, { textColor: v })}
-        />
-        {p.borderWidth > 0 && (
-          <OptionalColor
-            label={t('inspector.borderColor')}
-            help={t('help.borderColor')}
-            value={look.borderColor}
-            alpha
-            inherit={inherit}
-            onChange={(v) => setLook(preview, { borderColor: v })}
-          />
-        )}
+      <StyleMark k="fontFamily">
         <label className="field">
-          <FieldLabel text={t('inspector.buttonImage')} help={t('help.buttonImage')} />
+          <FieldLabel text={t('inspector.font')} help={t('help.font')} />
           <select
-            value={look.imageAssetId ?? ''}
-            onChange={(e) => setLook(preview, { imageAssetId: (e.target.value || null) as never })}
-            data-testid="button-image"
+            value={p.fontFamily}
+            onChange={(e) => set({ fontFamily: e.target.value })}
+            style={{ fontFamily: fontStack(p.fontFamily) }}
           >
-            <option value="">{isNormal ? t('inspector.noImage') : inherit}</option>
-            {images.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name} ({a.category})
+            {BUILTIN_FONTS.map((f) => (
+              <option key={f.family} value={f.family} style={{ fontFamily: fontStack(f.family) }}>
+                {f.family}
               </option>
             ))}
           </select>
         </label>
-        <Row>
+      </StyleMark>
+      <Row>
+        <StyleMark k="fontSize">
           <NumberField
-            label={t('inspector.scale')}
-            help={t('help.buttonScale')}
-            value={Math.round((look.scale ?? p.normal.scale ?? 1) * 100)}
-            min={10}
-            max={500}
-            suffix="%"
-            onCommit={(v) => setLook(preview, { scale: v / 100 })}
+            label={t('inspector.fontSize')}
+            help={t('help.fontSize')}
+            value={p.fontSize}
+            min={1}
+            max={2000}
+            suffix="px"
+            onCommit={(v) => set({ fontSize: v })}
           />
+        </StyleMark>
+        <StyleMark k="borderRadius">
           <NumberField
-            label={t('inspector.opacity')}
-            help={t('help.opacity')}
-            value={Math.round((look.opacity ?? p.normal.opacity ?? 1) * 100)}
+            label={t('inspector.radius')}
+            help={t('help.radius')}
+            value={p.borderRadius}
             min={0}
-            max={100}
-            suffix="%"
-            onCommit={(v) => setLook(preview, { opacity: v / 100 })}
+            suffix="px"
+            onCommit={(v) => set({ borderRadius: v })}
           />
-        </Row>
-      </div>
+        </StyleMark>
+      </Row>
+      <Row>
+        <StyleMark k="borderWidth">
+          <NumberField
+            label={t('inspector.borderWidth')}
+            help={t('help.borderWidth')}
+            value={p.borderWidth}
+            min={0}
+            max={200}
+            suffix="px"
+            onCommit={(v) => set({ borderWidth: v })}
+          />
+        </StyleMark>
+        <StyleMark k={['bold', 'shadow']}>
+          <Toggles<'bold' | 'shadow'>
+            label={t('inspector.style')}
+            help={t('help.textStyle')}
+            value={
+              [p.bold && 'bold', p.shadow && 'shadow'].filter(Boolean) as ('bold' | 'shadow')[]
+            }
+            options={[
+              { value: 'bold', label: 'B', title: t('inspector.bold') },
+              { value: 'shadow', label: 'S', title: t('inspector.shadow') },
+            ]}
+            onChange={(v) => set({ [v]: !p[v] })}
+          />
+        </StyleMark>
+      </Row>
+
+      <StyleMark k={preview}>
+        <div className="state-box">
+          <Toggles<ButtonState>
+            label={t('inspector.buttonState')}
+            help={t('help.buttonState')}
+            value={preview}
+            options={BUTTON_STATES.map((s) => ({ value: s, label: t(`inspector.state_${s}`) }))}
+            onChange={(s) => setPreview(element.id, s)}
+          />
+          <small className="muted">
+            {t(isNormal ? 'inspector.stateHintNormal' : 'inspector.stateHint')}
+          </small>
+          <OptionalColor
+            label={t('inspector.backgroundColor')}
+            help={t('help.backgroundColor')}
+            value={look.backgroundColor}
+            alpha
+            inherit={inherit}
+            allowNone={isNormal}
+            onChange={(v) => setLook(preview, { backgroundColor: v })}
+          />
+          <OptionalColor
+            label={t('inspector.textColor')}
+            help={t('help.textColor')}
+            value={look.textColor}
+            inherit={inherit}
+            onChange={(v) => setLook(preview, { textColor: v })}
+          />
+          {p.borderWidth > 0 && (
+            <OptionalColor
+              label={t('inspector.borderColor')}
+              help={t('help.borderColor')}
+              value={look.borderColor}
+              alpha
+              inherit={inherit}
+              onChange={(v) => setLook(preview, { borderColor: v })}
+            />
+          )}
+          <label className="field">
+            <FieldLabel text={t('inspector.buttonImage')} help={t('help.buttonImage')} />
+            <select
+              value={look.imageAssetId ?? ''}
+              onChange={(e) =>
+                setLook(preview, { imageAssetId: (e.target.value || null) as never })
+              }
+              data-testid="button-image"
+            >
+              <option value="">{isNormal ? t('inspector.noImage') : inherit}</option>
+              {images.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} ({a.category})
+                </option>
+              ))}
+            </select>
+          </label>
+          <Row>
+            <NumberField
+              label={t('inspector.scale')}
+              help={t('help.buttonScale')}
+              value={Math.round((look.scale ?? p.normal.scale ?? 1) * 100)}
+              min={10}
+              max={500}
+              suffix="%"
+              onCommit={(v) => setLook(preview, { scale: v / 100 })}
+            />
+            <NumberField
+              label={t('inspector.opacity')}
+              help={t('help.opacity')}
+              value={Math.round((look.opacity ?? p.normal.opacity ?? 1) * 100)}
+              min={0}
+              max={100}
+              suffix="%"
+              onCommit={(v) => setLook(preview, { opacity: v / 100 })}
+            />
+          </Row>
+        </div>
+      </StyleMark>
     </>
   )
 }

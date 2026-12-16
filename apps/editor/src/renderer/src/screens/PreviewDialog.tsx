@@ -1,4 +1,4 @@
-import { resolveText, type Language, type PageElement } from '@pathwerk/core'
+import { findBoard, resolveText, type Language, type PageElement } from '@pathwerk/core'
 import { PageView, pageLayout, type RenderContext } from '@pathwerk/player'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,7 +47,8 @@ export function PreviewDialog(): React.JSX.Element | null {
 
   const pages = useMemo(() => data?.pages ?? [], [data])
   const index = pages.findIndex((p) => p.id === currentPageId)
-  const page = pages[index]
+  // Vorlagen lassen sich auch ansehen (ohne Blättern)
+  const page = pages[index] ?? (data ? findBoard(data, currentPageId) : undefined)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {

@@ -1,22 +1,22 @@
 {
   "formatVersion": 1,
-  "id": "nod_kgig6s503t60",
+  "id": "nod_xyjcrl1z1ynk",
   "type": "actions",
-  "name": "Honorar",
+  "name": "Kamera kaufen",
   "props": {
     "actions": [
       {
         "type": "change",
-        "formula": "geld += 80 + ruf"
+        "formula": "geld -= preis"
       },
       {
         "type": "change",
-        "formula": "ruf += 10"
+        "formula": "kamera = wahr"
       },
       {
         "type": "message",
         "text": {
-          "de": "Shooting erledigt! Kontostand {geld} €, Ruf {ruf}."
+          "de": "Kamera gekauft! Restguthaben {geld} €."
         }
       }
     ]
@@ -24,7 +24,7 @@
   "next": {
     "out": {
       "kind": "node",
-      "nodeId": "nod_p18tlb5umhxy"
+      "nodeId": "nod_zq9zk3vy9buh"
     }
   }
 }

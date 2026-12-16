@@ -41,6 +41,10 @@ export interface Page extends VersionedFile {
    * `null` = genau ein Bildschirm (1080 quer bzw. 1920 hoch).
    */
   height: number | null
+  /** Benutzte Layout-Vorlage (Etappe 4½) – `null` = keine */
+  templateId: Id | null
+  /** Hintergrund kommt aus der Vorlage (bis er auf der Seite selbst geändert wird) */
+  backgroundLinked: boolean
 }
 
 /** Größte erlaubte Seitenlänge (10 Bildschirme quer). */
@@ -66,6 +70,8 @@ export function createPage(name: string, folder = ''): Page {
     elements: [],
     alternateLayout: null,
     height: null,
+    templateId: null,
+    backgroundLinked: false,
   }
 }
 
@@ -101,6 +107,7 @@ export function createElement(
     anchor: { ...DEFAULT_ANCHOR },
     groupId: null,
     visibleIf: '',
+    fromTemplate: null,
     props: definition.createProps(context) as Record<string, unknown>,
   }
 }
@@ -115,11 +122,21 @@ export function uniqueName(base: string, existing: readonly string[]): string {
 const isNum = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v)
 
 export function validatePage(data: unknown): string[] {
+  const errors = validateBoard(data, 'page', FORMAT_VERSIONS.page)
+  if (errors[0] === 'not-an-object') return errors
+  const p = data as Record<string, unknown>
+  if (p['templateId'] !== null && !isId(p['templateId'], 'template')) errors.push('templateId')
+  if (typeof p['backgroundLinked'] !== 'boolean') errors.push('backgroundLinked')
+  return errors
+}
+
+/** Gemeinsame Prüfung für Seiten und Layout-Vorlagen (beide haben Hintergrund und Elemente). */
+export function validateBoard(data: unknown, kind: 'page' | 'template', version: number): string[] {
   if (typeof data !== 'object' || data === null) return ['not-an-object']
   const p = data as Record<string, unknown>
   const errors: string[] = []
-  if (p['formatVersion'] !== FORMAT_VERSIONS.page) errors.push('formatVersion')
-  if (!isId(p['id'], 'page')) errors.push('id')
+  if (p['formatVersion'] !== version) errors.push('formatVersion')
+  if (!isId(p['id'], kind)) errors.push('id')
   if (typeof p['name'] !== 'string') errors.push('name')
   if (typeof p['folder'] !== 'string') errors.push('folder')
   const bg = p['background'] as Partial<PageBackground> | undefined
@@ -149,6 +166,12 @@ export function validatePage(data: unknown): string[] {
       !ANCHOR_MODES.includes(el.anchor.vertical as AnchorMode) ||
       (el.groupId !== null && !isId(el.groupId, 'group')) ||
       typeof el.visibleIf !== 'string' ||
+      !(
+        el.fromTemplate === null ||
+        (typeof el.fromTemplate === 'object' &&
+          isId(el.fromTemplate.id, 'element') &&
+          typeof el.fromTemplate.detached === 'boolean')
+      ) ||
       definition.validateProps(el.props).length > 0
     ) {
       errors.push(`elements[${i}]`)

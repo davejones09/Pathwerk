@@ -1,3 +1,4 @@
+import { createStyleFile } from './styles'
 import { createColorFile } from './colors'
 import { createCalendarFile } from './calendar'
 import { createVariableFile } from './variables'
@@ -156,6 +157,8 @@ describe('Medien-Befehle', () => {
     calendar: createCalendarFile(),
     nodes: [],
     rules: [],
+    templates: [],
+    styles: createStyleFile(),
   }
 
   it('importieren, umbenennen, verschieben, löschen – alles rückgängig machbar', () => {

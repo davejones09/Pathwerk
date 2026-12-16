@@ -1,3 +1,4 @@
+import { createStyleFile } from './styles'
 import { createColorFile } from './colors'
 import { createCalendarFile } from './calendar'
 import { createVariableFile } from './variables'
@@ -41,6 +42,8 @@ const empty = (): ProjectData => ({
   calendar: createCalendarFile(),
   nodes: [],
   rules: [],
+  templates: [],
+  styles: createStyleFile(),
 })
 
 describe('Seiten und Elemente anlegen', () => {

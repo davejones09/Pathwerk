@@ -4,6 +4,7 @@ import {
   type Language,
   effectiveStartPage,
   nodeOutputs,
+  isTemplateId,
   resolveText,
   type FlowIssue,
   type Id,
@@ -69,7 +70,12 @@ export function TestControls(): React.JSX.Element {
     }
     if (from === 'current' && !currentPageId) return
     void window.pathwerk?.test
-      .open({ dir, data, startPageId: from === 'current' ? currentPageId : null })
+      .open({
+        dir,
+        data,
+        // Vorlagen sind keine Spielseiten – dann ab Spielstart
+        startPageId: from === 'current' && !isTemplateId(currentPageId) ? currentPageId : null,
+      })
       .then(() => setLive(true))
   }
 

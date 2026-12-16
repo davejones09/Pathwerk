@@ -1,8 +1,18 @@
 import {
   ARTBOARD,
   addPage,
+  addTemplate,
+  applyTemplateToPage,
   createId,
   createPage,
+  createTemplate,
+  defaultTemplate,
+  findBoard,
+  moveTemplate,
+  pagesUsingTemplate,
+  removeTemplate,
+  updateTemplate,
+  type Template,
   deletePage,
   movePage,
   setElementOrder,
@@ -130,12 +140,16 @@ export function PageList(): React.JSX.Element | null {
     if (!data) return
     const current = pages.findIndex((p) => p.id === ui.currentPageId)
     const folder = current >= 0 ? (pages[current]?.folder ?? '') : ''
-    const page = createPage(
-      uniqueName(
-        t('pages.newName'),
-        pages.map((p) => p.name),
+    // Neue Seiten bekommen die Standard-Vorlage (falls es eine gibt)
+    const page = applyTemplateToPage(
+      createPage(
+        uniqueName(
+          t('pages.newName'),
+          pages.map((p) => p.name),
+        ),
+        folder,
       ),
-      folder,
+      defaultTemplate(data),
     )
     execute(addPage(data, page, current >= 0 ? current + 1 : pages.length))
     ui.setPage(page.id)
@@ -152,6 +166,29 @@ export function PageList(): React.JSX.Element | null {
     )
     execute({ ...addPage(data, copy, pages.indexOf(page) + 1), labelKey: 'commands.duplicatePage' })
     ui.setPage(copy.id)
+  }
+
+  /** Seite als neue Vorlage speichern: Aussehen ja, Ziele nein (die legt jede Seite selbst fest). */
+  function saveAsTemplate(page: Page): void {
+    if (!data) return
+    const template: Template = {
+      ...createTemplate(
+        uniqueName(
+          page.name,
+          data.templates.map((tpl) => tpl.name),
+        ),
+      ),
+      background: structuredClone(page.background),
+      elements: structuredClone(page.elements).map((e) => ({
+        ...e,
+        id: createId('element'),
+        locked: false,
+        fromTemplate: null,
+        props: 'target' in e.props ? { ...e.props, target: null } : e.props,
+      })),
+    }
+    execute(addTemplate(data, template))
+    ui.setPage(template.id)
   }
 
   function remove(page: Page): void {
@@ -253,6 +290,16 @@ export function PageList(): React.JSX.Element | null {
             )}
             <button
               type="button"
+              onClick={() => {
+                setMenuFor(null)
+                saveAsTemplate(page)
+              }}
+              data-testid="save-as-template"
+            >
+              {t('templates.saveFromPage')}
+            </button>
+            <button
+              type="button"
               className="danger"
               onClick={() => {
                 setMenuFor(null)
@@ -330,6 +377,146 @@ export function PageList(): React.JSX.Element | null {
         </button>
       </div>
       {pages.length === 0 ? <p className="muted">{t('pages.empty')}</p> : <ul>{blocks}</ul>}
+      <TemplateList context={context} />
+    </div>
+  )
+}
+
+/** Etappe 4½: Layout-Vorlagen unter der Seitenliste. Klick öffnet die Vorlage auf der Arbeitsfläche. */
+function TemplateList({ context }: { context: RenderContext }): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const { data, execute } = useProject()
+  const ui = useEditorUi()
+  const [renaming, setRenaming] = useState<Id | null>(null)
+  const [menuFor, setMenuFor] = useState<Id | null>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!menuFor) return
+    const close = (e: PointerEvent): void => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuFor(null)
+    }
+    window.addEventListener('pointerdown', close)
+    return () => window.removeEventListener('pointerdown', close)
+  }, [menuFor])
+
+  if (!data) return null
+  const templates = data.templates
+
+  function add(): void {
+    if (!data) return
+    const template = createTemplate(
+      uniqueName(
+        t('templates.newName'),
+        templates.map((tpl) => tpl.name),
+      ),
+    )
+    execute(addTemplate(data, template))
+    ui.setPage(template.id)
+  }
+
+  function remove(template: Template): void {
+    if (!data) return
+    execute(removeTemplate(data, template.id))
+    if (ui.currentPageId === template.id) ui.setPage(data.pages[0]?.id ?? null)
+  }
+
+  return (
+    <div className="template-list" data-testid="template-list">
+      <div className="panel-head">
+        <h3>{t('templates.title')}</h3>
+        <button type="button" className="btn small" onClick={add} data-testid="add-template">
+          + {t('templates.add')}
+        </button>
+      </div>
+      {templates.length === 0 && <p className="muted">{t('templates.empty')}</p>}
+      <ul>
+        {templates.map((template, index) => (
+          <li
+            key={template.id}
+            className={template.id === ui.currentPageId ? 'page-item selected' : 'page-item'}
+            onClick={() => ui.setPage(template.id)}
+            data-testid="template-item"
+          >
+            <PageThumb page={template} context={context} />
+            <InlineName
+              value={template.name}
+              editing={renaming === template.id}
+              onEditing={(v) => setRenaming(v ? template.id : null)}
+              onCommit={(name) => execute(updateTemplate(data, template.id, { name }))}
+            />
+            {template.isDefault && (
+              <span className="template-default" title={t('templates.isDefault')}>
+                ★
+              </span>
+            )}
+            <small
+              className="muted"
+              title={t('templates.usedOn', { count: pagesUsingTemplate(data, template.id).length })}
+            >
+              {pagesUsingTemplate(data, template.id).length}
+            </small>
+            <button
+              type="button"
+              className="icon-button small"
+              aria-label={t('pages.menu')}
+              onClick={(e) => {
+                e.stopPropagation()
+                setMenuFor(menuFor === template.id ? null : template.id)
+              }}
+              data-testid="template-menu"
+            >
+              ⋯
+            </button>
+            {menuFor === template.id && (
+              <div className="context-menu" ref={menuRef} onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuFor(null)
+                    setRenaming(template.id)
+                  }}
+                >
+                  {t('pages.rename')}
+                </button>
+                {!template.isDefault && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuFor(null)
+                      execute(updateTemplate(data, template.id, { isDefault: true }))
+                    }}
+                  >
+                    {t('templates.makeDefault')}
+                  </button>
+                )}
+                {index > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuFor(null)
+                      execute(moveTemplate(data, template.id, index - 1))
+                    }}
+                  >
+                    {t('templates.moveUp')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => {
+                    setMenuFor(null)
+                    remove(template)
+                  }}
+                  data-testid="delete-template"
+                >
+                  {t('templates.delete')}
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -339,7 +526,7 @@ export function LayerList(): React.JSX.Element | null {
   const { data, execute } = useProject()
   const ui = useEditorUi()
   const [renaming, setRenaming] = useState<Id | null>(null)
-  const page = data?.pages.find((p) => p.id === ui.currentPageId)
+  const page = data ? findBoard(data, ui.currentPageId) : undefined
   if (!data || !page) return null
   const layers = [...page.elements].reverse() // oben in der Liste = ganz vorne
 
@@ -394,6 +581,17 @@ export function LayerList(): React.JSX.Element | null {
                 title={t('layers.grouped')}
                 style={{ background: `hsl(${parseInt(el.groupId.slice(4, 8), 36) % 360} 60% 55%)` }}
               />
+            )}
+            {el.fromTemplate && (
+              <span
+                className={el.fromTemplate.detached ? 'layer-template detached' : 'layer-template'}
+                title={t(
+                  el.fromTemplate.detached ? 'templates.layerDetached' : 'templates.layerLinked',
+                )}
+                data-testid="layer-template"
+              >
+                {el.fromTemplate.detached ? '✎' : '🔗'}
+              </span>
             )}
             <InlineName
               value={el.name}

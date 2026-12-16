@@ -51,7 +51,17 @@ export interface PageElement<P = Record<string, unknown>> {
   groupId: Id | null
   /** Im Spiel nur sichtbar, wenn diese Bedingung stimmt (leer = immer) */
   visibleIf: string
+  /**
+   * Kommt das Element aus einer Layout-Vorlage (Etappe 4½)? `id` = Element in der Vorlage.
+   * Solange `detached` falsch ist, folgt es der Vorlage; nach einer eigenen Änderung nicht mehr.
+   */
+  fromTemplate: TemplateLink | null
   props: P
+}
+
+export interface TemplateLink {
+  id: Id
+  detached: boolean
 }
 
 export interface ElementContext {
@@ -75,7 +85,25 @@ export interface ElementDefinition<P = Record<string, unknown>> {
    * `map` liefert die (evtl. geänderte) Formel zurück.
    */
   mapFormulas?(props: P, map: FormulaMapper): P
+  /**
+   * Eigenschaften, die ein Stil vorgibt (Etappe 4½: Button- und Text-Stile).
+   * Fehlt die Liste, kann die Art keinen Stil haben.
+   */
+  styleKeys?: readonly string[]
 }
+
+/** Gemeinsame Felder aller Arten mit Stil */
+export interface StyledProps {
+  /** Benutzter Stil – `null` = kein Stil */
+  styleId: Id | null
+  /** Eigenschaften, die an diesem Element direkt geändert wurden und nicht mehr dem Stil folgen */
+  styleOverrides: string[]
+}
+
+const isStyled = (p: Partial<StyledProps>): boolean =>
+  (p.styleId === null || isId(p.styleId, 'style')) &&
+  Array.isArray(p.styleOverrides) &&
+  p.styleOverrides.every((k) => typeof k === 'string')
 
 /** Bekommt eine Formel, ihre Art und eine kurze Ortsangabe; gibt die Formel (evtl. geändert) zurück. */
 export type FormulaMapper = (src: string, kind: FormulaKind, where: string) => string
@@ -128,7 +156,7 @@ export interface ImageProps {
 export type TextAlign = 'left' | 'center' | 'right'
 export type VerticalAlign = 'top' | 'middle' | 'bottom'
 
-export interface TextProps {
+export interface TextProps extends StyledProps {
   text: LocalizedText
   fontFamily: string
   fontSize: number
@@ -146,6 +174,36 @@ export interface TextProps {
   /** Höhe passt sich dem Text an (wächst nach unten mit) – sonst feste Höhe */
   autoHeight: boolean
 }
+
+/** Was ein Text-Stil vorgibt (wie eine Formatvorlage in Word) */
+export const TEXT_STYLE_KEYS = [
+  'fontFamily',
+  'fontSize',
+  'color',
+  'bold',
+  'italic',
+  'align',
+  'verticalAlign',
+  'lineHeight',
+  'backgroundColor',
+  'padding',
+  'borderRadius',
+  'shadow',
+] as const
+
+/** Was ein Button-Stil vorgibt */
+export const BUTTON_STYLE_KEYS = [
+  'fontFamily',
+  'fontSize',
+  'bold',
+  'borderWidth',
+  'borderRadius',
+  'shadow',
+  'normal',
+  'hover',
+  'pressed',
+  'disabled',
+] as const
 
 const isColor = (v: unknown): boolean =>
   typeof v === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v)
@@ -189,6 +247,8 @@ registerElementType<TextProps>({
     borderRadius: 0,
     shadow: false,
     autoHeight: true,
+    styleId: null,
+    styleOverrides: [],
   }),
   validateProps(props) {
     const p = props as Partial<TextProps> | null
@@ -204,9 +264,11 @@ registerElementType<TextProps>({
       errors.push('verticalAlign')
     if (!isNum(p.lineHeight, 0.5, 5)) errors.push('lineHeight')
     if (typeof p.autoHeight !== 'boolean') errors.push('autoHeight')
+    if (!isStyled(p)) errors.push('style')
     return errors
   },
   assetIds: () => [],
+  styleKeys: TEXT_STYLE_KEYS,
   mapFormulas: (props, map) => {
     const text = mapLocalizedTemplate(props.text, map, 'text')
     return text === props.text ? props : { ...props, text }
@@ -231,7 +293,7 @@ export interface ButtonLook {
   opacity: number | null
 }
 
-export interface ButtonProps {
+export interface ButtonProps extends StyledProps {
   label: LocalizedText
   /** Wohin der Button führt (Etappe 3) – `null` = noch nicht verbunden */
   /** Wohin der Button führt: Seite oder Logik-Knoten (Etappe 4d) */
@@ -341,6 +403,8 @@ registerElementType<ButtonProps>({
     hover: { ...emptyLook(), backgroundColor: '#d96a1d', scale: 1.04 },
     pressed: { ...emptyLook(), backgroundColor: '#a94c0d', scale: 0.97 },
     disabled: { ...emptyLook(), backgroundColor: '#55575d', textColor: '#b8b8b8', opacity: 0.8 },
+    styleId: null,
+    styleOverrides: [],
   }),
   validateProps(props) {
     const p = props as Partial<ButtonProps> | null
@@ -365,8 +429,10 @@ registerElementType<ButtonProps>({
     if (!isNum(p.fontSize, 1, 2000)) errors.push('fontSize')
     if (!isNum(p.borderWidth, 0, 200) || !isNum(p.borderRadius, 0)) errors.push('border')
     for (const state of BUTTON_STATES) if (!isLook(p[state])) errors.push(state)
+    if (!isStyled(p)) errors.push('style')
     return errors
   },
+  styleKeys: BUTTON_STYLE_KEYS,
   assetIds: (p) =>
     BUTTON_STATES.map((s) => p[s].imageAssetId).filter((id): id is Id => id !== null),
   mapFormulas: (props, map) => {

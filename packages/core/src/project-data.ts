@@ -6,6 +6,8 @@ import type { VariableFile } from './variables'
 import type { CalendarFile } from './calendar'
 import type { LogicNode } from './nodes'
 import type { Rule } from './rules'
+import type { Template } from './templates'
+import type { StyleFile } from './styles'
 import type { Page } from './pages'
 import type { Project } from './project'
 import type { Id } from './ids'
@@ -31,6 +33,10 @@ export interface ProjectData {
   nodes: LogicNode[]
   /** Globale Regeln (regeln/<id>.json) */
   rules: Rule[]
+  /** Layout-Vorlagen in der Reihenfolge der Liste (vorlagen/<id>.json) */
+  templates: Template[]
+  /** Button- und Text-Stile (stile.json) */
+  styles: StyleFile
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */

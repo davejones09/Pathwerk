@@ -1,6 +1,6 @@
 {
-  "formatVersion": 7,
-  "id": "pag_b18ddbls5itk",
+  "formatVersion": 8,
+  "id": "pag_8pwi9ylcb0h8",
   "name": "Titel",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_djj3l9njv2g8",
+      "id": "elm_wdzql1bpnjq5",
       "type": "text",
       "name": "Titel",
       "frame": {
@@ -29,6 +29,7 @@
       },
       "groupId": null,
       "visibleIf": "",
+      "fromTemplate": null,
       "props": {
         "text": {
           "de": "Auslöser Mini"
@@ -45,11 +46,13 @@
         "padding": 0,
         "borderRadius": 0,
         "shadow": false,
-        "autoHeight": true
+        "autoHeight": true,
+        "styleId": null,
+        "styleOverrides": []
       }
     },
     {
-      "id": "elm_i0izmj69ubuu",
+      "id": "elm_96op3bbpoxla",
       "type": "button",
       "name": "Neues Spiel",
       "frame": {
@@ -68,13 +71,14 @@
       },
       "groupId": null,
       "visibleIf": "",
+      "fromTemplate": null,
       "props": {
         "label": {
           "de": "Neues Spiel"
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_c4fu69zvoozh"
+          "nodeId": "nod_tpicbwiy9c13"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -117,10 +121,14 @@
           "imageAssetId": null,
           "scale": null,
           "opacity": 0.8
-        }
+        },
+        "styleId": null,
+        "styleOverrides": []
       }
     }
   ],
   "alternateLayout": null,
-  "height": null
+  "height": null,
+  "templateId": null,
+  "backgroundLinked": false
 }

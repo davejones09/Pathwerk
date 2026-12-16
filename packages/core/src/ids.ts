@@ -22,6 +22,8 @@ export const ID_PREFIX = {
   library: 'lib',
   color: 'col',
   event: 'evt',
+  template: 'tpl',
+  style: 'sty',
 } as const
 
 export type IdKind = keyof typeof ID_PREFIX

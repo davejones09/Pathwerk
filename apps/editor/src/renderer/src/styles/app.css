@@ -2968,3 +2968,94 @@ input.invalid {
   color: var(--pw-text-muted);
   font-size: 10px;
 }
+
+/* ---------------------------------------------------------------------------
+   Etappe 4½: Layout-Vorlagen und Stile
+   --------------------------------------------------------------------------- */
+
+.template-list {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pw-border);
+}
+
+.template-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.template-default {
+  color: var(--pw-accent);
+  font-size: 12px;
+}
+
+.template-banner {
+  padding: 6px 12px;
+  background: var(--pw-accent-soft);
+  border-bottom: 1px solid var(--pw-accent);
+  font-size: 13px;
+}
+
+.template-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--pw-border);
+  border-left: 3px solid var(--pw-accent);
+  border-radius: 6px;
+  background: var(--pw-surface-raised);
+  font-size: 13px;
+}
+
+.layer-template {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.layer-template.detached {
+  color: var(--pw-accent);
+}
+
+.style-mark {
+  border-left: 3px solid transparent;
+  padding-left: 6px;
+  margin-left: -9px;
+}
+
+.style-mark.overridden {
+  border-left-color: var(--pw-accent);
+}
+
+.style-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.styles-section h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: var(--pw-text-muted);
+}
+
+.style-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.style-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.style-list input {
+  flex: 1;
+  min-width: 0;
+}

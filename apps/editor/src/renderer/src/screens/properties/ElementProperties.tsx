@@ -4,7 +4,13 @@ import {
   type AnchorMode,
   type Page,
   deleteElements,
+  findBoard,
   getElementType,
+  isTemplateId,
+  pagesUsingTemplate,
+  resetBackgroundToTemplate,
+  setPageTemplate,
+  updateTemplate,
   updateElements,
   updatePage,
   type BackgroundFit,
@@ -12,19 +18,21 @@ import {
 } from '@pathwerk/core'
 import { createElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FieldLabel } from '../../components/Help'
+import { FieldLabel, Help } from '../../components/Help'
 import { FormulaField } from '../../components/FormulaField'
 import { ColorField, NumberField, Row, TextField } from '../../components/Fields'
 import { useEditorUi } from '../../store/editor-ui'
 import { useProject } from '../../store/project'
 import { getInspector } from './inspectors'
+import { StyleOverridesContext } from '../../components/StyleMark'
+import { StyleSection, TemplateInfo } from './StyleSection'
 
 /** Eigenschaften der ausgewählten Elemente (Position, Größe … plus die Felder der jeweiligen Art). */
 export function ElementProperties(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { data, execute } = useProject()
   const ui = useEditorUi()
-  const page = data?.pages.find((p) => p.id === ui.currentPageId)
+  const page = data ? findBoard(data, ui.currentPageId) : undefined
   const selected = page?.elements.filter((e) => ui.selectedIds.includes(e.id)) ?? []
   if (!data || !page || selected.length === 0) return null
 
@@ -86,6 +94,7 @@ export function ElementProperties(): React.JSX.Element | null {
   return (
     <div className="form compact" data-testid="element-properties">
       <h3>{t(getElementType(el.type)?.labelKey ?? 'elements.unknown')}</h3>
+      <TemplateInfo element={el} boardId={page.id} />
       <TextField
         label={t('inspector.name')}
         help={t('help.elementName')}
@@ -149,7 +158,12 @@ export function ElementProperties(): React.JSX.Element | null {
           onCommit={(v) => update({ opacity: v / 100 })}
         />
       </Row>
-      {Inspector ? createElement(Inspector, { element: el, update }) : null}
+      <StyleSection element={el} boardId={page.id} />
+      <StyleOverridesContext.Provider
+        value={el.props['styleId'] ? ((el.props['styleOverrides'] as string[]) ?? []) : null}
+      >
+        {Inspector ? createElement(Inspector, { element: el, update }) : null}
+      </StyleOverridesContext.Provider>
       <FormulaField
         label={t('inspector.visibleIf')}
         help={t('help.visibleIf')}
@@ -252,36 +266,97 @@ export function PageProperties(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { data, dir, execute } = useProject()
   const pageId = useEditorUi((s) => s.currentPageId)
-  const page = data?.pages.find((p) => p.id === pageId)
+  const page = data ? findBoard(data, pageId) : undefined
   if (!data || !page) return <p className="muted">{t('pages.noneSelected')}</p>
   const images = data.media.assets.filter((a) => a.kind === 'image')
   const folders = [...new Set(data.pages.map((p) => p.folder).filter(Boolean))]
   const bgAsset = images.find((a) => a.id === page.background.assetId)
+  const isTemplate = isTemplateId(page.id)
+  const template = data.templates.find((tpl) => tpl.id === page.templateId)
 
   return (
     <div className="form compact" data-testid="page-properties">
-      <h3>{t('pages.page')}</h3>
+      <h3>{t(isTemplate ? 'templates.template' : 'pages.page')}</h3>
       <TextField
         label={t('inspector.name')}
         help={t('help.elementName')}
         value={page.name}
         testId="page-name"
-        onCommit={(name) => execute(updatePage(data, page.id, { name }, 'commands.renamePage'))}
+        onCommit={(name) =>
+          execute(
+            isTemplate
+              ? updateTemplate(data, page.id, { name })
+              : updatePage(data, page.id, { name }, 'commands.renamePage'),
+          )
+        }
       />
-      <TextField
-        label={t('pages.folder')}
-        help={t('help.pageFolder')}
-        value={page.folder}
-        list="page-folders-props"
-        placeholder={t('pages.folderPlaceholder')}
-        onCommit={(folder) => execute(updatePage(data, page.id, { folder }, 'commands.movePage'))}
-      />
-      <datalist id="page-folders-props">
-        {folders.map((f) => (
-          <option key={f} value={f} />
-        ))}
-      </datalist>
-      <PageHeightField page={page} />
+      {isTemplate ? (
+        <>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={data.templates.find((tpl) => tpl.id === page.id)?.isDefault ?? false}
+              onChange={(e) =>
+                execute(updateTemplate(data, page.id, { isDefault: e.target.checked }))
+              }
+              data-testid="template-default"
+            />
+            {t('templates.isDefault')}
+            <Help text={t('help.templateDefault')} />
+          </label>
+          <small className="muted">
+            {t('templates.usedOn', { count: pagesUsingTemplate(data, page.id).length })}
+          </small>
+        </>
+      ) : (
+        <label className="field">
+          <FieldLabel text={t('templates.template')} help={t('help.pageTemplate')} />
+          <select
+            value={page.templateId ?? ''}
+            onChange={(e) =>
+              execute(setPageTemplate(data, page.id, (e.target.value || null) as never))
+            }
+            data-testid="page-template"
+          >
+            <option value="">{t('templates.none')}</option>
+            {data.templates.map((tpl) => (
+              <option key={tpl.id} value={tpl.id}>
+                {tpl.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {template && !page.backgroundLinked && (
+        <button
+          type="button"
+          className="btn small"
+          onClick={() => execute(resetBackgroundToTemplate(data, page.id))}
+          data-testid="background-reset"
+        >
+          {t('templates.resetBackground')}
+        </button>
+      )}
+      {!isTemplate && (
+        <>
+          <TextField
+            label={t('pages.folder')}
+            help={t('help.pageFolder')}
+            value={page.folder}
+            list="page-folders-props"
+            placeholder={t('pages.folderPlaceholder')}
+            onCommit={(folder) =>
+              execute(updatePage(data, page.id, { folder }, 'commands.movePage'))
+            }
+          />
+          <datalist id="page-folders-props">
+            {folders.map((f) => (
+              <option key={f} value={f} />
+            ))}
+          </datalist>
+        </>
+      )}
+      {!isTemplate && <PageHeightField page={page} />}
       <ColorField
         label={t('pages.backgroundColor')}
         help={t('help.pageBackgroundColor')}

@@ -125,6 +125,27 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 7,
+    description:
+      'Etappe 4½: Layout-Vorlagen (Seite kann eine Vorlage benutzen) und Button-/Text-Stile',
+    migrate: (data) => ({
+      ...data,
+      templateId: null,
+      backgroundLinked: false,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) => {
+        const next: Record<string, unknown> = { fromTemplate: null, ...el }
+        if (el['type'] === 'button' || el['type'] === 'text') {
+          next['props'] = {
+            styleId: null,
+            styleOverrides: [],
+            ...(el['props'] as Record<string, unknown>),
+          }
+        }
+        return next
+      }),
+    }),
+  },
 ]
 
 /** kalender.json */

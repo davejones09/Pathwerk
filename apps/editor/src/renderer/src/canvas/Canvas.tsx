@@ -13,6 +13,8 @@ import {
   uniqueName,
   updateElements,
   createId,
+  findBoard,
+  withDefaultStyle,
   type Frame,
   type Id,
   type MediaAsset,
@@ -78,6 +80,8 @@ function cloneElements(elements: PageElement[], offset: number): PageElement[] {
   return elements.map((e) => ({
     ...structuredClone(e),
     id: createId('element'),
+    // Eingefügte Kopien sind normale Elemente (nicht mehr mit einer Vorlage verbunden)
+    fromTemplate: null,
     frame: { ...e.frame, x: e.frame.x + offset, y: e.frame.y + offset },
   }))
 }
@@ -94,7 +98,7 @@ export function Canvas(): React.JSX.Element {
   const [spaceHeld, setSpaceHeld] = useState(false)
 
   const project = data?.project
-  const page = data?.pages.find((p) => p.id === ui.currentPageId) ?? null
+  const page = (data ? findBoard(data, ui.currentPageId) : undefined) ?? null
   const orientation = project?.orientation ?? 'landscape'
   // Lange Seiten sind höher als ein Bildschirm
   const board = pageSize(page, orientation)
@@ -200,7 +204,7 @@ export function Canvas(): React.JSX.Element {
   const measureAutoHeights = useCallback(() => {
     const root = boardRef.current
     const current = useProject.getState().data
-    const pageNow = current?.pages.find((p) => p.id === ui.currentPageId)
+    const pageNow = current ? findBoard(current, ui.currentPageId) : undefined
     if (!root || !current || !pageNow) return
     const changes: { id: Id; change: { frame: Partial<Frame> } }[] = []
     for (const el of pageNow.elements) {
@@ -286,10 +290,11 @@ export function Canvas(): React.JSX.Element {
         ),
       },
     )
-    addNew([el], undefined, true)
+    const styled = data ? withDefaultStyle(data, el) : el
+    addNew([styled], undefined, true)
     ui.setEditingText(el.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, project, language, orientation, addNew, t])
+  }, [page, data, project, language, orientation, addNew, t])
 
   const addImage = useCallback(
     (asset: MediaAsset, center?: Point) => {
@@ -324,12 +329,13 @@ export function Canvas(): React.JSX.Element {
         ),
       },
     )
+    const styled = data ? withDefaultStyle(data, el) : el
     addNew(
-      [{ ...el, props: { ...el.props, label: { [language]: t('canvas.buttonDefault') } } }],
+      [{ ...styled, props: { ...styled.props, label: { [language]: t('canvas.buttonDefault') } } }],
       undefined,
       true,
     )
-  }, [page, language, orientation, addNew, t])
+  }, [page, data, language, orientation, addNew, t])
 
   const addVideo = useCallback(
     (asset: MediaAsset, center?: Point) => {
