@@ -44,6 +44,8 @@ export function ObjectsPanel(): React.JSX.Element | null {
     typeId: null,
     objectId: null,
   })
+  // Etappe 6c: Tabellenansicht aller Objekte einer Art
+  const [table, setTable] = useState(false)
   const focus = useEditorUi((s) => s.focus)
   const setFocus = useEditorUi((s) => s.setFocus)
   if (!data) return null
@@ -57,6 +59,7 @@ export function ObjectsPanel(): React.JSX.Element | null {
   }
   const setObjectId = (id: Id | null): void => {
     setFocus(null)
+    setTable(false)
     setPicked({ typeId, objectId: id })
   }
   const main = lang ?? data.project.mainLanguage
@@ -137,6 +140,19 @@ export function ObjectsPanel(): React.JSX.Element | null {
             </button>
             <button
               type="button"
+              className={table && !object ? 'event-item active' : 'event-item'}
+              onClick={() => {
+                setObjectId(null)
+                setTable(true)
+              }}
+              data-testid="objects-table"
+              title={t('help.objectsTable')}
+            >
+              <strong>▦ {t('objects.table')}</strong>
+              <small className="muted">{t('objects.tableHint')}</small>
+            </button>
+            <button
+              type="button"
               className="btn primary small"
               onClick={addObj}
               data-testid="add-object"
@@ -161,7 +177,8 @@ export function ObjectsPanel(): React.JSX.Element | null {
           </>
         )}
       </div>
-      {type && !object && <TypeEditor key={type.id} type={type} />}
+      {type && !object && !table && <TypeEditor key={type.id} type={type} />}
+      {type && !object && table && <ObjectsTable key={type.id} type={type} />}
       {type && object && (
         <ObjectEditor
           key={object.id}
@@ -364,6 +381,95 @@ function ValueInput({
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       data-testid={testId}
     />
+  )
+}
+
+/** Etappe 6c: alle Objekte einer Art wie in Excel – Name, Kurzname und jedes Feld */
+function ObjectsTable({ type }: { type: ObjectType }): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const { data, execute } = useProject()
+  const lang = useEditorUi((s) => s.contentLanguage)
+  const [problem, setProblem] = useState<string | null>(null)
+  if (!data) return null
+  const main = lang ?? data.project.mainLanguage
+  const objects = objectsOfType(data, type.id)
+  const set = (object: GameObject, change: Partial<GameObject>): void => {
+    const cmd = updateObject(useProject.getState().data!, object.id, change)
+    if (cmd) execute(cmd)
+  }
+  return (
+    <div className="event-editor objects-table-wrap" data-testid="objects-table-view">
+      <FieldLabel text={t('objects.tableOf', { type: type.name })} help={t('help.objectsTable')} />
+      {problem && <p className="message warning small">{problem}</p>}
+      {objects.length === 0 ? (
+        <p className="muted small-text">{t('objects.tableEmpty')}</p>
+      ) : (
+        <table className="objects-table">
+          <thead>
+            <tr>
+              <th>{t('objects.name')}</th>
+              <th>{t('objects.key')}</th>
+              {type.fields.map((f) => (
+                <th
+                  key={f.id}
+                  title={t(f.mode === 'state' ? 'objects.mode_state' : 'objects.mode_fixed')}
+                >
+                  {f.name}
+                  {f.mode === 'state' ? ' ⟳' : ''}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {objects.map((o, row) => (
+              <tr key={o.id} data-testid="objects-table-row">
+                <td>
+                  <input
+                    key={`${o.id}-${resolveText(o.name, main, main)}`}
+                    defaultValue={o.name[main] ?? ''}
+                    onBlur={(e) =>
+                      e.currentTarget.value !== (o.name[main] ?? '') &&
+                      set(o, { name: { ...o.name, [main]: e.currentTarget.value } })
+                    }
+                    onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                    data-testid={`objects-table-name-${row}`}
+                  />
+                </td>
+                <td>
+                  <input
+                    key={`${o.id}-${o.key}`}
+                    defaultValue={o.key}
+                    onBlur={(e) => {
+                      const key = e.currentTarget.value.trim()
+                      if (key === o.key) return
+                      const p = objectKeyProblem(data, key, o.id)
+                      if (p) {
+                        setProblem(t(`objects.keyProblem_${p}`, { name: key }))
+                        e.currentTarget.value = o.key
+                        return
+                      }
+                      setProblem(null)
+                      set(o, { key })
+                    }}
+                    onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                  />
+                </td>
+                {type.fields.map((f) => (
+                  <td key={f.id}>
+                    <ValueInput
+                      kind={f.kind}
+                      value={storedValue(o, f)}
+                      onCommit={(v) => set(o, { values: { ...o.values, [f.id]: v } })}
+                      testId={`objects-table-${row}-${f.name}`}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
   )
 }
 

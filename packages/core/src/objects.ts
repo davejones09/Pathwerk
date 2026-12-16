@@ -79,8 +79,28 @@ export interface GameObject extends VersionedFile {
 export const BUILTIN_FIELDS = {
   name: ['name'],
   info: ['info', 'beschreibung', 'description'],
+  /** Etappe 6c: Inventar – wie viele davon der Spieler hat */
+  count: ['anzahl', 'count'],
 } as const
-const BUILTIN_NAMES = [...BUILTIN_FIELDS.name, ...BUILTIN_FIELDS.info]
+const BUILTIN_NAMES = [...BUILTIN_FIELDS.name, ...BUILTIN_FIELDS.info, ...BUILTIN_FIELDS.count]
+
+/** Etappe 6c: Anzahl im Inventar steht im Spielstand unter `$inv.<Objekt-ID>` */
+export const inventoryKey = (objectId: string): string => `$inv.${objectId}`
+
+/** Wie viele hat der Spieler von diesem Objekt? */
+export function inventoryCount(values: GameValues, objectId: string): number {
+  const v = values[inventoryKey(objectId)]
+  return typeof v === 'number' && Number.isFinite(v) ? v : 0
+}
+
+/** Anzahl setzen (ganze Zahl, nie unter 0) */
+export function setInventoryCount(values: GameValues, objectId: string, count: number): GameValues {
+  const n = Number.isFinite(count) ? Math.max(0, Math.round(count)) : 0
+  return { ...values, [inventoryKey(objectId)]: n }
+}
+
+const isCountName = (name: string): boolean =>
+  (BUILTIN_FIELDS.count as readonly string[]).includes(name.toLowerCase())
 
 const STATE_PREFIX = '$obj.'
 export const stateKey = (objectId: string, fieldId: string): string =>
@@ -254,6 +274,7 @@ export function objectValue(
     return resolveText(object.name, playLanguage(data, values), main)
   if ((BUILTIN_FIELDS.info as readonly string[]).includes(lower))
     return resolveText(object.description, playLanguage(data, values), main)
+  if (isCountName(lower)) return inventoryCount(values, object.id)
   return undefined
 }
 
@@ -288,8 +309,11 @@ registerContextResolver({
   },
   target: (data, objectId, name) => {
     const o = findObject(data, objectId)
-    const field = o && fieldByName(objectTypeOf(data, o), name)
-    return o && field ? `${o.key}.${field.name}` : null
+    if (!o) return null
+    const field = fieldByName(objectTypeOf(data, o), name)
+    if (field) return `${o.key}.${field.name}`
+    // `anzahl += 1` innerhalb eines Objekts → Inventar dieses Objekts
+    return isCountName(name) ? `${o.key}.${name.toLowerCase()}` : null
   },
   names: (data) => [
     ...new Set([
@@ -306,7 +330,11 @@ registerSettingWriter((values, name, value, data) => {
   const object = findObjectByKey(data, name.slice(0, dot))
   if (!object) return null
   const field = fieldByName(objectTypeOf(data, object), name.slice(dot + 1))
-  if (!field) return null
+  if (!field) {
+    // Etappe 6c: `akku.anzahl += 2` – Inventar
+    if (!isCountName(name.slice(dot + 1))) return null
+    return setInventoryCount(values, object.id, typeof value === 'number' ? value : Number(value))
+  }
   if (field.mode !== 'state') return values
   return { ...values, [stateKey(object.id, field.id)]: coerceValue(value, field.kind) }
 })

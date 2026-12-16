@@ -105,6 +105,14 @@ test('Reiter „Objekte“: Art mit Feldern, Objekt mit Kurzname und Werten', as
     .toEqual(['Kamera', ['preis:fixed', 'besitzt:state'], 'profikamera', [900], 'Für Profis'])
 })
 
+test('Etappe 6c: Tabellenansicht bearbeitet Werte aller Objekte', async () => {
+  await page.getByTestId('objects-table').click()
+  await expect(page.getByTestId('objects-table-row')).toHaveCount(1)
+  await commit('objects-table-0-preis', '1200')
+  await page.getByTestId('object-item').first().click()
+  await expect(page.getByTestId('object-value-0')).toHaveValue('1200')
+})
+
 test('„Gilt für“ an Element, Seite und Logik-Kasten', async () => {
   await page.getByTestId('add-page').click()
   await page.getByTestId('add-text').click()

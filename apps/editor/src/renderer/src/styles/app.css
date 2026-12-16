@@ -3545,3 +3545,32 @@ input.invalid {
 .warning-text {
   color: var(--pw-accent);
 }
+
+/* Etappe 6c: Tabellenansicht der Objekte */
+.objects-table-wrap {
+  overflow: auto;
+}
+
+.objects-table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.objects-table th {
+  text-align: left;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--pw-border);
+  white-space: nowrap;
+  color: var(--pw-text-muted);
+}
+
+.objects-table td {
+  padding: 2px 3px;
+  border-bottom: 1px solid var(--pw-border);
+}
+
+.objects-table input:not([type='checkbox']) {
+  width: 110px;
+  min-width: 60px;
+}

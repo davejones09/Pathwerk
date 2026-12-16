@@ -721,7 +721,11 @@
     "chartHistory": "TODO: Welcher Wert mitgeschrieben wird, z. B. geld oder ruf. Pathwerk merkt sich die Werte im Spielstand.",
     "chartRecord": "TODO: Jeden Spieltag: ein Punkt pro Tag (braucht die Spielzeit). Bei jeder Änderung: ein Punkt, sobald sich der Wert ändert.",
     "chartPoints": "TODO: Wie viele der letzten Punkte gezeigt werden. 0 = alle.",
-    "chartMax": "TODO: Bis zu welchem Wert die Achse reicht, z. B. 100. Leer = so hoch wie der größte Wert."
+    "chartMax": "TODO: Bis zu welchem Wert die Achse reicht, z. B. 100. Leer = so hoch wie der größte Wert.",
+    "inventoryObject": "TODO: Welches Objekt ins Inventar kommt. „– aktuelles Objekt –“ ist z. B. im Wiederholer das Objekt der angeklickten Zelle.",
+    "inventoryMode": "TODO: Hinzufügen, wegnehmen (nie unter 0) oder die Anzahl genau festlegen.",
+    "inventoryAmount": "TODO: Wie viele – leer = 1. Auch Formeln gehen, z. B. zufall(1, 3). In Formeln heißt die Anzahl z. B. akku.anzahl (im Objekt kurz anzahl).",
+    "objectsTable": "TODO: Alle Objekte dieser Art wie in Excel: Name, Kurzname und jedes Feld. Änderungen gelten sofort (Strg+Z macht sie rückgängig). ⟳ = ändert sich im Spiel (hier steht der Startwert)."
   },
   "flow": {
     "view": "Vista central",
@@ -867,7 +871,8 @@
     "time": "Avanzar tiempo",
     "music": "TODO: Música",
     "sound": "TODO: Reproducir sonido",
-    "video": "TODO: Reproducir vídeo (pantalla completa)"
+    "video": "TODO: Reproducir vídeo (pantalla completa)",
+    "inventory": "TODO: Inventar"
   },
   "calendar": {
     "title": "Tiempo y calendario",
@@ -1307,7 +1312,7 @@
     "mode_state": "TODO: ändert sich im Spiel",
     "removeField": "TODO: Feld löschen",
     "addField": "TODO: Feld",
-    "fieldsHint": "TODO: Jedes Objekt dieser Art bekommt diese Felder. Außerdem hat jedes Objekt automatisch „name“ und „info“ (die Beschreibung).",
+    "fieldsHint": "TODO: Jedes Objekt dieser Art bekommt diese Felder. Außerdem hat jedes Objekt automatisch „name“, „info“ (die Beschreibung) und „anzahl“ (wie viele der Spieler im Inventar hat).",
     "nameProblem_empty": "TODO: Der Name darf nicht leer sein.",
     "nameProblem_invalid": "TODO: „{{name}}“ geht nicht als Name: nur Buchstaben, Ziffern und _ (am Anfang keine Ziffer, kein Punkt).",
     "nameProblem_taken": "TODO: „{{name}}“ gibt es schon (oder ist fest vergeben: name, info).",
@@ -1334,7 +1339,11 @@
     "currentObject": "TODO: – aktuelles Objekt –",
     "likePage": "TODO: – wie die Seite –",
     "likeNode": "TODO: – wie der Kasten –",
-    "contextMissing": "TODO: Dieses Objekt gibt es nicht mehr."
+    "contextMissing": "TODO: Dieses Objekt gibt es nicht mehr.",
+    "table": "TODO: Tabelle",
+    "tableHint": "TODO: alle auf einen Blick bearbeiten",
+    "tableOf": "TODO: Alle {{type}} als Tabelle",
+    "tableEmpty": "TODO: Noch keine Objekte dieser Art."
   },
   "picker": {
     "search": "TODO: Suchen …",
@@ -1395,5 +1404,14 @@
     "gridColor": "TODO: Linien",
     "showValues": "TODO: Zahlen anzeigen",
     "showLabels": "TODO: Beschriftungen anzeigen"
+  },
+  "inventory": {
+    "object": "TODO: Objekt",
+    "mode": "TODO: Was passiert",
+    "mode_add": "TODO: Ins Inventar legen (+)",
+    "mode_remove": "TODO: Aus dem Inventar nehmen (−)",
+    "mode_set": "TODO: Anzahl festlegen (=)",
+    "amount": "TODO: Menge",
+    "noObjects": "TODO: Lege zuerst im Reiter „Objekte“ etwas an (z. B. Akku, Objektiv)."
   }
 }

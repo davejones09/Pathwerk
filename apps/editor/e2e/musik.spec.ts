@@ -182,8 +182,13 @@ test('Etappe 5e: Animation am Element, Übergang am Button und im Projekt', asyn
       return [b.animation.kind, b.animation.delay, b.props.transition]
     })
     .toEqual(['slideUp', 500, 'black'])
-  const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
-  expect(project.transition.kind).toBe('slideLeft')
+  // projekt.json wird beim Speichern eigens geschrieben – auch darauf warten (sonst selten zu früh gelesen)
+  await expect
+    .poll(async () => {
+      const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
+      return project.transition.kind
+    })
+    .toBe('slideLeft')
 })
 
 test('Etappe 5f: Schieberegler für die Musik-Lautstärke, Schalter für eine Variable', async () => {

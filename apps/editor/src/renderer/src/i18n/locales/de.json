@@ -721,7 +721,11 @@
     "chartHistory": "Welcher Wert mitgeschrieben wird, z. B. geld oder ruf. Pathwerk merkt sich die Werte im Spielstand.",
     "chartRecord": "Jeden Spieltag: ein Punkt pro Tag (braucht die Spielzeit). Bei jeder Änderung: ein Punkt, sobald sich der Wert ändert.",
     "chartPoints": "Wie viele der letzten Punkte gezeigt werden. 0 = alle.",
-    "chartMax": "Bis zu welchem Wert die Achse reicht, z. B. 100. Leer = so hoch wie der größte Wert."
+    "chartMax": "Bis zu welchem Wert die Achse reicht, z. B. 100. Leer = so hoch wie der größte Wert.",
+    "inventoryObject": "Welches Objekt ins Inventar kommt. „– aktuelles Objekt –“ ist z. B. im Wiederholer das Objekt der angeklickten Zelle.",
+    "inventoryMode": "Hinzufügen, wegnehmen (nie unter 0) oder die Anzahl genau festlegen.",
+    "inventoryAmount": "Wie viele – leer = 1. Auch Formeln gehen, z. B. zufall(1, 3). In Formeln heißt die Anzahl z. B. akku.anzahl (im Objekt kurz anzahl).",
+    "objectsTable": "Alle Objekte dieser Art wie in Excel: Name, Kurzname und jedes Feld. Änderungen gelten sofort (Strg+Z macht sie rückgängig). ⟳ = ändert sich im Spiel (hier steht der Startwert)."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -867,7 +871,8 @@
     "time": "Zeit vorspulen",
     "music": "Musik",
     "sound": "Sound abspielen",
-    "video": "Video abspielen (Vollbild)"
+    "video": "Video abspielen (Vollbild)",
+    "inventory": "Inventar"
   },
   "calendar": {
     "title": "Spielzeit & Kalender",
@@ -1307,7 +1312,7 @@
     "mode_state": "ändert sich im Spiel",
     "removeField": "Feld löschen",
     "addField": "Feld",
-    "fieldsHint": "Jedes Objekt dieser Art bekommt diese Felder. Außerdem hat jedes Objekt automatisch „name“ und „info“ (die Beschreibung).",
+    "fieldsHint": "Jedes Objekt dieser Art bekommt diese Felder. Außerdem hat jedes Objekt automatisch „name“, „info“ (die Beschreibung) und „anzahl“ (wie viele der Spieler im Inventar hat).",
     "nameProblem_empty": "Der Name darf nicht leer sein.",
     "nameProblem_invalid": "„{{name}}“ geht nicht als Name: nur Buchstaben, Ziffern und _ (am Anfang keine Ziffer, kein Punkt).",
     "nameProblem_taken": "„{{name}}“ gibt es schon (oder ist fest vergeben: name, info).",
@@ -1334,7 +1339,11 @@
     "currentObject": "– aktuelles Objekt –",
     "likePage": "– wie die Seite –",
     "likeNode": "– wie der Kasten –",
-    "contextMissing": "Dieses Objekt gibt es nicht mehr."
+    "contextMissing": "Dieses Objekt gibt es nicht mehr.",
+    "table": "Tabelle",
+    "tableHint": "alle auf einen Blick bearbeiten",
+    "tableOf": "Alle {{type}} als Tabelle",
+    "tableEmpty": "Noch keine Objekte dieser Art."
   },
   "picker": {
     "search": "Suchen …",
@@ -1395,5 +1404,14 @@
     "gridColor": "Linien",
     "showValues": "Zahlen anzeigen",
     "showLabels": "Beschriftungen anzeigen"
+  },
+  "inventory": {
+    "object": "Objekt",
+    "mode": "Was passiert",
+    "mode_add": "Ins Inventar legen (+)",
+    "mode_remove": "Aus dem Inventar nehmen (−)",
+    "mode_set": "Anzahl festlegen (=)",
+    "amount": "Menge",
+    "noObjects": "Lege zuerst im Reiter „Objekte“ etwas an (z. B. Akku, Objektiv)."
   }
 }
