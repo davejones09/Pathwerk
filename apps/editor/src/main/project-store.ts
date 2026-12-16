@@ -41,6 +41,7 @@ import {
   createStyleFile,
   validateStyleFile,
   PAGE_MIGRATIONS,
+  NODE_MIGRATIONS,
   MEDIA_MIGRATIONS,
   validatePage,
   type Page,
@@ -173,7 +174,14 @@ export async function readProject(dir: string): Promise<LoadedProject> {
       createCalendarFile,
       CALENDAR_MIGRATIONS,
     ),
-    nodes: await readFolder<LogicNode>(dir, NODES_FOLDER, FORMAT_VERSIONS.node, validateNode),
+    nodes: await readFolder<LogicNode>(
+      dir,
+      NODES_FOLDER,
+      FORMAT_VERSIONS.node,
+      validateNode,
+      undefined,
+      NODE_MIGRATIONS,
+    ),
     rules: (await readFolder<Rule>(dir, RULES_FOLDER, FORMAT_VERSIONS.rule, validateRule))
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .map((rule) => {
@@ -274,6 +282,7 @@ async function readFolder<T>(
   validate: (data: unknown) => string[],
   /** Zusätzliche Umstellung nach dem Lesen (Vorlagen: Element-Migrationen wie bei Seiten) */
   upgrade?: (data: Record<string, unknown>) => Record<string, unknown>,
+  migrations: readonly Migration[] = [],
 ): Promise<T[]> {
   const folder = join(dir, folderName)
   if (!(await exists(folder))) return []
@@ -285,7 +294,7 @@ async function readFolder<T>(
     } catch {
       throw new ProjectError('invalid')
     }
-    const result = migrateFile(raw, [], version)
+    const result = migrateFile(raw, migrations, version)
     if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
     const data = upgrade ? upgrade(result.data) : result.data
     if (validate(data).length > 0) throw new ProjectError('invalid')

@@ -197,7 +197,8 @@
     "animation": "TODO: Change animation",
     "setTransition": "TODO: Change page transition",
     "formatControl": "TODO: Change control",
-    "subtitles": "TODO: Change subtitles"
+    "subtitles": "TODO: Change subtitles",
+    "removeEntry": "TODO: Delete entry"
   },
   "backups": {
     "title": "Backups",
@@ -626,7 +627,9 @@
     "defaultTransition": "TODO: How pages change – for all buttons without their own transition and for rule jumps.",
     "addControl": "TODO: Slider (number, e.g. volume) or switch (on/off, e.g. subtitles) – for settings menus or your own values.",
     "controlTarget": "TODO: Which value the player sets here: an own variable or a player setting. Settings take effect immediately.",
-    "subtitles": "TODO: Subtitles are shown in the game when the setting “subtitles” is on (default: on) – in the language being played."
+    "subtitles": "TODO: Subtitles are shown in the game when the setting “subtitles” is on (default: on) – in the language being played.",
+    "nodeEntries": "TODO: Each entry has its own input and output – like several “Change values” boxes in one.",
+    "nodeEntryName": "TODO: Shown in the flow and in target lists."
   },
   "flow": {
     "view": "Centre view",
@@ -917,7 +920,13 @@
     "caseConditionPlaceholder": "TODO: e.g. ESYS  (empty = always)",
     "caseActions": "TODO: Then",
     "caseAdd": "TODO: Case",
-    "video": "TODO: Play video"
+    "video": "TODO: Play video",
+    "entriesLabel": "TODO: Entries",
+    "entryRemove": "TODO: Delete entry",
+    "entryName": "TODO: Name (shown at input and output)",
+    "entryNamePlaceholder": "TODO: e.g. Pro camera",
+    "entryDefault": "TODO: Entry {{n}}",
+    "entryAdd": "TODO: Entry"
   },
   "rules": {
     "add": "Rule",

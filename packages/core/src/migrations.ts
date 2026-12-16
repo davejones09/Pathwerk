@@ -240,3 +240,21 @@ export const CALENDAR_MIGRATIONS: readonly Migration[] = [
     }),
   },
 ]
+
+export const NODE_MIGRATIONS: readonly Migration[] = [
+  {
+    from: 1,
+    description:
+      'Davids Wunsch: „Werte ändern“ mit mehreren Einträgen (je Eintrag eigener Ein- und Ausgang)',
+    migrate: (data) => {
+      if (data['type'] !== 'actions') return data
+      const props = (data['props'] as Record<string, unknown> | undefined) ?? {}
+      const { actions, ...rest } = props
+      // Der bisherige Ausgang „out“ wird der erste Eintrag – Verbindungen bleiben erhalten
+      return {
+        ...data,
+        props: { ...rest, entries: [{ id: 'out', name: '', actions: actions ?? [] }] },
+      }
+    },
+  },
+]

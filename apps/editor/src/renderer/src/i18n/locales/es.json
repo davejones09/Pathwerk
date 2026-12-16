@@ -197,7 +197,8 @@
     "animation": "TODO: Cambiar animación",
     "setTransition": "TODO: Cambiar transición",
     "formatControl": "TODO: Cambiar control",
-    "subtitles": "TODO: Cambiar subtítulos"
+    "subtitles": "TODO: Cambiar subtítulos",
+    "removeEntry": "TODO: Eliminar entrada"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -626,7 +627,9 @@
     "defaultTransition": "TODO: Cómo cambian las páginas por defecto.",
     "addControl": "TODO: Deslizador o interruptor para menús de ajustes o valores propios.",
     "controlTarget": "TODO: Qué valor ajusta el jugador aquí.",
-    "subtitles": "TODO: Los subtítulos se muestran si el ajuste «subtítulos» está activado."
+    "subtitles": "TODO: Los subtítulos se muestran si el ajuste «subtítulos» está activado.",
+    "nodeEntries": "TODO: Cada entrada tiene su propia entrada y salida.",
+    "nodeEntryName": "TODO: Se muestra en el flujo."
   },
   "flow": {
     "view": "Vista central",
@@ -917,7 +920,13 @@
     "caseConditionPlaceholder": "TODO: p. ej. ESYS  (vacío = siempre)",
     "caseActions": "TODO: Entonces",
     "caseAdd": "TODO: Caso",
-    "video": "TODO: Reproducir vídeo"
+    "video": "TODO: Reproducir vídeo",
+    "entriesLabel": "TODO: Entradas",
+    "entryRemove": "TODO: Eliminar entrada",
+    "entryName": "TODO: Nombre",
+    "entryNamePlaceholder": "TODO: p. ej. Cámara pro",
+    "entryDefault": "TODO: Entrada {{n}}",
+    "entryAdd": "TODO: Entrada"
   },
   "rules": {
     "add": "Regla",

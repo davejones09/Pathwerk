@@ -1,6 +1,6 @@
 {
   "formatVersion": 13,
-  "id": "pag_nf0hana56ltc",
+  "id": "pag_d0mgxro9vok5",
   "name": "Einstellungen",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_qx6ktyblxzs0",
+      "id": "elm_qtpr5x4yy13s",
       "type": "text",
       "name": "Überschrift",
       "frame": {
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": "elm_tvqele0zu1k3",
+      "id": "elm_rokaxoov7z2j",
       "type": "slider",
       "name": "Musik",
       "frame": {
@@ -96,7 +96,7 @@
       }
     },
     {
-      "id": "elm_ju6b8v0g5lue",
+      "id": "elm_sy5y4oxhwgq9",
       "type": "toggle",
       "name": "Untertitel",
       "frame": {
@@ -129,7 +129,7 @@
       }
     },
     {
-      "id": "elm_1hrjksntwa5n",
+      "id": "elm_5j37vehqq80c",
       "type": "button",
       "name": "Fertig",
       "frame": {
@@ -160,7 +160,7 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_fhg20rawxbvz"
+          "pageId": "pag_i3v0qc7ew0kj"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

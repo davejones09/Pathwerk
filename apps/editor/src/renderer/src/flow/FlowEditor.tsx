@@ -9,6 +9,7 @@ import {
   isPageLocation,
   layoutPositions,
   moveFlowNodes,
+  nodeInputs,
   nodeOutputs,
   nodeTypes as logicNodeTypes,
   pageButtons,
@@ -23,6 +24,7 @@ import {
   targetId,
   valueUsage,
   type Id,
+  type FlowTarget,
   type LogicNode,
   type Page,
   type PageElement,
@@ -167,6 +169,8 @@ type LogicNodeData = {
   /** kurze Beschreibung, z. B. die Bedingung */
   summary: string
   outputs: { id: string; label: string; state: 'ok' | 'open' | 'broken' }[]
+  /** IDs der Eingänge, wenn es mehrere gibt */
+  inputs: string[]
   highlighted: boolean
 }
 type LogicNodeType = Node<LogicNodeData, 'logic'>
@@ -174,8 +178,10 @@ type LogicNodeType = Node<LogicNodeData, 'logic'>
 /** Logik-Kasten: Eingang links (außer Landepunkt), je Ausgang ein Anker rechts. */
 const LogicNodeView = memo(function LogicNodeView({ data, selected }: NodeProps<LogicNodeType>) {
   const { t } = useTranslation()
-  const { node, title, summary, outputs, highlighted } = data
+  const { node, title, summary, outputs, inputs, highlighted } = data
   const definition = getNodeType(node.type)
+  // Mehrere Eingänge (z. B. Einträge in „Werte ändern“): je Zeile links ein eigener Eingang
+  const inputIds = new Set(inputs)
   return (
     <div
       className={[
@@ -189,7 +195,7 @@ const LogicNodeView = memo(function LogicNodeView({ data, selected }: NodeProps<
       data-testid="flow-logic"
       data-type={node.type}
     >
-      {definition?.hasInput && (
+      {definition?.hasInput && inputIds.size === 0 && (
         <Handle type="target" position={Position.Left} id="in" className="flow-handle in" />
       )}
       <div className="flow-logic-head">
@@ -202,6 +208,15 @@ const LogicNodeView = memo(function LogicNodeView({ data, selected }: NodeProps<
         <ul className="flow-anchors">
           {outputs.map((o) => (
             <li key={o.id} className={`flow-anchor ${o.state}`} data-testid="flow-logic-output">
+              {inputIds.has(o.id) && (
+                <Handle
+                  type="target"
+                  position={Position.Left}
+                  id={o.id}
+                  className="flow-handle in"
+                  data-testid="flow-logic-input"
+                />
+              )}
               <span
                 title={
                   o.state === 'open'
@@ -460,6 +475,7 @@ function FlowInner(): React.JSX.Element | null {
               state: !id ? 'open' : targetIds.has(id) ? 'ok' : 'broken',
             }
           }),
+          inputs: nodeInputs(node).map((i) => i.id),
           highlighted: linked.has(node.id) || using.has(node.id),
         },
       })),
@@ -476,6 +492,13 @@ function FlowInner(): React.JSX.Element | null {
       })),
     ]
     const marker = { type: MarkerType.ArrowClosed, width: 18, height: 18 }
+    // Eingang am Ziel: bestimmter Eintrag, sonst der erste bzw. der einfache Eingang
+    const handleFor = (t: FlowTarget): string => {
+      if (t?.kind !== 'node') return 'in'
+      const ins = nodeInputs(data.nodes.find((n) => n.id === t.nodeId) ?? ({} as LogicNode))
+      if (ins.length === 0) return 'in'
+      return ins.some((i) => i.id === t.input) ? t.input! : ins[0]!.id
+    }
     const edges: Edge[] = []
     if (startId) {
       edges.push({
@@ -490,14 +513,15 @@ function FlowInner(): React.JSX.Element | null {
     }
     for (const page of data.pages) {
       for (const b of pageButtons(page)) {
-        const target = targetId(buttonTarget(b as unknown as PageElement))
+        const bt = buttonTarget(b as unknown as PageElement)
+        const target = targetId(bt)
         if (target && targetIds.has(target)) {
           edges.push({
             id: `${page.id}:${b.id}`,
             source: page.id,
             sourceHandle: b.id,
             target,
-            targetHandle: 'in',
+            targetHandle: handleFor(bt),
             markerEnd: marker,
             className: 'flow-edge',
             data: { pageId: page.id, buttonId: b.id },
@@ -514,7 +538,7 @@ function FlowInner(): React.JSX.Element | null {
           source: node.id,
           sourceHandle: output,
           target,
-          targetHandle: 'in',
+          targetHandle: handleFor(t),
           markerEnd: marker,
           className: 'flow-edge',
         })
@@ -582,10 +606,18 @@ function FlowInner(): React.JSX.Element | null {
       if (c.source === START_NODE) {
         // Das Spiel beginnt immer auf einer Seite
         if (!target) execute(setStartPage(data, c.target as Id))
-      } else if (isId(c.source, 'node') && c.sourceHandle)
-        execute(setNodeOutput(data, c.source, c.sourceHandle, targetFromId(c.target as Id)))
+        return
+      }
+      // Bestimmter Eingang eines Kastens mit mehreren Eingängen → „Kasten#Eintrag“
+      const key = (
+        target && c.targetHandle && c.targetHandle !== 'in'
+          ? `${c.target}#${c.targetHandle}`
+          : c.target
+      ) as Id
+      if (isId(c.source, 'node') && c.sourceHandle)
+        execute(setNodeOutput(data, c.source, c.sourceHandle, targetFromId(key)))
       else if (c.sourceHandle)
-        execute(setButtonTarget(data, c.source as Id, c.sourceHandle as Id, c.target as Id))
+        execute(setButtonTarget(data, c.source as Id, c.sourceHandle as Id, key))
     },
     [data, execute],
   )
@@ -783,8 +815,11 @@ function FlowInner(): React.JSX.Element | null {
 function summaryOf(node: LogicNode): string {
   if (node.type === 'condition') return String(node.props['condition'] ?? '')
   if (node.type === 'actions') {
-    const actions = (node.props['actions'] as { type: string; formula?: string }[]) ?? []
-    return actions
+    const entries =
+      (node.props['entries'] as { actions: { type: string; formula?: string }[] }[]) ?? []
+    // Mehrere Einträge stehen schon an den Ankern – dann keine Zusammenfassung
+    if (entries.length !== 1) return ''
+    return entries[0]!.actions
       .map((a) => (a.type === 'change' ? (a.formula ?? '') : ''))
       .filter(Boolean)
       .join(' · ')

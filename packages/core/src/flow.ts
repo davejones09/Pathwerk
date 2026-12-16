@@ -3,7 +3,7 @@ import { setFieldCommand, type Command } from './commands'
 import type { ButtonProps, PageElement } from './elements'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import type { Id } from './ids'
-import { getNodeType, isFlowTarget, targetFromId, type LogicNode } from './nodes'
+import { getNodeType, isFlowTarget, nodeInputs, targetFromId, type LogicNode } from './nodes'
 import { MAX_RULE_DEPTH, changedNames, runRules, type RuleEvent } from './rules'
 import { updateElements } from './page-commands'
 import type { Page } from './pages'
@@ -121,7 +121,11 @@ export function moveFlowNodes(
 // ---------------------------------------------------------------------------
 
 /** Ziel einer Verbindung: eine Seite oder ein Logik-Knoten */
-export type FlowTarget = { kind: 'page'; pageId: Id } | { kind: 'node'; nodeId: Id } | null
+export type FlowTarget =
+  | { kind: 'page'; pageId: Id }
+  /** `input`: bestimmter Eingang eines Kastens mit mehreren Eingängen (z. B. Eintrag in „Werte ändern“) */
+  | { kind: 'node'; nodeId: Id; input?: string }
+  | null
 export type ButtonTarget = FlowTarget
 
 export function isButtonTarget(value: unknown): value is ButtonTarget {
@@ -393,12 +397,16 @@ export function enterTarget(
     const node = data.nodes?.find((n) => n.id === nodeId)
     const definition = node && getNodeType(node.type)
     if (!node || !definition) return current
-    const result = definition.run(node.props as never, {
-      data: { ...data, variables },
-      values: current.values,
-      messages: current.messages,
-      ...lang,
-    })
+    const result = definition.run(
+      node.props as never,
+      {
+        data: { ...data, variables },
+        values: current.values,
+        messages: current.messages,
+        ...lang,
+      },
+      t.input,
+    )
     const pageBefore = current.pageId
     current = afterValueChange(
       data,
@@ -451,7 +459,9 @@ type CheckData = Pick<ProjectData, 'project' | 'pages'> &
 function targetExists(data: CheckData, t: FlowTarget): boolean {
   if (!t) return false
   if (t.kind === 'page') return data.pages.some((p) => p.id === t.pageId)
-  return (data.nodes ?? []).some((n) => n.id === t.nodeId)
+  const node = (data.nodes ?? []).find((n) => n.id === t.nodeId)
+  if (!node) return false
+  return !t.input || nodeInputs(node).some((i) => i.id === t.input)
 }
 
 /** Wohin ein Knoten weiterführen kann */

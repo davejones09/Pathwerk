@@ -1,6 +1,6 @@
 {
   "formatVersion": 13,
-  "id": "pag_fhg20rawxbvz",
+  "id": "pag_i3v0qc7ew0kj",
   "name": "Titel",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_eh0ohblt95to",
+      "id": "elm_0oczeawr93pq",
       "type": "text",
       "name": "Titel",
       "frame": {
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": "elm_ksqrq1f0ukwd",
+      "id": "elm_cp7m8qu68dtm",
       "type": "button",
       "name": "Neues Spiel",
       "frame": {
@@ -88,7 +88,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_hoq0k9t9nkuj"
+          "nodeId": "nod_jjjw33jduvqv"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -139,7 +139,7 @@
       }
     },
     {
-      "id": "elm_t3jfgss0sttv",
+      "id": "elm_xtwo22foj1ck",
       "type": "button",
       "name": "Einstellungen",
       "frame": {
@@ -170,7 +170,7 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_nf0hana56ltc"
+          "pageId": "pag_d0mgxro9vok5"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

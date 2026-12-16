@@ -1,0 +1,36 @@
+{
+  "formatVersion": 2,
+  "id": "nod_ojac7d18clea",
+  "type": "actions",
+  "name": "Honorar",
+  "props": {
+    "entries": [
+      {
+        "id": "out",
+        "name": "",
+        "actions": [
+          {
+            "type": "change",
+            "formula": "geld += 80 + ruf + wenn(profi; 50; 0)"
+          },
+          {
+            "type": "change",
+            "formula": "ruf += 10"
+          },
+          {
+            "type": "message",
+            "text": {
+              "de": "Shooting erledigt! Kontostand {geld} €, Ruf {ruf}."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "out": {
+      "kind": "node",
+      "nodeId": "nod_cvmzsdey1sbh"
+    }
+  }
+}

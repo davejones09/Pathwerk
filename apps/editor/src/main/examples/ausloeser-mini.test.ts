@@ -134,4 +134,20 @@ describe('Testspiel „Auslöser Mini“ wird automatisch durchgespielt', () => 
     s = press(s, 'Fertig')
     expect(page(s).name).toBe('Titel')
   })
+
+  it('Kameraladen: „Profi kaufen“ läuft über den eigenen Eintrag im Kasten „Kamera kaufen“', async () => {
+    const { data, lang, page, press, value } = await load()
+    let s = startGame(data, undefined, lang)
+    s = press(s, 'Neues Spiel')
+    const geld = data.variables.variables.find((v) => v.name === 'geld')!.id
+    s = { ...s, values: { ...s.values, [geld]: 1000 } }
+    s = press(s, 'Zum Shop')
+    s = press(s, 'Profi kaufen')
+    expect(page(s).name).toBe('Studio')
+    expect(value(s, 'geld')).toBe(100)
+    expect(value(s, 'profi')).toBe(true)
+    expect(value(s, 'kamera')).toBe(true)
+    s = press(s, 'Shooting')
+    expect(value(s, 'geld')).toBe(100 + 80 + 50)
+  })
 })

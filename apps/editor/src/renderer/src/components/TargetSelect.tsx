@@ -1,4 +1,12 @@
-import { getNodeType, nodeTitle, targetId, type FlowTarget, type Id } from '@pathwerk/core'
+import {
+  getNodeType,
+  nodeInputs,
+  nodeTitle,
+  targetId,
+  targetKey,
+  type FlowTarget,
+  type Id,
+} from '@pathwerk/core'
 import { useTranslation } from 'react-i18next'
 import { useProject } from '../store/project'
 
@@ -23,12 +31,21 @@ export function TargetSelect({
   const pages = useProject((s) => s.data?.pages ?? [])
   const nodes = useProject((s) => s.data?.nodes ?? [])
   const id = targetId(value)
-  const exists = !id || pages.some((p) => p.id === id) || nodes.some((n) => n.id === id)
+  const key = targetKey(value)
+  const targetNode = value?.kind === 'node' ? nodes.find((n) => n.id === id) : undefined
+  const exists =
+    !id ||
+    pages.some((p) => p.id === id) ||
+    (!!targetNode &&
+      (!value ||
+        value.kind !== 'node' ||
+        !value.input ||
+        nodeInputs(targetNode).some((i) => i.id === value.input)))
   const choosable = nodes.filter((n) => n.type !== 'landing' && n.id !== excludeNodeId)
   return (
     <>
       <select
-        value={id ?? ''}
+        value={key ?? ''}
         onChange={(e) => onChange((e.target.value || null) as Id | null)}
         className={!exists || (!id && highlightEmpty) ? 'needs-target' : ''}
         data-testid={testId}
@@ -43,15 +60,26 @@ export function TargetSelect({
         </optgroup>
         {choosable.length > 0 && (
           <optgroup label={t('flow.nodesGroup')}>
-            {choosable.map((n) => (
-              <option key={n.id} value={n.id}>
-                {`${getNodeType(n.type)?.icon ?? ''} ${
-                  n.type === 'jump'
-                    ? `${t('nodes.jump')}: ${nodeTitle(n, nodes) || t('nodes.noLanding')}`
-                    : n.name
-                }`}
-              </option>
-            ))}
+            {choosable.flatMap((n) => {
+              const label = `${getNodeType(n.type)?.icon ?? ''} ${
+                n.type === 'jump'
+                  ? `${t('nodes.jump')}: ${nodeTitle(n, nodes) || t('nodes.noLanding')}`
+                  : n.name
+              }`
+              const inputs = nodeInputs(n)
+              // Mehrere Eingänge: je Eintrag eine eigene Zeile „Kasten › Eintrag“
+              if (inputs.length === 0)
+                return [
+                  <option key={n.id} value={n.id}>
+                    {label}
+                  </option>,
+                ]
+              return inputs.map((i, idx) => (
+                <option key={`${n.id}#${i.id}`} value={`${n.id}#${i.id}`}>
+                  {`${label} › ${i.text ?? `${idx + 1}`}`}
+                </option>
+              ))
+            })}
           </optgroup>
         )}
       </select>

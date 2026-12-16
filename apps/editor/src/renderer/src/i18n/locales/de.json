@@ -197,7 +197,8 @@
     "animation": "Animation ändern",
     "setTransition": "Seitenübergang ändern",
     "formatControl": "Regler/Schalter ändern",
-    "subtitles": "Untertitel ändern"
+    "subtitles": "Untertitel ändern",
+    "removeEntry": "Eintrag löschen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -626,7 +627,9 @@
     "defaultTransition": "Wie Seiten wechseln – gilt für alle Buttons, die keinen eigenen Übergang haben, und für Sprünge durch Regeln.",
     "addControl": "Schieberegler (Zahl, z. B. Lautstärke) oder Schalter (an/aus, z. B. Untertitel) – für Einstellungsmenüs oder eigene Werte.",
     "controlTarget": "Welchen Wert der Spieler hier einstellt: eine eigene Variable (Zahl beim Regler, Ja/Nein beim Schalter) oder eine Einstellung des Spielers. Einstellungen wirken sofort: Lautstärken, Sprache, Vollbild, Untertitel.",
-    "subtitles": "Untertitel werden im Spiel angezeigt, wenn die Einstellung „untertitel“ an ist (Standard: an) – in der Sprache, in der gespielt wird."
+    "subtitles": "Untertitel werden im Spiel angezeigt, wenn die Einstellung „untertitel“ an ist (Standard: an) – in der Sprache, in der gespielt wird.",
+    "nodeEntries": "Jeder Eintrag hat links einen eigenen Eingang und rechts einen eigenen Ausgang – wie mehrere einzelne Kästen „Werte ändern“ in einem. Beispiel Kameraladen: je Kamera ein Eintrag mit ihrem Preis; den Button „Profi kaufen“ verbindest du mit dem Eingang „Profi-Kamera“.",
+    "nodeEntryName": "Damit du im Ablauf und in Ziel-Auswahlen („Kamera kaufen › Profi-Kamera“) siehst, welcher Eingang welcher ist."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -917,7 +920,13 @@
     "caseConditionPlaceholder": "z. B. ESYS  (leer = immer)",
     "caseActions": "Dann",
     "caseAdd": "Fall",
-    "video": "Video abspielen"
+    "video": "Video abspielen",
+    "entriesLabel": "Einträge",
+    "entryRemove": "Eintrag löschen",
+    "entryName": "Name (steht am Ein- und Ausgang)",
+    "entryNamePlaceholder": "z. B. Profi-Kamera",
+    "entryDefault": "Eintrag {{n}}",
+    "entryAdd": "Eintrag"
   },
   "rules": {
     "add": "Regel",

@@ -1,6 +1,6 @@
 {
   "formatVersion": 13,
-  "id": "pag_7zso6cemnlm9",
+  "id": "pag_lgewnj9cg889",
   "name": "Shop",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_lmui4nugkf6d",
+      "id": "elm_x2hltkmzbrt0",
       "type": "text",
       "name": "Angebot",
       "frame": {
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": "elm_4qy8845mbmpx",
+      "id": "elm_addlbj87yntc",
       "type": "text",
       "name": "Gekauft",
       "frame": {
@@ -104,11 +104,11 @@
       }
     },
     {
-      "id": "elm_du04410t7j4g",
+      "id": "elm_5sk4dzxdzsii",
       "type": "button",
       "name": "Kaufen",
       "frame": {
-        "x": 750,
+        "x": 550,
         "y": 545,
         "width": 420,
         "height": 110,
@@ -135,7 +135,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_eb0sdn1lf6uf"
+          "nodeId": "nod_moe76a0dj6fy"
         },
         "enabledIf": "geld >= preis",
         "whenDisabled": "grey",
@@ -188,7 +188,92 @@
       }
     },
     {
-      "id": "elm_bi7ls08iufox",
+      "id": "elm_pb48avwdv2eo",
+      "type": "button",
+      "name": "Profi kaufen",
+      "frame": {
+        "x": 950,
+        "y": 545,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "nicht profi",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "props": {
+        "label": {
+          "de": "Profi kaufen ({profipreis} €)"
+        },
+        "target": {
+          "kind": "node",
+          "nodeId": "nod_moe76a0dj6fy",
+          "input": "eprofi"
+        },
+        "enabledIf": "geld >= profipreis",
+        "whenDisabled": "grey",
+        "disabledHint": {
+          "de": "Zu wenig Geld – du hast nur {geld} €."
+        },
+        "actions": [],
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "bold": true,
+        "borderWidth": 0,
+        "borderRadius": 18,
+        "shadow": true,
+        "normal": {
+          "backgroundColor": "#c25a12",
+          "textColor": "#ffffff",
+          "borderColor": "#ffffff",
+          "imageAssetId": null,
+          "scale": 1,
+          "opacity": 1
+        },
+        "hover": {
+          "backgroundColor": "#d96a1d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 1.04,
+          "opacity": null
+        },
+        "pressed": {
+          "backgroundColor": "#a94c0d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 0.97,
+          "opacity": null
+        },
+        "disabled": {
+          "backgroundColor": "#55575d",
+          "textColor": "#b8b8b8",
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": null,
+          "opacity": 0.8
+        },
+        "styleId": null,
+        "styleOverrides": [],
+        "clickSound": "default",
+        "transition": "default"
+      }
+    },
+    {
+      "id": "elm_zpa9dl6buttg",
       "type": "button",
       "name": "Zurück",
       "frame": {
@@ -219,7 +304,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_rq90xpo35nxr"
+          "nodeId": "nod_cirsgersdq8v"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

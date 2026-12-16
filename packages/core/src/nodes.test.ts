@@ -42,7 +42,13 @@ function shop() {
   run(updateNode(d, cond.id, { props: { condition: 'geld >= 100' } }))
   const pay = createNode(d, 'actions', 'Bezahlen')
   run(addNode(d, pay, { x: 100, y: 0 }))
-  run(updateNode(d, pay.id, { props: { actions: [{ type: 'change', formula: 'geld -= 100' }] } }))
+  run(
+    updateNode(d, pay.id, {
+      props: {
+        entries: [{ id: 'out', name: '', actions: [{ type: 'change', formula: 'geld -= 100' }] }],
+      },
+    }),
+  )
   run(setButtonTarget(d, shopPage.id, buy.id, cond.id))
   run(setNodeOutput(d, cond.id, 'yes', { kind: 'node', nodeId: pay.id }))
   run(setNodeOutput(d, cond.id, 'no', { kind: 'page', pageId: broke.id }))
@@ -179,7 +185,9 @@ describe('Logik-Knoten', () => {
     const cond = s.d.nodes.find((n) => n.id === s.cond.id) as LogicNode
     const pay = s.d.nodes.find((n) => n.id === s.pay.id) as LogicNode
     expect(cond.props['condition']).toBe('konto >= 100')
-    expect((pay.props['actions'] as { formula: string }[])[0]!.formula).toBe('konto -= 100')
+    expect(
+      (pay.props['entries'] as { actions: { formula: string }[] }[])[0]!.actions[0]!.formula,
+    ).toBe('konto -= 100')
   })
 
   it('Endlos-Kreise ohne Seite bleiben nicht hängen', () => {

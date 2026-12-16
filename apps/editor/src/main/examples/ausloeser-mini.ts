@@ -52,6 +52,8 @@ export function buildAusloeserMini(): ProjectData {
     },
     createVariable('kamera', 'bool', false),
     { ...createVariable('preis', 'number', 250), description: 'Preis der Einsteiger-Kamera' },
+    createVariable('profi', 'bool', false),
+    { ...createVariable('profipreis', 'number', 900), description: 'Preis der Profi-Kamera' },
   ])
     run(addVariable(d, v))
 
@@ -94,9 +96,10 @@ export function buildAusloeserMini(): ProjectData {
 
   const offer = text('Angebot', 300)
   const owned = text('Gekauft', 300)
-  const buy = button('Kaufen', 960, 600)
+  const buy = button('Kaufen', 760, 600)
+  const buyPro = button('Profi kaufen', 1160, 600)
   const back = button('Zurück', 960, 820)
-  run(addElements(d, shop.id, [offer, owned, buy, back]))
+  run(addElements(d, shop.id, [offer, owned, buy, buyPro, back]))
 
   const brokeText = text('Pleite', 300)
   const toMenu = button('Zum Hauptmenü', 960, 700)
@@ -178,6 +181,17 @@ export function buildAusloeserMini(): ProjectData {
           },
         },
       },
+      {
+        id: buyPro.id,
+        change: {
+          visibleIf: 'nicht profi',
+          props: {
+            ...label('Profi kaufen ({profipreis} €)'),
+            enabledIf: 'geld >= profipreis',
+            disabledHint: { de: 'Zu wenig Geld – du hast nur {geld} €.' },
+          },
+        },
+      },
       { id: back.id, change: { props: label('Zurück') } },
     ]),
   )
@@ -190,6 +204,10 @@ export function buildAusloeserMini(): ProjectData {
 
   // Logik-Kästen
   let slot = 0
+  // „Werte ändern“ mit einem einzigen Eintrag
+  const single = (actions: Record<string, unknown>[]) => ({
+    entries: [{ id: 'out', name: '', actions }],
+  })
   const node = (type: string, name: string, props: Record<string, unknown>): Id => {
     const n = createNode(d, type, name)
     // unter den Seiten in einer Reihe, damit im Ablauf nichts übereinanderliegt
@@ -197,31 +215,53 @@ export function buildAusloeserMini(): ProjectData {
     run(updateNode(d, n.id, { props }))
     return n.id
   }
-  const start = node('actions', 'Neues Spiel', {
-    actions: [
+  const start = node(
+    'actions',
+    'Neues Spiel',
+    single([
       { type: 'change', formula: 'geld = 300' },
       { type: 'change', formula: 'ruf = 0' },
       { type: 'change', formula: 'kamera = falsch' },
-    ],
-  })
-  const fee = node('actions', 'Honorar', {
-    actions: [
-      { type: 'change', formula: 'geld += 80 + ruf' },
+      { type: 'change', formula: 'profi = falsch' },
+    ]),
+  )
+  const fee = node(
+    'actions',
+    'Honorar',
+    single([
+      { type: 'change', formula: 'geld += 80 + ruf + wenn(profi; 50; 0)' },
       { type: 'change', formula: 'ruf += 10' },
       { type: 'message', text: { de: 'Shooting erledigt! Kontostand {geld} €, Ruf {ruf}.' } },
-    ],
-  })
+    ]),
+  )
   const later = node('time', 'Zeit vergeht', {
     action: { type: 'time', mode: 'advance', amount: 1, unit: 'parts', target: 0 },
   })
+  const goBack = node('back', 'Zurück', {})
+  // Kameraladen: ein Kasten, je Kamera ein Eintrag mit eigenem Ein- und Ausgang
   const purchase = node('actions', 'Kamera kaufen', {
-    actions: [
-      { type: 'change', formula: 'geld -= preis' },
-      { type: 'change', formula: 'kamera = wahr' },
-      { type: 'message', text: { de: 'Kamera gekauft! Restguthaben {geld} €.' } },
+    entries: [
+      {
+        id: 'out',
+        name: 'Einsteiger-Kamera',
+        actions: [
+          { type: 'change', formula: 'geld -= preis' },
+          { type: 'change', formula: 'kamera = wahr' },
+          { type: 'message', text: { de: 'Kamera gekauft! Restguthaben {geld} €.' } },
+        ],
+      },
+      {
+        id: 'eprofi',
+        name: 'Profi-Kamera',
+        actions: [
+          { type: 'change', formula: 'geld -= profipreis' },
+          { type: 'change', formula: 'kamera = wahr' },
+          { type: 'change', formula: 'profi = wahr' },
+          { type: 'message', text: { de: 'Profi-Kamera gekauft! Restguthaben {geld} €.' } },
+        ],
+      },
     ],
   })
-  const goBack = node('back', 'Zurück', {})
 
   run(setButtonTarget(d, title.id, newGame.id, start))
   run(setNodeOutput(d, start, 'out', { kind: 'page', pageId: studio.id }))
@@ -230,6 +270,8 @@ export function buildAusloeserMini(): ProjectData {
   run(setNodeOutput(d, fee, 'out', { kind: 'node', nodeId: later }))
   run(setNodeOutput(d, later, 'out', { kind: 'page', pageId: studio.id }))
   run(setButtonTarget(d, shop.id, buy.id, purchase))
+  run(setButtonTarget(d, shop.id, buyPro.id, `${purchase}#eprofi` as Id))
+  run(setNodeOutput(d, purchase, 'eprofi', { kind: 'node', nodeId: goBack }))
   run(setNodeOutput(d, purchase, 'out', { kind: 'node', nodeId: goBack }))
   run(setButtonTarget(d, shop.id, back.id, goBack))
   run(setButtonTarget(d, broke.id, toMenu.id, title.id))

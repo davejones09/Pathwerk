@@ -19,7 +19,7 @@ export const FORMAT_VERSIONS = {
   /** kalender.json – Spielzeit, Kalender und wiederkehrende Ereignisse (Etappe 4g); Version 2: Datumsformat */
   calendar: 2,
   /** knoten/<id>.json – Logik-Knoten im Ablauf (Etappe 4d) */
-  node: 1,
+  node: 2,
   /** regeln/<id>.json – globale Regeln (Etappe 4e) */
   rule: 1,
   /** vorlagen/<id>.json – Layout-Vorlagen (Etappe 4½) */

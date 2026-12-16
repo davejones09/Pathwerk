@@ -1,5 +1,9 @@
 import {
   addLandingFor,
+  createActionsEntry,
+  removeActionsEntry,
+  type ActionsEntry,
+  type ActionsNodeProps,
   createCaseRow,
   formatClock,
   getNodeType,
@@ -70,12 +74,107 @@ registerNodeInspector('condition', function ConditionInspector({ node, change })
 
 registerNodeInspector('actions', function ActionsInspector({ node, change }) {
   const { t } = useTranslation()
-  return h(ActionsEditor, {
-    actions: (node.props['actions'] as Action[]) ?? [],
-    onChange: (actions: Action[]) => change({ actions }),
-    label: t('nodes.actionsLabel'),
-    help: t('help.nodeActions'),
-  })
+  const execute = useProject((s) => s.execute)
+  const entries = (node.props as unknown as ActionsNodeProps).entries ?? []
+  const set = (next: ActionsEntry[]): void => change({ entries: next })
+  const update = (i: number, entry: Partial<ActionsEntry>): void =>
+    set(entries.map((e, j) => (j === i ? { ...e, ...entry } : e)))
+  const move = (i: number, by: number): void => {
+    const next = [...entries]
+    const [entry] = next.splice(i, 1)
+    next.splice(i + by, 0, entry!)
+    set(next)
+  }
+  const single = entries.length === 1
+  return h(
+    'div',
+    { className: 'node-cases' },
+    h(FieldLabel, { text: t('nodes.entriesLabel'), help: t('help.nodeEntries') }),
+    entries.map((entry, i) =>
+      h(
+        'div',
+        { key: entry.id, className: 'node-case', 'data-testid': 'node-entry' },
+        !single &&
+          h(
+            'div',
+            { className: 'node-case-head' },
+            h('strong', null, `${i + 1}.`),
+            h('span', { className: 'spacer' }),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'icon-button small',
+                disabled: i === 0,
+                title: t('nodes.caseUp'),
+                onClick: () => move(i, -1),
+              },
+              '↑',
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'icon-button small',
+                disabled: i === entries.length - 1,
+                title: t('nodes.caseDown'),
+                onClick: () => move(i, 1),
+              },
+              '↓',
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'icon-button small',
+                title: t('nodes.entryRemove'),
+                onClick: () => {
+                  const data = useProject.getState().data
+                  const cmd = data && removeActionsEntry(data, node.id, entry.id)
+                  if (cmd) execute(cmd)
+                },
+                'data-testid': 'node-entry-remove',
+              },
+              '✕',
+            ),
+          ),
+        !single &&
+          h(TextField, {
+            label: t('nodes.entryName'),
+            help: t('help.nodeEntryName'),
+            value: entry.name,
+            placeholder: t('nodes.entryNamePlaceholder'),
+            onCommit: (name: string) => update(i, { name }),
+            testId: `node-entry-name-${i}`,
+          }),
+        h(ActionsEditor, {
+          actions: entry.actions,
+          onChange: (actions: Action[]) => update(i, { actions }),
+          label: t('nodes.actionsLabel'),
+          help: t('help.nodeActions'),
+        }),
+      ),
+    ),
+    h(
+      'button',
+      {
+        type: 'button',
+        className: 'btn small',
+        onClick: () =>
+          set([
+            // Beim ersten Hinzufügen bekommt auch der bisherige Eintrag einen Namen
+            ...entries.map((e, j) =>
+              single && j === 0 && !e.name.trim()
+                ? { ...e, name: t('nodes.entryDefault', { n: 1 }) }
+                : e,
+            ),
+            createActionsEntry(t('nodes.entryDefault', { n: entries.length + 1 })),
+          ]),
+        'data-testid': 'node-entry-add',
+      },
+      `+ ${t('nodes.entryAdd')}`,
+    ),
+  )
 })
 
 registerNodeInspector('cases', function CasesInspector({ node, change }) {

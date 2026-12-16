@@ -1,6 +1,6 @@
 {
   "formatVersion": 13,
-  "id": "pag_kop05u9c6fe6",
+  "id": "pag_09fsrov80w3m",
   "name": "Studio",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_bcg4jdcjffa2",
+      "id": "elm_jr92a453uqb9",
       "type": "text",
       "name": "Status",
       "frame": {
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": "elm_otnpx6d7hrp8",
+      "id": "elm_k9kjkpv54ixj",
       "type": "button",
       "name": "Zum Shop",
       "frame": {
@@ -88,7 +88,7 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_7zso6cemnlm9"
+          "pageId": "pag_lgewnj9cg889"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -139,7 +139,7 @@
       }
     },
     {
-      "id": "elm_edwinzie9rxh",
+      "id": "elm_83wucfzdg9bm",
       "type": "button",
       "name": "Shooting",
       "frame": {
@@ -170,7 +170,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_hzffn66j3uvk"
+          "nodeId": "nod_ojac7d18clea"
         },
         "enabledIf": "kamera",
         "whenDisabled": "grey",
@@ -223,7 +223,7 @@
       }
     },
     {
-      "id": "elm_p8ami8ugssvh",
+      "id": "elm_5jkw8wgeszba",
       "type": "button",
       "name": "Schlafen",
       "frame": {

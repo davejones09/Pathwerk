@@ -181,7 +181,7 @@ test('Springer: Absprung → neuer Landepunkt, Linie nur bei Auswahl', async () 
     files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'knoten', f), 'utf8'))),
   )
   const cond = nodes.find((n) => n.type === 'condition')
-  expect(cond).toMatchObject({ formatVersion: 1, props: { condition: 'geld >= 100' } })
+  expect(cond).toMatchObject({ formatVersion: 2, props: { condition: 'geld >= 100' } })
   expect(cond.next.yes.kind).toBe('node')
   const jump = nodes.find((n) => n.type === 'jump')
   const landing = nodes.find((n) => n.type === 'landing')
@@ -192,4 +192,30 @@ test('Springer: Absprung → neuer Landepunkt, Linie nur bei Auswahl', async () 
     const saved = JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))
     expect(saved.formatVersion).toBe(13)
   }
+})
+
+test('„Werte ändern“ mit mehreren Einträgen: je Eintrag eigener Eingang und Ausgang', async () => {
+  await page.getByTestId('center-flow').click()
+  await logic('Werte ändern 1').click()
+  await page.getByTestId('node-entry-add').click()
+  await commit('node-entry-name-1', 'Profi-Kamera')
+  await expect(logic('Werte ändern 1').getByTestId('flow-logic-output')).toHaveCount(2)
+  await expect(logic('Werte ändern 1').getByTestId('flow-logic-input')).toHaveCount(2)
+  await expect(logic('Werte ändern 1')).toContainText('Profi-Kamera')
+  // In Ziel-Auswahlen steht jeder Eintrag einzeln
+  await page.getByTestId('center-page').click()
+  await page.getByTestId('page-item').first().click()
+  await page.getByTestId('layer').filter({ hasText: 'Button' }).click()
+  await page.getByTestId('button-target').selectOption({ label: '✎ Werte ändern 1 › Profi-Kamera' })
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+  const files = await readdir(join(projectDir, 'knoten'))
+  const nodes = await Promise.all(
+    files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'knoten', f), 'utf8'))),
+  )
+  const values = nodes.find((n) => n.type === 'actions')
+  expect(values.props.entries.map((e: { name: string }) => e.name)).toEqual([
+    'Eintrag 1',
+    'Profi-Kamera',
+  ])
 })

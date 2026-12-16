@@ -90,7 +90,13 @@ export function checkMedia(data: ProjectData): MediaIssue[] {
 
   for (const node of data.nodes) {
     const loc = (where: string): UsageLocation => ({ kind: 'node', id: node.id, where })
-    const p = node.props as { assetId?: Id | null; actions?: unknown; rows?: unknown }
+    const p = node.props as {
+      assetId?: Id | null
+      actions?: unknown
+      rows?: unknown
+      cases?: unknown
+      entries?: unknown
+    }
     if (node.type === 'video') {
       if (!p.assetId) push({ kind: 'empty', media: 'video', location: loc('assetId') })
       else if (!known.has(p.assetId))

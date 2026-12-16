@@ -63,8 +63,11 @@ export interface NodeDefinition<P = Record<string, unknown>> {
   create(data: ProjectData): P
   validate(props: unknown): boolean
   outputs(props: P, data: Partial<ProjectData>, language: Language): NodeOutput[]
+  /** Mehrere Eingänge (z. B. Einträge in „Werte ändern“). Fehlt es, gibt es genau einen. */
+  inputs?(props: P): NodeOutput[]
   mapFormulas?(props: P, map: FormulaMapper): P
-  run(props: P, ctx: NodeRunContext): NodeStep
+  /** `input`: über welchen Eingang man hereinkam (nur bei Kästen mit `inputs`) */
+  run(props: P, ctx: NodeRunContext, input?: string): NodeStep
 }
 
 const registry = new Map<string, NodeDefinition>()
@@ -89,6 +92,13 @@ export function nodeOutputs(
   return getNodeType(node.type)?.outputs(node.props as never, data, language) ?? []
 }
 
+/** Eingänge eines Kastens mit mehreren Eingängen – sonst leer (= ein einfacher Eingang) */
+export function nodeInputs(node: LogicNode): NodeOutput[] {
+  const def = getNodeType(node.type)
+  const list = def?.inputs?.(node.props as never) ?? []
+  return list.length > 1 ? list : []
+}
+
 /** Anzeigename: Absprünge heißen wie ihr Landepunkt (leer, solange keiner gewählt ist). */
 export function nodeTitle(node: LogicNode, nodes: readonly LogicNode[]): string {
   if (node.type !== 'jump') return node.name
@@ -98,17 +108,27 @@ export function nodeTitle(node: LogicNode, nodes: readonly LogicNode[]): string 
 
 export function isFlowTarget(value: unknown): value is FlowTarget {
   if (value === null) return true
-  const t = value as { kind?: unknown; pageId?: unknown; nodeId?: unknown }
+  const t = value as { kind?: unknown; pageId?: unknown; nodeId?: unknown; input?: unknown }
   if (!t || typeof t !== 'object') return false
   if (t.kind === 'page') return isId(t.pageId, 'page')
-  if (t.kind === 'node') return isId(t.nodeId, 'node')
+  if (t.kind === 'node')
+    return isId(t.nodeId, 'node') && (t.input === undefined || typeof t.input === 'string')
   return false
 }
 
-/** Seiten-ID oder Knoten-ID → Ziel */
-export function targetFromId(id: Id | null): FlowTarget {
+/** Seiten-ID, Knoten-ID oder „Knoten-ID#Eingang“ → Ziel */
+export function targetFromId(id: Id | string | null): FlowTarget {
   if (!id) return null
-  return isId(id, 'node') ? { kind: 'node', nodeId: id } : { kind: 'page', pageId: id }
+  const [base, input] = id.split('#') as [Id, string | undefined]
+  if (!isId(base, 'node')) return { kind: 'page', pageId: base }
+  return input ? { kind: 'node', nodeId: base, input } : { kind: 'node', nodeId: base }
+}
+
+/** Schlüssel für Auswahlfelder: wie `targetId`, mit „#Eingang“ bei mehreren Eingängen */
+export function targetKey(target: FlowTarget): string | null {
+  if (!target) return null
+  if (target.kind === 'page') return target.pageId
+  return target.input ? `${target.nodeId}#${target.input}` : target.nodeId
 }
 
 export function targetId(target: FlowTarget): Id | null {
@@ -174,11 +194,43 @@ registerNodeType<ConditionNodeProps>({
   }),
 })
 
-export interface ActionsNodeProps {
+/** Ein Eintrag in „Werte ändern“: eigener Eingang und Ausgang (beide mit der ID des Eintrags) */
+export interface ActionsEntry {
+  id: string
+  name: string
   actions: Action[]
 }
 
-function runNodeActions(actions: Action[], ctx: NodeRunContext): NodeStep {
+export interface ActionsNodeProps {
+  entries: ActionsEntry[]
+}
+
+export function createActionsEntry(name = ''): ActionsEntry {
+  return { id: `e${createId('node').slice(-8)}`, name, actions: [{ type: 'change', formula: '' }] }
+}
+
+function validEntries(p: unknown): boolean {
+  const entries = (p as ActionsNodeProps | null)?.entries
+  if (!Array.isArray(entries) || entries.length === 0) return false
+  const ids = new Set<string>()
+  for (const e of entries) {
+    if (!e || typeof e.id !== 'string' || e.id === '' || ids.has(e.id)) return false
+    if (typeof e.name !== 'string' || !validateActions(e.actions)) return false
+    ids.add(e.id)
+  }
+  return true
+}
+
+const entryPorts = (p: ActionsNodeProps): NodeOutput[] =>
+  p.entries.map((e, i) =>
+    e.name.trim()
+      ? { id: e.id, text: e.name }
+      : p.entries.length === 1
+        ? { id: e.id, labelKey: 'nodes.next' }
+        : { id: e.id, text: `${i + 1}` },
+  )
+
+function runNodeActions(actions: Action[], ctx: NodeRunContext, output = 'out'): NodeStep {
   const rt = runActions(actions, {
     data: ctx.data,
     values: ctx.values,
@@ -193,7 +245,7 @@ function runNodeActions(actions: Action[], ctx: NodeRunContext): NodeStep {
       messages: rt.messages,
       then: { kind: 'page', pageId: rt.goto },
     }
-  return { values: rt.values, messages: rt.messages, output: 'out' }
+  return { values: rt.values, messages: rt.messages, output }
 }
 
 const OUT: NodeOutput[] = [{ id: 'out', labelKey: 'nodes.next' }]
@@ -203,14 +255,27 @@ registerNodeType<ActionsNodeProps>({
   labelKey: 'nodes.actions',
   icon: '✎',
   hasInput: true,
-  create: () => ({ actions: [{ type: 'change', formula: '' }] }),
-  validate: (p) => validateActions((p as ActionsNodeProps)?.actions),
-  outputs: () => OUT,
+  create: () => ({
+    entries: [{ id: 'out', name: '', actions: [{ type: 'change', formula: '' }] }],
+  }),
+  validate: validEntries,
+  outputs: entryPorts,
+  inputs: entryPorts,
   mapFormulas: (p, map) => {
-    const actions = mapActionFormulas(p.actions, map, 'actions')
-    return actions === p.actions ? p : { ...p, actions }
+    let changed = false
+    const entries = p.entries.map((e, i) => {
+      const actions = mapActionFormulas(e.actions, map, `entries[${i}].actions`)
+      if (actions === e.actions) return e
+      changed = true
+      return { ...e, actions }
+    })
+    return changed ? { ...p, entries } : p
   },
-  run: (p, ctx) => runNodeActions(p.actions, ctx),
+  run: (p, ctx, input) => {
+    // Unbekannter oder fehlender Eingang → erster Eintrag (bei nur einem Eintrag ohnehin)
+    const entry = p.entries.find((e) => e.id === input) ?? p.entries[0]!
+    return runNodeActions(entry.actions, ctx, entry.id)
+  },
 })
 
 export interface TimeNodeProps {
@@ -606,5 +671,64 @@ export function addLandingFor(
       return { ...s, nodes: replaceById(s.nodes, [after]) }
     },
     revert: (state) => add.revert({ ...state, nodes: replaceById(state.nodes, [jump]) }),
+  }
+}
+
+/**
+ * Eintrag aus „Werte ändern“ entfernen. Buttons, Kästen und Regeln, die auf genau diesen Eingang
+ * zeigten, verlieren ihr Ziel; der Ausgang des Eintrags verschwindet. Rückgängig stellt alles her.
+ */
+export function removeActionsEntry(
+  data: ProjectData,
+  nodeId: Id,
+  entryId: string,
+): Command<ProjectData> | null {
+  const node = data.nodes.find((n) => n.id === nodeId)
+  const props = node?.props as ActionsNodeProps | undefined
+  if (!node || node.type !== 'actions' || !props || props.entries.length <= 1) return null
+  if (!props.entries.some((e) => e.id === entryId)) return null
+  const hits = (t: unknown): boolean =>
+    isFlowTarget(t) && t !== null && t.kind === 'node' && t.nodeId === nodeId && t.input === entryId
+  const pagesBefore: Page[] = []
+  const pagesAfter: Page[] = []
+  for (const page of data.pages) {
+    let changed = false
+    const elements = page.elements.map((el) => {
+      if (el.type !== 'button' || !hits((el.props as { target?: unknown }).target)) return el
+      changed = true
+      return { ...el, props: { ...el.props, target: null } }
+    })
+    if (changed) {
+      pagesBefore.push(page)
+      pagesAfter.push({ ...page, elements })
+    }
+  }
+  const nodesBefore: LogicNode[] = []
+  const nodesAfter: LogicNode[] = []
+  for (const n of data.nodes) {
+    let next = n.next
+    for (const [key, t] of Object.entries(n.next)) if (hits(t)) next = { ...next, [key]: null }
+    let p = n.props
+    if (n.id === nodeId) {
+      next = Object.fromEntries(Object.entries(next).filter(([key]) => key !== entryId))
+      p = { ...p, entries: props.entries.filter((e) => e.id !== entryId) }
+    }
+    if (next !== n.next || p !== n.props) {
+      nodesBefore.push(n)
+      nodesAfter.push({ ...n, next, props: p })
+    }
+  }
+  return {
+    labelKey: 'commands.removeEntry',
+    apply: (state) => ({
+      ...state,
+      pages: replaceById(state.pages, pagesAfter),
+      nodes: replaceById(state.nodes, nodesAfter),
+    }),
+    revert: (state) => ({
+      ...state,
+      pages: replaceById(state.pages, pagesBefore),
+      nodes: replaceById(state.nodes, nodesBefore),
+    }),
   }
 }

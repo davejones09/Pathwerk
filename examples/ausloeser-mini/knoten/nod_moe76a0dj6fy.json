@@ -1,0 +1,64 @@
+{
+  "formatVersion": 2,
+  "id": "nod_moe76a0dj6fy",
+  "type": "actions",
+  "name": "Kamera kaufen",
+  "props": {
+    "entries": [
+      {
+        "id": "out",
+        "name": "Einsteiger-Kamera",
+        "actions": [
+          {
+            "type": "change",
+            "formula": "geld -= preis"
+          },
+          {
+            "type": "change",
+            "formula": "kamera = wahr"
+          },
+          {
+            "type": "message",
+            "text": {
+              "de": "Kamera gekauft! Restguthaben {geld} €."
+            }
+          }
+        ]
+      },
+      {
+        "id": "eprofi",
+        "name": "Profi-Kamera",
+        "actions": [
+          {
+            "type": "change",
+            "formula": "geld -= profipreis"
+          },
+          {
+            "type": "change",
+            "formula": "kamera = wahr"
+          },
+          {
+            "type": "change",
+            "formula": "profi = wahr"
+          },
+          {
+            "type": "message",
+            "text": {
+              "de": "Profi-Kamera gekauft! Restguthaben {geld} €."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "eprofi": {
+      "kind": "node",
+      "nodeId": "nod_cirsgersdq8v"
+    },
+    "out": {
+      "kind": "node",
+      "nodeId": "nod_cirsgersdq8v"
+    }
+  }
+}
