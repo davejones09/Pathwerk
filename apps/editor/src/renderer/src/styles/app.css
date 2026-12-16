@@ -3374,3 +3374,141 @@ input.invalid {
   opacity: 0.4;
   pointer-events: none;
 }
+
+/* Medien-Auswahl mit Vorschaubildern (AssetPicker) */
+.asset-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+  width: 100%;
+  padding: 4px 8px 4px 4px;
+  background: var(--pw-bg);
+  color: var(--pw-text);
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-s);
+  cursor: pointer;
+  text-align: left;
+  min-height: 40px;
+}
+
+.asset-picker:hover,
+.asset-picker:focus-visible {
+  border-color: var(--pw-accent);
+}
+
+.asset-picker.add {
+  width: auto;
+  min-height: 0;
+}
+
+.asset-picker-thumb {
+  flex: none;
+  width: 48px;
+  height: 32px;
+  border-radius: 3px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: repeating-conic-gradient(var(--pw-surface) 0 25%, var(--pw-border) 0 50%) 0 0 / 8px
+    8px;
+}
+
+.asset-picker-thumb img,
+.asset-picker-thumb video,
+.asset-tile-thumb img,
+.asset-tile-thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.asset-picker-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asset-picker-arrow {
+  opacity: 0.6;
+}
+
+.asset-picker-folders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.asset-picker-folders .chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pw-border);
+  background: transparent;
+  color: var(--pw-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.asset-picker-folders .chip.active {
+  border-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+}
+
+.asset-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 6px;
+}
+
+.asset-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  background: transparent;
+  color: var(--pw-text);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.asset-tile:hover {
+  border-color: var(--pw-border);
+}
+
+.asset-tile.selected {
+  border-color: var(--pw-accent);
+}
+
+.asset-tile-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 4px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: repeating-conic-gradient(var(--pw-surface) 0 25%, var(--pw-border) 0 50%) 0 0 / 10px
+    10px;
+}
+
+.asset-tile-thumb.empty {
+  background: var(--pw-bg);
+  font-size: 22px;
+  opacity: 0.6;
+}
+
+.asset-tile-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  font-size: 11px;
+}
+
+.asset-tile-name {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

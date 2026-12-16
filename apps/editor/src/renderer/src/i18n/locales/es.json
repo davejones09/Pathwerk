@@ -1276,5 +1276,11 @@
     "likePage": "TODO: – wie die Seite –",
     "likeNode": "TODO: – wie der Kasten –",
     "contextMissing": "TODO: Dieses Objekt gibt es nicht mehr."
+  },
+  "picker": {
+    "search": "TODO: Suchen …",
+    "all": "TODO: Alle",
+    "nothing": "TODO: Nichts gefunden.",
+    "missing": "TODO: (Datei fehlt)"
   }
 }

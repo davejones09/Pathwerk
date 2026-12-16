@@ -423,7 +423,6 @@ export function Canvas(): React.JSX.Element {
       [{ ...styled, props: { ...styled.props, label: { [language]: t('canvas.buttonDefault') } } }],
       undefined,
       true,
-      repeaterInsertIndex(page),
     )
   }, [page, data, language, orientation, addNew, t])
 

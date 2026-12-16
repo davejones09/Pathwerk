@@ -1,3 +1,4 @@
+import { AssetPicker } from './AssetPicker'
 import {
   type EffectProps,
   type Id,
@@ -56,7 +57,6 @@ export function VideoMusicField({ value, update }: { value: MusicDuring; update:
 export function RandomMediaFields({ props, update }: { props: RandomMediaProps; update: Update }) {
   const { t } = useTranslation()
   const assets = useProject((s) => s.data?.media.assets) ?? []
-  const choices = assets.filter((a) => a.kind === 'image' || a.kind === 'video')
   const label = (id: Id): string => {
     const a = assets.find((x) => x.id === id)
     if (!a) return t('music.missing')
@@ -85,20 +85,12 @@ export function RandomMediaFields({ props, update }: { props: RandomMediaProps; 
           </li>
         ))}
       </ol>
-      <select
-        value=""
-        onChange={(e) =>
-          e.target.value && set({ assetIds: [...props.assetIds, e.target.value as Id] })
-        }
-        data-testid="random-media-add"
-      >
-        <option value="">{t('randomMedia.add')}</option>
-        {choices.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.kind === 'video' ? '🎬' : '🖼'} {a.file.split('/').pop()}
-          </option>
-        ))}
-      </select>
+      <AssetPicker
+        kinds={['image', 'video']}
+        addLabel={t('randomMedia.add').replace(/^\+\s*/, '')}
+        onChange={(id) => id && set({ assetIds: [...props.assetIds, id] })}
+        testId="random-media-add"
+      />
       <label className="field">
         <FieldLabel text={t('inspector.fit')} help={t('help.fit')} />
         <select
@@ -162,25 +154,18 @@ export function VideoCueFields({
   testId: string
 }) {
   const { t } = useTranslation()
-  const assets = useProject((s) => s.data?.media.assets) ?? []
-  const videos = assets.filter((a) => a.kind === 'video')
   return (
     <div className="music-action" data-testid={testId}>
-      <label className="field">
+      <div className="field">
         <FieldLabel text={t('inspector.video')} help={t('help.fullscreenVideo')} />
-        <select
-          value={value.assetId ?? ''}
-          onChange={(e) => onChange({ ...value, assetId: (e.target.value || null) as Id | null })}
-          data-testid={`${testId}-asset`}
-        >
-          <option value="">{t('inspector.noVideo')}</option>
-          {videos.map((a) => (
-            <option key={a.id} value={a.id}>
-              🎬 {a.file.split('/').pop()}
-            </option>
-          ))}
-        </select>
-      </label>
+        <AssetPicker
+          value={value.assetId}
+          kinds={['video']}
+          emptyLabel={t('inspector.noVideo')}
+          onChange={(id) => onChange({ ...value, assetId: id })}
+          testId={`${testId}-asset`}
+        />
+      </div>
       <MusicDuringField value={value.music} onChange={(music) => onChange({ ...value, music })} />
       <label className="check">
         <input

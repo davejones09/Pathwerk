@@ -199,3 +199,21 @@ describe('Layout-Vorlagen', () => {
     expect(result.data['templateId']).toBeNull()
   })
 })
+
+describe('Ausblenden', () => {
+  it('Vorlagen-Kopie und Vorlagen-Element lassen sich aus- und wieder einblenden', () => {
+    const { run, template, bar, copyOf, history } = setup()
+    const id = copyOf(bar.id).id
+    run((d) => updateElements(d, history.state.pages[0]!.id, [{ id, change: { hidden: true } }]))
+    expect(copyOf(bar.id).hidden).toBe(true)
+    run((d) => updateElements(d, history.state.pages[0]!.id, [{ id, change: { hidden: false } }]))
+    expect(copyOf(bar.id).hidden).toBe(false)
+    run((d) => updateElements(d, template.id, [{ id: bar.id, change: { hidden: true } }]))
+    const tpl = () => history.state.templates[0]!.elements.find((e) => e.id === bar.id)!
+    expect(tpl().hidden).toBe(true)
+    expect(copyOf(bar.id).hidden).toBe(true)
+    run((d) => updateElements(d, template.id, [{ id: bar.id, change: { hidden: false } }]))
+    expect(tpl().hidden).toBe(false)
+    expect(copyOf(bar.id).hidden).toBe(false)
+  })
+})

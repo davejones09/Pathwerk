@@ -106,8 +106,16 @@ export function defaultTemplate(data: Pick<ProjectData, 'templates'>): Template 
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
-/** Kopie eines Vorlagen-Elements für eine Seite. Seiteneigenes (ID, Schloss, ausgeblendet, Ziel) bleibt. */
-export function linkedCopy(source: PageElement, existing?: PageElement): PageElement {
+/**
+ * Kopie eines Vorlagen-Elements für eine Seite. Seiteneigenes (ID, Schloss, Ziel) bleibt.
+ * „Ausgeblendet“ folgt der Vorlage, solange es auf der Seite nicht anders eingestellt wurde
+ * (`previous` = Stand des Vorlagen-Elements vor der Änderung).
+ */
+export function linkedCopy(
+  source: PageElement,
+  existing?: PageElement,
+  previous?: PageElement,
+): PageElement {
   const copy = clone(source)
   const props: Record<string, unknown> = { ...copy.props }
   if ('target' in props) props['target'] = existing ? (existing.props['target'] ?? null) : null
@@ -115,7 +123,10 @@ export function linkedCopy(source: PageElement, existing?: PageElement): PageEle
     ...copy,
     id: existing?.id ?? createId('element'),
     locked: existing ? existing.locked : true,
-    hidden: existing ? existing.hidden : copy.hidden,
+    hidden:
+      existing && (!previous || existing.hidden !== previous.hidden)
+        ? existing.hidden
+        : copy.hidden,
     fromTemplate: { id: source.id, detached: false },
     props,
   }
@@ -145,7 +156,8 @@ export function syncPageWithTemplate(
   }
 
   const source = new Map(after.elements.map((el) => [el.id, el]))
-  const hadBefore = new Set((before?.elements ?? []).map((el) => el.id))
+  const previous = new Map((before?.elements ?? []).map((el) => [el.id, el]))
+  const hadBefore = new Set(previous.keys())
   const present = new Set(page.elements.map((el) => el.fromTemplate?.id).filter(Boolean))
 
   // 1. Bestehende Kopien aktualisieren bzw. entfernen
@@ -157,7 +169,7 @@ export function syncPageWithTemplate(
     }
     const src = source.get(el.fromTemplate.id)
     if (el.fromTemplate.detached) elements.push(src ? el : { ...el, fromTemplate: null })
-    else if (src) elements.push(linkedCopy(src, el))
+    else if (src) elements.push(linkedCopy(src, el, previous.get(el.fromTemplate.id)))
   }
 
   // 2. Reihenfolge der unveränderten Kopien wie in der Vorlage (sie behalten ihre Plätze im Stapel)
@@ -327,7 +339,7 @@ export function resetToTemplate(
     if (!elementIds.includes(el.id) || !el.fromTemplate) return el
     const src = template.elements.find((t) => t.id === el.fromTemplate!.id)
     if (!src) return el
-    const next = { ...linkedCopy(src, el), locked: true }
+    const next = { ...linkedCopy(src, el), locked: true, hidden: src.hidden }
     if (JSON.stringify(next) !== JSON.stringify(el)) changed = true
     return next
   })

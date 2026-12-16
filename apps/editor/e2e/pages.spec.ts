@@ -93,6 +93,13 @@ test('Seite anlegen, Text schreiben, Bild einfügen', async () => {
   await page.keyboard.press('Control+Shift+BracketLeft')
   await expect(page.getByTestId('layer').first()).toContainText('Text')
   await expect(page.getByTestId('asset-card').first()).toBeVisible()
+  // Bildauswahl mit Vorschaubildern: Bild tauschen über das Raster
+  await page.getByTestId('image-select').click()
+  await expect(page.getByTestId('image-select-option')).toHaveCount(1)
+  await expect(page.getByTestId('image-select-option').locator('img')).toBeVisible()
+  await page.getByTestId('image-select-none').click()
+  await expect(page.getByTestId('image-select-menu')).toHaveCount(0)
+  await page.keyboard.press('Control+z')
 })
 
 test('Mit der Maus verschieben und rückgängig machen', async () => {
@@ -120,6 +127,11 @@ test('Verdoppeln, Löschen, Ebenen ausblenden', async () => {
   await page.keyboard.press('Delete')
   await expect(page.getByTestId('layer')).toHaveCount(2)
   const text = page.getByTestId('board').getByText('Willkommen im Studio')
+  await page.getByTestId('toggle-hidden').first().click()
+  await expect(text).toBeHidden()
+  // wieder einblenden über denselben Knopf
+  await page.getByTestId('toggle-hidden').first().click()
+  await expect(text).toBeVisible()
   await page.getByTestId('toggle-hidden').first().click()
   await expect(text).toBeHidden()
   await page.keyboard.press('Control+z')

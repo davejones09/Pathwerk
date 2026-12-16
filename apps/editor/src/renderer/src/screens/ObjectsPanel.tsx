@@ -1,3 +1,4 @@
+import { AssetPicker } from '../components/AssetPicker'
 import {
   addObject,
   addObjectType,
@@ -382,7 +383,6 @@ function ObjectEditor({
   const [problem, setProblem] = useState<string | null>(null)
   if (!data) return null
   const main = lang ?? data.project.mainLanguage
-  const images = data.media.assets.filter((a) => a.kind === 'image')
   const preview = (id: Id): string =>
     dir ? (window.pathwerk?.media.previewUrl(dir, id) ?? '') : ''
   const set = (change: Partial<GameObject>): void => {
@@ -507,21 +507,16 @@ function ObjectEditor({
           )}
         </div>
         <div>
-          <label className="field">
+          <div className="field">
             <FieldLabel text={t('objects.image')} help={t('help.objectImage')} />
-            <select
-              value={object.image ?? ''}
-              onChange={(e) => set({ image: (e.target.value || null) as Id | null })}
-              data-testid="object-image"
-            >
-              <option value="">{t('objects.noImage')}</option>
-              {images.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name} ({a.category})
-                </option>
-              ))}
-            </select>
-          </label>
+            <AssetPicker
+              value={object.image}
+              kinds={['image']}
+              emptyLabel={t('objects.noImage')}
+              onChange={(id) => set({ image: id })}
+              testId="object-image"
+            />
+          </div>
           {object.image && <img className="object-image" src={preview(object.image)} alt="" />}
           <FieldLabel text={t('objects.folders')} help={t('help.objectFolders')} />
           {object.folders.map((folder) => (
@@ -563,23 +558,13 @@ function ObjectEditor({
                   </span>
                 ))}
               </div>
-              <select
-                value=""
-                onChange={(e) =>
-                  e.target.value &&
-                  setFolder(folder, { assetIds: [...folder.assetIds, e.target.value as Id] })
-                }
-                data-testid="folder-add-image"
-              >
-                <option value="">+ {t('objects.addImage')}</option>
-                {images
-                  .filter((a) => !folder.assetIds.includes(a.id))
-                  .map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name} ({a.category})
-                    </option>
-                  ))}
-              </select>
+              <AssetPicker
+                kinds={['image']}
+                addLabel={t('objects.addImage')}
+                exclude={folder.assetIds}
+                onChange={(id) => id && setFolder(folder, { assetIds: [...folder.assetIds, id] })}
+                testId="folder-add-image"
+              />
             </div>
           ))}
           <button

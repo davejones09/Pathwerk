@@ -1,3 +1,4 @@
+import { AssetPicker } from '../../components/AssetPicker'
 import {
   BUTTON_STATES,
   type ButtonLook,
@@ -314,23 +315,16 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
       {p.fromObject && <small className="muted">{t('inspector.imageFromObjectHint')}</small>}
       {!p.fromObject && (
         <>
-          <label className="field">
+          <div className="field">
             <FieldLabel text={t('inspector.image')} help={t('help.image')} />
-            <select
-              value={p.assetId ?? ''}
-              onChange={(e) =>
-                update({ props: { assetId: e.target.value || null } }, 'commands.changeImage')
-              }
-              data-testid="image-select"
-            >
-              <option value="">{t('inspector.noImage')}</option>
-              {images.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name} ({a.category})
-                </option>
-              ))}
-            </select>
-          </label>
+            <AssetPicker
+              value={p.assetId}
+              kinds={['image']}
+              emptyLabel={t('inspector.noImage')}
+              onChange={(id) => update({ props: { assetId: id } }, 'commands.changeImage')}
+              testId="image-select"
+            />
+          </div>
           {asset && dir && (
             <div className="thumb inspector-thumb">
               <img src={window.pathwerk?.media.previewUrl(dir, asset.id)} alt="" />
@@ -397,7 +391,7 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
 
 function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): React.JSX.Element {
   const { t } = useTranslation()
-  const { project, media } = useProject()
+  const { project } = useProject()
   const preview = useEditorUi((s) => s.buttonPreview[element.id] ?? 'normal')
   const setPreview = useEditorUi((s) => s.setButtonPreview)
   const p = element.props
@@ -408,7 +402,6 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
   const languages = project
     ? [project.mainLanguage, ...project.languages.filter((l) => l !== project.mainLanguage)]
     : []
-  const images = media?.assets.filter((a) => a.kind === 'image') ?? []
   const look = p[preview]
   const isNormal = preview === 'normal'
   const inherit = t('inspector.likeNormal')
@@ -610,23 +603,16 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
               onChange={(v) => setLook(preview, { borderColor: v })}
             />
           )}
-          <label className="field">
+          <div className="field">
             <FieldLabel text={t('inspector.buttonImage')} help={t('help.buttonImage')} />
-            <select
-              value={look.imageAssetId ?? ''}
-              onChange={(e) =>
-                setLook(preview, { imageAssetId: (e.target.value || null) as never })
-              }
-              data-testid="button-image"
-            >
-              <option value="">{isNormal ? t('inspector.noImage') : inherit}</option>
-              {images.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name} ({a.category})
-                </option>
-              ))}
-            </select>
-          </label>
+            <AssetPicker
+              value={look.imageAssetId ?? null}
+              kinds={['image']}
+              emptyLabel={isNormal ? t('inspector.noImage') : inherit}
+              onChange={(id) => setLook(preview, { imageAssetId: id as never })}
+              testId="button-image"
+            />
+          </div>
           <Row>
             <NumberField
               label={t('inspector.scale')}
@@ -703,23 +689,16 @@ function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.
 
   return (
     <>
-      <label className="field">
+      <div className="field">
         <FieldLabel text={t('inspector.video')} help={t('help.video')} />
-        <select
-          value={p.assetId ?? ''}
-          onChange={(e) =>
-            update({ props: { assetId: e.target.value || null } }, 'commands.changeVideo')
-          }
-          data-testid="video-select"
-        >
-          <option value="">{t('inspector.noVideo')}</option>
-          {videos.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} ({a.category})
-            </option>
-          ))}
-        </select>
-      </label>
+        <AssetPicker
+          value={p.assetId}
+          kinds={['video']}
+          emptyLabel={t('inspector.noVideo')}
+          onChange={(id) => update({ props: { assetId: id } }, 'commands.changeVideo')}
+          testId="video-select"
+        />
+      </div>
       {p.assetId && !asset && (
         <p className="message warning small">{t('inspector.videoMissing')}</p>
       )}

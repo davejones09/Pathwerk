@@ -1,3 +1,4 @@
+import { AssetPicker } from '../../components/AssetPicker'
 import {
   ARTBOARD,
   MAX_PAGE_HEIGHT,
@@ -394,30 +395,25 @@ export function PageProperties(): React.JSX.Element | null {
           execute(updatePage(data, page.id, { background: { color } }, 'commands.pageBackground'))
         }
       />
-      <label className="field">
+      <div className="field">
         <FieldLabel text={t('pages.backgroundImage')} help={t('help.pageBackgroundImage')} />
-        <select
-          value={page.background.assetId ?? ''}
-          onChange={(e) =>
+        <AssetPicker
+          value={page.background.assetId}
+          kinds={['image']}
+          emptyLabel={t('inspector.noImage')}
+          onChange={(id) =>
             execute(
               updatePage(
                 data,
                 page.id,
-                { background: { assetId: (e.target.value || null) as never } },
+                { background: { assetId: id as never } },
                 'commands.pageBackground',
               ),
             )
           }
-          data-testid="background-image"
-        >
-          <option value="">{t('inspector.noImage')}</option>
-          {images.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} ({a.category})
-            </option>
-          ))}
-        </select>
-      </label>
+          testId="background-image"
+        />
+      </div>
       {bgAsset && dir && (
         <>
           <div className="thumb inspector-thumb">

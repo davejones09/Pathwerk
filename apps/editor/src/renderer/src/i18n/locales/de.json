@@ -1276,5 +1276,11 @@
     "likePage": "– wie die Seite –",
     "likeNode": "– wie der Kasten –",
     "contextMissing": "Dieses Objekt gibt es nicht mehr."
+  },
+  "picker": {
+    "search": "Suchen …",
+    "all": "Alle",
+    "nothing": "Nichts gefunden.",
+    "missing": "(Datei fehlt)"
   }
 }
