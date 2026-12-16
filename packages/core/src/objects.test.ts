@@ -244,6 +244,30 @@ describe('Wiederholer', () => {
       repeaterItems(s.d, owned, { ...props, filter: 'nicht besitzt' }).map((o) => o.key),
     ).toEqual(['einsteiger'])
   })
+
+  it('wiederholt nur, was über dem Rahmen liegt – Vorlagen-Elemente nie', async () => {
+    const { expandRepeaters, repeaterInsertIndex } = await import('./repeater')
+    const s = shop()
+    const ctx = { language: 'de' as const, orientation: 'landscape' as const }
+    const box = createElement('repeater', ctx, { name: 'Liste', size: { width: 400, height: 200 } })
+    box.frame = { ...box.frame, x: 100, y: 100 }
+    box.props = { ...box.props, typeId: s.kamera.id }
+    const at = (name: string) => {
+      const el = createElement('text', ctx, { name, size: { width: 100, height: 40 } })
+      el.frame = { ...el.frame, x: 150, y: 150 }
+      return el
+    }
+    const below = at('Hintergrund-Text')
+    const konto = { ...at('Konto'), fromTemplate: { id: 'x' as never, detached: false } }
+    const kontoEdited = { ...at('Konto2'), fromTemplate: { id: 'y' as never, detached: true } }
+    const name = at('Name')
+    const page = { elements: [konto, below, box, kontoEdited, name] }
+    const names = expandRepeaters(s.d, {}, page).map((x) => x.element.name)
+    expect(names).toEqual(['Konto', 'Hintergrund-Text', 'Konto2', 'Konto2', 'Name', 'Name'])
+    // neuer Wiederholer: über die Vorlagen-Elemente, unter alles andere
+    expect(repeaterInsertIndex({ elements: [konto, below, name] })).toBe(1)
+    expect(repeaterInsertIndex({ elements: [below, name] })).toBe(0)
+  })
 })
 
 describe('Prüfen: Objekte', () => {

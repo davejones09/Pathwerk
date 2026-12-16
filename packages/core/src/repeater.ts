@@ -106,11 +106,31 @@ const centerInside = (el: PageElement, box: PageElement): boolean => {
   )
 }
 
-/** Welcher Wiederholer „besitzt“ ein Element? (Mittelpunkt in seinem Rahmen; der oberste gewinnt) */
+/**
+ * Welcher Wiederholer „besitzt“ ein Element? Mittelpunkt in seinem Rahmen **und** in der
+ * Ebenenliste über dem Wiederholer; der oberste gewinnt. Unveränderte Vorlagen-Elemente
+ * (z. B. Kontostand) gehören nie dazu.
+ */
 export function repeaterOf(page: Pick<Page, 'elements'>, el: PageElement): PageElement | undefined {
   if (el.type === 'repeater') return undefined
-  const boxes = page.elements.filter((r) => r.type === 'repeater' && centerInside(el, r))
+  if (el.fromTemplate && !el.fromTemplate.detached) return undefined
+  const index = page.elements.findIndex((e) => e.id === el.id)
+  const boxes = page.elements.filter(
+    (r, i) => r.type === 'repeater' && (index < 0 || i < index) && centerInside(el, r),
+  )
   return boxes[boxes.length - 1]
+}
+
+/**
+ * Wo ein neuer Wiederholer in die Ebenenliste kommt: unter alles Seiteneigene, aber über die
+ * unveränderten Vorlagen-Elemente – so wird vorhandener Inhalt im Rahmen sofort mitkopiert.
+ */
+export function repeaterInsertIndex(page: Pick<Page, 'elements'>): number {
+  let at = 0
+  page.elements.forEach((e, i) => {
+    if (e.fromTemplate && !e.fromTemplate.detached) at = i + 1
+  })
+  return at
 }
 
 /** Verschiebung der Zelle Nr. `index` (0 = der Rahmen selbst) */

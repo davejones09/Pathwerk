@@ -684,7 +684,7 @@
     "entryAppliesTo": "Für welches Objekt dieser Eintrag rechnet – z. B. je Kamera ein Eintrag mit geld -= preis.",
     "imageSource": "Ein Bild kann aus einem Objekt kommen: sein Hauptbild oder bei jedem Betreten der Seite ein zufälliges Bild aus einem seiner Bilder-Ordner (z. B. „Shooting“). So zeigt dieselbe Seite für jede Kamera ihr eigenes Bild.",
     "imageFolder": "Name des Bilder-Ordners, wie er bei den Objekten heißt (z. B. „Shooting“).",
-    "addRepeater": "Ein Rahmen, der für jedes Objekt einer Art wiederholt wird – z. B. ein Shop, der alle Kameras zeigt. Gestalte die erste Zelle: Alles, was im Rahmen liegt, wird je Objekt kopiert.",
+    "addRepeater": "Ein Rahmen, der für jedes Objekt einer Art wiederholt wird – z. B. ein Shop, der alle Kameras zeigt. Gestalte die erste Zelle: Alles, was im Rahmen liegt und in der Ebenenliste über dem Wiederholer steht, wird je Objekt kopiert. Elemente aus der Vorlage (z. B. Kontostand) bleiben einfach stehen.",
     "repeaterType": "Welche Objekte die Liste zeigt.",
     "repeaterFilter": "Nur Objekte, für die diese Bedingung stimmt – z. B. nicht besitzt oder preis <= geld. Leer = alle.",
     "repeaterSort": "Sortieren nach einem Feld, z. B. preis oder name. Leer = Reihenfolge der Liste im Reiter „Objekte“.",

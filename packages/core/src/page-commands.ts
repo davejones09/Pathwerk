@@ -128,13 +128,21 @@ export function addElements(
   pageId: Id,
   elements: PageElement[],
   labelKey = 'commands.addElement',
+  /** Stelle in der Ebenenliste (0 = ganz unten); ohne Angabe ganz oben */
+  index?: number,
 ): Command<ProjectData> | null {
   if (elements.length === 0 || !findBoard(data, pageId)) return null
   const ids = new Set<string>(elements.map((e) => e.id))
   return withTemplateSync(data, pageId, {
     labelKey,
     apply: (state) =>
-      mapPage(state, pageId, (p) => ({ ...p, elements: [...p.elements, ...elements] })),
+      mapPage(state, pageId, (p) => {
+        const at = index === undefined ? p.elements.length : Math.min(index, p.elements.length)
+        return {
+          ...p,
+          elements: [...p.elements.slice(0, at), ...elements, ...p.elements.slice(at)],
+        }
+      }),
     revert: (state) =>
       mapPage(state, pageId, (p) => ({ ...p, elements: p.elements.filter((e) => !ids.has(e.id)) })),
   })

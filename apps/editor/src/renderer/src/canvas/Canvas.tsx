@@ -27,6 +27,7 @@ import {
   initialValues,
   repeaterItems,
   repeaterOf,
+  repeaterInsertIndex,
   type RepeatedElement,
   type RepeaterProps,
 } from '@pathwerk/core'
@@ -280,7 +281,7 @@ export function Canvas(): React.JSX.Element {
   )
 
   const addNew = useCallback(
-    (elements: PageElement[], labelKey?: string, avoidOverlap = false) => {
+    (elements: PageElement[], labelKey?: string, avoidOverlap = false, index?: number) => {
       if (!data || !page) return
       // Neu erzeugte (nicht eingefügte) Medien bekommen die Standard-Eckrundung des Projekts
       if (!labelKey) elements = elements.map((el) => withMediaRadius(el, data.project))
@@ -296,7 +297,7 @@ export function Canvas(): React.JSX.Element {
           return { ...el, frame }
         })
       }
-      execute(addElements(data, page.id, elements, labelKey))
+      execute(addElements(data, page.id, elements, labelKey, index))
       ui.select(elements.map((e) => e.id))
       useProject.getState().selectAsset(null)
     },
@@ -365,6 +366,7 @@ export function Canvas(): React.JSX.Element {
       [{ ...el, props: { ...el.props, typeId: data.objectTypes[0]?.id ?? null } }],
       undefined,
       true,
+      repeaterInsertIndex(page),
     )
   }, [page, data, language, orientation, addNew, t])
 
@@ -421,6 +423,7 @@ export function Canvas(): React.JSX.Element {
       [{ ...styled, props: { ...styled.props, label: { [language]: t('canvas.buttonDefault') } } }],
       undefined,
       true,
+      repeaterInsertIndex(page),
     )
   }, [page, data, language, orientation, addNew, t])
 
