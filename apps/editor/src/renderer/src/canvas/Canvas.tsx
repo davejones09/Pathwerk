@@ -22,6 +22,7 @@ import {
   type PageElement,
   type TextProps,
   withMediaRadius,
+  objectImages,
 } from '@pathwerk/core'
 import {
   ElementView,
@@ -128,10 +129,23 @@ export function Canvas(): React.JSX.Element {
         video: t('canvas.videoPlaceholder'),
         button: t('canvas.buttonPlaceholder'),
         randomMedia: t('canvas.randomMediaPlaceholder'),
+        objectImage: t('canvas.objectImagePlaceholder'),
       },
       previewStates: ui.buttonPreview,
+      objectId: page?.context ?? null,
+      objectImages: (objectId, folder) => (data ? objectImages(data, objectId, folder) : []),
     }),
-    [language, project?.mainLanguage, orientation, dir, assets, t, ui.buttonPreview],
+    [
+      language,
+      project?.mainLanguage,
+      orientation,
+      dir,
+      assets,
+      t,
+      ui.buttonPreview,
+      page?.context,
+      data,
+    ],
   )
 
   // ---------------------------------------------------------------------------
@@ -300,6 +314,21 @@ export function Canvas(): React.JSX.Element {
     ui.setEditingText(el.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, data, project, language, orientation, addNew, t])
+
+  const addObjectImage = useCallback(() => {
+    if (!page) return
+    const el = createElement(
+      'image',
+      { language, orientation },
+      {
+        name: uniqueName(
+          t('elements.image'),
+          page.elements.map((e) => e.name),
+        ),
+      },
+    )
+    addNew([{ ...el, props: { ...el.props, fromObject: { folder: null } } }], undefined, true)
+  }, [page, language, orientation, addNew, t])
 
   const addImage = useCallback(
     (asset: MediaAsset, center?: Point) => {
@@ -778,6 +807,7 @@ export function Canvas(): React.JSX.Element {
       <CanvasToolbar
         onAddText={addText}
         onAddImage={(a) => addImage(a)}
+        onAddObjectImage={addObjectImage}
         onAddButton={addButton}
         onAddVideo={(a) => addVideo(a)}
         onAddRandom={addRandom}

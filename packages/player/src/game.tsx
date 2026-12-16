@@ -21,6 +21,8 @@ import {
   setValueByName,
   volumeOf,
   isLanguage,
+  CONTEXT_KEY,
+  objectImages,
 } from '@pathwerk/core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { transitionStyles } from './motion'
@@ -128,6 +130,9 @@ export function GameView({
         state.values,
         objectId ?? undefined,
       ),
+    objectId:
+      typeof state.values[CONTEXT_KEY] === 'string' ? (state.values[CONTEXT_KEY] as string) : null,
+    objectImages: (objectId, folder) => objectImages(data, objectId, folder),
     onButtonClick: (element) => {
       const env = context.envFor?.(element.context) ?? context.env
       // Solange eine Meldung offen ist, reagieren Buttons dahinter nicht

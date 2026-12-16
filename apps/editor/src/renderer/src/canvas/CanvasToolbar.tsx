@@ -11,6 +11,8 @@ type ArrangeMode = AlignMode | 'distribute-h' | 'distribute-v'
 interface Props {
   onAddText: () => void
   onAddImage: (asset: MediaAsset) => void
+  /** Bild-Element, das sein Bild aus einem Objekt holt (Personen, Orte & Objekte) */
+  onAddObjectImage: () => void
   onAddButton: () => void
   onAddVideo: (asset: MediaAsset) => void
   onAddRandom: () => void
@@ -64,22 +66,37 @@ function Dropdown({
   )
 }
 
+/** Erster Eintrag im Bild-Menü, sobald es Objekte gibt: „Bild aus Objekt“ */
+function ObjectImageChoice({ onPick }: { onPick: () => void }): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const has = useProject((s) => (s.data?.objects.length ?? 0) > 0)
+  if (!has) return null
+  return (
+    <button type="button" onClick={onPick} data-testid="add-object-image">
+      🖼 {t('canvas.addObjectImage')}
+    </button>
+  )
+}
+
 function MediaPicker({
   kind,
   onPick,
   close,
   testId,
+  before,
 }: {
   kind: MediaKind
   onPick: (a: MediaAsset) => void
   close: () => void
   testId: string
+  before?: React.ReactNode
 }): React.JSX.Element {
   const { t } = useTranslation()
   const { dir, data } = useProject()
   const assets = data?.media.assets.filter((a) => a.kind === kind) ?? []
   return (
     <div className="picker-menu" data-testid={testId}>
+      {before}
       {assets.length === 0 && (
         <p className="muted">{t(kind === 'image' ? 'canvas.noImages' : 'canvas.noVideos')}</p>
       )}
@@ -149,7 +166,20 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
         title={t('help.addImage')}
       >
         {(close) => (
-          <MediaPicker kind="image" onPick={props.onAddImage} close={close} testId="image-picker" />
+          <>
+            <ObjectImageChoice
+              onPick={() => {
+                close()
+                props.onAddObjectImage()
+              }}
+            />
+            <MediaPicker
+              kind="image"
+              onPick={props.onAddImage}
+              close={close}
+              testId="image-picker"
+            />
+          </>
         )}
       </Dropdown>
       <button

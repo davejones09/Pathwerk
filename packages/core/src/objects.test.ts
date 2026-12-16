@@ -195,3 +195,20 @@ describe('Personen, Orte & Objekte', () => {
     expect(g.values[CONTEXT_KEY]).toBe(s.profi.id)
   })
 })
+
+describe('Bilder aus Objekten', () => {
+  it('Hauptbild oder Ordner nach Namen', async () => {
+    const { objectImages, createImageFolder, createGameObject, createObjectType } = await import(
+      './objects'
+    )
+    const type = createObjectType('Ort')
+    const o = createGameObject(type, 'park', 'Park', 'de')
+    o.image = 'ast_aaaaaaaaaaaa' as never
+    o.folders = [{ ...createImageFolder('Shooting'), assetIds: ['ast_bbbbbbbbbbbb' as never] }]
+    const data = { objects: [o] }
+    expect(objectImages(data, o.id, null)).toEqual(['ast_aaaaaaaaaaaa'])
+    expect(objectImages(data, o.id, 'shooting')).toEqual(['ast_bbbbbbbbbbbb'])
+    expect(objectImages(data, o.id, 'Studio')).toEqual([])
+    expect(objectImages(data, null, null)).toEqual([])
+  })
+})

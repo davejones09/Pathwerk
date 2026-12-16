@@ -18,6 +18,7 @@ import {
   type TextAlign,
   type TextProps,
   type VerticalAlign,
+  objectFolderNames,
 } from '@pathwerk/core'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -253,37 +254,90 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
 
 function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.JSX.Element {
   const { t } = useTranslation()
-  const { dir, media } = useProject()
+  const { dir, media, data } = useProject()
   const p = element.props
   const images = media?.assets.filter((a) => a.kind === 'image') ?? []
   const asset = images.find((a) => a.id === p.assetId)
 
+  const source = p.fromObject ? (p.fromObject.folder === null ? 'main' : 'folder') : 'file'
+  const folders = data ? objectFolderNames(data) : []
+
   return (
     <>
-      <label className="field">
-        <FieldLabel text={t('inspector.image')} help={t('help.image')} />
-        <select
-          value={p.assetId ?? ''}
-          onChange={(e) =>
-            update({ props: { assetId: e.target.value || null } }, 'commands.changeImage')
-          }
-          data-testid="image-select"
-        >
-          <option value="">{t('inspector.noImage')}</option>
-          {images.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} ({a.category})
-            </option>
-          ))}
-        </select>
-      </label>
-      {asset && dir && (
-        <div className="thumb inspector-thumb">
-          <img src={window.pathwerk?.media.previewUrl(dir, asset.id)} alt="" />
-        </div>
+      {(data?.objects.length ?? 0) > 0 && (
+        <label className="field">
+          <FieldLabel text={t('inspector.imageSource')} help={t('help.imageSource')} />
+          <select
+            value={source}
+            onChange={(e) =>
+              update(
+                {
+                  props: {
+                    fromObject:
+                      e.target.value === 'file'
+                        ? null
+                        : { folder: e.target.value === 'main' ? null : (folders[0] ?? '') },
+                  },
+                },
+                'commands.changeImage',
+              )
+            }
+            data-testid="image-source"
+          >
+            <option value="file">{t('inspector.imageSource_file')}</option>
+            <option value="main">{t('inspector.imageSource_main')}</option>
+            <option value="folder">{t('inspector.imageSource_folder')}</option>
+          </select>
+        </label>
       )}
-      {p.assetId && !asset && (
-        <p className="message warning small">{t('inspector.imageMissing')}</p>
+      {p.fromObject && p.fromObject.folder !== null && (
+        <>
+          <TextField
+            label={t('inspector.imageFolder')}
+            help={t('help.imageFolder')}
+            value={p.fromObject.folder}
+            list="object-folder-names"
+            onCommit={(folder) =>
+              update({ props: { fromObject: { folder: folder.trim() } } }, 'commands.changeImage')
+            }
+            testId="image-folder"
+          />
+          <datalist id="object-folder-names">
+            {folders.map((f) => (
+              <option key={f} value={f} />
+            ))}
+          </datalist>
+        </>
+      )}
+      {p.fromObject && <small className="muted">{t('inspector.imageFromObjectHint')}</small>}
+      {!p.fromObject && (
+        <>
+          <label className="field">
+            <FieldLabel text={t('inspector.image')} help={t('help.image')} />
+            <select
+              value={p.assetId ?? ''}
+              onChange={(e) =>
+                update({ props: { assetId: e.target.value || null } }, 'commands.changeImage')
+              }
+              data-testid="image-select"
+            >
+              <option value="">{t('inspector.noImage')}</option>
+              {images.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} ({a.category})
+                </option>
+              ))}
+            </select>
+          </label>
+          {asset && dir && (
+            <div className="thumb inspector-thumb">
+              <img src={window.pathwerk?.media.previewUrl(dir, asset.id)} alt="" />
+            </div>
+          )}
+          {p.assetId && !asset && (
+            <p className="message warning small">{t('inspector.imageMissing')}</p>
+          )}
+        </>
       )}
       <label className="field">
         <FieldLabel text={t('inspector.fit')} help={t('help.fit')} />

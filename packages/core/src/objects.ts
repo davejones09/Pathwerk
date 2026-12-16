@@ -506,3 +506,24 @@ export function objectsOfType(data: Data, typeId: Id | null | undefined): GameOb
 export function objectAssetIds(object: GameObject): Id[] {
   return [...(object.image ? [object.image] : []), ...object.folders.flatMap((f) => f.assetIds)]
 }
+
+/**
+ * Bilder eines Objekts für ein Bild-Element: `folder: null` = Hauptbild, sonst alle Bilder des
+ * Ordners mit diesem Namen (Groß-/Kleinschreibung egal).
+ */
+export function objectImages(
+  data: Data,
+  objectId: string | null | undefined,
+  folder: string | null,
+): Id[] {
+  const o = findObject(data, objectId)
+  if (!o) return []
+  if (folder === null) return o.image ? [o.image] : []
+  const lower = folder.trim().toLowerCase()
+  return o.folders.find((f) => f.name.trim().toLowerCase() === lower)?.assetIds ?? []
+}
+
+/** Alle Ordnernamen, die bei Objekten vorkommen (für Vorschläge im Editor) */
+export function objectFolderNames(data: Data): string[] {
+  return [...new Set((data.objects ?? []).flatMap((o) => o.folders.map((f) => f.name)))]
+}

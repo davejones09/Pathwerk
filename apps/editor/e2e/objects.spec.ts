@@ -127,3 +127,21 @@ test('„Gilt für“ an Element, Seite und Logik-Kasten', async () => {
     })
     .toEqual([true, true, 3])
 })
+
+test('Bild aus Objekt: Hauptbild oder zufällig aus einem Ordner', async () => {
+  await page.getByTestId('add-image').click()
+  await page.getByTestId('add-object-image').click()
+  await expect(page.getByTestId('image-source')).toHaveValue('main')
+  await page.getByTestId('image-source').selectOption('folder')
+  await commit('image-folder', 'Shooting')
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const pages = await readFolder('seiten')
+      const img = (
+        pages?.[0]?.['elements'] as { type: string; props: { fromObject: unknown } }[] | undefined
+      )?.find((e) => e.type === 'image')
+      return img?.props.fromObject ?? null
+    })
+    .toEqual({ folder: 'Shooting' })
+})

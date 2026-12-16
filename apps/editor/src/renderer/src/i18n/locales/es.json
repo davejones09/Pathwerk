@@ -340,7 +340,9 @@
     "distributeHint": "TODO: Los extremos se quedan, el resto se reparte.",
     "addRandomMedia": "TODO: Azar",
     "randomMediaPlaceholder": "TODO: 🎲 Medio aleatorio: elige fotos/vídeos a la derecha",
-    "addControl": "TODO: Controles"
+    "addControl": "TODO: Controles",
+    "objectImagePlaceholder": "TODO: 🖼 Bild aus Objekt",
+    "addObjectImage": "TODO: Bild aus Objekt (Hauptbild oder Ordner)"
   },
   "elements": {
     "text": "Texto",
@@ -480,7 +482,13 @@
     "stayOnPage": "– quedarse en la página –",
     "lockRatio": "Mantener proporción",
     "video_lockRatio": "Mantener proporción",
-    "defaultMediaRadius": "TODO: Redondeo de esquinas para imágenes y vídeos nuevos"
+    "defaultMediaRadius": "TODO: Redondeo de esquinas para imágenes y vídeos nuevos",
+    "imageSource": "TODO: Bild",
+    "imageSource_file": "TODO: Datei aus den Medien",
+    "imageSource_main": "TODO: Hauptbild des Objekts",
+    "imageSource_folder": "TODO: Zufällig aus einem Ordner des Objekts",
+    "imageFolder": "TODO: Ordner",
+    "imageFromObjectHint": "TODO: Welches Objekt? Das aus „Gilt für“ unten – oder das aktuelle Objekt (zuletzt angeklickt)."
   },
   "preview": {
     "title": "Vista previa",
@@ -657,7 +665,9 @@
     "appliesTo": "TODO: Für welches Objekt (Person, Ort, Kamera …) dieses Element gilt. Dann reicht {preis} oder {name} statt {profikamera.preis}. Ein Button mit „Gilt für“ macht das Objekt beim Klick zum aktuellen Objekt – die Kästen danach rechnen damit.",
     "pageAppliesTo": "TODO: Für welches Objekt die ganze Seite gilt. Leer = das aktuelle Objekt, also das zuletzt angeklickte (z. B. die Kamera, deren „Details“-Button man gedrückt hat).",
     "nodeAppliesTo": "TODO: Für welches Objekt dieser Kasten rechnet. Leer = das aktuelle Objekt (vom angeklickten Button). Dann heißt es einfach geld -= preis.",
-    "entryAppliesTo": "TODO: Für welches Objekt dieser Eintrag rechnet – z. B. je Kamera ein Eintrag mit geld -= preis."
+    "entryAppliesTo": "TODO: Für welches Objekt dieser Eintrag rechnet – z. B. je Kamera ein Eintrag mit geld -= preis.",
+    "imageSource": "TODO: Ein Bild kann aus einem Objekt kommen: sein Hauptbild oder bei jedem Betreten der Seite ein zufälliges Bild aus einem seiner Bilder-Ordner (z. B. „Shooting“). So zeigt dieselbe Seite für jede Kamera ihr eigenes Bild.",
+    "imageFolder": "TODO: Name des Bilder-Ordners, wie er bei den Objekten heißt (z. B. „Shooting“)."
   },
   "flow": {
     "view": "Vista central",

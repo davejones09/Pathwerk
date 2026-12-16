@@ -242,6 +242,18 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       })),
     }),
   },
+  {
+    from: 15,
+    description: 'Personen, Orte & Objekte: Bilder können aus einem Objekt kommen (vorher: Datei)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        el['type'] === 'image'
+          ? { ...el, props: { fromObject: null, ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
+    }),
+  },
 ]
 
 /** medien.json */

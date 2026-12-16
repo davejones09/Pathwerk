@@ -179,6 +179,11 @@ export interface ImageProps extends EffectProps {
   borderRadius: number
   /** Beim Größe-Ändern Seitenverhältnis beibehalten (Umschalttaste kehrt es um) */
   lockRatio: boolean
+  /**
+   * Bild aus einem Objekt („Gilt für“): `folder: null` = Hauptbild, sonst zufällig aus dem
+   * Bilder-Ordner mit diesem Namen. `null` = die gewählte Datei (`assetId`).
+   */
+  fromObject: { folder: string | null } | null
 }
 
 export type TextAlign = 'left' | 'center' | 'right'
@@ -247,6 +252,7 @@ registerElementType<ImageProps>({
     fit: 'contain',
     borderRadius: 0,
     lockRatio: true,
+    fromObject: null,
     ...EFFECT_DEFAULTS,
   }),
   validateProps(props) {
@@ -256,6 +262,15 @@ registerElementType<ImageProps>({
     if (!p || !IMAGE_FITS.includes(p.fit as ImageFit)) errors.push('fit')
     if (!p || !isNum(p.borderRadius, 0)) errors.push('borderRadius')
     if (!p || typeof p.lockRatio !== 'boolean') errors.push('lockRatio')
+    if (
+      !p ||
+      !(
+        p.fromObject === null ||
+        (typeof p.fromObject === 'object' &&
+          (p.fromObject.folder === null || typeof p.fromObject.folder === 'string'))
+      )
+    )
+      errors.push('fromObject')
     if (!p || !isEffects(p)) errors.push('effects')
     return errors
   },

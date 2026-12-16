@@ -58,6 +58,7 @@ export interface RenderContext {
     video: string
     button: string
     randomMedia?: string
+    objectImage?: string
   }
   /** Ist dieses Medium ein Video? (für das Zufalls-Medium) */
   isVideo?: (id: string) => boolean
@@ -75,6 +76,10 @@ export interface RenderContext {
   env?: FormulaEnvironment
   /** „Gilt für“: Werte aus Sicht eines Objekts (`{preis}` = Preis dieses Objekts) */
   envFor?: (objectId: string | null | undefined) => FormulaEnvironment
+  /** Aktuelles Objekt (Seite bzw. zuletzt angeklickt) – für Bilder aus Objekten */
+  objectId?: string | null
+  /** Bilder eines Objekts: Hauptbild (`folder: null`) oder ein Bilder-Ordner */
+  objectImages?: (objectId: string | null | undefined, folder: string | null) => string[]
 }
 
 /** Text für die Anzeige: im Spiel mit eingesetzten Werten, sonst wie geschrieben. */
@@ -114,11 +119,25 @@ function placeholderStyle(): CSSProperties {
 }
 
 function ImageRenderer({ element, context }: ElementRendererProps<ImageProps>) {
-  const { assetId, fit, borderRadius } = element.props
+  const { fit, borderRadius, fromObject } = element.props
+  // Bild aus einem Objekt: Hauptbild oder bei jedem Betreten zufällig aus einem Ordner
+  const fromObj = fromObject
+    ? (context.objectImages?.(element.context ?? context.objectId, fromObject.folder) ?? [])
+    : null
+  const [pick] = useState(() => (fromObj ? pickRandom(fromObj) : undefined))
+  const assetId = fromObj
+    ? context.mode === 'play' && pick && fromObj.includes(pick)
+      ? pick
+      : fromObj[0]
+    : element.props.assetId
   const url = assetId ? context.resolveAsset(assetId) : null
   if (!url) {
     return context.mode === 'editor' ? (
-      <div style={placeholderStyle()}>{context.placeholders?.image ?? '🖼'}</div>
+      <div style={placeholderStyle()}>
+        {fromObject
+          ? (context.placeholders?.objectImage ?? '🖼')
+          : (context.placeholders?.image ?? '🖼')}
+      </div>
     ) : null
   }
   return (
@@ -548,6 +567,7 @@ function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMe
               fit: p.fit,
               borderRadius: 0,
               lockRatio: p.lockRatio,
+              fromObject: null,
               shake: p.shake,
               quality: p.quality,
             },
@@ -850,10 +870,10 @@ function withObject(
   objectId: string | null,
   context: RenderContext,
 ): { el: PageElement; ctx: RenderContext } {
-  if (!objectId || !context.envFor) return { el, ctx: context }
+  if (!objectId) return { el, ctx: context }
   return {
     el: el.context === objectId ? el : { ...el, context: objectId as PageElement['context'] },
-    ctx: { ...context, env: context.envFor(objectId) },
+    ctx: context.envFor ? { ...context, env: context.envFor(objectId) } : context,
   }
 }
 
