@@ -27,3 +27,10 @@ Neue Wünsche, die nicht zur aktuellen Etappe gehören, kommen hierher und werde
 - **Medien-Reiter mit eigenen Ordnern** – Medien in selbst angelegten Ordnern ablegen und sortieren (zusätzlich zu Art/Kategorie). → Etappe 5 oder vorgezogen als kleiner Zusatz.
 - **Logik-Kasten „Fälle“** – ein Kasten mit mehreren Zeilen „Wenn … dann Werte ändern“ und je einem eigenen Ausgang (statt Kette aus Bedingung + Werte ändern je Kamera). → Etappe 6 (Daten & Systeme) oder vorgezogen.
 - **Mehrere Klick-Bedingungen mit je eigenem Hinweis** am Button (z. B. „Zu wenig Geld“ / „Ruf zu niedrig“). → offen, mit David absprechen.
+
+## Personen, Orte & Objekte (Davids Wunsch 16.12.2026, „ganz dringend“)
+- Eigener Bereich zum Anlegen von Personen, Orten, Objekten (frei benennbare Arten).
+- Je Eintrag: Name, Beschreibung, Hauptbild (wie ein Icon, aber ein richtiges Bild), weitere Bilder in Ordnern (z. B. zufällig abspielen), eigene Werte (z. B. preis, foto, laune).
+- In Texten `{info}`/`{preis}` des gewählten Objekts anzeigen; im Kasten „Werte ändern“ ein Objekt wählen und `geld -= preis` schreiben – Pathwerk weiß, welcher Preis gemeint ist.
+- Grundlage für Charakter-Statistiken und große Spiele. Überschneidet sich mit Etappe 6 (Datentabellen, Figuren-Editor) → Plan mit David abstimmen.
+- Dazu gehört: Kasten „Werte ändern“ mit mehreren Einträgen (je Eintrag eigener Eingang + Ausgang), Plan vom 16.12. wartet auf OK.
