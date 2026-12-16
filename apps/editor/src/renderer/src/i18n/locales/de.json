@@ -84,7 +84,8 @@
     "media": "Medien",
     "variables": "Variablen",
     "tables": "Tabellen",
-    "calendar": "Kalender"
+    "calendar": "Kalender",
+    "rules": "Regeln"
   },
   "status": {
     "saved": "Gespeichert um {{time}}",
@@ -168,7 +169,11 @@
     "removeEvent": "Ereignis löschen",
     "addNode": "Logik-Kasten hinzufügen",
     "updateNode": "Logik-Kasten ändern",
-    "deleteNode": "Logik-Kasten löschen"
+    "deleteNode": "Logik-Kasten löschen",
+    "addRule": "Regel hinzufügen",
+    "updateRule": "Regel ändern",
+    "deleteRule": "Regel löschen",
+    "moveRule": "Regel verschieben"
   },
   "backups": {
     "title": "Sicherungen",
@@ -535,7 +540,14 @@
     "nodeTime": "So viel Spielzeit vergeht, wenn das Spiel durch diesen Kasten kommt. Wiederkehrende Ereignisse (z. B. Miete) in dieser Zeit werden ausgelöst.",
     "nodeTimeBranch": "Teilt den Weg nach der aktuellen Spielzeit: je Wochentag, je Tageszeit oder nach Uhrzeit-Bereichen (z. B. 8:00 – 12:00). So baust du Tagesabläufe wie Morgen → Arbeit → Abend → nächster Tag – Kreise sind erlaubt, solange unterwegs eine Seite kommt.",
     "nodeJump": "Statt einer langen Linie quer durch den Ablauf: Der Absprung führt unsichtbar zum gewählten Landepunkt. Die Linie erscheint nur gestrichelt, solange du Absprung oder Landepunkt auswählst.",
-    "nodeOutputs": "Wohin es nach diesem Kasten weitergeht: eine Seite oder ein weiterer Logik-Kasten. Du kannst das auch im Ablauf einstellen, indem du eine Linie vom Anker rechts zieht."
+    "nodeOutputs": "Wohin es nach diesem Kasten weitergeht: eine Seite oder ein weiterer Logik-Kasten. Du kannst das auch im Ablauf einstellen, indem du eine Linie vom Anker rechts zieht.",
+    "ruleTrigger": "Wann die Regel geprüft wird: beim Spielstart, jedes Mal wenn eine bestimmte (oder jede) Seite betreten wird, oder sobald sich ein Wert ändert – egal wodurch (Button, Logik-Kasten, Kalender, andere Regel).",
+    "rulePage": "Welche Seite die Regel auslöst. „Jede Seite“ = bei jedem Seitenwechsel.",
+    "ruleValue": "Variable oder fertiger Wert (z. B. tag, wochentag, tageszeit), auf dessen Änderung die Regel achtet.",
+    "ruleCondition": "Zusätzliche Bedingung, z. B. tag % 7 = 0 (jeden 7. Tag) oder geld < 0. Leer = die Regel greift immer, wenn der Auslöser passiert.",
+    "ruleOnce": "„Nur einmal pro Spiel“: Die Regel greift beim ersten Mal und dann nie wieder (gut für Tutorials oder Erfolge). Ein Neustart setzt das zurück.",
+    "ruleActions": "Was passiert, wenn die Regel greift – der Reihe nach. Ändert eine Aktion Werte, dürfen andere Regeln darauf reagieren.",
+    "ruleGoto": "Optional: Danach auf diese Seite wechseln, z. B. bei geld < 0 auf „Pleite“. Dann folgt das Spiel nicht mehr dem Ziel des Buttons."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -786,5 +798,38 @@
     "landingHint_one": "{{count}} Absprung führt hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindung zu sehen.",
     "landingHint_other": "{{count}} Absprünge führen hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindungen zu sehen.",
     "conditionPlaceholder": "leer = immer „Ja“"
+  },
+  "rules": {
+    "add": "Regel",
+    "newName": "Regel",
+    "empty": "Noch keine Regeln – z. B. „Wenn sich tag ändert und tag % 7 = 0: Miete abbuchen“.",
+    "name": "Name",
+    "enabled": "Aktiv",
+    "remove": "Regel löschen",
+    "moveUp": "Nach oben (läuft früher)",
+    "moveDown": "Nach unten (läuft später)",
+    "when": "Wenn …",
+    "page": "Seite",
+    "anyPage": "– jede Seite –",
+    "value": "Wert",
+    "chooseValue": "– Wert wählen –",
+    "condition": "… und gilt",
+    "conditionPlaceholder": "leer = immer",
+    "howOften": "Wie oft",
+    "always": "jedes Mal",
+    "once": "nur einmal pro Spiel",
+    "actions": "Dann passiert",
+    "goto": "Danach zur Seite",
+    "stay": "– auf der Seite bleiben –",
+    "triggers": {
+      "start": "Spiel startet",
+      "enterPage": "Seite wird betreten",
+      "valueChange": "Wert ändert sich"
+    },
+    "summary": {
+      "start": "Beim Spielstart",
+      "enterPage": "Beim Betreten: {{page}}",
+      "valueChange": "Wenn {{name}} sich ändert"
+    }
   }
 }

@@ -84,7 +84,8 @@
     "media": "Media",
     "variables": "Variables",
     "tables": "Tables",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "rules": "Rules"
   },
   "status": {
     "saved": "Saved at {{time}}",
@@ -168,7 +169,11 @@
     "removeEvent": "Delete event",
     "addNode": "Add logic box",
     "updateNode": "Change logic box",
-    "deleteNode": "Delete logic box"
+    "deleteNode": "Delete logic box",
+    "addRule": "Add rule",
+    "updateRule": "Change rule",
+    "deleteRule": "Delete rule",
+    "moveRule": "Move rule"
   },
   "backups": {
     "title": "Backups",
@@ -535,7 +540,14 @@
     "nodeTime": "TODO: This much game time passes. Recurring events in that time fire.",
     "nodeTimeBranch": "TODO: Splits the path by the current game time.",
     "nodeJump": "TODO: Leads invisibly to the chosen landing point.",
-    "nodeOutputs": "TODO: Where the game goes after this box."
+    "nodeOutputs": "TODO: Where the game goes after this box.",
+    "ruleTrigger": "TODO: When the rule is checked.",
+    "rulePage": "TODO: Which page triggers the rule.",
+    "ruleValue": "TODO: The value the rule watches.",
+    "ruleCondition": "TODO: Extra condition, e.g. day % 7 = 0.",
+    "ruleOnce": "TODO: Only the first time per game.",
+    "ruleActions": "TODO: What happens, in order.",
+    "ruleGoto": "TODO: Optionally go to this page afterwards."
   },
   "flow": {
     "view": "Centre view",
@@ -786,5 +798,38 @@
     "landingHint_one": "TODO: {{count}} jump leads here.",
     "landingHint_other": "TODO: {{count}} jumps lead here.",
     "conditionPlaceholder": "empty = always “Yes”"
+  },
+  "rules": {
+    "add": "Rule",
+    "newName": "Rule",
+    "empty": "TODO: No rules yet – e.g. “When day changes and day % 7 = 0: pay rent”.",
+    "name": "Name",
+    "enabled": "Active",
+    "remove": "Delete rule",
+    "moveUp": "Move up (runs earlier)",
+    "moveDown": "Move down (runs later)",
+    "when": "When …",
+    "page": "Page",
+    "anyPage": "– any page –",
+    "value": "Value",
+    "chooseValue": "– choose a value –",
+    "condition": "… and",
+    "conditionPlaceholder": "empty = always",
+    "howOften": "How often",
+    "always": "every time",
+    "once": "only once per game",
+    "actions": "Then",
+    "goto": "Then go to page",
+    "stay": "– stay on the page –",
+    "triggers": {
+      "start": "Game starts",
+      "enterPage": "Page is entered",
+      "valueChange": "Value changes"
+    },
+    "summary": {
+      "start": "At game start",
+      "enterPage": "On entering: {{page}}",
+      "valueChange": "When {{name}} changes"
+    }
   }
 }

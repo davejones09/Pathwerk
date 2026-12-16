@@ -19,6 +19,8 @@ export const FORMAT_VERSIONS = {
   calendar: 2,
   /** knoten/<id>.json – Logik-Knoten im Ablauf (Etappe 4d) */
   node: 1,
+  /** regeln/<id>.json – globale Regeln (Etappe 4e) */
+  rule: 1,
 } as const
 
 /** Version des Projektformats (projekt.json). */

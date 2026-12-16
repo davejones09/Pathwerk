@@ -40,6 +40,7 @@ const empty = (): ProjectData => ({
   variables: createVariableFile(),
   calendar: createCalendarFile(),
   nodes: [],
+  rules: [],
 })
 
 describe('Seiten und Elemente anlegen', () => {

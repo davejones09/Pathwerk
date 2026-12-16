@@ -17,5 +17,6 @@ export function emptyProjectData(project: Project): ProjectData {
     variables: createVariableFile(),
     calendar: createCalendarFile(),
     nodes: [],
+    rules: [],
   }
 }

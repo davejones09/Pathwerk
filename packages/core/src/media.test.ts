@@ -155,6 +155,7 @@ describe('Medien-Befehle', () => {
     variables: createVariableFile(),
     calendar: createCalendarFile(),
     nodes: [],
+    rules: [],
   }
 
   it('importieren, umbenennen, verschieben, löschen – alles rückgängig machbar', () => {

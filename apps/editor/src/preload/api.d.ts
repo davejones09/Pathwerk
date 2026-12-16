@@ -1,6 +1,7 @@
 import type {
   CalendarFile,
   LogicNode,
+  Rule,
   ColorFile,
   FlowLayout,
   Id,
@@ -61,6 +62,7 @@ export interface OpenedProject {
   variables: VariableFile
   calendar: CalendarFile
   nodes: LogicNode[]
+  rules: Rule[]
   migratedFrom: number | null
 }
 

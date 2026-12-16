@@ -214,6 +214,7 @@ describe('Dateien beim Speichern einsortieren', () => {
       variables: createVariableFile(),
       calendar: createCalendarFile(),
       nodes: [],
+      rules: [],
     }
     data = h.execute(data, addAsset(data, imported.asset))
     const save = () => withMediaLock(dir, () => reconcileMedia(dir, data.media))
@@ -248,6 +249,7 @@ describe('Dateien beim Speichern einsortieren', () => {
       variables: createVariableFile(),
       calendar: createCalendarFile(),
       nodes: [],
+      rules: [],
     }
     const ghost = addAsset(data, {
       id: 'ast_000000000000' as never,

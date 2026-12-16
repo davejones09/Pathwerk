@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   createColorLibrary,
+  createNode,
+  createRule,
   emptyProjectData,
   createElement,
   createPage,
@@ -193,5 +195,23 @@ describe('Farben und Ablauf', () => {
     const loaded = await readProject(dir)
     expect(loaded.flow.positions[page.id]).toEqual({ x: 400, y: 80 })
     expect(loaded.colors.libraries[0]?.colors[0]?.value).toBe('#c25a12')
+  })
+})
+
+describe('Logik-Kästen und Regeln', () => {
+  it('eine Datei je Kasten bzw. Regel; Regeln behalten ihre Reihenfolge', async () => {
+    const project = createProject({ name: 'Regeln' })
+    const dir = await createProjectOnDisk(base, project)
+    const base0 = emptyProjectData(project)
+    const rules = ['C', 'A', 'B'].map((n) => createRule(n))
+    const node = createNode(base0, 'condition', 'Genug Geld?')
+    await saveProject(dir, { ...base0, rules, nodes: [node] }, at(1))
+    expect(await readdir(join(dir, 'regeln'))).toHaveLength(3)
+    const loaded = await readProject(dir)
+    expect(loaded.rules.map((r) => r.name)).toEqual(['C', 'A', 'B'])
+    expect(loaded.rules[0]).not.toHaveProperty('order')
+    expect(loaded.nodes.map((n) => n.name)).toEqual(['Genug Geld?'])
+    await saveProject(dir, { ...loaded, rules: [rules[2]!] }, at(2))
+    expect(await readdir(join(dir, 'regeln'))).toEqual([`${rules[2]!.id}.json`])
   })
 })

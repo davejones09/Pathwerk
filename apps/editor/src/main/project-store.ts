@@ -28,8 +28,11 @@ import {
   validateFlowLayout,
   PAGES_FOLDER,
   NODES_FOLDER,
+  RULES_FOLDER,
   validateNode,
+  validateRule,
   type LogicNode,
+  type Rule,
   PAGE_MIGRATIONS,
   validatePage,
   type Page,
@@ -162,7 +165,14 @@ export async function readProject(dir: string): Promise<LoadedProject> {
       createCalendarFile,
       CALENDAR_MIGRATIONS,
     ),
-    nodes: await readNodes(dir),
+    nodes: await readFolder<LogicNode>(dir, NODES_FOLDER, FORMAT_VERSIONS.node, validateNode),
+    rules: (await readFolder<Rule>(dir, RULES_FOLDER, FORMAT_VERSIONS.rule, validateRule))
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((rule) => {
+        const copy = { ...rule }
+        delete copy.order
+        return copy
+      }),
     migratedFrom: result.migratedFrom,
   }
 }
@@ -226,11 +236,16 @@ async function writePages(dir: string, pages: readonly Page[]): Promise<void> {
   }
 }
 
-/** Logik-Knoten lesen (knoten/<id>.json). Fehlt der Ordner, gibt es noch keine. */
-async function readNodes(dir: string): Promise<LogicNode[]> {
-  const folder = join(dir, NODES_FOLDER)
+/** Ordner mit einer JSON-Datei je Eintrag lesen (knoten/, regeln/ …). Fehlt der Ordner, ist die Liste leer. */
+async function readFolder<T>(
+  dir: string,
+  folderName: string,
+  version: number,
+  validate: (data: unknown) => string[],
+): Promise<T[]> {
+  const folder = join(dir, folderName)
   if (!(await exists(folder))) return []
-  const nodes: LogicNode[] = []
+  const items: T[] = []
   for (const name of (await readdir(folder)).filter((n) => n.endsWith('.json')).sort()) {
     let raw: unknown
     try {
@@ -238,22 +253,26 @@ async function readNodes(dir: string): Promise<LogicNode[]> {
     } catch {
       throw new ProjectError('invalid')
     }
-    const result = migrateFile(raw, [], FORMAT_VERSIONS.node)
+    const result = migrateFile(raw, [], version)
     if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
-    if (validateNode(result.data).length > 0) throw new ProjectError('invalid')
-    nodes.push(result.data as unknown as LogicNode)
+    if (validate(result.data).length > 0) throw new ProjectError('invalid')
+    items.push(result.data as unknown as T)
   }
-  return nodes
+  return items
 }
 
-/** Jeder Knoten als eigene Datei; gelöschte verschwinden (die Sicherung hat sie noch). */
-async function writeNodes(dir: string, nodes: readonly LogicNode[]): Promise<void> {
-  const folder = join(dir, NODES_FOLDER)
-  if (nodes.length === 0 && !(await exists(folder))) return
+/** Jeder Eintrag als eigene Datei; gelöschte verschwinden (die Sicherung hat sie noch). */
+async function writeFolder(
+  dir: string,
+  folderName: string,
+  items: readonly { id: string }[],
+): Promise<void> {
+  const folder = join(dir, folderName)
+  if (items.length === 0 && !(await exists(folder))) return
   await mkdir(folder, { recursive: true })
-  const wanted = new Set(nodes.map((n) => `${n.id}.json`))
-  for (const node of nodes)
-    await writeFileSafely(join(folder, `${node.id}.json`), toProjectJson(node))
+  const wanted = new Set(items.map((n) => `${n.id}.json`))
+  for (const item of items)
+    await writeFileSafely(join(folder, `${item.id}.json`), toProjectJson(item))
   for (const name of await readdir(folder)) {
     if (name.endsWith('.json') && !wanted.has(name)) await rm(join(folder, name), { force: true })
   }
@@ -344,7 +363,8 @@ export async function saveProject(
     validateFlowLayout(data.flow).length > 0 ||
     validateVariableFile(data.variables).length > 0 ||
     validateCalendarFile(data.calendar).length > 0 ||
-    data.nodes.some((n) => validateNode(n).length > 0)
+    data.nodes.some((n) => validateNode(n).length > 0) ||
+    data.rules.some((r) => validateRule(r).length > 0)
   ) {
     throw new ProjectError('invalid')
   }
@@ -357,7 +377,13 @@ export async function saveProject(
     await writeFileSafely(join(dir, FLOW_FILE), toProjectJson(data.flow))
     await writeFileSafely(join(dir, VARIABLES_FILE), toProjectJson(data.variables))
     await writeFileSafely(join(dir, CALENDAR_FILE), toProjectJson(data.calendar))
-    await writeNodes(dir, data.nodes)
+    await writeFolder(dir, NODES_FOLDER, data.nodes)
+    // Regeln laufen der Reihe nach – die Position steht deshalb in jeder Datei (`order`)
+    await writeFolder(
+      dir,
+      RULES_FOLDER,
+      data.rules.map((r, order) => ({ ...r, order })),
+    )
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
     await pruneBackups(dir, now)
   } catch (error) {

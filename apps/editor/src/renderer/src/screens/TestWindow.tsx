@@ -18,6 +18,12 @@ import { clockLabel } from './CalendarPanels'
 const BAR_HEIGHT = 40
 
 /** „Mo., 14.12.2026 · Morgen“ – damit man beim Testen sieht, wie die Zeit läuft */
+/** Sprache, in der der Test läuft (Meldungen aus Regeln beim Spielstart) */
+const playLanguage = (data: ProjectData) => ({
+  language: data.project.mainLanguage,
+  fallbackLanguage: data.project.mainLanguage,
+})
+
 function gameClock(data: ProjectData, state: GameState): string {
   const settings = data.calendar.settings
   const time = readTime(state.values, settings)
@@ -53,7 +59,7 @@ export function TestWindow(): React.JSX.Element {
 
   const begin = useCallback((next: TestSession) => {
     setSession(next)
-    setState(startGame(next.data, next.startPageId ?? undefined))
+    setState(startGame(next.data, next.startPageId ?? undefined, playLanguage(next.data)))
   }, [])
 
   useEffect(() => {
@@ -76,7 +82,7 @@ export function TestWindow(): React.JSX.Element {
             },
           }
         }
-        return startGame(data)
+        return startGame(data, undefined, playLanguage(data))
       })
     })
     return () => {
@@ -127,7 +133,9 @@ export function TestWindow(): React.JSX.Element {
         <button
           type="button"
           className="tool"
-          onClick={() => setState(startGame(data, session.startPageId ?? undefined))}
+          onClick={() =>
+            setState(startGame(data, session.startPageId ?? undefined, playLanguage(data)))
+          }
           title={t('test.restartHint')}
           data-testid="test-restart"
         >

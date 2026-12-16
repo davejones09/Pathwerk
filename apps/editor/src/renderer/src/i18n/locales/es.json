@@ -84,7 +84,8 @@
     "media": "Medios",
     "variables": "Variables",
     "tables": "Tablas",
-    "calendar": "Calendario"
+    "calendar": "Calendario",
+    "rules": "Reglas"
   },
   "status": {
     "saved": "Guardado a las {{time}}",
@@ -168,7 +169,11 @@
     "removeEvent": "Eliminar evento",
     "addNode": "Añadir caja lógica",
     "updateNode": "Cambiar caja lógica",
-    "deleteNode": "Borrar caja lógica"
+    "deleteNode": "Borrar caja lógica",
+    "addRule": "Añadir regla",
+    "updateRule": "Cambiar regla",
+    "deleteRule": "Borrar regla",
+    "moveRule": "Mover regla"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -535,7 +540,14 @@
     "nodeTime": "TODO: Cuánto tiempo de juego pasa.",
     "nodeTimeBranch": "TODO: Divide el camino según el tiempo de juego.",
     "nodeJump": "TODO: Lleva de forma invisible al punto de llegada.",
-    "nodeOutputs": "TODO: Adónde sigue el juego después de esta caja."
+    "nodeOutputs": "TODO: Adónde sigue el juego después de esta caja.",
+    "ruleTrigger": "TODO: Cuándo se comprueba la regla.",
+    "rulePage": "TODO: Qué página activa la regla.",
+    "ruleValue": "TODO: El valor que vigila la regla.",
+    "ruleCondition": "TODO: Condición adicional.",
+    "ruleOnce": "TODO: Solo la primera vez.",
+    "ruleActions": "TODO: Qué pasa, en orden.",
+    "ruleGoto": "TODO: Ir a esta página después."
   },
   "flow": {
     "view": "Vista central",
@@ -786,5 +798,38 @@
     "landingHint_one": "TODO: {{count}} salto lleva aquí.",
     "landingHint_other": "TODO: {{count}} saltos llevan aquí.",
     "conditionPlaceholder": "TODO: vacío = siempre «Sí»"
+  },
+  "rules": {
+    "add": "Regla",
+    "newName": "Regla",
+    "empty": "TODO: Aún no hay reglas.",
+    "name": "Nombre",
+    "enabled": "Activa",
+    "remove": "Borrar regla",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "when": "Cuando …",
+    "page": "Página",
+    "anyPage": "– cualquier página –",
+    "value": "Valor",
+    "chooseValue": "– elegir valor –",
+    "condition": "… y",
+    "conditionPlaceholder": "vacío = siempre",
+    "howOften": "Con qué frecuencia",
+    "always": "cada vez",
+    "once": "solo una vez por partida",
+    "actions": "Entonces",
+    "goto": "Después ir a la página",
+    "stay": "– quedarse en la página –",
+    "triggers": {
+      "start": "Empieza el juego",
+      "enterPage": "Se entra en una página",
+      "valueChange": "Cambia un valor"
+    },
+    "summary": {
+      "start": "Al empezar",
+      "enterPage": "Al entrar: {{page}}",
+      "valueChange": "Cuando cambia {{name}}"
+    }
   }
 }

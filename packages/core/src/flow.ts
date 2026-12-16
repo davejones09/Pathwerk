@@ -3,6 +3,7 @@ import type { ButtonProps, PageElement } from './elements'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import type { Id } from './ids'
 import { getNodeType, isFlowTarget, targetFromId, type LogicNode } from './nodes'
+import { MAX_RULE_DEPTH, changedNames, runRules, type RuleEvent } from './rules'
 import { updateElements } from './page-commands'
 import type { Page } from './pages'
 import { onProject, type ProjectData } from './project-data'
@@ -165,6 +166,8 @@ export interface GameState {
   values: GameValues
   /** Meldungen, die noch bestätigt werden müssen (die erste wird gezeigt) */
   messages: string[]
+  /** Einmal-Regeln, die schon ausgelöst haben (fehlt, solange keine) */
+  firedRules?: Id[]
 }
 
 /** Sprache, in der das Spiel gerade läuft (für Meldungen mit Werten) */
@@ -175,15 +178,16 @@ export interface PlayLanguage {
 
 export function startGame(
   data: Pick<ProjectData, 'project' | 'pages'> &
-    Partial<Pick<ProjectData, 'variables' | 'calendar'>>,
+    Partial<Pick<ProjectData, 'variables' | 'calendar' | 'rules'>>,
   from?: Id | null,
+  lang: PlayLanguage = { language: 'de', fallbackLanguage: 'de' },
 ): GameState {
   const start =
     (from && data.pages.find((p) => p.id === from)) ??
     effectiveStartPage(data) ??
     data.pages[0] ??
     null
-  return {
+  let state: GameState = {
     pageId: start?.id ?? null,
     history: [],
     values: {
@@ -192,6 +196,66 @@ export function startGame(
     },
     messages: [],
   }
+  // Globale Regeln: „Spielstart“, dann „Seite betreten“ für die erste Seite
+  state = applyRules(data, state, { kind: 'start' }, lang)
+  if (state.pageId === start?.id && start)
+    state = applyRules(data, state, { kind: 'enterPage', pageId: start.id }, lang)
+  return state
+}
+
+type RunData = Pick<ProjectData, 'pages'> & Partial<ProjectData>
+
+/** Globale Regeln für ein Ereignis ausführen; will eine Regel auf eine Seite, wird dorthin gewechselt. */
+function applyRules(
+  data: RunData,
+  state: GameState,
+  event: RuleEvent,
+  lang: PlayLanguage,
+  depth = 0,
+): GameState {
+  if (!data.rules || data.rules.length === 0) return state
+  const variables = data.variables ?? EMPTY_VARIABLES
+  const r = runRules(
+    { ...data, variables },
+    { values: state.values, messages: state.messages, firedRules: state.firedRules ?? [] },
+    event,
+    lang,
+  )
+  let next: GameState = { ...state, values: r.values, messages: r.messages }
+  if (r.firedRules.length > 0) next.firedRules = r.firedRules
+  const goto = r.goto
+  if (
+    goto &&
+    goto !== next.pageId &&
+    data.pages.some((p) => p.id === goto) &&
+    depth < MAX_RULE_DEPTH
+  ) {
+    next = {
+      ...next,
+      pageId: goto,
+      history: next.pageId ? [...next.history, next.pageId] : next.history,
+    }
+    next = applyRules(data, next, { kind: 'enterPage', pageId: goto }, lang, depth + 1)
+  }
+  return next
+}
+
+/** Nach Wert-Änderungen: Regeln „Wert ändert sich“ auslösen */
+function afterValueChange(
+  data: RunData,
+  before: GameValues,
+  state: GameState,
+  lang: PlayLanguage,
+): GameState {
+  if (!data.rules || data.rules.length === 0) return state
+  const changed = changedNames(
+    { ...data, variables: data.variables ?? EMPTY_VARIABLES },
+    before,
+    state.values,
+  )
+  return changed.length === 0
+    ? state
+    : applyRules(data, state, { kind: 'valueChange', changed }, lang)
 }
 
 /** Ist das Element im Spiel sichtbar? (Sichtbar-wenn, bei Buttons auch „ausblenden, wenn gesperrt“) */
@@ -243,7 +307,15 @@ export function followButton(
     next = { ...state, values: rt.values, messages: rt.messages }
     // Ein Ereignis (z. B. durch „Zeit vorspulen“) will auf eine bestimmte Seite
     if (rt.goto && data.pages.some((p) => p.id === rt.goto))
-      return enterTarget(data, next, { kind: 'page', pageId: rt.goto }, lang)
+      return enterTarget(
+        data,
+        afterValueChange(data, state.values, next, lang),
+        { kind: 'page', pageId: rt.goto },
+        lang,
+      )
+    next = afterValueChange(data, state.values, next, lang)
+    // Eine Regel hat schon die Seite gewechselt – dann nicht mehr dem Button folgen
+    if (next.pageId !== state.pageId) return next
   }
   return enterTarget(data, next, buttonTarget(element), lang)
 }
@@ -269,11 +341,12 @@ export function enterTarget(
     if (t.kind === 'page') {
       const pageId = t.pageId
       if (!data.pages.some((p) => p.id === pageId)) return current
-      return {
+      const arrived: GameState = {
         ...current,
         pageId,
         history: current.pageId ? [...current.history, current.pageId] : current.history,
       }
+      return applyRules(data, arrived, { kind: 'enterPage', pageId }, lang)
     }
     const nodeId = t.nodeId
     const node = data.nodes?.find((n) => n.id === nodeId)
@@ -285,7 +358,14 @@ export function enterTarget(
       messages: current.messages,
       ...lang,
     })
-    current = { ...current, values: result.values, messages: result.messages }
+    const pageBefore = current.pageId
+    current = afterValueChange(
+      data,
+      current.values,
+      { ...current, values: result.values, messages: result.messages },
+      lang,
+    )
+    if (current.pageId !== pageBefore) return current
     if (result.then === 'back') return goBack(current)
     t =
       result.then !== undefined
@@ -325,7 +405,7 @@ export type FlowIssue =
   | { kind: 'jumpWithoutLanding'; nodeId: Id }
 
 type CheckData = Pick<ProjectData, 'project' | 'pages'> &
-  Partial<Pick<ProjectData, 'nodes' | 'calendar'>>
+  Partial<Pick<ProjectData, 'nodes' | 'calendar' | 'rules'>>
 
 function targetExists(data: CheckData, t: FlowTarget): boolean {
   if (!t) return false
@@ -383,6 +463,9 @@ export function checkFlow(data: CheckData): FlowIssue[] {
   if (data.calendar?.settings.enabled)
     for (const e of data.calendar.events)
       if (e.enabled && e.goto) queue.push({ kind: 'page', pageId: e.goto })
+  // … und globale Regeln
+  for (const r of data.rules ?? [])
+    if (r.enabled && r.goto) queue.push({ kind: 'page', pageId: r.goto })
   while (queue.length > 0) {
     const t = queue.shift()!
     if (!t) continue

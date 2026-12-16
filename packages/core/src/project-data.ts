@@ -5,6 +5,7 @@ import type { FlowLayout } from './flow'
 import type { VariableFile } from './variables'
 import type { CalendarFile } from './calendar'
 import type { LogicNode } from './nodes'
+import type { Rule } from './rules'
 import type { Page } from './pages'
 import type { Project } from './project'
 import type { Id } from './ids'
@@ -28,6 +29,8 @@ export interface ProjectData {
   calendar: CalendarFile
   /** Logik-Knoten im Ablauf (knoten/<id>.json) */
   nodes: LogicNode[]
+  /** Globale Regeln (regeln/<id>.json) */
+  rules: Rule[]
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */

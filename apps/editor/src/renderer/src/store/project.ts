@@ -130,13 +130,14 @@ export const useProject = create<ProjectState>()((set, get) => {
       variables,
       calendar,
       nodes,
+      rules,
       migratedFrom,
     }) {
       history.clear()
       useEditorUi.getState().reset()
       set({
         dir,
-        ...withData({ project, media, pages, colors, flow, variables, calendar, nodes }),
+        ...withData({ project, media, pages, colors, flow, variables, calendar, nodes, rules }),
         migratedFrom,
         saveStatus: 'idle',
         saveError: null,

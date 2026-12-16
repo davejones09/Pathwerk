@@ -28,12 +28,14 @@ import { AssetProperties } from './media/AssetProperties'
 import { MediaPanel } from './media/MediaPanel'
 import { VariablesPanel } from './VariablesPanel'
 import { CalendarSettingsSection, EventsPanel } from './CalendarPanels'
+import { RulesPanel } from './RulesPanel'
 
-type BottomTab = 'media' | 'variables' | 'calendar' | 'tables'
+type BottomTab = 'media' | 'variables' | 'calendar' | 'rules' | 'tables'
 const BOTTOM_TABS: { id: BottomTab; stage: string }[] = [
   { id: 'media', stage: '1' },
   { id: 'variables', stage: '4' },
   { id: 'calendar', stage: '4' },
+  { id: 'rules', stage: '4' },
   { id: 'tables', stage: '6' },
 ]
 
@@ -318,6 +320,8 @@ export function Editor(): React.JSX.Element | null {
           <VariablesPanel />
         ) : tab === 'calendar' ? (
           <EventsPanel />
+        ) : tab === 'rules' ? (
+          <RulesPanel />
         ) : (
           <p className="muted">{t('common.comingInStage', { stage: activeTab.stage })}</p>
         )}
