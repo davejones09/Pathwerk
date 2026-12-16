@@ -4,12 +4,14 @@ import { AppStateStore } from './app-state'
 import { guardClose, registerIpc } from './ipc'
 import { registerMediaIpc, registerMediaScheme } from './media-ipc'
 import { closeTestWindow, registerTestIpc } from './test-window'
+import { APP_ICON } from './app-icon'
 
 // Hintergrundfarbe vor dem ersten Zeichnen = dunkles Design (kein weißes Aufblitzen)
 const DARK_BACKGROUND = '#16171A'
 
 function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
+    icon: APP_ICON,
     width: 1440,
     height: 900,
     minWidth: 1024,

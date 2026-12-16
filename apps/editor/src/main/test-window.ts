@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { BrowserWindow, app, ipcMain, shell } from 'electron'
 import type { ProjectData } from '@pathwerk/core'
 import type { TestSession } from '../preload/api'
+import { APP_ICON } from './app-icon'
 
 /**
  * ▶ Testen läuft in einem eigenen Fenster. Der Editor schickt den aktuellen (auch ungespeicherten)
@@ -14,6 +15,7 @@ let editorWindow: BrowserWindow | null = null
 
 function createTestWindow(): BrowserWindow {
   const window = new BrowserWindow({
+    icon: APP_ICON,
     width: 1280,
     height: 760,
     minWidth: 480,

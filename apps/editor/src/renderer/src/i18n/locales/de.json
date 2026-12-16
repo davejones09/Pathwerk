@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Pathwerk",
-    "tagline": "Interaktive Spiele und Geschichten bauen – ganz ohne Programmieren."
+    "tagline": "Interaktive Spiele und Geschichten bauen – ganz ohne Programmieren.",
+    "versionHint": "Versionsstand: Version · Git-Stand (+ = mit ungespeicherten Änderungen im Code) · Start"
   },
   "settings": {
     "language": "Sprache",
@@ -690,7 +691,8 @@
         "image": "Bild",
         "media": "Medium"
       }
-    }
+    },
+    "doubleTime": "Button „{{button}}“ auf „{{page}}“ spult die Zeit vor und führt danach in einen Kasten, der die Zeit noch einmal vorspult – dabei wird eine Tageszeit übersprungen. Entferne eins von beidem, falls das nicht gewollt ist."
   },
   "colors": {
     "libraries": "Farbbibliotheken",

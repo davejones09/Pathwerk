@@ -140,3 +140,27 @@ describe('„Werte ändern“ mit mehreren Einträgen', () => {
     expect(nodeInputs(r.data as never)).toEqual([])
   })
 })
+
+describe('Prüfen: Zeit doppelt vorgespult (Davids Testspiel)', () => {
+  it('Button mit „Zeit vorspulen“ → Kasten „Zeit vorspulen“ wird gemeldet', async () => {
+    const { checkFlow: check, setButtonTarget: target } = await import('./flow')
+    let d = emptyProjectData(createProject({ name: 'Zeit' }))
+    const a = createPage('Altstadt')
+    const b = createPage('Studio')
+    d = addPage(d, a)!.apply(d)
+    d = addPage(d, b)!.apply(d)
+    const btn = createElement('button', ctx, { name: 'Studio' })
+    btn.props = {
+      ...btn.props,
+      actions: [{ type: 'time', mode: 'advance', amount: 1, unit: 'parts', target: 0 }],
+    }
+    d = addElements(d, a.id, [btn])!.apply(d)
+    const time = createNode(d, 'time', 'Zeit vorspulen')
+    d = addNode(d, time, { x: 0, y: 0 })!.apply(d)
+    d = setNodeOutput(d, time.id, 'out', { kind: 'page', pageId: b.id })!.apply(d)
+    d = target(d, a.id, btn.id, time.id)!.apply(d)
+    expect(check(d).map((i) => i.kind)).toContain('doubleTime')
+    d = target(d, a.id, btn.id, b.id)!.apply(d)
+    expect(check(d).map((i) => i.kind)).not.toContain('doubleTime')
+  })
+})

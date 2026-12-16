@@ -20,7 +20,7 @@ Neue Wünsche, die nicht zur aktuellen Etappe gehören, kommen hierher und werde
 - **Springer-Knoten** im Ablauf: „Absprung: Name“ → unsichtbare Verbindung → „Landepunkt: Name“, mehrere Absprünge zu einem Landepunkt möglich. → **Etappe 4d**
 - **Layout-Vorlagen wie Folienmaster:** Elemente einer Vorlage erscheinen auf allen Seiten, die sie benutzen; Änderung an der Vorlage wirkt überall (z. B. Datum, Geld immer an derselben Stelle). → **Zusatz-Etappe 4½, direkt nach Etappe 4**
 - **Button-Stile wie Formatvorlagen:** Farben, Schrift, Rahmen, Zustände als benannter Stil; verbundene Buttons ändern sich mit. → **Zusatz-Etappe 4½**
-- **App-Icon / Logo:** Davids Entwürfe (dunkelblau, blau-lila Knoten, oranger Weg zur Burg). Empfehlung: Schriftzug für Startseite/Website, für das Icon vereinfachte Variante ohne Schrift. → **Etappe 8** (Installer), auf Wunsch früher
+- **App-Icon / Logo:** Davids Entwürfe (dunkelblau, blau-lila Knoten, oranger Weg zur Burg). Empfehlung: Schriftzug für Startseite/Website, für das Icon vereinfachte Variante ohne Schrift. → Icon + Logo erstellt und eingebaut (16.12.2026); Installer-Icon in **Etappe 8**
 
 ## Rückmeldungen aus Davids Testspiel (16.12.2026)
 

@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Pathwerk",
-    "tagline": "Build interactive games and stories – no programming needed."
+    "tagline": "Build interactive games and stories – no programming needed.",
+    "versionHint": "TODO: Version · git state · start"
   },
   "settings": {
     "language": "Language",
@@ -690,7 +691,8 @@
         "image": "TODO: Image",
         "media": "TODO: Media"
       }
-    }
+    },
+    "doubleTime": "TODO: Button “{{button}}” on “{{page}}” advances time and then leads into a box that advances it again."
   },
   "colors": {
     "libraries": "Colour libraries",

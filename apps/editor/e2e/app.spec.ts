@@ -38,6 +38,8 @@ test('Design lässt sich umschalten und bleibt gespeichert', async () => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await page.getByTestId('theme-dark').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  // Versionsstand klein unten, z. B. „Pathwerk 0.5.0 · c4e9abf · 16.12.2026, 17:20“
+  await expect(page.getByTestId('version-label')).toContainText(/Pathwerk \d+\.\d+\.\d+/)
 })
 
 test('Sprache lässt sich zwischen Deutsch, Englisch und Spanisch umschalten', async () => {

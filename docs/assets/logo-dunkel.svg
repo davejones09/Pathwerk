@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3260 1024" width="3260" height="1024">
+  <!-- Pathwerk-Logo: Icon + Schriftzug (Poppins Bold), „werk“ im Pathwerk-Orange -->
+  <g>
+  <!-- Pathwerk-Icon nach Davids Entwurf: Knoten (blau/lila) → oranger Weg → Burg auf dem Hügel -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2a4e"/>
+      <stop offset="1" stop-color="#0c1530"/>
+    </linearGradient>
+    <linearGradient id="n1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38b6ff"/>
+      <stop offset="1" stop-color="#1e90f5"/>
+    </linearGradient>
+    <linearGradient id="n2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f7cf6"/>
+      <stop offset="1" stop-color="#1f5fe0"/>
+    </linearGradient>
+    <linearGradient id="n3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a5cf0"/>
+      <stop offset="1" stop-color="#7b3fe0"/>
+    </linearGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f28a1c"/>
+      <stop offset="1" stop-color="#ff9a2a"/>
+    </linearGradient>
+  </defs>
+  <!-- Fläche mit runden Ecken (passt zu macOS/Windows-Kacheln) -->
+  <rect x="48" y="48" width="928" height="928" rx="200" fill="url(#bg)"/>
+  <rect x="48" y="48" width="928" height="928" rx="200" fill="none" stroke="#2c3d66" stroke-width="6"/>
+
+  <!-- Verbindungen zwischen den Knoten -->
+  <g fill="none" stroke="url(#path)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 318 H 345 Q 390 318 390 363 V 480 Q 390 528 345 528 H 262"/>
+    <path d="M345 528 Q 372 528 372 560 V 650 Q 372 696 330 696 H 300"/>
+  </g>
+  <!-- Der Weg zur Burg, der Hügel trägt die Burg -->
+  <path d="M300 700 C 420 700, 470 690, 560 640 C 660 584, 740 566, 820 566 C 880 566, 922 578, 944 594"
+        fill="none" stroke="url(#path)" stroke-width="40" stroke-linecap="round"/>
+  <path d="M640 600 C 700 572, 770 560, 830 560 C 885 560, 925 572, 944 590 C 900 580, 860 578, 820 580 C 760 582, 700 594, 640 610 Z"
+        fill="#ff9a2a"/>
+
+  <!-- Knoten -->
+  <rect x="150" y="238" width="160" height="160" rx="34" fill="url(#n1)"/>
+  <rect x="96" y="452" width="160" height="160" rx="34" fill="url(#n2)"/>
+  <rect x="150" y="620" width="160" height="160" rx="34" fill="url(#n3)"/>
+
+  <!-- Burg -->
+  <g transform="translate(-28 0)">
+  <g fill="#fbf3e6">
+    <rect x="787" y="196" width="10" height="110" rx="4"/>
+    <path d="M797 202 C 830 190, 850 218, 896 200 L 886 232 C 848 250, 828 224, 797 238 Z"/>
+    <path d="M714 322 L 792 250 L 870 322 Z"/>
+    <rect x="730" y="316" width="124" height="130"/>
+    <path d="M664 420 h28 v-26 h26 v26 h28 v-26 h26 V 566 H 664 Z"/>
+    <path d="M838 394 h26 v26 h28 v-26 h26 v26 h28 V 566 H 838 Z"/>
+    <rect x="700" y="430" width="184" height="136"/>
+  </g>
+  <g fill="#0f1b3a">
+    <rect x="780" y="350" width="24" height="28" rx="3"/>
+    <path d="M752 566 V 506 a 40 40 0 0 1 80 0 V 566 Z"/>
+  </g>
+  </g>
+</g>
+  <text x="1110" y="660" font-family="Poppins, Inter, sans-serif" font-weight="700" font-size="400" fill="#e8e6e3">Path<tspan fill="#f28a1c">werk</tspan></text>
+</svg>

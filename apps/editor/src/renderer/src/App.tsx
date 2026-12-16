@@ -8,8 +8,7 @@ import { StartScreen } from './screens/StartScreen'
 import { UnsavedDialog } from './screens/UnsavedDialog'
 import { useProject } from './store/project'
 import { useSettings } from './store/settings'
-
-const APP_VERSION = '0.0.1'
+import { VersionLabel } from './components/VersionLabel'
 
 /** Was nach „Speichern / Nicht speichern“ passieren soll. */
 type PendingAction = 'close-project' | 'close-window' | null
@@ -78,7 +77,7 @@ export function App(): React.JSX.Element {
           <EditorStatus />
         ) : (
           <>
-            <span>{t('footer.version', { version: APP_VERSION })}</span>
+            <VersionLabel />
             <span className="accent-sample">{t('footer.accent')}</span>
           </>
         )}

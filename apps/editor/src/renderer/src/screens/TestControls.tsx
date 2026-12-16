@@ -209,6 +209,11 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
           button: elementName(issue.pageId, issue.elementId),
           page: pageName(issue.pageId),
         })
+      case 'doubleTime':
+        return t('check.doubleTime', {
+          button: elementName(issue.pageId, issue.elementId),
+          page: pageName(issue.pageId),
+        })
       case 'unreachablePage':
         return t('check.unreachablePage', { page: pageName(issue.pageId) })
       case 'nodeOutputOpen':

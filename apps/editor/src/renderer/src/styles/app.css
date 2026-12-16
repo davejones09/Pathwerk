@@ -71,8 +71,9 @@ body {
 }
 
 .brand-mark {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
 }
 
 .topbar-controls {
@@ -3251,4 +3252,27 @@ input.invalid {
   grid-template-columns: 80px 80px 1fr auto;
   gap: 6px;
   align-items: center;
+}
+
+/* Logo auf der Startseite und Versionsstand */
+.welcome-logo {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin-bottom: var(--pw-space-2);
+}
+.version-label {
+  font-size: 11px;
+  color: var(--pw-text-muted);
+  opacity: 0.8;
+  white-space: nowrap;
+  user-select: text;
+}
+.status-version {
+  margin-left: auto;
+}
+.welcome-version {
+  display: block;
+  margin-top: var(--pw-space-4);
+  text-align: right;
 }

@@ -447,6 +447,8 @@ export type FlowIssue =
   | { kind: 'noPages' }
   | { kind: 'noStartPage' }
   | { kind: 'buttonWithoutTarget'; pageId: Id; elementId: Id }
+  /** Button spult die Zeit vor UND führt direkt in einen Kasten, der sie noch einmal vorspult */
+  | { kind: 'doubleTime'; pageId: Id; elementId: Id }
   | { kind: 'targetMissing'; pageId: Id; elementId: Id }
   | { kind: 'unreachablePage'; pageId: Id }
   | { kind: 'nodeOutputOpen'; nodeId: Id; output: string }
@@ -471,6 +473,42 @@ function nodeTargets(node: LogicNode): FlowTarget[] {
   return out
 }
 
+const hasTimeAction = (actions: unknown): boolean =>
+  Array.isArray(actions) && actions.some((a) => (a as { type?: string })?.type === 'time')
+
+/**
+ * Spult der Weg ab diesem Ziel gleich wieder die Zeit vor? Folgt nur geraden Wegen ohne Abzweig
+ * (Absprung → Landepunkt, „Werte ändern“ ohne Zeit) bis zur nächsten Seite.
+ */
+function advancesTimeNext(nodes: readonly LogicNode[], start: FlowTarget): boolean {
+  let t = start
+  for (let i = 0; i < 50 && t && t.kind === 'node'; i++) {
+    const nodeId = t.nodeId
+    const node = nodes.find((n) => n.id === nodeId)
+    if (!node) return false
+    if (node.type === 'time') return true
+    if (node.type === 'jump') {
+      t = targetFromId((node.props['landingId'] as Id | null) ?? null)
+      continue
+    }
+    if (node.type === 'landing') {
+      t = node.next['out'] ?? null
+      continue
+    }
+    if (node.type === 'actions') {
+      const entries = (node.props['entries'] as { id: string; actions: unknown }[]) ?? []
+      const input = t.input
+      const entry = entries.find((e) => e.id === input) ?? entries[0]
+      if (!entry) return false
+      if (hasTimeAction(entry.actions)) return true
+      t = node.next[entry.id] ?? null
+      continue
+    }
+    return false
+  }
+  return false
+}
+
 /** Findet Wege ins Leere und Seiten, die man nie erreicht. */
 export function checkFlow(data: CheckData): FlowIssue[] {
   if (data.pages.length === 0) return [{ kind: 'noPages' }]
@@ -489,6 +527,11 @@ export function checkFlow(data: CheckData): FlowIssue[] {
           issues.push({ kind: 'buttonWithoutTarget', pageId: page.id, elementId: button.id })
       } else if (!targetExists(data, target))
         issues.push({ kind: 'targetMissing', pageId: page.id, elementId: button.id })
+      else if (
+        hasTimeAction((button.props as unknown as ButtonProps).actions) &&
+        advancesTimeNext(nodes, target)
+      )
+        issues.push({ kind: 'doubleTime', pageId: page.id, elementId: button.id })
     }
   }
   for (const node of nodes) {

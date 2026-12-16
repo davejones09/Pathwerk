@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Pathwerk",
-    "tagline": "Crea juegos e historias interactivas, sin programar."
+    "tagline": "Crea juegos e historias interactivas, sin programar.",
+    "versionHint": "TODO: Versión · estado git · inicio"
   },
   "settings": {
     "language": "Idioma",
@@ -690,7 +691,8 @@
         "image": "TODO: Imagen",
         "media": "TODO: Medio"
       }
-    }
+    },
+    "doubleTime": "TODO: El botón «{{button}}» en «{{page}}» adelanta el tiempo dos veces."
   },
   "colors": {
     "libraries": "Bibliotecas de colores",

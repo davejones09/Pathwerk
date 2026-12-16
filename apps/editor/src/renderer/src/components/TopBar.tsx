@@ -3,42 +3,13 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES } from '../i18n'
 import { useSettings, type Theme } from '../store/settings'
+import icon from '../assets/icon.svg'
 
 const THEMES: Theme[] = ['dark', 'light']
 
 export function Logo(): React.JSX.Element {
-  // Zwei Seiten, verbunden über einen Anker – das Grundprinzip von Pathwerk
-  return (
-    <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <rect
-        x="1.5"
-        y="4"
-        width="8"
-        height="10"
-        rx="2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <rect
-        x="14.5"
-        y="10"
-        width="8"
-        height="10"
-        rx="2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M9.5 9 C 13 9, 11 15, 14.5 15"
-        fill="none"
-        stroke="var(--pw-accent)"
-        strokeWidth="1.8"
-      />
-      <circle cx="9.5" cy="9" r="1.8" fill="var(--pw-accent)" />
-    </svg>
-  )
+  // Das App-Icon (Knoten → Weg → Burg) nach Davids Entwurf
+  return <img className="brand-mark" src={icon} alt="" aria-hidden="true" />
 }
 
 /** Kopfleiste: Logo, in der Mitte optional die Werkzeuge, rechts Sprache und Design. */
