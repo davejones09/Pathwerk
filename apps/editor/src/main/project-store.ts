@@ -35,6 +35,7 @@ import {
   type Rule,
   TEMPLATES_FOLDER,
   validateTemplate,
+  migrateTemplate,
   type Template,
   STYLES_FILE,
   createStyleFile,
@@ -186,6 +187,7 @@ export async function readProject(dir: string): Promise<LoadedProject> {
         TEMPLATES_FOLDER,
         FORMAT_VERSIONS.template,
         validateTemplate,
+        migrateTemplate,
       )
     )
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
@@ -270,6 +272,8 @@ async function readFolder<T>(
   folderName: string,
   version: number,
   validate: (data: unknown) => string[],
+  /** Zusätzliche Umstellung nach dem Lesen (Vorlagen: Element-Migrationen wie bei Seiten) */
+  upgrade?: (data: Record<string, unknown>) => Record<string, unknown>,
 ): Promise<T[]> {
   const folder = join(dir, folderName)
   if (!(await exists(folder))) return []
@@ -283,8 +287,9 @@ async function readFolder<T>(
     }
     const result = migrateFile(raw, [], version)
     if (!result.ok) throw new ProjectError(result.reason === 'invalid' ? 'invalid' : result.reason)
-    if (validate(result.data).length > 0) throw new ProjectError('invalid')
-    items.push(result.data as unknown as T)
+    const data = upgrade ? upgrade(result.data) : result.data
+    if (validate(data).length > 0) throw new ProjectError('invalid')
+    items.push(data as unknown as T)
   }
   return items
 }
@@ -417,7 +422,7 @@ export async function saveProject(
     await writeFolder(
       dir,
       TEMPLATES_FOLDER,
-      data.templates.map((t, order) => ({ ...t, order })),
+      data.templates.map((t, order) => ({ ...t, order, pageFormat: FORMAT_VERSIONS.page })),
     )
     await writeFileSafely(join(dir, STYLES_FILE), toProjectJson(data.styles))
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))

@@ -14,6 +14,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StylesSection } from './StylesSection'
 import { ClickSoundSection } from '../components/SoundFields'
+import { TransitionSection } from '../components/MotionFields'
 import { FieldLabel } from '../components/Help'
 import { LANGUAGE_NAMES } from '../i18n'
 import { formatTime } from '../lib/format'
@@ -214,6 +215,7 @@ function ProjectProperties(): React.JSX.Element | null {
       <StylesSection />
       <hr className="divider" />
       <ClickSoundSection />
+      <TransitionSection />
       <hr className="divider" />
       <CalendarSettingsSection />
     </div>

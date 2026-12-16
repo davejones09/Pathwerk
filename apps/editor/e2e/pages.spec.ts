@@ -138,7 +138,7 @@ test('Speichern, Seite umbenennen, wieder öffnen', async () => {
   expect(saved['name']).toBe('Studio')
   expect(saved.elements.map((e) => e.name)).toEqual(['studio', 'Text'])
   const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
-  expect(project.formatVersion).toBe(3)
+  expect(project.formatVersion).toBe(4)
   expect(project.pageOrder).toEqual([saved['id']])
 
   await page.getByTestId('close-project').click()

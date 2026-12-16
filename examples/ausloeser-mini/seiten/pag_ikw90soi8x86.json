@@ -1,6 +1,6 @@
 {
-  "formatVersion": 11,
-  "id": "pag_j9ls4lht7sa1",
+  "formatVersion": 12,
+  "id": "pag_ikw90soi8x86",
   "name": "Titel",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_rxm6xjqg8zgs",
+      "id": "elm_2p5xds92dgu6",
       "type": "text",
       "name": "Titel",
       "frame": {
@@ -30,6 +30,11 @@
       "groupId": null,
       "visibleIf": "",
       "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
       "props": {
         "text": {
           "de": "Auslöser Mini"
@@ -52,7 +57,7 @@
       }
     },
     {
-      "id": "elm_wxa66d1787s7",
+      "id": "elm_4wdpas77iann",
       "type": "button",
       "name": "Neues Spiel",
       "frame": {
@@ -72,13 +77,18 @@
       "groupId": null,
       "visibleIf": "",
       "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
       "props": {
         "label": {
           "de": "Neues Spiel"
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_i8clzxmaqvjz"
+          "nodeId": "nod_czofvujo6lbi"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -124,7 +134,8 @@
         },
         "styleId": null,
         "styleOverrides": [],
-        "clickSound": "default"
+        "clickSound": "default",
+        "transition": "default"
       }
     }
   ],

@@ -193,7 +193,9 @@
     "pageMusic": "TODO: Change page music",
     "setClickSound": "TODO: Change default click sound",
     "effects": "TODO: Change effects",
-    "randomMedia": "TODO: Change random media"
+    "randomMedia": "TODO: Change random media",
+    "animation": "TODO: Change animation",
+    "setTransition": "TODO: Change page transition"
   },
   "backups": {
     "title": "Backups",
@@ -612,7 +614,11 @@
     "videoEnd": "TODO: The new video ends here.",
     "videoRemoved": "TODO: These pieces are removed. As many as you like.",
     "videoVolume": "TODO: 100 % = unchanged, 200 % = twice as loud.",
-    "videoNewName": "TODO: The result is saved as a new video. The original stays unchanged."
+    "videoNewName": "TODO: The result is saved as a new video. The original stays unchanged.",
+    "animation": "TODO: How the element appears when the player enters the page. The editor stays still – watch it with ▶ Test.",
+    "animationDelay": "TODO: How long the element waits before appearing.",
+    "buttonTransition": "TODO: How the next page appears after the click.",
+    "defaultTransition": "TODO: How pages change – for all buttons without their own transition and for rule jumps."
   },
   "flow": {
     "view": "Centre view",
@@ -1054,5 +1060,27 @@
     "name": "TODO: Name of the new file",
     "now": "TODO: here",
     "nowHint": "TODO: Use the current position of the video"
+  },
+  "motion": {
+    "animation": "TODO: Appear",
+    "anim_none": "TODO: instantly (no animation)",
+    "anim_fade": "TODO: Fade in",
+    "anim_slideLeft": "TODO: Slide in from the right",
+    "anim_slideRight": "TODO: Slide in from the left",
+    "anim_slideUp": "TODO: Slide in from below",
+    "anim_slideDown": "TODO: Slide in from above",
+    "anim_zoom": "TODO: Zoom in",
+    "anim_pop": "TODO: Pop",
+    "delay": "TODO: Delay",
+    "duration": "TODO: Duration",
+    "transition": "TODO: Page transition",
+    "useDefault": "TODO: Project default",
+    "trans_none": "TODO: None (instant)",
+    "trans_fade": "TODO: Crossfade",
+    "trans_black": "TODO: Through black",
+    "trans_slideLeft": "TODO: Push left",
+    "trans_slideRight": "TODO: Push right",
+    "trans_slideUp": "TODO: Push up",
+    "defaultTransition": "TODO: Page transition (default)"
   }
 }

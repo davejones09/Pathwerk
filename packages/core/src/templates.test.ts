@@ -16,6 +16,7 @@ import {
   setPageTemplate,
   updateTemplate,
   validateTemplate,
+  migrateTemplate,
 } from './templates'
 
 /** Kleiner Helfer: Verlauf, der seinen Zustand selbst mitführt */
@@ -156,6 +157,21 @@ describe('Layout-Vorlagen', () => {
     run((d) => updateTemplate(d, second.id, { isDefault: true }))
     expect(history.state.templates.find((t) => t.id === template.id)!.isDefault).toBe(false)
     expect(history.state.templates[1]!.isDefault).toBe(true)
+  })
+
+  it('alte Vorlagen (Etappe 4½) bekommen beim Öffnen die neuen Element-Felder', () => {
+    const t = createTemplate('Alt')
+    const button = JSON.parse(
+      JSON.stringify(createElement('button', ctx, { name: 'B' })),
+    ) as Record<string, unknown> & { props: Record<string, unknown> }
+    delete button['animation']
+    delete button.props['clickSound']
+    delete button.props['transition']
+    const old = JSON.parse(JSON.stringify({ ...t, elements: [button] })) as Record<string, unknown>
+    delete old['music']
+    const upgraded = migrateTemplate(old)
+    expect(validateTemplate(upgraded)).toEqual([])
+    expect(upgraded['formatVersion']).toBe(1)
   })
 
   it('Migration 7 → 8: keine Vorlage, keine Stile', () => {

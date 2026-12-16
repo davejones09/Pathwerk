@@ -193,7 +193,9 @@
     "pageMusic": "Musik der Seite ändern",
     "setClickSound": "Standard-Klicksound ändern",
     "effects": "Effekte ändern",
-    "randomMedia": "Zufalls-Medium ändern"
+    "randomMedia": "Zufalls-Medium ändern",
+    "animation": "Animation ändern",
+    "setTransition": "Seitenübergang ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -612,7 +614,11 @@
     "videoEnd": "Hier endet das neue Video.",
     "videoRemoved": "Diese Stücke fallen weg (z. B. Versprecher in der Mitte). Beliebig viele möglich.",
     "videoVolume": "100 % = unverändert, 200 % = doppelt so laut.",
-    "videoNewName": "Das Ergebnis wird als neues Video gespeichert. Das Original bleibt unverändert."
+    "videoNewName": "Das Ergebnis wird als neues Video gespeichert. Das Original bleibt unverändert.",
+    "animation": "Wie das Element erscheint, wenn der Spieler die Seite betritt. Im Editor steht es still – ansehen kannst du es mit ▶ Testen.",
+    "animationDelay": "So lange wartet das Element, bevor es erscheint. Tipp: Mehrere Elemente mit 0,3 s Abstand erscheinen nacheinander.",
+    "buttonTransition": "Wie die nächste Seite nach dem Klick erscheint. „Standard des Projekts“ nimmt den Übergang aus dem Reiter „Projekt“.",
+    "defaultTransition": "Wie Seiten wechseln – gilt für alle Buttons, die keinen eigenen Übergang haben, und für Sprünge durch Regeln."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -1054,5 +1060,27 @@
     "name": "Name der neuen Datei",
     "now": "hier",
     "nowHint": "Aktuelle Stelle des Videos übernehmen"
+  },
+  "motion": {
+    "animation": "Erscheinen",
+    "anim_none": "sofort da (keine Animation)",
+    "anim_fade": "Einblenden",
+    "anim_slideLeft": "Von rechts hereingleiten",
+    "anim_slideRight": "Von links hereingleiten",
+    "anim_slideUp": "Von unten hereingleiten",
+    "anim_slideDown": "Von oben hereingleiten",
+    "anim_zoom": "Heranzoomen",
+    "anim_pop": "Aufploppen",
+    "delay": "Verzögerung",
+    "duration": "Dauer",
+    "transition": "Seitenübergang",
+    "useDefault": "Standard des Projekts",
+    "trans_none": "Keiner (sofort)",
+    "trans_fade": "Überblenden",
+    "trans_black": "Über Schwarz",
+    "trans_slideLeft": "Nach links schieben",
+    "trans_slideRight": "Nach rechts schieben",
+    "trans_slideUp": "Nach oben schieben",
+    "defaultTransition": "Seitenübergang (Standard)"
   }
 }

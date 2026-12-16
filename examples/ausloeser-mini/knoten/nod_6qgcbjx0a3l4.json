@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "id": "nod_xm4jhz1t19jo",
+  "id": "nod_6qgcbjx0a3l4",
   "type": "time",
   "name": "Zeit vergeht",
   "props": {
@@ -15,7 +15,7 @@
   "next": {
     "out": {
       "kind": "page",
-      "pageId": "pag_bvvz7zd50psb"
+      "pageId": "pag_htci8gcuu99j"
     }
   }
 }

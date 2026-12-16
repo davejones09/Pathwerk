@@ -19,3 +19,4 @@ export function getPlayerInfo(): PlayerInfo {
 export * from './music'
 export * from './sounds'
 export * from './video-overlay'
+export * from './motion'

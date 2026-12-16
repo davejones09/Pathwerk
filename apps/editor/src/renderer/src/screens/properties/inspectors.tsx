@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { StyleMark } from '../../components/StyleMark'
 import { ActionsEditor } from '../../components/ActionsEditor'
 import { ButtonClickSoundField } from '../../components/SoundFields'
+import { ButtonTransitionField } from '../../components/MotionFields'
 import {
   EffectFields,
   RandomMediaFields,
@@ -439,6 +440,10 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
         <ButtonClickSoundField
           value={p.clickSound ?? 'default'}
           onChange={(clickSound) => set({ clickSound })}
+        />
+        <ButtonTransitionField
+          value={p.transition ?? 'default'}
+          onChange={(transition) => set({ transition })}
         />
       </div>
       <StyleMark k="fontFamily">

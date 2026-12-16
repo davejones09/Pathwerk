@@ -1,6 +1,7 @@
 import type { Command } from './commands'
 import type { PageElement } from './elements'
 import { FORMAT_VERSIONS } from './format'
+import { migrateFile, PAGE_MIGRATIONS } from './migrations'
 import { createId, isId, type Id } from './ids'
 import { validateBoard, type Page } from './pages'
 import type { ProjectData } from './project-data'
@@ -45,6 +46,22 @@ export function createTemplate(name: string): Template {
     music: defaultPageMusic(),
     isDefault: false,
   }
+}
+
+/** Seitenformat, auf dem die Vorlagen eingeführt wurden (Etappe 4½) */
+const TEMPLATE_BASE_PAGE_FORMAT = 8
+
+/**
+ * Vorlagen enthalten Elemente wie Seiten. Damit sie nach Änderungen am Seitenformat (neue
+ * Element-Felder) gültig bleiben, merkt sich jede Vorlage `pageFormat` und durchläuft beim Öffnen
+ * dieselben Migrationen wie Seiten.
+ */
+export function migrateTemplate(raw: Record<string, unknown>): Record<string, unknown> {
+  const from = typeof raw['pageFormat'] === 'number' ? raw['pageFormat'] : TEMPLATE_BASE_PAGE_FORMAT
+  if (from >= FORMAT_VERSIONS.page) return { ...raw, pageFormat: FORMAT_VERSIONS.page }
+  const result = migrateFile({ ...raw, formatVersion: from }, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
+  if (!result.ok) return raw
+  return { ...result.data, formatVersion: raw['formatVersion'], pageFormat: FORMAT_VERSIONS.page }
 }
 
 export function validateTemplate(data: unknown): string[] {

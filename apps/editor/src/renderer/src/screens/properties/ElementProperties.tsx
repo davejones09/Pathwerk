@@ -26,6 +26,7 @@ import { useProject } from '../../store/project'
 import { getInspector } from './inspectors'
 import { StyleOverridesContext } from '../../components/StyleMark'
 import { PageMusicSection } from '../../components/MusicFields'
+import { AnimationFields } from '../../components/MotionFields'
 import { StyleSection, TemplateInfo } from './StyleSection'
 
 /** Eigenschaften der ausgewählten Elemente (Position, Größe … plus die Felder der jeweiligen Art). */
@@ -165,6 +166,10 @@ export function ElementProperties(): React.JSX.Element | null {
       >
         {Inspector ? createElement(Inspector, { element: el, update }) : null}
       </StyleOverridesContext.Provider>
+      <AnimationFields
+        value={el.animation}
+        onChange={(animation) => update({ animation }, 'commands.animation')}
+      />
       <FormulaField
         label={t('inspector.visibleIf')}
         help={t('help.visibleIf')}

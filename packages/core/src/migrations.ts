@@ -23,6 +23,11 @@ export const PROJECT_MIGRATIONS: readonly Migration[] = [
     description: 'Etappe 5c: Standard-Klicksound (noch keiner)',
     migrate: (data) => ({ ...data, clickSound: null }),
   },
+  {
+    from: 3,
+    description: 'Etappe 5e: Seitenübergang (bisherige Projekte: ohne Übergang)',
+    migrate: (data) => ({ ...data, transition: { kind: 'none', duration: 350 } }),
+  },
 ]
 
 export type MigrationResult =
@@ -184,6 +189,21 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
           return { ...el, props: { shake: '', quality: '', musicDuring: 'duck', ...props } }
         return el
       }),
+    }),
+  },
+  {
+    from: 11,
+    description:
+      'Etappe 5e: Animationen (keine) und Seitenübergang je Button (Standard des Projekts)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) => ({
+        animation: { kind: 'none', delay: 0, duration: 500 },
+        ...el,
+        ...(el['type'] === 'button'
+          ? { props: { transition: 'default', ...(el['props'] as Record<string, unknown>) } }
+          : {}),
+      })),
     }),
   },
 ]

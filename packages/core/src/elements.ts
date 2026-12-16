@@ -1,3 +1,4 @@
+import { isButtonTransition, type ButtonTransition, type ElementAnimation } from './motion'
 import type { Language, LocalizedText } from './i18n'
 import type { Id } from './ids'
 import { isId } from './ids'
@@ -56,6 +57,8 @@ export interface PageElement<P = Record<string, unknown>> {
    * Solange `detached` falsch ist, folgt es der Vorlage; nach einer eigenen Änderung nicht mehr.
    */
   fromTemplate: TemplateLink | null
+  /** Wie das Element beim Betreten der Seite erscheint (Etappe 5e) */
+  animation: ElementAnimation
   props: P
 }
 
@@ -327,6 +330,8 @@ export interface ButtonLook {
 export interface ButtonProps extends StyledProps {
   /** Klicksound: Standard des Projekts, keiner oder ein bestimmter Sound (Etappe 5c) */
   clickSound: 'default' | 'none' | Id
+  /** Seitenübergang beim Klick: der des Projekts oder ein eigener (Etappe 5e) */
+  transition: ButtonTransition
   label: LocalizedText
   /** Wohin der Button führt (Etappe 3) – `null` = noch nicht verbunden */
   /** Wohin der Button führt: Seite oder Logik-Knoten (Etappe 4d) */
@@ -441,6 +446,7 @@ registerElementType<ButtonProps>({
     styleId: null,
     styleOverrides: [],
     clickSound: 'default',
+    transition: 'default',
   }),
   validateProps(props) {
     const p = props as Partial<ButtonProps> | null
@@ -468,6 +474,7 @@ registerElementType<ButtonProps>({
     if (!isStyled(p)) errors.push('style')
     if (!(p.clickSound === 'default' || p.clickSound === 'none' || isId(p.clickSound, 'asset')))
       errors.push('clickSound')
+    if (!isButtonTransition(p.transition)) errors.push('transition')
     return errors
   },
   styleKeys: BUTTON_STYLE_KEYS,

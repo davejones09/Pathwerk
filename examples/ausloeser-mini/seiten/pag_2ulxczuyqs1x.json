@@ -1,6 +1,6 @@
 {
-  "formatVersion": 11,
-  "id": "pag_9fohgzhc6rws",
+  "formatVersion": 12,
+  "id": "pag_2ulxczuyqs1x",
   "name": "Pleite",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_lv2nlo4zddsz",
+      "id": "elm_t4kxsx57bsnu",
       "type": "text",
       "name": "Pleite",
       "frame": {
@@ -30,6 +30,11 @@
       "groupId": null,
       "visibleIf": "",
       "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
       "props": {
         "text": {
           "de": "Pleite! Die Bank hat dein Studio geschlossen."
@@ -52,7 +57,7 @@
       }
     },
     {
-      "id": "elm_j8pfaxx0b3wn",
+      "id": "elm_aeu353ztwgid",
       "type": "button",
       "name": "Zum Hauptmenü",
       "frame": {
@@ -72,13 +77,18 @@
       "groupId": null,
       "visibleIf": "",
       "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
       "props": {
         "label": {
           "de": "Zum Hauptmenü"
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_j9ls4lht7sa1"
+          "pageId": "pag_ikw90soi8x86"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -124,7 +134,8 @@
         },
         "styleId": null,
         "styleOverrides": [],
-        "clickSound": "default"
+        "clickSound": "default",
+        "transition": "default"
       }
     }
   ],

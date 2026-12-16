@@ -12,7 +12,14 @@ import {
   type Language,
   type PageElement,
   type ProjectData,
+  type Page,
+  type Transition,
+  type TransitionKind,
+  type ButtonTransition,
+  transitionFor,
 } from '@pathwerk/core'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { transitionStyles } from './motion'
 import { MusicPlayer } from './music'
 import { SoundPlayer, playSound } from './sounds'
 import { VideoOverlay } from './video-overlay'
@@ -45,7 +52,33 @@ export function GameView({
   onDeadEnd?: (element: PageElement) => void
 }) {
   const page = data.pages.find((p) => p.id === state.pageId)
+
+  // Etappe 5e: Seitenübergang – die alte Seite bleibt kurz darunter stehen
+  const nextTransition = useRef<Transition | null>(null)
+  const lastPage = useRef<Page | null>(null)
+  const [leaving, setLeaving] = useState<{
+    page: Page
+    kind: TransitionKind
+    duration: number
+  } | null>(null)
+  const pageId = page?.id
+  useLayoutEffect(() => {
+    const prev = lastPage.current
+    lastPage.current = page ?? null
+    if (!prev || !page || prev.id === page.id) return
+    const transition = nextTransition.current ?? data.project.transition
+    nextTransition.current = null
+    if (!transition || transition.kind === 'none' || transition.duration <= 0) {
+      setLeaving(null)
+      return
+    }
+    setLeaving({ page: prev, kind: transition.kind, duration: transition.duration })
+    const timer = setTimeout(() => setLeaving(null), transition.duration)
+    return () => clearTimeout(timer)
+  }, [pageId])
+
   if (!page) return null
+  const motion = leaving ? transitionStyles(leaving.kind, leaving.duration) : null
   const context: RenderContext = {
     language: language ?? data.project.mainLanguage,
     fallbackLanguage: data.project.mainLanguage,
@@ -70,23 +103,72 @@ export function GameView({
       // Nichts passiert und der Button ist frei → er hat weder Ziel noch Aktionen
       if (next === state) {
         if (context.env && isButtonEnabled(element, context.env)) onDeadEnd?.(element)
-      } else onStateChange(next)
+      } else {
+        if (next.pageId !== state.pageId)
+          nextTransition.current = transitionFor(
+            (element.props as { transition?: ButtonTransition }).transition,
+            data.project,
+          )
+        onStateChange(next)
+      }
     },
   }
   const message = state.messages[0]
   const layout = pageLayout(data.project.orientation, screen, page)
   const scale = layout.scale
   return (
-    <div style={{ position: 'relative', width: screen.width, height: screen.height }}>
+    <div
+      style={{
+        position: 'relative',
+        width: screen.width,
+        height: screen.height,
+        overflow: 'hidden',
+      }}
+    >
+      {leaving && motion && (
+        // Etappe 5e: die vorige Seite während des Übergangs (still, nicht anklickbar)
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 0,
+            overflow: 'hidden',
+            pointerEvents: 'none',
+            background: '#000',
+            ...motion.leave,
+          }}
+        >
+          <div
+            style={{
+              position: 'absolute',
+              width: pageLayout(data.project.orientation, screen, leaving.page).width,
+              height: pageLayout(data.project.orientation, screen, leaving.page).height,
+              transform: `scale(${pageLayout(data.project.orientation, screen, leaving.page).scale})`,
+              transformOrigin: '0 0',
+            }}
+          >
+            <PageView
+              page={leaving.page}
+              context={{ ...context, mode: 'thumbnail', onButtonClick: undefined }}
+              screen={screen}
+            />
+          </div>
+        </div>
+      )}
       <div
         // key: neue Seite beginnt oben
         key={page.id}
         style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 1,
           width: screen.width,
           height: screen.height,
           overflowX: 'hidden',
           overflowY: layout.scrolls ? 'auto' : 'hidden',
           background: '#000',
+          ...motion?.enter,
         }}
         data-page-id={page.id}
         data-testid="game-scroll"

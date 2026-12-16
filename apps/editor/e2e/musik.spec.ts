@@ -94,7 +94,7 @@ test('Seiten-Musik und Aktion „Musik“ einstellen und speichern', async () =>
         saved.elements[0]?.props.actions[0]?.type,
       ]
     })
-    .toEqual([11, 'stop', 2000, 'music'])
+    .toEqual([12, 'stop', 2000, 'music'])
 })
 
 test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound“', async () => {
@@ -117,7 +117,7 @@ test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound�
     })
     .toEqual(['none', 'sound'])
   const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
-  expect(project.formatVersion).toBe(3)
+  expect(project.formatVersion).toBe(4)
   expect(project.clickSound).toBeNull()
 })
 
@@ -140,8 +140,30 @@ test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', asy
       const random = saved.elements.find((e: { type: string }) => e.type === 'randomMedia')
       return [saved.formatVersion, random?.props.shake, random?.props.quality]
     })
-    .toEqual([11, '40', '100 - 20'])
+    .toEqual([12, '40', '100 - 20'])
   const [node] = await readdir(join(projectDir, 'knoten'))
   const saved = JSON.parse(await readFile(join(projectDir, 'knoten', node!), 'utf8'))
   expect(saved.type).toBe('video')
+})
+
+test('Etappe 5e: Animation am Element, Übergang am Button und im Projekt', async () => {
+  await page.getByTestId('add-button').click()
+  await page.getByTestId('animation-kind').selectOption('slideUp')
+  await commit('animation-delay', '0.5')
+  await page.getByTestId('button-transition').selectOption('black')
+  await page.getByTestId('project-tab').click()
+  await page.getByTestId('project-transition').selectOption('slideLeft')
+  await page.getByRole('tab', { name: 'Eigenschaften' }).click()
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      if (!file) return null
+      const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file), 'utf8'))
+      const b = saved.elements.at(-1)
+      return [b.animation.kind, b.animation.delay, b.props.transition]
+    })
+    .toEqual(['slideUp', 500, 'black'])
+  const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
+  expect(project.transition.kind).toBe('slideLeft')
 })

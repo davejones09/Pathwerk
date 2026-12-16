@@ -25,6 +25,7 @@ import {
   pickRandom,
 } from '@pathwerk/core'
 import { holdMusic } from './sounds'
+import { animationStyle } from './motion'
 import { useEffect, useRef, useState, type CSSProperties, type ComponentType } from 'react'
 
 /**
@@ -559,7 +560,23 @@ export function ElementView({
         display: element.hidden ? 'none' : undefined,
       }}
     >
-      {children ?? (Renderer ? <Renderer element={element} context={context} /> : null)}
+      {children ??
+        (Renderer ? (
+          context.mode === 'play' && element.animation?.kind !== 'none' ? (
+            // Etappe 5e: Element erscheint mit Animation (nur im Spiel)
+            <div
+              style={{
+                width: '100%',
+                height: autoHeight ? 'auto' : '100%',
+                ...animationStyle(element.animation),
+              }}
+            >
+              <Renderer element={element} context={context} />
+            </div>
+          ) : (
+            <Renderer element={element} context={context} />
+          )
+        ) : null)}
     </div>
   )
 }

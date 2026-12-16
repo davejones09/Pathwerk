@@ -1,3 +1,4 @@
+import { defaultAnimation, isAnimation } from './motion'
 import { defaultPageMusic, isPageMusic, type PageMusic } from './music'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import { createId, isId, type Id } from './ids'
@@ -112,6 +113,7 @@ export function createElement(
     groupId: null,
     visibleIf: '',
     fromTemplate: null,
+    animation: defaultAnimation(),
     props: definition.createProps(context) as Record<string, unknown>,
   }
 }
@@ -171,6 +173,7 @@ export function validateBoard(data: unknown, kind: 'page' | 'template', version:
       !ANCHOR_MODES.includes(el.anchor.vertical as AnchorMode) ||
       (el.groupId !== null && !isId(el.groupId, 'group')) ||
       typeof el.visibleIf !== 'string' ||
+      !isAnimation(el.animation) ||
       !(
         el.fromTemplate === null ||
         (typeof el.fromTemplate === 'object' &&

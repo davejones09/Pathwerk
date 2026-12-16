@@ -1,3 +1,4 @@
+import { defaultTransition, isTransition, type Transition } from './motion'
 import { FORMAT_VERSION, type VersionedFile } from './format'
 import { DEFAULT_LANGUAGE, isLanguage, SUPPORTED_LANGUAGES, type Language } from './i18n'
 import { createId, isId, type Id } from './ids'
@@ -52,6 +53,8 @@ export interface Project extends VersionedFile {
   pageOrder: Id[]
   /** Standard-Klicksound für alle Buttons (Etappe 5c) – `null` = keiner */
   clickSound: Id | null
+  /** Standard-Seitenübergang (Etappe 5e) */
+  transition: Transition
   createdAt: string
   updatedAt: string
 }
@@ -81,6 +84,7 @@ export function createProject(input: NewProjectInput, now: Date = new Date()): P
     orientation: input.orientation ?? 'landscape',
     startPageId: null,
     clickSound: null,
+    transition: defaultTransition(),
     pageOrder: [],
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -110,6 +114,7 @@ export function validateProject(data: unknown): string[] {
     errors.push('pageOrder')
   }
   if (p['clickSound'] !== null && !isId(p['clickSound'], 'asset')) errors.push('clickSound')
+  if (!isTransition(p['transition'])) errors.push('transition')
   if (typeof p['createdAt'] !== 'string') errors.push('createdAt')
   if (typeof p['updatedAt'] !== 'string') errors.push('updatedAt')
   return errors

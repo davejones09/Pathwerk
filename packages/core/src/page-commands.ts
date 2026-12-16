@@ -145,6 +145,7 @@ export type ElementChange = Partial<
 > & {
   anchor?: Partial<PageElement['anchor']>
   frame?: Partial<PageElement['frame']>
+  animation?: Partial<PageElement['animation']>
   props?: Record<string, unknown>
 }
 
@@ -201,6 +202,7 @@ function applyBasicChange(el: PageElement, change: ElementChange): PageElement {
     ...(change.visibleIf !== undefined ? { visibleIf: change.visibleIf } : {}),
     anchor: { ...el.anchor, ...change.anchor },
     frame: { ...el.frame, ...change.frame },
+    animation: { ...el.animation, ...change.animation },
     props: change.props ? { ...el.props, ...change.props } : el.props,
   }
 }

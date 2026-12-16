@@ -193,7 +193,9 @@
     "pageMusic": "TODO: Cambiar música de la página",
     "setClickSound": "TODO: Cambiar sonido de clic",
     "effects": "TODO: Cambiar efectos",
-    "randomMedia": "TODO: Cambiar medio aleatorio"
+    "randomMedia": "TODO: Cambiar medio aleatorio",
+    "animation": "TODO: Cambiar animación",
+    "setTransition": "TODO: Cambiar transición"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -612,7 +614,11 @@
     "videoEnd": "TODO: El vídeo nuevo termina aquí.",
     "videoRemoved": "TODO: Estos trozos se eliminan.",
     "videoVolume": "TODO: 100 % = sin cambio.",
-    "videoNewName": "TODO: El resultado se guarda como vídeo nuevo; el original no cambia."
+    "videoNewName": "TODO: El resultado se guarda como vídeo nuevo; el original no cambia.",
+    "animation": "TODO: Cómo aparece el elemento al entrar en la página.",
+    "animationDelay": "TODO: Tiempo de espera antes de aparecer.",
+    "buttonTransition": "TODO: Cómo aparece la página siguiente.",
+    "defaultTransition": "TODO: Cómo cambian las páginas por defecto."
   },
   "flow": {
     "view": "Vista central",
@@ -1054,5 +1060,27 @@
     "name": "TODO: Nombre del archivo nuevo",
     "now": "TODO: aquí",
     "nowHint": "TODO: Usar la posición actual"
+  },
+  "motion": {
+    "animation": "TODO: Aparición",
+    "anim_none": "TODO: al instante",
+    "anim_fade": "TODO: Fundido",
+    "anim_slideLeft": "TODO: Entrar desde la derecha",
+    "anim_slideRight": "TODO: Entrar desde la izquierda",
+    "anim_slideUp": "TODO: Entrar desde abajo",
+    "anim_slideDown": "TODO: Entrar desde arriba",
+    "anim_zoom": "TODO: Zoom",
+    "anim_pop": "TODO: Rebote",
+    "delay": "TODO: Retraso",
+    "duration": "TODO: Duración",
+    "transition": "TODO: Transición de página",
+    "useDefault": "TODO: La del proyecto",
+    "trans_none": "TODO: Ninguna",
+    "trans_fade": "TODO: Fundido cruzado",
+    "trans_black": "TODO: Por negro",
+    "trans_slideLeft": "TODO: Empujar a la izquierda",
+    "trans_slideRight": "TODO: Empujar a la derecha",
+    "trans_slideUp": "TODO: Empujar hacia arriba",
+    "defaultTransition": "TODO: Transición de página (por defecto)"
   }
 }
