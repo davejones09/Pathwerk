@@ -94,7 +94,7 @@ test('Seiten-Musik und Aktion „Musik“ einstellen und speichern', async () =>
         saved.elements[0]?.props.actions[0]?.type,
       ]
     })
-    .toEqual([10, 'stop', 2000, 'music'])
+    .toEqual([11, 'stop', 2000, 'music'])
 })
 
 test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound“', async () => {
@@ -119,4 +119,29 @@ test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound�
   const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
   expect(project.formatVersion).toBe(3)
   expect(project.clickSound).toBeNull()
+})
+
+test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', async () => {
+  await page.getByTestId('add-random-media').click()
+  await expect(page.getByTestId('random-media-add')).toBeVisible()
+  await commit('effect-shake', '40')
+  await commit('effect-quality', '100 - 20')
+  await page.getByTestId('center-flow').click()
+  await page.getByTestId('add-node').click()
+  await page.getByTestId('add-node-video').click()
+  await expect(page.getByTestId('node-video')).toBeVisible()
+  await page.getByTestId('center-page').click()
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      if (!file) return null
+      const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file), 'utf8'))
+      const random = saved.elements.find((e: { type: string }) => e.type === 'randomMedia')
+      return [saved.formatVersion, random?.props.shake, random?.props.quality]
+    })
+    .toEqual([11, '40', '100 - 20'])
+  const [node] = await readdir(join(projectDir, 'knoten'))
+  const saved = JSON.parse(await readFile(join(projectDir, 'knoten', node!), 'utf8'))
+  expect(saved.type).toBe('video')
 })

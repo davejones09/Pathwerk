@@ -21,6 +21,7 @@ import {
 import { createElement as h, useCallback, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionsEditor, getActionEditor } from '../components/ActionsEditor'
+import { VideoCueFields } from '../components/MediaEffectFields'
 import { TextField, Toggles } from '../components/Fields'
 import { FormulaField } from '../components/FormulaField'
 import { FieldLabel } from '../components/Help'
@@ -172,6 +173,14 @@ registerNodeInspector('cases', function CasesInspector({ node, change }) {
       `+ ${t('nodes.caseAdd')}`,
     ),
   )
+})
+
+registerNodeInspector('video', function VideoNodeInspector({ node, change }) {
+  return h(VideoCueFields, {
+    value: node.props as never,
+    onChange: (v: Record<string, unknown>) => change(v),
+    testId: 'node-video',
+  })
 })
 
 registerNodeInspector('time', function TimeInspector({ node, change }) {

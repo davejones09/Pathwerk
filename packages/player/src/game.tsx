@@ -6,6 +6,7 @@ import {
   isButtonEnabled,
   readMusic,
   readSounds,
+  readVideos,
   clickSoundOf,
   type GameState,
   type Language,
@@ -14,6 +15,7 @@ import {
 } from '@pathwerk/core'
 import { MusicPlayer } from './music'
 import { SoundPlayer, playSound } from './sounds'
+import { VideoOverlay } from './video-overlay'
 import { PageView, pageLayout, type RenderContext } from './render'
 
 const EMPTY_VARIABLES = createVariableFile()
@@ -50,6 +52,7 @@ export function GameView({
     orientation: data.project.orientation,
     mode: 'play',
     resolveAsset,
+    isVideo: (id) => data.media?.assets.some((a) => a.id === id && a.kind === 'video') ?? false,
     env: gameEnvironment({ ...data, variables: data.variables ?? EMPTY_VARIABLES }, state.values),
     onButtonClick: (element) => {
       // Solange eine Meldung offen ist, reagieren Buttons dahinter nicht
@@ -112,6 +115,7 @@ export function GameView({
       {/* Musik läuft außerhalb der Seite weiter (Etappe 5b) */}
       <MusicPlayer music={readMusic(state.values)} resolveAsset={resolveAsset} />
       <SoundPlayer sounds={readSounds(state.values)} resolveAsset={resolveAsset} />
+      <VideoOverlay videos={readVideos(state.values)} resolveAsset={resolveAsset} />
       {/* Außerhalb des Scroll-Bereichs, damit die Meldung immer mittig im Bild steht */}
       {message !== undefined && (
         <MessageBox text={message} onOk={() => onStateChange(dismissMessage(state))} />

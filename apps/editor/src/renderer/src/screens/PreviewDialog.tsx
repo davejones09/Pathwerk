@@ -76,6 +76,7 @@ export function PreviewDialog(): React.JSX.Element | null {
     mode: 'play',
     resolveAsset: (id) =>
       assetIds.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null,
+    isVideo: (id) => data.media.assets.some((a) => a.id === id && a.kind === 'video'),
     onButtonClick: (el: PageElement) => {
       const label = resolveText(
         (el.props as { label?: Record<string, string> }).label ?? {},

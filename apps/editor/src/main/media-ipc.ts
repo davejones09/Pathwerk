@@ -128,8 +128,9 @@ export function registerMediaIpc(): void {
       if (!openedProjectDirs.has(dir)) return []
       const jobs = items.map((item) => ({
         ...item,
+        newName: item.name,
         jobId: createId('asset'),
-        name: basename(item.path),
+        name: item.name ? `${item.name}.mp4` : basename(item.path),
       }))
       const known = new Set(options.knownHashes)
       const sender = event.sender
@@ -138,9 +139,18 @@ export function registerMediaIpc(): void {
         const ffmpeg = await findFfmpeg(ffmpegFolders())
         for (const job of jobs) {
           let last = -1
+          // Etappe 5d: Schnitt eines vorhandenen Videos – Quelle ist dessen aktuelle Datei
+          if (job.fromAssetId) {
+            const source = await locateAsset(dir, job.fromAssetId)
+            if (!source) {
+              send(sender, { type: 'failed', jobId: job.jobId, error: 'read-failed' })
+              continue
+            }
+            job.path = source
+          }
           const outcome = await importFile(
             dir,
-            job,
+            { ...job, name: job.newName },
             { keepOriginals: options.keepOriginals, knownHashes: known, ffmpeg },
             (percent) => {
               // Höchstens bei jedem ganzen Prozent eine Meldung schicken

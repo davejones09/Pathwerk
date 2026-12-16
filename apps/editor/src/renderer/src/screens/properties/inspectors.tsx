@@ -4,6 +4,7 @@ import {
   type ButtonProps,
   type ButtonState,
   type VideoProps,
+  type RandomMediaProps,
   BUILTIN_FONTS,
   IMAGE_FITS,
   fontStack,
@@ -21,6 +22,11 @@ import { useTranslation } from 'react-i18next'
 import { StyleMark } from '../../components/StyleMark'
 import { ActionsEditor } from '../../components/ActionsEditor'
 import { ButtonClickSoundField } from '../../components/SoundFields'
+import {
+  EffectFields,
+  RandomMediaFields,
+  VideoMusicField,
+} from '../../components/MediaEffectFields'
 import { FormulaField } from '../../components/FormulaField'
 import { TargetSelect } from '../../components/TargetSelect'
 import { FieldLabel, Help } from '../../components/Help'
@@ -324,6 +330,7 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
         {t('inspector.lockRatio')}
         <Help text={t('help.lockRatio')} />
       </label>
+      <EffectFields props={p} update={update} />
     </>
   )
 }
@@ -685,6 +692,8 @@ function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.
           {t('inspector.useVideoRatio')}
         </button>
       )}
+      {!p.muted && <VideoMusicField value={p.musicDuring} update={update} />}
+      <EffectFields props={p} update={update} />
       <small className="muted">{t('inspector.videoHint')}</small>
     </>
   )
@@ -694,3 +703,12 @@ registerInspector('text', TextInspector)
 registerInspector('image', ImageInspector)
 registerInspector('button', ButtonInspector)
 registerInspector('video', VideoInspector)
+registerInspector(
+  'randomMedia',
+  function RandomMediaInspector({
+    element,
+    update,
+  }: InspectorProps<RandomMediaProps>): React.JSX.Element {
+    return <RandomMediaFields props={element.props} update={update} />
+  },
+)

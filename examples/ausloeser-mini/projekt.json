@@ -1,20 +1,20 @@
 {
   "formatVersion": 3,
-  "id": "prj_x46h7l2gcoby",
+  "id": "prj_vaejschozf5i",
   "name": "Auslöser Mini",
   "languages": [
     "de"
   ],
   "mainLanguage": "de",
   "orientation": "landscape",
-  "startPageId": "pag_fryriexfh32y",
+  "startPageId": "pag_j9ls4lht7sa1",
   "clickSound": null,
   "pageOrder": [
-    "pag_fryriexfh32y",
-    "pag_1c6lqt03bekt",
-    "pag_b0kt1dfyy54h",
-    "pag_rojlqlap32yy"
+    "pag_j9ls4lht7sa1",
+    "pag_bvvz7zd50psb",
+    "pag_87qjp1cq277r",
+    "pag_9fohgzhc6rws"
   ],
-  "createdAt": "2026-12-16T13:39:43.448Z",
-  "updatedAt": "2026-12-16T13:39:43.452Z"
+  "createdAt": "2026-12-16T13:57:11.847Z",
+  "updatedAt": "2026-12-16T13:57:11.852Z"
 }

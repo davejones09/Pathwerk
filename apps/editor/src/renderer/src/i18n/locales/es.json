@@ -191,7 +191,9 @@
     "renameMediaFolder": "TODO: Renombrar carpeta",
     "removeMediaFolder": "TODO: Quitar carpeta",
     "pageMusic": "TODO: Cambiar música de la página",
-    "setClickSound": "TODO: Cambiar sonido de clic"
+    "setClickSound": "TODO: Cambiar sonido de clic",
+    "effects": "TODO: Cambiar efectos",
+    "randomMedia": "TODO: Cambiar medio aleatorio"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -275,7 +277,8 @@
     "addFolder": "TODO: Carpeta",
     "folderName": "TODO: Nombre de la carpeta",
     "removeFolder": "TODO: Quitar carpeta vacía",
-    "folderHint": "TODO: Clic = mostrar solo esta carpeta · doble clic = renombrar · arrastra medios aquí = mover"
+    "folderHint": "TODO: Clic = mostrar solo esta carpeta · doble clic = renombrar · arrastra medios aquí = mover",
+    "stabilize": "TODO: Estabilizar vídeos"
   },
   "canvas": {
     "textPlaceholder": "Texto: doble clic para escribir",
@@ -316,14 +319,17 @@
     "preview": "Vista previa",
     "scrollHint": "Mover la página arriba/abajo; también Mayús + rueda o Re Pág/Av Pág",
     "distributeTwoHint": "TODO: Dos elementos: repartir por toda la página.",
-    "distributeHint": "TODO: Los extremos se quedan, el resto se reparte."
+    "distributeHint": "TODO: Los extremos se quedan, el resto se reparte.",
+    "addRandomMedia": "TODO: Azar",
+    "randomMediaPlaceholder": "TODO: 🎲 Medio aleatorio: elige fotos/vídeos a la derecha"
   },
   "elements": {
     "text": "Texto",
     "image": "Imagen",
     "unknown": "Elemento",
     "button": "Botón",
-    "video": "Vídeo"
+    "video": "Vídeo",
+    "randomMedia": "TODO: Medio aleatorio"
   },
   "pages": {
     "newName": "Página",
@@ -594,7 +600,19 @@
     "musicFade": "TODO: Duración del fundido en segundos. 0 = al instante.",
     "defaultClickSound": "TODO: Este sonido suena con cada clic de botón, salvo que el botón tenga uno propio o «ninguno». Nunca afecta a la música.",
     "buttonClickSound": "TODO: «El del proyecto» usa el sonido de la pestaña «Proyecto». Puedes elegir otro o silenciarlo.",
-    "musicDuring": "TODO: Qué hace la música mientras suena: seguir, bajar o pausar; después continúa donde estaba."
+    "musicDuring": "TODO: Qué hace la música mientras suena: seguir, bajar o pausar; después continúa donde estaba.",
+    "addRandomMedia": "TODO: Medio aleatorio: varias fotos/vídeos, cada vez se muestra uno al azar.",
+    "randomMedia": "TODO: Cada vez que se entra en la página se muestra uno al azar.",
+    "effectShake": "TODO: Hace temblar la imagen. 0 = estable, 100 = fuerte. Admite fórmulas.",
+    "effectQuality": "TODO: 100 = nítido; menos = borroso. Admite fórmulas.",
+    "fullscreenVideo": "TODO: El vídeo se reproduce a pantalla completa sobre el juego.",
+    "videoSkippable": "TODO: Un clic termina el vídeo.",
+    "stabilize": "TODO: Estabiliza vídeos movidos al importar (FFmpeg «deshake»).",
+    "videoStart": "TODO: El vídeo nuevo empieza aquí.",
+    "videoEnd": "TODO: El vídeo nuevo termina aquí.",
+    "videoRemoved": "TODO: Estos trozos se eliminan.",
+    "videoVolume": "TODO: 100 % = sin cambio.",
+    "videoNewName": "TODO: El resultado se guarda como vídeo nuevo; el original no cambia."
   },
   "flow": {
     "view": "Vista central",
@@ -719,7 +737,8 @@
     "remove": "Quitar acción",
     "time": "Avanzar tiempo",
     "music": "TODO: Música",
-    "sound": "TODO: Reproducir sonido"
+    "sound": "TODO: Reproducir sonido",
+    "video": "TODO: Reproducir vídeo (pantalla completa)"
   },
   "calendar": {
     "title": "Tiempo y calendario",
@@ -832,7 +851,8 @@
       "timeBranch": "TODO: Una salida por día, momento del día u horario.",
       "jump": "TODO: Salta de forma invisible a un punto de llegada.",
       "landing": "TODO: Aquí llegan los saltos.",
-      "cases": "TODO: Varios «si … entonces cambiar valores» en una caja: cada caso tiene su propia salida, más «Si no»."
+      "cases": "TODO: Varios «si … entonces cambiar valores» en una caja: cada caso tiene su propia salida, más «Si no».",
+      "video": "TODO: Muestra un vídeo a pantalla completa; al terminar se ve la página siguiente."
     },
     "yes": "Sí",
     "no": "No",
@@ -871,7 +891,8 @@
     "caseCondition": "TODO: Si",
     "caseConditionPlaceholder": "TODO: p. ej. ESYS  (vacío = siempre)",
     "caseActions": "TODO: Entonces",
-    "caseAdd": "TODO: Caso"
+    "caseAdd": "TODO: Caso",
+    "video": "TODO: Reproducir vídeo"
   },
   "rules": {
     "add": "Regla",
@@ -1001,5 +1022,37 @@
     "pause": "TODO: pausar",
     "choose": "TODO: – elegir sonido –",
     "volume": "TODO: Volumen"
+  },
+  "effects": {
+    "shake": "TODO: Temblor (%)",
+    "shakePlaceholder": "TODO: vacío = estable",
+    "quality": "TODO: Calidad (%)",
+    "qualityPlaceholder": "TODO: vacío = nítido",
+    "skippable": "TODO: El jugador puede saltar (clic)"
+  },
+  "randomMedia": {
+    "list": "TODO: Fotos y vídeos",
+    "empty": "TODO: Aún no hay nada.",
+    "remove": "TODO: Quitar",
+    "add": "TODO: + Añadir foto o vídeo …"
+  },
+  "videoEditor": {
+    "open": "TODO: Cortar vídeo",
+    "title": "TODO: Cortar vídeo",
+    "apply": "TODO: Aplicar corte (archivo nuevo)",
+    "lengths": "TODO: Duración antes {{before}} · después {{after}}",
+    "start": "TODO: Inicio",
+    "end": "TODO: Fin",
+    "removed": "TODO: Recortar",
+    "noRemoved": "TODO: Ningún trozo.",
+    "from": "TODO: de",
+    "to": "TODO: a",
+    "keepAgain": "TODO: Conservar",
+    "addRemoved": "TODO: Recortar trozo desde la posición actual",
+    "mute": "TODO: Quitar sonido",
+    "volume": "TODO: Volumen",
+    "name": "TODO: Nombre del archivo nuevo",
+    "now": "TODO: aquí",
+    "nowHint": "TODO: Usar la posición actual"
   }
 }

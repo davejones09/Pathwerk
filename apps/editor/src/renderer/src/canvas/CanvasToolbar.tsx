@@ -13,6 +13,7 @@ interface Props {
   onAddImage: (asset: MediaAsset) => void
   onAddButton: () => void
   onAddVideo: (asset: MediaAsset) => void
+  onAddRandom: () => void
   onFit: () => void
   onReorder: (move: OrderMove) => void
   onArrange: (mode: ArrangeMode) => void
@@ -172,6 +173,15 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
           <MediaPicker kind="video" onPick={props.onAddVideo} close={close} testId="video-picker" />
         )}
       </Dropdown>
+      <button
+        type="button"
+        className="tool"
+        onClick={props.onAddRandom}
+        data-testid="add-random-media"
+        title={t('help.addRandomMedia')}
+      >
+        <span aria-hidden="true">🎲</span> {t('canvas.addRandomMedia')}
+      </button>
 
       <span className="tool-separator" />
       <Dropdown

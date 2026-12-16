@@ -127,6 +127,16 @@ export function evaluateCondition(src: string, env: FormulaEnvironment): boolean
   }
 }
 
+/** Formel ausrechnen; leer oder kaputt = `null` (z. B. für Effekt-Stärken). */
+export function evaluateValue(src: string, env: FormulaEnvironment): Value | null {
+  if (src.trim() === '') return null
+  try {
+    return evaluate(parseFormula(src), env)
+  } catch {
+    return null
+  }
+}
+
 /** Ergebnis einer Aktion: welcher Wert bekommt welchen neuen Inhalt. */
 export interface AssignmentResult {
   target: string

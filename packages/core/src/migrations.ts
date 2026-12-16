@@ -171,6 +171,21 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 10,
+    description:
+      'Etappe 5d: Effekte (Verwacklung, Qualität) für Bilder/Videos; Musik während Videos wird leiser',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) => {
+        const props = el['props'] as Record<string, unknown>
+        if (el['type'] === 'image') return { ...el, props: { shake: '', quality: '', ...props } }
+        if (el['type'] === 'video')
+          return { ...el, props: { shake: '', quality: '', musicDuring: 'duck', ...props } }
+        return el
+      }),
+    }),
+  },
 ]
 
 /** medien.json */

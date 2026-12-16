@@ -145,7 +145,30 @@ export function elementTypes(): string[] {
 export type ImageFit = 'contain' | 'cover' | 'fill'
 export const IMAGE_FITS: readonly ImageFit[] = ['contain', 'cover', 'fill']
 
-export interface ImageProps {
+/**
+ * Etappe 5d: Effekte für Bilder und Videos, per Formel steuerbar (z. B. `100 - skill * 10`).
+ * Leer = kein Effekt. Werte 0 … 100.
+ */
+export interface EffectProps {
+  /** Verwacklung in % (0 = ruhig, 100 = stark verwackelt) */
+  shake: string
+  /** Bildqualität in % (100 = scharf, darunter zunehmend weich/verpixelt) */
+  quality: string
+}
+
+export const EFFECT_DEFAULTS: EffectProps = { shake: '', quality: '' }
+
+export const isEffects = (p: Partial<EffectProps>): boolean =>
+  typeof p.shake === 'string' && typeof p.quality === 'string'
+
+/** Formeln der Effekte beim Umbenennen von Variablen mitändern */
+export function mapEffectFormulas<P extends EffectProps>(props: P, map: FormulaMapper): P {
+  const shake = map(props.shake, 'expression', 'shake')
+  const quality = map(props.quality, 'expression', 'quality')
+  return shake === props.shake && quality === props.quality ? props : { ...props, shake, quality }
+}
+
+export interface ImageProps extends EffectProps {
   assetId: Id | null
   fit: ImageFit
   borderRadius: number
@@ -214,7 +237,13 @@ registerElementType<ImageProps>({
   type: 'image',
   labelKey: 'elements.image',
   defaultSize: () => ({ width: 640, height: 360 }),
-  createProps: () => ({ assetId: null, fit: 'contain', borderRadius: 0, lockRatio: true }),
+  createProps: () => ({
+    assetId: null,
+    fit: 'contain',
+    borderRadius: 0,
+    lockRatio: true,
+    ...EFFECT_DEFAULTS,
+  }),
   validateProps(props) {
     const p = props as Partial<ImageProps> | null
     const errors: string[] = []
@@ -222,9 +251,11 @@ registerElementType<ImageProps>({
     if (!p || !IMAGE_FITS.includes(p.fit as ImageFit)) errors.push('fit')
     if (!p || !isNum(p.borderRadius, 0)) errors.push('borderRadius')
     if (!p || typeof p.lockRatio !== 'boolean') errors.push('lockRatio')
+    if (!p || !isEffects(p)) errors.push('effects')
     return errors
   },
   assetIds: (props) => (props.assetId ? [props.assetId] : []),
+  mapFormulas: (props, map) => mapEffectFormulas(props, map),
 })
 
 registerElementType<TextProps>({
@@ -354,7 +385,7 @@ export function resolveButtonLook(p: ButtonProps, state: ButtonState): ResolvedB
 
 export type VideoFit = 'contain' | 'cover'
 
-export interface VideoProps {
+export interface VideoProps extends EffectProps {
   assetId: Id | null
   fit: VideoFit
   autoplay: boolean
@@ -362,6 +393,8 @@ export interface VideoProps {
   muted: boolean
   /** Abspiel-Leiste für den Spieler anzeigen */
   controls: boolean
+  /** Was die Musik macht, solange das Video mit Ton läuft (Etappe 5d) */
+  musicDuring: 'keep' | 'duck' | 'pause'
   /** Beim Größe-Ändern Seitenverhältnis beibehalten (Umschalttaste kehrt es um) */
   lockRatio: boolean
 }
@@ -468,6 +501,8 @@ registerElementType<VideoProps>({
     muted: false,
     controls: false,
     lockRatio: true,
+    musicDuring: 'duck',
+    ...EFFECT_DEFAULTS,
   }),
   validateProps(props) {
     const p = props as Partial<VideoProps> | null
@@ -477,9 +512,12 @@ registerElementType<VideoProps>({
     if (!['contain', 'cover'].includes(p.fit as string)) errors.push('fit')
     for (const key of ['autoplay', 'loop', 'muted', 'controls', 'lockRatio'] as const)
       if (typeof p[key] !== 'boolean') errors.push(key)
+    if (!['keep', 'duck', 'pause'].includes(p.musicDuring as string)) errors.push('musicDuring')
+    if (!isEffects(p)) errors.push('effects')
     return errors
   },
   assetIds: (p) => (p.assetId ? [p.assetId] : []),
+  mapFormulas: (props, map) => mapEffectFormulas(props, map),
 })
 
 // ---------------------------------------------------------------------------

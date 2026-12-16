@@ -14,6 +14,9 @@ import {
   createMediaRegistry,
   detectSourceKind,
   mediaFolders,
+  keptSegments,
+  videoFilterGraph,
+  cutDuration,
   planAudio,
   planImage,
   planVideo,
@@ -248,5 +251,51 @@ describe('validateMediaRegistry', () => {
     expect(validateMediaRegistry(reg)).toEqual([])
     const bad = { ...reg, assets: [{ ...reg.assets[0], file: 'medien/../../etc/passwd' }] }
     expect(validateMediaRegistry(bad)).toEqual(['assets[0]'])
+  })
+})
+
+describe('Video schneiden (Etappe 5d)', () => {
+  it('Anfang/Ende kürzen und Stücke herausschneiden', () => {
+    const keep = keptSegments(60_000, 2_000, 50_000, [
+      { from: 10_000, to: 20_000 },
+      { from: 15_000, to: 25_000 },
+      { from: 49_950, to: 70_000 },
+    ])
+    expect(keep).toEqual([
+      { from: 2_000, to: 10_000 },
+      { from: 25_000, to: 49_950 },
+    ])
+    expect(cutDuration({ keep, mute: false, volume: 100 })).toBe(32_950)
+  })
+
+  it('Filter mit Schnitt, Ton-Lautstärke, Stabilisieren und Skalieren', () => {
+    const { graph, audio } = videoFilterGraph({
+      cut: {
+        keep: [
+          { from: 0, to: 1000 },
+          { from: 2000, to: 3500 },
+        ],
+        mute: false,
+        volume: 50,
+      },
+      hasAudio: true,
+      stabilize: true,
+      scale: 'scale=1280:720',
+    })
+    expect(audio).toBe(true)
+    expect(graph).toContain('[0:v]trim=start=2.000:end=3.500,setpts=PTS-STARTPTS[v1]')
+    expect(graph).toContain('[v0][a0][v1][a1]concat=n=2:v=1:a=1[vc][ac]')
+    expect(graph).toContain('[vc]deshake,scale=1280:720[vout]')
+    expect(graph).toContain('[ac]volume=0.50[aout]')
+    const muted = videoFilterGraph({
+      cut: { keep: [{ from: 0, to: 1000 }], mute: true, volume: 100 },
+      hasAudio: true,
+      stabilize: false,
+      scale: 'scale=640:360',
+    })
+    expect(muted.audio).toBe(false)
+    expect(muted.graph).toBe(
+      '[0:v]trim=start=0.000:end=1.000,setpts=PTS-STARTPTS[v0];[v0]concat=n=1:v=1:a=0[vc];[vc]scale=640:360[vout]',
+    )
   })
 })

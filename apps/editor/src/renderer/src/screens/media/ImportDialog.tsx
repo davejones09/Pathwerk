@@ -28,6 +28,8 @@ export function ImportDialog({
   const [kinds, setKinds] = useState<(MediaKind | null)[]>(() => files.map(defaultKind))
   const [category, setCategory] = useState('')
   const [keepOriginals, setKeepOriginals] = useState(false)
+  const [stabilize, setStabilize] = useState(false)
+  const hasVideo = kinds.includes('video')
 
   const importable = files.filter((_, i) => kinds[i] !== null)
   const suggestions = media ? categoriesOf(media) : []
@@ -36,7 +38,16 @@ export function ImportDialog({
   function start(): void {
     const items = files.flatMap((f, i) => {
       const kind = kinds[i]
-      return kind ? [{ path: f.path, kind, category: cleaned }] : []
+      return kind
+        ? [
+            {
+              path: f.path,
+              kind,
+              category: cleaned,
+              ...(kind === 'video' && stabilize ? { stabilize } : {}),
+            },
+          ]
+        : []
     })
     void startImport(items, keepOriginals)
     onClose()
@@ -123,6 +134,18 @@ export function ImportDialog({
           {t('media.keepOriginals')}
           <Help text={t('help.keepOriginals')} />
         </label>
+        {hasVideo && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={stabilize}
+              onChange={(e) => setStabilize(e.target.checked)}
+              data-testid="import-stabilize"
+            />
+            {t('media.stabilize')}
+            <Help text={t('help.stabilize')} />
+          </label>
+        )}
         <small className="muted">{t('media.convertHint')}</small>
       </div>
     </Modal>

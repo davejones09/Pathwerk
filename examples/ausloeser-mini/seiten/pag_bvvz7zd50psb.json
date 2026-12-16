@@ -1,7 +1,7 @@
 {
-  "formatVersion": 10,
-  "id": "pag_b0kt1dfyy54h",
-  "name": "Shop",
+  "formatVersion": 11,
+  "id": "pag_bvvz7zd50psb",
+  "name": "Studio",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,12 +10,12 @@
   },
   "elements": [
     {
-      "id": "elm_pm6lgtfy0z77",
+      "id": "elm_i1ncvppv3ah0",
       "type": "text",
-      "name": "Angebot",
+      "name": "Status",
       "frame": {
         "x": 510,
-        "y": 220,
+        "y": 40,
         "width": 900,
         "height": 160,
         "rotation": 0
@@ -28,11 +28,11 @@
         "vertical": "center"
       },
       "groupId": null,
-      "visibleIf": "nicht kamera",
+      "visibleIf": "",
       "fromTemplate": null,
       "props": {
         "text": {
-          "de": "Einsteiger-Kamera: {preis} €"
+          "de": "{datum} · {tageszeit}\nGeld: {geld} € · Ruf: {ruf}"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -52,54 +52,12 @@
       }
     },
     {
-      "id": "elm_opd9hsshq4oh",
-      "type": "text",
-      "name": "Gekauft",
-      "frame": {
-        "x": 510,
-        "y": 220,
-        "width": 900,
-        "height": 160,
-        "rotation": 0
-      },
-      "opacity": 1,
-      "hidden": false,
-      "locked": false,
-      "anchor": {
-        "horizontal": "center",
-        "vertical": "center"
-      },
-      "groupId": null,
-      "visibleIf": "kamera",
-      "fromTemplate": null,
-      "props": {
-        "text": {
-          "de": "✔ Kamera gekauft"
-        },
-        "fontFamily": "Inter",
-        "fontSize": 64,
-        "color": "#ffffff",
-        "bold": false,
-        "italic": false,
-        "align": "left",
-        "verticalAlign": "top",
-        "lineHeight": 1.25,
-        "backgroundColor": null,
-        "padding": 0,
-        "borderRadius": 0,
-        "shadow": false,
-        "autoHeight": true,
-        "styleId": null,
-        "styleOverrides": []
-      }
-    },
-    {
-      "id": "elm_ks9wufgbxj98",
+      "id": "elm_gtupngitlr82",
       "type": "button",
-      "name": "Kaufen",
+      "name": "Zum Shop",
       "frame": {
-        "x": 750,
-        "y": 545,
+        "x": 350,
+        "y": 765,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -112,20 +70,96 @@
         "vertical": "center"
       },
       "groupId": null,
-      "visibleIf": "nicht kamera",
+      "visibleIf": "",
       "fromTemplate": null,
       "props": {
         "label": {
-          "de": "Kaufen"
+          "de": "Zum Shop"
+        },
+        "target": {
+          "kind": "page",
+          "pageId": "pag_87qjp1cq277r"
+        },
+        "enabledIf": "",
+        "whenDisabled": "grey",
+        "disabledHint": {},
+        "actions": [],
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "bold": true,
+        "borderWidth": 0,
+        "borderRadius": 18,
+        "shadow": true,
+        "normal": {
+          "backgroundColor": "#c25a12",
+          "textColor": "#ffffff",
+          "borderColor": "#ffffff",
+          "imageAssetId": null,
+          "scale": 1,
+          "opacity": 1
+        },
+        "hover": {
+          "backgroundColor": "#d96a1d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 1.04,
+          "opacity": null
+        },
+        "pressed": {
+          "backgroundColor": "#a94c0d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 0.97,
+          "opacity": null
+        },
+        "disabled": {
+          "backgroundColor": "#55575d",
+          "textColor": "#b8b8b8",
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": null,
+          "opacity": 0.8
+        },
+        "styleId": null,
+        "styleOverrides": [],
+        "clickSound": "default"
+      }
+    },
+    {
+      "id": "elm_i6a3ucfieoum",
+      "type": "button",
+      "name": "Shooting",
+      "frame": {
+        "x": 750,
+        "y": 765,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "fromTemplate": null,
+      "props": {
+        "label": {
+          "de": "Shooting machen"
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_l08b6ujw9qmd"
+          "nodeId": "nod_n8ggip5ycdck"
         },
-        "enabledIf": "geld >= preis",
+        "enabledIf": "kamera",
         "whenDisabled": "grey",
         "disabledHint": {
-          "de": "Zu wenig Geld – du hast nur {geld} €."
+          "de": "Ohne Kamera kein Shooting – kauf dir erst eine im Shop!"
         },
         "actions": [],
         "fontFamily": "Inter",
@@ -172,11 +206,11 @@
       }
     },
     {
-      "id": "elm_plmphzbrhzch",
+      "id": "elm_yajnwl1tgrj9",
       "type": "button",
-      "name": "Zurück",
+      "name": "Schlafen",
       "frame": {
-        "x": 750,
+        "x": 1150,
         "y": 765,
         "width": 420,
         "height": 110,
@@ -194,16 +228,21 @@
       "fromTemplate": null,
       "props": {
         "label": {
-          "de": "Zurück"
+          "de": "Schlafen"
         },
-        "target": {
-          "kind": "node",
-          "nodeId": "nod_wqcizsv9m89g"
-        },
+        "target": null,
         "enabledIf": "",
         "whenDisabled": "grey",
         "disabledHint": {},
-        "actions": [],
+        "actions": [
+          {
+            "type": "time",
+            "mode": "nextDay",
+            "amount": 1,
+            "unit": "days",
+            "target": 0
+          }
+        ],
         "fontFamily": "Inter",
         "fontSize": 44,
         "bold": true,

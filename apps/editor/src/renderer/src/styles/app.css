@@ -3195,3 +3195,52 @@ input.invalid {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Etappe 5d: Video-Editor */
+.video-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.video-editor video {
+  width: 100%;
+  max-height: 360px;
+  background: #000;
+  border-radius: var(--pw-radius-s);
+}
+
+.video-timeline {
+  position: relative;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--pw-surface-raised);
+  border: 1px solid var(--pw-border);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.video-timeline .kept {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--pw-accent);
+  opacity: 0.8;
+}
+
+.video-editor-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.time-input {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.time-input input {
+  width: 90px;
+}

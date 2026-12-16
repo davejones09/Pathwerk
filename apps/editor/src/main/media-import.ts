@@ -9,6 +9,7 @@ import {
   stemOf,
   type MediaAsset,
   type MediaKind,
+  type VideoCut,
 } from '@pathwerk/core'
 import {
   ConvertFailure,
@@ -26,6 +27,12 @@ export interface ImportItem {
   path: string
   kind: MediaKind
   category: string
+  /** Etappe 5d: Video beim Import stabilisieren */
+  stabilize?: boolean
+  /** Etappe 5d: geschnittene Fassung eines vorhandenen Videos (neue Datei, Original bleibt) */
+  cut?: VideoCut | null
+  /** Name statt des Dateinamens (z. B. „interview_schnitt“) */
+  name?: string
 }
 
 export type ImportOutcome =
@@ -63,7 +70,9 @@ export async function importFile(
   } catch {
     return { type: 'failed', error: 'read-failed' }
   }
-  if (options.knownHashes.has(hash)) return { type: 'duplicate', hash }
+  // Eine geschnittene Fassung ist nie ein Doppel ihres Originals
+  if (options.knownHashes.has(hash) && !item.cut && !item.stabilize)
+    return { type: 'duplicate', hash }
 
   const id = createId('asset')
   const stagingBase = join(dir, IMPORT_DIR, id)
@@ -71,7 +80,10 @@ export async function importFile(
   try {
     if (item.kind === 'image') result = await convertImage(item.path, stagingBase)
     else if (item.kind === 'video')
-      result = await convertVideo(options.ffmpeg, item.path, stagingBase, onProgress)
+      result = await convertVideo(options.ffmpeg, item.path, stagingBase, onProgress, {
+        stabilize: item.stabilize,
+        cut: item.cut,
+      })
     else result = await convertAudio(options.ffmpeg, item.path, stagingBase, onProgress)
   } catch (error) {
     if (error instanceof ConvertFailure)
@@ -86,15 +98,17 @@ export async function importFile(
   }
 
   await withMediaLock(dir, () => registerLocation(dir, id, relative(dir, result.dest)))
+  // Bearbeitete Videos: Kennung aus der neuen Datei (sonst gälte sie als Doppel des Originals)
+  if (item.cut || item.stabilize) hash = await hashFile(result.dest)
   const bytes = (await stat(result.dest)).size
 
   const asset: Omit<MediaAsset, 'file'> = {
     id,
     kind: item.kind,
     category: cleanMediaName(item.category),
-    name: cleanMediaName(stemOf(basename(item.path)), 'datei'),
+    name: cleanMediaName(item.name ?? stemOf(basename(item.path)), 'datei'),
     ext: result.ext,
-    originalName: basename(item.path),
+    originalName: item.name ? `${item.name}.mp4` : basename(item.path),
     hash,
     bytes,
     license: '',

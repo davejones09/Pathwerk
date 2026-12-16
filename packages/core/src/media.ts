@@ -254,3 +254,87 @@ export function planVideo(info: VideoInfo): VideoPlan {
 export function planAudio(codec: string | null): 'copy' | 'convert' {
   return codec === 'mp3' ? 'copy' : 'convert'
 }
+
+// ---------------------------------------------------------------------------
+// Etappe 5d: Video schneiden (kleiner Video-Editor) und Stabilisieren
+// ---------------------------------------------------------------------------
+
+/** Was vom Video übrig bleibt: Abschnitte in Millisekunden (der Reihe nach) + Ton */
+export interface VideoCut {
+  keep: { from: number; to: number }[]
+  /** Ton ganz entfernen */
+  mute: boolean
+  /** Lautstärke in % (100 = unverändert) */
+  volume: number
+}
+
+/**
+ * Behaltene Abschnitte aus „Anfang/Ende“ und herausgeschnittenen Stücken ausrechnen.
+ * Überlappende/ungültige Schnitte werden zusammengefasst bzw. ignoriert.
+ */
+export function keptSegments(
+  durationMs: number,
+  start: number,
+  end: number,
+  removed: readonly { from: number; to: number }[],
+): { from: number; to: number }[] {
+  const s = Math.max(0, Math.min(start, durationMs))
+  const e = Math.max(s, Math.min(end, durationMs))
+  const cuts = removed
+    .map((r) => ({
+      from: Math.max(s, Math.min(r.from, r.to)),
+      to: Math.min(e, Math.max(r.from, r.to)),
+    }))
+    .filter((r) => r.to > r.from)
+    .sort((a, b) => a.from - b.from)
+  const keep: { from: number; to: number }[] = []
+  let pos = s
+  for (const c of cuts) {
+    if (c.from > pos) keep.push({ from: pos, to: c.from })
+    pos = Math.max(pos, c.to)
+  }
+  if (e > pos) keep.push({ from: pos, to: e })
+  // Winzige Reste (unter 1/10 s) weglassen
+  return keep.filter((k) => k.to - k.from >= 100)
+}
+
+export function cutDuration(cut: VideoCut): number {
+  return cut.keep.reduce((sum, k) => sum + (k.to - k.from), 0)
+}
+
+/**
+ * FFmpeg-Filter für Schnitt + Stabilisieren + Skalieren. Ergebnis-Ausgänge `[vout]` und
+ * (falls Ton bleibt) `[aout]`.
+ */
+export function videoFilterGraph(options: {
+  cut: VideoCut | null
+  hasAudio: boolean
+  stabilize: boolean
+  scale: string
+}): { graph: string; audio: boolean } {
+  const { cut, hasAudio, stabilize, scale } = options
+  const post = [stabilize ? 'deshake' : null, scale].filter(Boolean).join(',')
+  const keepAudio = hasAudio && !(cut?.mute ?? false)
+  const parts: string[] = []
+  if (cut && cut.keep.length > 0) {
+    const sec = (ms: number): string => (ms / 1000).toFixed(3)
+    let concatInputs = ''
+    cut.keep.forEach((k, i) => {
+      parts.push(`[0:v]trim=start=${sec(k.from)}:end=${sec(k.to)},setpts=PTS-STARTPTS[v${i}]`)
+      concatInputs += `[v${i}]`
+      if (keepAudio) {
+        parts.push(`[0:a]atrim=start=${sec(k.from)}:end=${sec(k.to)},asetpts=PTS-STARTPTS[a${i}]`)
+        concatInputs += `[a${i}]`
+      }
+    })
+    parts.push(
+      `${concatInputs}concat=n=${cut.keep.length}:v=1:a=${keepAudio ? 1 : 0}[vc]${keepAudio ? '[ac]' : ''}`,
+    )
+    parts.push(`[vc]${post}[vout]`)
+    if (keepAudio) parts.push(`[ac]volume=${(cut.volume / 100).toFixed(2)}[aout]`)
+  } else {
+    parts.push(`[0:v]${post}[vout]`)
+    if (keepAudio) parts.push(`[0:a]anull[aout]`)
+  }
+  return { graph: parts.join(';'), audio: keepAudio }
+}

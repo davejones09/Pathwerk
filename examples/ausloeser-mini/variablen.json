@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "variables": [
     {
-      "id": "var_sre7bjwvqdfw",
+      "id": "var_melpn09widhf",
       "name": "geld",
       "type": "number",
       "initial": 300,
@@ -11,7 +11,7 @@
       "description": "Kontostand in Euro"
     },
     {
-      "id": "var_niwxaqm7klqf",
+      "id": "var_kv8iw9jzt2vp",
       "name": "ruf",
       "type": "number",
       "initial": 0,
@@ -20,7 +20,7 @@
       "description": "Ansehen als Fotograf"
     },
     {
-      "id": "var_j7li1qnc7kps",
+      "id": "var_1qjtrr7n270i",
       "name": "kamera",
       "type": "bool",
       "initial": false,
@@ -29,7 +29,7 @@
       "description": ""
     },
     {
-      "id": "var_e71fum7cj16r",
+      "id": "var_njtpxa3xvfd8",
       "name": "preis",
       "type": "number",
       "initial": 250,

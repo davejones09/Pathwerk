@@ -191,7 +191,9 @@
     "renameMediaFolder": "TODO: Rename folder",
     "removeMediaFolder": "TODO: Remove folder",
     "pageMusic": "TODO: Change page music",
-    "setClickSound": "TODO: Change default click sound"
+    "setClickSound": "TODO: Change default click sound",
+    "effects": "TODO: Change effects",
+    "randomMedia": "TODO: Change random media"
   },
   "backups": {
     "title": "Backups",
@@ -275,7 +277,8 @@
     "addFolder": "TODO: Folder",
     "folderName": "TODO: Folder name",
     "removeFolder": "TODO: Remove empty folder",
-    "folderHint": "TODO: Click = show only this folder · double-click = rename · drag media here = move"
+    "folderHint": "TODO: Click = show only this folder · double-click = rename · drag media here = move",
+    "stabilize": "TODO: Stabilise videos (against shaking)"
   },
   "canvas": {
     "textPlaceholder": "Text – double-click to type",
@@ -316,14 +319,17 @@
     "preview": "Preview",
     "scrollHint": "Move the page up/down – also Shift + mouse wheel or Page Up/Down",
     "distributeTwoHint": "TODO: Two elements: spread evenly across the page.",
-    "distributeHint": "TODO: Outer elements stay, the others get equal gaps."
+    "distributeHint": "TODO: Outer elements stay, the others get equal gaps.",
+    "addRandomMedia": "TODO: Random",
+    "randomMediaPlaceholder": "TODO: 🎲 Random media – choose photos/videos on the right"
   },
   "elements": {
     "text": "Text",
     "image": "Image",
     "unknown": "Element",
     "button": "Button",
-    "video": "Video"
+    "video": "Video",
+    "randomMedia": "TODO: Random media"
   },
   "pages": {
     "newName": "Page",
@@ -594,7 +600,19 @@
     "musicFade": "TODO: How long the old music fades out and the new one fades in (seconds). 0 = instantly.",
     "defaultClickSound": "TODO: This sound plays on every button click in the game – unless a button has its own or “none”. Click sounds never affect the music. Import sounds in the media tab as kind “Sound”.",
     "buttonClickSound": "TODO: “Project default” uses the click sound from the “Project” tab. You can pick a different one for this button or mute it.",
-    "musicDuring": "TODO: What the music does while the sound plays: keep playing, get quieter or pause – afterwards it continues where it was."
+    "musicDuring": "TODO: What the music does while the sound plays: keep playing, get quieter or pause – afterwards it continues where it was.",
+    "addRandomMedia": "TODO: Random media: a placeholder with any number of photos/videos – each time the page is entered one is shown at random.",
+    "randomMedia": "TODO: Each time the page is entered one of these is shown at random. The editor shows the first; 🎲 shows how many there are.",
+    "effectShake": "TODO: Makes the photo/video shake like hand-held. 0 = steady, 100 = strong. Can depend on values via a formula. Formulas with variables only take effect in the game.",
+    "effectQuality": "TODO: 100 = sharp. Less makes it soft – e.g. for bad cameras. Formulas with variables only take effect in the game.",
+    "fullscreenVideo": "TODO: The video plays fullscreen over the game. Afterwards you see the page the game moved on to.",
+    "videoSkippable": "TODO: A click ends the video immediately.",
+    "stabilize": "TODO: Calms shaky footage on import (FFmpeg “deshake”). Takes a little longer.",
+    "videoStart": "TODO: The new video starts here. Play, pause at the right moment and click “here”.",
+    "videoEnd": "TODO: The new video ends here.",
+    "videoRemoved": "TODO: These pieces are removed. As many as you like.",
+    "videoVolume": "TODO: 100 % = unchanged, 200 % = twice as loud.",
+    "videoNewName": "TODO: The result is saved as a new video. The original stays unchanged."
   },
   "flow": {
     "view": "Centre view",
@@ -719,7 +737,8 @@
     "remove": "Remove action",
     "time": "Advance time",
     "music": "TODO: Music",
-    "sound": "TODO: Play sound"
+    "sound": "TODO: Play sound",
+    "video": "TODO: Play video (fullscreen)"
   },
   "calendar": {
     "title": "Game time & calendar",
@@ -832,7 +851,8 @@
       "timeBranch": "TODO: One output per weekday, time of day or clock range.",
       "jump": "TODO: Jumps invisibly to a landing point – against line clutter.",
       "landing": "TODO: Jumps arrive here. Several jumps may lead here.",
-      "cases": "TODO: Several “if … then change values” in one box – each case has its own output, plus “Otherwise”."
+      "cases": "TODO: Several “if … then change values” in one box – each case has its own output, plus “Otherwise”.",
+      "video": "TODO: Shows a video in fullscreen. The game already moves on – when the video ends you see the next page."
     },
     "yes": "Yes",
     "no": "No",
@@ -871,7 +891,8 @@
     "caseCondition": "TODO: If",
     "caseConditionPlaceholder": "TODO: e.g. ESYS  (empty = always)",
     "caseActions": "TODO: Then",
-    "caseAdd": "TODO: Case"
+    "caseAdd": "TODO: Case",
+    "video": "TODO: Play video"
   },
   "rules": {
     "add": "Rule",
@@ -1001,5 +1022,37 @@
     "pause": "TODO: pause",
     "choose": "TODO: – choose sound –",
     "volume": "TODO: Volume"
+  },
+  "effects": {
+    "shake": "TODO: Shake (%)",
+    "shakePlaceholder": "TODO: empty = steady, e.g. 100 - skill * 10",
+    "quality": "TODO: Quality (%)",
+    "qualityPlaceholder": "TODO: empty = sharp, e.g. camera_quality",
+    "skippable": "TODO: Player may skip (click)"
+  },
+  "randomMedia": {
+    "list": "TODO: Photos and videos",
+    "empty": "TODO: Nothing chosen yet.",
+    "remove": "TODO: Remove",
+    "add": "TODO: + Add photo or video …"
+  },
+  "videoEditor": {
+    "open": "TODO: Cut video",
+    "title": "TODO: Cut video",
+    "apply": "TODO: Apply cut (new file)",
+    "lengths": "TODO: Length before {{before}} · after {{after}}",
+    "start": "TODO: Start",
+    "end": "TODO: End",
+    "removed": "TODO: Cut out",
+    "noRemoved": "TODO: No pieces – add below.",
+    "from": "TODO: from",
+    "to": "TODO: to",
+    "keepAgain": "TODO: Keep after all",
+    "addRemoved": "TODO: Cut out a piece from the current position",
+    "mute": "TODO: Remove sound",
+    "volume": "TODO: Volume",
+    "name": "TODO: Name of the new file",
+    "now": "TODO: here",
+    "nowHint": "TODO: Use the current position of the video"
   }
 }

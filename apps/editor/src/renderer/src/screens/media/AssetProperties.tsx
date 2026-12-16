@@ -11,6 +11,7 @@ import { FieldLabel } from '../../components/Help'
 import { formatBytes } from '../../lib/format'
 import { useProject } from '../../store/project'
 import { MediaThumb } from './MediaThumb'
+import { VideoEditorDialog } from './VideoEditorDialog'
 
 function formatDuration(ms: number): string {
   const total = Math.round(ms / 1000)
@@ -61,6 +62,7 @@ export function AssetProperties(): React.JSX.Element | null {
   const { t, i18n } = useTranslation()
   const { dir, data, selectedAssetId, selectAsset, execute } = useProject()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [editing, setEditing] = useState(false)
   const asset = data?.media.assets.find((a) => a.id === selectedAssetId)
   if (!dir || !data || !asset) return null
 
@@ -148,6 +150,18 @@ export function AssetProperties(): React.JSX.Element | null {
           </small>
         )
       })()}
+
+      {asset.kind === 'video' && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setEditing(true)}
+          data-testid="open-video-editor"
+        >
+          ✂ {t('videoEditor.open')}
+        </button>
+      )}
+      {editing && <VideoEditorDialog asset={asset} dir={dir} onClose={() => setEditing(false)} />}
 
       {confirmDelete ? (
         <div className="confirm-box">

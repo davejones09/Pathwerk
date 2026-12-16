@@ -18,7 +18,13 @@ import {
   type Page,
   type PageElement,
   type TextProps,
+  type EffectProps,
+  type RandomMediaProps,
+  effectAmount,
+  evaluateValue,
+  pickRandom,
 } from '@pathwerk/core'
+import { holdMusic } from './sounds'
 import { useEffect, useRef, useState, type CSSProperties, type ComponentType } from 'react'
 
 /**
@@ -41,7 +47,15 @@ export interface RenderContext {
    */
   mode: 'editor' | 'play' | 'thumbnail'
   /** Platzhalter-Texte für den Editor (übersetzt vom Editor) */
-  placeholders?: { text: string; image: string; video: string; button: string }
+  placeholders?: {
+    text: string
+    image: string
+    video: string
+    button: string
+    randomMedia?: string
+  }
+  /** Ist dieses Medium ein Video? (für das Zufalls-Medium) */
+  isVideo?: (id: string) => boolean
   /** Editor: Button-Zustand, der gerade angesehen wird (Element-ID → Zustand) */
   previewStates?: Record<string, ButtonState>
   /** Spiel: ein Button wurde angeklickt */
@@ -95,19 +109,21 @@ function ImageRenderer({ element, context }: ElementRendererProps<ImageProps>) {
     ) : null
   }
   return (
-    <img
-      src={url}
-      alt=""
-      draggable={false}
-      style={{
-        width: '100%',
-        height: '100%',
-        objectFit: fit,
-        borderRadius,
-        display: 'block',
-        userSelect: 'none',
-      }}
-    />
+    <Effects props={element.props} context={context}>
+      <img
+        src={url}
+        alt=""
+        draggable={false}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: fit,
+          borderRadius,
+          display: 'block',
+          userSelect: 'none',
+        }}
+      />
+    </Effects>
   )
 }
 
@@ -254,6 +270,7 @@ function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
   const playing = context.mode === 'play'
   const ref = useRef<HTMLVideoElement>(null)
   const autoplay = playing && p.autoplay
+  useVideoMusicHold(ref, playing, p.musicDuring ?? 'keep', url)
 
   // Außerhalb des Spiels immer stumm und angehalten – auch falls der Browser `muted` nicht übernimmt
   useEffect(() => {
@@ -289,31 +306,224 @@ function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
     ) : null
   }
   return (
-    <video
-      ref={ref}
-      src={url}
-      // Im Editor und in Vorschaubildern nur das erste Bild zeigen, im Spiel nach den Einstellungen abspielen
-      preload={playing ? 'auto' : 'metadata'}
-      loop={playing && p.loop}
-      muted={!playing || p.muted}
-      controls={playing && p.controls}
-      // Im Spiel: kein „Herunterladen“ in der Abspiel-Leiste, kein Bild-im-Bild, kein Rechtsklick-Menü
-      controlsList="nodownload noplaybackrate noremoteplayback"
-      disablePictureInPicture
-      onContextMenu={(e) => e.preventDefault()}
-      playsInline
-      data-autoplay={autoplay ? 'true' : undefined}
-      style={{
-        width: '100%',
-        height: '100%',
-        objectFit: p.fit,
-        display: 'block',
-        background: '#000',
-      }}
-    />
+    <Effects props={p} context={context}>
+      <video
+        ref={ref}
+        src={url}
+        // Im Editor und in Vorschaubildern nur das erste Bild zeigen, im Spiel nach den Einstellungen abspielen
+        preload={playing ? 'auto' : 'metadata'}
+        loop={playing && p.loop}
+        muted={!playing || p.muted}
+        controls={playing && p.controls}
+        // Im Spiel: kein „Herunterladen“ in der Abspiel-Leiste, kein Bild-im-Bild, kein Rechtsklick-Menü
+        controlsList="nodownload noplaybackrate noremoteplayback"
+        disablePictureInPicture
+        onContextMenu={(e) => e.preventDefault()}
+        playsInline
+        data-autoplay={autoplay ? 'true' : undefined}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: p.fit,
+          display: 'block',
+          background: '#000',
+        }}
+      />
+    </Effects>
   )
 }
 
+// ---------------------------------------------------------------------------
+// Etappe 5d: Effekte (Verwacklung, Qualität) und Zufalls-Medium
+// ---------------------------------------------------------------------------
+
+const SHAKE_STYLE_ID = 'pathwerk-shake-keyframes'
+
+/** Die Verwacklungs-Bewegung einmal ins Dokument legen */
+function ensureShakeKeyframes(): void {
+  if (typeof document === 'undefined' || document.getElementById(SHAKE_STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = SHAKE_STYLE_ID
+  style.textContent = `@keyframes pathwerk-shake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(calc(var(--pw-shake) * -1px), calc(var(--pw-shake) * 0.6px)) rotate(calc(var(--pw-shake) * -0.05deg)); }
+  40% { transform: translate(calc(var(--pw-shake) * 0.8px), calc(var(--pw-shake) * -0.9px)) rotate(calc(var(--pw-shake) * 0.04deg)); }
+  60% { transform: translate(calc(var(--pw-shake) * -0.5px), calc(var(--pw-shake) * -0.4px)) rotate(calc(var(--pw-shake) * 0.03deg)); }
+  80% { transform: translate(calc(var(--pw-shake) * 0.9px), calc(var(--pw-shake) * 0.7px)) rotate(calc(var(--pw-shake) * -0.04deg)); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}`
+  document.head.appendChild(style)
+}
+
+/**
+ * Stärke der Effekte: Formeln werden nur im Spiel mit echten Werten ausgerechnet.
+ * Im Editor zeigt eine Zahl (z. B. „40“) die Wirkung schon an, Formeln mit Variablen nicht.
+ */
+export function effectStrengths(
+  p: EffectProps,
+  context: RenderContext,
+): { shake: number; quality: number } {
+  if (context.mode === 'thumbnail') return { shake: 0, quality: 100 }
+  const env: FormulaEnvironment = context.env ?? { get: () => undefined, names: () => [] }
+  const value = (src: string): unknown => evaluateValue(src, env)
+  return {
+    shake: effectAmount(value(p.shake ?? ''), 0),
+    quality: effectAmount(value(p.quality ?? ''), 100),
+  }
+}
+
+/** Hülle um Bild/Video: Verwacklung als Bewegung, Qualität als Weichzeichner */
+function Effects({
+  props,
+  context,
+  children,
+}: {
+  props: EffectProps
+  context: RenderContext
+  children: React.ReactNode
+}) {
+  const { shake, quality } = effectStrengths(props, context)
+  if (shake <= 0 && quality >= 100) return <>{children}</>
+  if (shake > 0) ensureShakeKeyframes()
+  // Leichte Verwacklung = langsam und klein, starke = schnell und weit
+  const amplitude = (shake / 100) * 14
+  const duration = 0.9 - (shake / 100) * 0.6
+  return (
+    <div
+      style={
+        {
+          width: '100%',
+          height: '100%',
+          overflow: 'hidden',
+          '--pw-shake': amplitude,
+        } as CSSProperties
+      }
+    >
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          animation: shake > 0 ? `pathwerk-shake ${duration}s infinite linear` : undefined,
+          filter: quality < 100 ? `blur(${((100 - quality) / 100) * 10}px)` : undefined,
+          transform: shake > 0 ? 'scale(1.04)' : undefined,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** Musik leiser/anhalten, solange ein Video mit Ton im Spiel läuft (Etappe 5d) */
+function useVideoMusicHold(
+  ref: React.RefObject<HTMLVideoElement | null>,
+  active: boolean,
+  mode: 'keep' | 'duck' | 'pause',
+  url: string | null,
+): void {
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !active || mode === 'keep') return
+    let release: (() => void) | null = null
+    const start = (): void => {
+      if (!release && !el.muted) release = holdMusic(mode)
+    }
+    const stop = (): void => {
+      release?.()
+      release = null
+    }
+    el.addEventListener('playing', start)
+    el.addEventListener('pause', stop)
+    el.addEventListener('ended', stop)
+    return () => {
+      el.removeEventListener('playing', start)
+      el.removeEventListener('pause', stop)
+      el.removeEventListener('ended', stop)
+      stop()
+    }
+  }, [ref, active, mode, url])
+}
+
+function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMediaProps>) {
+  const p = element.props
+  // Bei jedem Betreten der Seite neu würfeln (die Seite wird dann neu aufgebaut)
+  const [pick] = useState(() => pickRandom(p.assetIds))
+  const shown = context.mode === 'play' ? pick : p.assetIds[0]
+  const url = shown ? context.resolveAsset(shown) : null
+  if (!url || !shown) {
+    return context.mode === 'editor' ? (
+      <div style={placeholderStyle()}>{context.placeholders?.randomMedia ?? '🎲'}</div>
+    ) : null
+  }
+  const isVideo = context.isVideo?.(shown) ?? false
+  const badge =
+    context.mode === 'editor' && p.assetIds.length > 1 ? (
+      <div
+        style={{
+          position: 'absolute',
+          right: 12,
+          top: 12,
+          padding: '4px 12px',
+          borderRadius: 999,
+          background: 'rgba(0,0,0,0.6)',
+          color: '#fff',
+          font: '28px Inter, sans-serif',
+        }}
+      >
+        🎲 {p.assetIds.length}
+      </div>
+    ) : null
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        borderRadius: p.borderRadius,
+        overflow: 'hidden',
+      }}
+    >
+      {isVideo ? (
+        <VideoRenderer
+          element={{
+            ...element,
+            props: {
+              assetId: shown,
+              fit: p.fit,
+              autoplay: p.autoplay,
+              loop: p.loop,
+              muted: p.muted,
+              controls: false,
+              lockRatio: p.lockRatio,
+              musicDuring: p.musicDuring,
+              shake: p.shake,
+              quality: p.quality,
+            },
+          }}
+          context={context}
+        />
+      ) : (
+        <ImageRenderer
+          element={{
+            ...element,
+            props: {
+              assetId: shown,
+              fit: p.fit,
+              borderRadius: 0,
+              lockRatio: p.lockRatio,
+              shake: p.shake,
+              quality: p.quality,
+            },
+          }}
+          context={context}
+        />
+      )}
+      {badge}
+    </div>
+  )
+}
+
+registerElementRenderer('randomMedia', RandomMediaRenderer)
 registerElementRenderer('image', ImageRenderer)
 registerElementRenderer('text', TextRenderer)
 registerElementRenderer('button', ButtonRenderer)

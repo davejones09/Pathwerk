@@ -191,6 +191,75 @@ describe('Medien importieren', () => {
     expect(probe).toContain('h264')
     expect(probe).toContain('aac')
   })
+
+  it.skipIf(!hasFfmpeg)(
+    'Etappe 5d: schneidet ein Video zu einer neuen Datei und stabilisiert beim Import',
+    async () => {
+      const dir = await createProjectOnDisk(base, createProject({ name: 'Schnitt' }))
+      execFileSync('ffmpeg', [
+        '-v',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'testsrc=size=640x360:rate=10:duration=4',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=duration=4',
+        '-c:v',
+        'mpeg4',
+        '-shortest',
+        join(sources, 'Lang.avi'),
+      ])
+      const original = await importFile(
+        dir,
+        { path: join(sources, 'Lang.avi'), kind: 'video', category: 'film', stabilize: true },
+        options(),
+        () => {},
+      )
+      expect(original.type).toBe('done')
+      if (original.type !== 'done') return
+      const source = (await locateAsset(dir, original.asset.id))!
+      const cut = await importFile(
+        dir,
+        {
+          path: source,
+          kind: 'video',
+          category: 'film',
+          name: 'lang_schnitt',
+          cut: {
+            keep: [
+              { from: 0, to: 1000 },
+              { from: 2500, to: 3500 },
+            ],
+            mute: false,
+            volume: 50,
+          },
+        },
+        options([original.asset.hash]),
+        () => {},
+      )
+      expect(cut.type).toBe('done')
+      if (cut.type !== 'done') return
+      expect(cut.asset.name).toBe('lang_schnitt')
+      expect(cut.asset.hash).not.toBe(original.asset.hash)
+      const seconds = Number(
+        execFileSync('ffprobe', [
+          '-v',
+          'error',
+          '-show_entries',
+          'format=duration',
+          '-of',
+          'csv=p=0',
+          (await locateAsset(dir, cut.asset.id))!,
+        ]).toString(),
+      )
+      expect(seconds).toBeGreaterThan(1.8)
+      expect(seconds).toBeLessThan(2.4)
+    },
+    60_000,
+  )
 })
 
 describe('Dateien beim Speichern einsortieren', () => {

@@ -2,7 +2,16 @@ import { execFile, spawn } from 'node:child_process'
 import { copyFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
-import { JPEG_QUALITY, planAudio, planImage, planVideo, type ImagePlan } from '@pathwerk/core'
+import {
+  JPEG_QUALITY,
+  cutDuration,
+  planAudio,
+  planImage,
+  planVideo,
+  videoFilterGraph,
+  type ImagePlan,
+  type VideoCut,
+} from '@pathwerk/core'
 import sharp from 'sharp'
 import { pathExists } from './project-store'
 
@@ -273,6 +282,8 @@ export async function convertVideo(
   src: string,
   destWithoutExt: string,
   onProgress: Progress,
+  /** Etappe 5d: stabilisieren (deshake) und/oder schneiden – erzwingt eine Neu-Umwandlung */
+  edit: { stabilize?: boolean; cut?: VideoCut | null } = {},
 ): Promise<ConvertResult & { dest: string }> {
   if (!tools) throw new ConvertFailure('ffmpeg-missing')
   const info = await probe(tools, src)
@@ -288,7 +299,8 @@ export async function convertVideo(
   await mkdir(dirname(dest), { recursive: true })
   const size = plan.resize ?? { width: info.video.width, height: info.video.height }
 
-  if (plan.action === 'copy') {
+  const editing = !!edit.stabilize || !!edit.cut
+  if (plan.action === 'copy' && !editing) {
     await copyFile(src, dest)
   } else {
     if (tools.h264.length === 0) throw new ConvertFailure('ffmpeg-missing')
@@ -296,7 +308,14 @@ export async function convertVideo(
     const scale = plan.resize
       ? `scale=${plan.resize.width}:${plan.resize.height}`
       : 'scale=trunc(iw/2)*2:trunc(ih/2)*2'
-    const audio = info.audio ? ['-c:a', 'aac', '-b:a', '192k'] : ['-an']
+    const { graph, audio: keepAudio } = videoFilterGraph({
+      cut: edit.cut ?? null,
+      hasAudio: !!info.audio,
+      stabilize: !!edit.stabilize,
+      scale,
+    })
+    const audio = keepAudio ? ['-map', '[aout]', '-c:a', 'aac', '-b:a', '192k'] : ['-an']
+    const duration = edit.cut ? cutDuration(edit.cut) : info.durationMs
     let lastError: unknown = null
     // Klappt ein Umwandler nicht (z. B. fehlende Grafiktreiber), wird der nächste probiert
     for (const encoder of tools.h264) {
@@ -306,12 +325,10 @@ export async function convertVideo(
           [
             '-i',
             src,
+            '-filter_complex',
+            graph,
             '-map',
-            '0:v:0',
-            '-map',
-            '0:a:0?',
-            '-vf',
-            scale,
+            '[vout]',
             ...h264Args(encoder),
             ...audio,
             '-movflags',
@@ -320,7 +337,7 @@ export async function convertVideo(
             '-1',
             dest,
           ],
-          info.durationMs,
+          duration,
           onProgress,
         )
         lastError = null
@@ -336,7 +353,7 @@ export async function convertVideo(
     ext: 'mp4',
     width: size.width,
     height: size.height,
-    durationMs: info.durationMs,
-    converted: plan.action === 'convert',
+    durationMs: edit.cut ? cutDuration(edit.cut) : info.durationMs,
+    converted: plan.action === 'convert' || editing,
   }
 }

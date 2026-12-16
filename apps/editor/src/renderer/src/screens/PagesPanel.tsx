@@ -129,6 +129,7 @@ export function PageList(): React.JSX.Element | null {
       mode: 'thumbnail',
       resolveAsset: (id) =>
         ids.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null,
+      isVideo: (id) => data.media.assets.some((a) => a.id === id && a.kind === 'video'),
     }
   }, [data, dir])
 

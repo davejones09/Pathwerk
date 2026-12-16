@@ -7,6 +7,7 @@ import type {
   ColorFile,
   FlowLayout,
   Id,
+  VideoCut,
   Language,
   MediaAsset,
   MediaKind,
@@ -101,6 +102,13 @@ export interface ImportRequestItem {
   path: string
   kind: MediaKind
   category: string
+  /** Etappe 5d: Video stabilisieren */
+  stabilize?: boolean
+  /** Etappe 5d: geschnittene Fassung eines vorhandenen Videos */
+  fromAssetId?: Id
+  cut?: VideoCut | null
+  /** Name der neuen Datei (ohne Endung) */
+  name?: string
 }
 
 export type ImportErrorCode = 'unsupported' | 'ffmpeg-missing' | 'convert-failed' | 'read-failed'

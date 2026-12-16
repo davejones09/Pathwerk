@@ -120,11 +120,13 @@ export function Canvas(): React.JSX.Element {
       mode: 'editor',
       resolveAsset: (id) =>
         dir && assets.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null,
+      isVideo: (id) => assets.get(id)?.kind === 'video',
       placeholders: {
         text: t('canvas.textPlaceholder'),
         image: t('canvas.imagePlaceholder'),
         video: t('canvas.videoPlaceholder'),
         button: t('canvas.buttonPlaceholder'),
+        randomMedia: t('canvas.randomMediaPlaceholder'),
       },
       previewStates: ui.buttonPreview,
     }),
@@ -336,6 +338,22 @@ export function Canvas(): React.JSX.Element {
       true,
     )
   }, [page, data, language, orientation, addNew, t])
+
+  /** Etappe 5d: Zufalls-Medium – Fotos/Videos wählt man danach rechts aus */
+  const addRandom = useCallback(() => {
+    if (!page) return
+    const el = createElement(
+      'randomMedia',
+      { language, orientation },
+      {
+        name: uniqueName(
+          t('elements.randomMedia'),
+          page.elements.map((e) => e.name),
+        ),
+      },
+    )
+    addNew([el], undefined, true)
+  }, [page, language, orientation, addNew, t])
 
   const addVideo = useCallback(
     (asset: MediaAsset, center?: Point) => {
@@ -740,6 +758,7 @@ export function Canvas(): React.JSX.Element {
         onAddImage={(a) => addImage(a)}
         onAddButton={addButton}
         onAddVideo={(a) => addVideo(a)}
+        onAddRandom={addRandom}
         onFit={fit}
         onReorder={reorder}
         onArrange={arrange}
