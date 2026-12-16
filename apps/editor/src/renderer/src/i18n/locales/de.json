@@ -380,7 +380,6 @@
     "scale": "Größe",
     "likeNormal": "wie normal",
     "none": "keine",
-    "buttonTargetLater": "Wohin der Button führt, legst du ab Etappe 3 im Node-Editor fest.",
     "video": "Video",
     "noVideo": "– kein Video –",
     "videoMissing": "Das Video wurde gelöscht. Wähle ein anderes.",
@@ -785,6 +784,7 @@
     "noLanding": "– kein Landepunkt –",
     "newLanding": "+ Neuen Landepunkt anlegen",
     "landingHint_one": "{{count}} Absprung führt hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindung zu sehen.",
-    "landingHint_other": "{{count}} Absprünge führen hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindungen zu sehen."
+    "landingHint_other": "{{count}} Absprünge führen hierher. Wähle einen Absprung oder diesen Landepunkt aus, um die Verbindungen zu sehen.",
+    "conditionPlaceholder": "leer = immer „Ja“"
   }
 }

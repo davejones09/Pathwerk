@@ -51,8 +51,8 @@ test.afterAll(async () => {
 test('Spielzeit einschalten und Startdatum setzen', async () => {
   await page.getByTestId('project-tab').click()
   await page.getByTestId('calendar-enabled').check()
+  // Ein vollständiges Datum gilt sofort – ohne Enter oder Verlassen des Felds
   await page.getByTestId('calendar-start-date').fill('2026-12-14')
-  await page.getByTestId('calendar-start-date').blur()
   await expect(page.getByTestId('calendar-preview')).toContainText('Mo., 14.12.2026 · Morgen')
 })
 

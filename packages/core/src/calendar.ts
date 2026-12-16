@@ -228,14 +228,21 @@ export interface DayInfo {
 
 const MS_PER_DAY = 86_400_000
 
+/** Wie Date.UTC – aber Jahre unter 100 bleiben, was sie sind (Date.UTC macht aus Jahr 1 sonst 1901). */
+function utc(year: number, monthIndex: number, day: number): number {
+  const d = new Date(0)
+  d.setUTCFullYear(year, monthIndex, day)
+  return d.getTime()
+}
+
 function realDaysInMonth(year: number, month: number): number {
-  return new Date(Date.UTC(year, month, 0)).getUTCDate()
+  return new Date(utc(year, month, 0)).getUTCDate()
 }
 
 export function dayInfo(settings: CalendarSettings, dayIndex: number): DayInfo {
   const s = settings.startDate
   if (settings.calendar === 'real') {
-    const start = Date.UTC(s.year, s.month - 1, Math.min(s.day, realDaysInMonth(s.year, s.month)))
+    const start = utc(s.year, s.month - 1, Math.min(s.day, realDaysInMonth(s.year, s.month)))
     const d = new Date(start + dayIndex * MS_PER_DAY)
     const startWeekday = (new Date(start).getUTCDay() + 6) % 7
     return {

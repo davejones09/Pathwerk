@@ -380,7 +380,6 @@
     "scale": "Scale",
     "likeNormal": "like normal",
     "none": "none",
-    "buttonTargetLater": "Where the button leads is set in the node editor from stage 3.",
     "video": "Video",
     "noVideo": "– no video –",
     "videoMissing": "The video was deleted. Choose another one.",
@@ -785,6 +784,7 @@
     "noLanding": "– no landing point –",
     "newLanding": "+ Create new landing point",
     "landingHint_one": "TODO: {{count}} jump leads here.",
-    "landingHint_other": "TODO: {{count}} jumps lead here."
+    "landingHint_other": "TODO: {{count}} jumps lead here.",
+    "conditionPlaceholder": "empty = always “Yes”"
   }
 }

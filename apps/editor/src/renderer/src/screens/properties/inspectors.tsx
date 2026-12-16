@@ -524,7 +524,6 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           />
         </Row>
       </div>
-      <small className="muted">{t('inspector.buttonTargetLater')}</small>
     </>
   )
 }

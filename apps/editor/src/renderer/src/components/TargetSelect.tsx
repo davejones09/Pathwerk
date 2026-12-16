@@ -1,4 +1,4 @@
-import { getNodeType, targetId, type FlowTarget, type Id } from '@pathwerk/core'
+import { getNodeType, nodeTitle, targetId, type FlowTarget, type Id } from '@pathwerk/core'
 import { useTranslation } from 'react-i18next'
 import { useProject } from '../store/project'
 
@@ -45,7 +45,11 @@ export function TargetSelect({
           <optgroup label={t('flow.nodesGroup')}>
             {choosable.map((n) => (
               <option key={n.id} value={n.id}>
-                {`${getNodeType(n.type)?.icon ?? ''} ${n.name}`}
+                {`${getNodeType(n.type)?.icon ?? ''} ${
+                  n.type === 'jump'
+                    ? `${t('nodes.jump')}: ${nodeTitle(n, nodes) || t('nodes.noLanding')}`
+                    : n.name
+                }`}
               </option>
             ))}
           </optgroup>

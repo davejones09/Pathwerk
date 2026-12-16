@@ -16,6 +16,7 @@ import {
   weekdayName,
   type Action,
   type CalendarEvent,
+  type SimpleDate,
   type CalendarSettings,
   type Id,
   type Language,
@@ -273,19 +274,7 @@ export function CalendarSettingsSection(): React.JSX.Element | null {
           {s.calendar === 'real' ? (
             <label className="field">
               <FieldLabel text={t('calendar.startDate')} help={t('help.startDate')} />
-              <input
-                key={JSON.stringify(s.startDate)}
-                type="date"
-                defaultValue={`${String(s.startDate.year).padStart(4, '0')}-${String(s.startDate.month).padStart(2, '0')}-${String(s.startDate.day).padStart(2, '0')}`}
-                onBlur={(e) => {
-                  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.currentTarget.value)
-                  if (m)
-                    set({
-                      startDate: { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) },
-                    })
-                }}
-                data-testid="calendar-start-date"
-              />
+              <StartDateInput value={s.startDate} onCommit={(startDate) => set({ startDate })} />
             </label>
           ) : (
             <>
@@ -797,5 +786,50 @@ function EventEditor({ event }: { event: CalendarEvent }): React.JSX.Element | n
         </div>
       </div>
     </div>
+  )
+}
+
+const isoDate = (d: SimpleDate): string =>
+  `${String(d.year).padStart(4, '0')}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`
+
+/**
+ * Startdatum: übernimmt jedes vollständige Datum sofort (nicht erst beim Verlassen des Felds).
+ * Jahre unter 1000 gelten erst beim Verlassen – sonst würde schon beim Tippen von „2026“ das Jahr 2 gesetzt.
+ */
+function StartDateInput({
+  value,
+  onCommit,
+}: {
+  value: SimpleDate
+  onCommit: (d: SimpleDate) => void
+}): React.JSX.Element {
+  const [draft, setDraft] = useState<string | null>(null)
+  const parse = (v: string): SimpleDate | null => {
+    const m = /^(\d{4,})-(\d{2})-(\d{2})$/.exec(v)
+    return m ? { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) } : null
+  }
+  const commit = (v: string): void => {
+    const d = parse(v)
+    if (d && isoDate(d) !== isoDate(value)) onCommit(d)
+  }
+  return (
+    <input
+      type="date"
+      value={draft ?? isoDate(value)}
+      onChange={(e) => {
+        const v = e.currentTarget.value
+        setDraft(v)
+        const d = parse(v)
+        if (d && d.year >= 1000) commit(v)
+      }}
+      onBlur={(e) => {
+        commit(e.currentTarget.value)
+        setDraft(null)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') commit(e.currentTarget.value)
+      }}
+      data-testid="calendar-start-date"
+    />
   )
 }

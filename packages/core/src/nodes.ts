@@ -89,6 +89,13 @@ export function nodeOutputs(
   return getNodeType(node.type)?.outputs(node.props as never, data, language) ?? []
 }
 
+/** Anzeigename: Absprünge heißen wie ihr Landepunkt (leer, solange keiner gewählt ist). */
+export function nodeTitle(node: LogicNode, nodes: readonly LogicNode[]): string {
+  if (node.type !== 'jump') return node.name
+  const landing = nodes.find((n) => n.id === node.props['landingId'])
+  return landing ? landing.name : ''
+}
+
 export function isFlowTarget(value: unknown): value is FlowTarget {
   if (value === null) return true
   const t = value as { kind?: unknown; pageId?: unknown; nodeId?: unknown }

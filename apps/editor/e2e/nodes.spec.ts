@@ -75,6 +75,17 @@ test('Kaufen über Bedingung und „Werte ändern“', async () => {
   await renamePage(0, 'Shop')
   await page.getByTestId('add-button').click()
   await commit('label-de', 'Kaufen')
+  // Vorhandenen Text per Doppelklick auf der Seite bearbeiten
+  await page.getByTestId('add-text').click()
+  await page.getByTestId('text-editor').fill('Kasse')
+  await page.keyboard.press('Escape')
+  await page.locator('.board').click({ position: { x: 5, y: 5 } })
+  await page.getByTestId('board').getByText('Kasse', { exact: true }).dblclick()
+  await expect(page.getByTestId('text-editor')).toBeVisible()
+  await page.getByTestId('text-editor').fill('Kasse: {geld} €')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('board')).toContainText('Kasse: {geld} €')
+
   await page.getByTestId('add-page').click()
   await renamePage(1, 'Studio')
   await page.getByTestId('add-page').click()
@@ -84,6 +95,10 @@ test('Kaufen über Bedingung und „Werte ändern“', async () => {
   await page.getByTestId('add-node').click()
   await page.getByTestId('add-node-condition').click()
   await expect(page.getByTestId('node-properties')).toContainText('Bedingung')
+  await expect(page.getByTestId('node-condition')).toHaveAttribute(
+    'placeholder',
+    'leer = immer „Ja“',
+  )
   await commit('node-condition', 'geld >= 100')
   await expect(logic('Bedingung 1')).toContainText('geld >= 100')
   await expect(logic('Bedingung 1').getByTestId('flow-logic-output')).toHaveCount(2)
@@ -102,7 +117,7 @@ test('Kaufen über Bedingung und „Werte ändern“', async () => {
   // Button führt in den Logik-Kasten
   await page.getByTestId('center-page').click()
   await page.getByTestId('page-item').first().click()
-  await page.getByTestId('layer').first().click()
+  await page.getByTestId('layer').filter({ hasText: 'Button' }).click()
   await page.getByTestId('button-target').selectOption({ label: '◆ Bedingung 1' })
 
   await page.getByTestId('check').click()
@@ -144,8 +159,10 @@ test('Springer: Absprung → neuer Landepunkt, Linie nur bei Auswahl', async () 
   await commit('node-name', 'Feierabend')
   await page.getByTestId('node-output-out').selectOption({ label: 'Shop' })
   await expect(page.locator('.react-flow__edge.jump')).toHaveCount(1)
-  // Der Absprung heißt jetzt wie sein Landepunkt
+  // Der Absprung heißt jetzt wie sein Landepunkt – auch in der Ziel-Auswahl
   await expect(logic('Feierabend')).toHaveCount(2)
+  const options = await page.getByTestId('node-output-out').locator('option').allTextContents()
+  expect(options).toContain('↗ Absprung: Feierabend')
 
   // Löschen + Rückgängig
   await page.getByTestId('remove-node').click()

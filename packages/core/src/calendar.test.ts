@@ -65,6 +65,17 @@ describe('Datum', () => {
     expect(dayInfo(wed, 5)).toMatchObject({ weekday: 0, week: 2 })
   })
 
+  it('Jahre unter 100 bleiben, wie sie sind (nicht 1901)', () => {
+    const s = settings({ startDate: { year: 1, month: 1, day: 1 } })
+    expect(dayInfo(s, 0)).toMatchObject({ year: 1, month: 1, day: 1, weekday: 0 })
+    expect(dayInfo(s, 31)).toMatchObject({ year: 1, month: 2, day: 1 })
+    expect(dayInfo(settings({ startDate: { year: 99, month: 12, day: 31 } }), 1)).toMatchObject({
+      year: 100,
+      month: 1,
+      day: 1,
+    })
+  })
+
   it('vereinfachter Kalender: feste Monatslänge', () => {
     const s = settings({
       calendar: 'simple',

@@ -380,7 +380,6 @@
     "scale": "Escala",
     "likeNormal": "como normal",
     "none": "ninguno",
-    "buttonTargetLater": "A dónde lleva el botón se define en el editor de nodos a partir de la etapa 3.",
     "video": "Vídeo",
     "noVideo": "– sin vídeo –",
     "videoMissing": "El vídeo se eliminó. Elige otro.",
@@ -785,6 +784,7 @@
     "noLanding": "– sin punto de llegada –",
     "newLanding": "+ Nuevo punto de llegada",
     "landingHint_one": "TODO: {{count}} salto lleva aquí.",
-    "landingHint_other": "TODO: {{count}} saltos llevan aquí."
+    "landingHint_other": "TODO: {{count}} saltos llevan aquí.",
+    "conditionPlaceholder": "TODO: vacío = siempre «Sí»"
   }
 }

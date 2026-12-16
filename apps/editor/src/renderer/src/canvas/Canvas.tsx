@@ -684,9 +684,12 @@ export function Canvas(): React.JSX.Element {
   }
 
   function onDoubleClick(e: React.MouseEvent): void {
-    const id = (e.target as HTMLElement).closest<HTMLElement>('[data-element-id]')?.dataset[
-      'elementId'
-    ]
+    // Die Arbeitsfläche hält beim Klicken den Mauszeiger fest – das Ziel des Doppelklicks ist
+    // dann die Fläche selbst. Deshalb nachsehen, was wirklich unter dem Mauszeiger liegt.
+    const under = document
+      .elementsFromPoint(e.clientX, e.clientY)
+      .find((n) => (n as HTMLElement).closest?.('[data-element-id]')) as HTMLElement | undefined
+    const id = under?.closest<HTMLElement>('[data-element-id]')?.dataset['elementId']
     const el = page?.elements.find((x) => x.id === id)
     if (el?.type === 'text' && !el.locked) {
       ui.select([el.id])

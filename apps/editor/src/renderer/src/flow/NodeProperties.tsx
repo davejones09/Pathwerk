@@ -43,12 +43,7 @@ export function useOutputLabel(): (o: NodeOutput) => string {
   return useCallback((o: NodeOutput) => o.text ?? (o.labelKey ? t(o.labelKey) : o.id), [t])
 }
 
-/** Name, unter dem ein Knoten angezeigt wird (Absprünge heißen wie ihr Landepunkt) */
-export function nodeTitle(node: LogicNode, nodes: readonly LogicNode[]): string {
-  if (node.type !== 'jump') return node.name
-  const landing = nodes.find((n) => n.id === node.props['landingId'])
-  return landing ? landing.name : ''
-}
+export { nodeTitle } from '@pathwerk/core'
 
 function CalendarOffWarning(): React.JSX.Element | null {
   const { t } = useTranslation()
@@ -63,7 +58,7 @@ registerNodeInspector('condition', function ConditionInspector({ node, change })
     help: t('help.nodeCondition'),
     value: String(node.props['condition'] ?? ''),
     kind: 'expression',
-    placeholder: t('inspector.enabledIfPlaceholder'),
+    placeholder: t('nodes.conditionPlaceholder'),
     onCommit: (condition: string) => change({ condition }),
     testId: 'node-condition',
   })
