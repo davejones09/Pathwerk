@@ -1,6 +1,7 @@
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import { isId, type Id } from './ids'
 import { safeFileStem } from './naming'
+import { isLanguage, type Language } from './i18n'
 
 /**
  * Medienverwaltung (Grundregel 3): Seiten kennen nur die ID einer Mediendatei.
@@ -45,6 +46,15 @@ export interface MediaAsset {
   /** Lizenz oder Quelle, frei eintragbar (z. B. „selbst erstellt“, „CC0“) */
   license: string
   importedAt: string
+  /** Etappe 5f: Untertitel je Sprache (nur Videos) */
+  subtitles?: Partial<Record<Language, SubtitleCue[]>>
+}
+
+/** Eine Untertitel-Zeile: von/bis in Millisekunden */
+export interface SubtitleCue {
+  from: number
+  to: number
+  text: string
 }
 
 export interface MediaRegistry extends VersionedFile {
@@ -175,7 +185,8 @@ export function validateMediaRegistry(data: unknown): string[] {
       typeof asset.file !== 'string' ||
       !asset.file.startsWith('medien/') ||
       asset.file.includes('..') ||
-      typeof asset.hash !== 'string'
+      typeof asset.hash !== 'string' ||
+      (asset.subtitles !== undefined && !validSubtitles(asset.subtitles))
     ) {
       errors.push(`assets[${i}]`)
     } else {
@@ -337,4 +348,62 @@ export function videoFilterGraph(options: {
     if (keepAudio) parts.push(`[0:a]anull[aout]`)
   }
   return { graph: parts.join(';'), audio: keepAudio }
+}
+
+// ---------------------------------------------------------------------------
+// Etappe 5f: Untertitel
+// ---------------------------------------------------------------------------
+
+function validSubtitles(subs: unknown): boolean {
+  if (typeof subs !== 'object' || subs === null) return false
+  return Object.entries(subs).every(
+    ([lang, cues]) =>
+      isLanguage(lang) &&
+      Array.isArray(cues) &&
+      cues.every(
+        (c: SubtitleCue) =>
+          typeof c.from === 'number' &&
+          typeof c.to === 'number' &&
+          c.to >= c.from &&
+          typeof c.text === 'string',
+      ),
+  )
+}
+
+/** „00:01:02,500“, „01:02.5“ oder „62.5“ → Millisekunden */
+function parseTimestamp(text: string): number | null {
+  const parts = text.trim().replace(',', '.').split(':').map(Number)
+  if (parts.length === 0 || parts.some((n) => !Number.isFinite(n))) return null
+  const seconds = parts.reduce((sum, n) => sum * 60 + n, 0)
+  return Math.round(seconds * 1000)
+}
+
+/** SRT- oder VTT-Datei lesen. Unlesbare Blöcke werden übersprungen. */
+export function parseSubtitles(text: string): SubtitleCue[] {
+  const cues: SubtitleCue[] = []
+  const blocks = text
+    .replace(/\r/g, '')
+    .replace(/^\uFEFF/, '')
+    .split(/\n\s*\n/)
+  for (const block of blocks) {
+    const lines = block.split('\n').filter((l) => l.trim() !== '')
+    const timeIndex = lines.findIndex((l) => l.includes('-->'))
+    if (timeIndex < 0) continue
+    const [a, b] = lines[timeIndex]!.split('-->')
+    const from = parseTimestamp(a ?? '')
+    const to = parseTimestamp((b ?? '').trim().split(/\s+/)[0] ?? '')
+    const body = lines
+      .slice(timeIndex + 1)
+      .join('\n')
+      .replace(/<[^>]+>/g, '')
+      .trim()
+    if (from === null || to === null || to < from || body === '') continue
+    cues.push({ from, to, text: body })
+  }
+  return cues.sort((x, y) => x.from - y.from)
+}
+
+/** Welche Zeile ist zu dieser Zeit zu sehen? */
+export function subtitleAt(cues: readonly SubtitleCue[] | undefined, ms: number): string | null {
+  return cues?.find((c) => ms >= c.from && ms < c.to)?.text ?? null
 }

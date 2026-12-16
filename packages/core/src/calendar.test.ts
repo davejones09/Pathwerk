@@ -267,7 +267,7 @@ describe('Kalender im Spiel', () => {
       fallbackLanguage: 'de',
     })
     expect(rt.values).toEqual({})
-    expect(reservedNames(off)).toEqual([])
+    expect(reservedNames(off)).not.toContain('wochentag')
     expect(reservedNames(d)).toContain('wochentag')
     expect(knownNames(d)).toContain('tageszeit')
     expect(variableNameProblem('tag', d.variables.variables, null, reservedNames(d))).toBe(

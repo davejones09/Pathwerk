@@ -5,6 +5,7 @@ import {
   mediaFolders,
   type MediaAsset,
   type MediaRegistry,
+  type SubtitleCue,
 } from './media'
 import type { ColorFile } from './colors'
 import type { FlowLayout } from './flow'
@@ -17,6 +18,7 @@ import type { StyleFile } from './styles'
 import type { Page } from './pages'
 import type { Project } from './project'
 import type { Id } from './ids'
+import type { Language } from './i18n'
 
 /**
  * Alles, was zu einem geöffneten Projekt gehört und rückgängig gemacht werden kann.
@@ -222,4 +224,30 @@ export function removeMediaFolder(data: ProjectData, name: string): Command<Proj
     ...data.media,
     folders: data.media.folders.filter((f) => f !== name),
   })
+}
+
+/** Etappe 5f: Untertitel eines Videos für eine Sprache setzen (leer = entfernen) */
+export function setSubtitles(
+  data: ProjectData,
+  assetId: Id,
+  language: Language,
+  cues: SubtitleCue[],
+): Command<ProjectData> | null {
+  const before = data.media.assets.find((a) => a.id === assetId)
+  if (!before) return null
+  const subtitles = { ...(before.subtitles ?? {}) }
+  if (cues.length === 0) delete subtitles[language]
+  else subtitles[language] = [...cues].sort((a, b) => a.from - b.from)
+  const after: MediaAsset = { ...before, subtitles }
+  if (JSON.stringify(after) === JSON.stringify(before)) return null
+  const replace = (state: ProjectData, asset: MediaAsset): ProjectData =>
+    withAssets(
+      state,
+      state.media.assets.map((a) => (a.id === assetId ? asset : a)),
+    )
+  return {
+    labelKey: 'commands.subtitles',
+    apply: (state) => replace(state, after),
+    revert: (state) => replace(state, before),
+  }
 }

@@ -206,6 +206,12 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       })),
     }),
   },
+  {
+    from: 12,
+    description:
+      'Etappe 5f: neue Element-Arten Schieberegler und Schalter (alte Seiten unverändert)',
+    migrate: (data) => data,
+  },
 ]
 
 /** medien.json */
@@ -214,6 +220,11 @@ export const MEDIA_MIGRATIONS: readonly Migration[] = [
     from: 1,
     description: 'Etappe 5a: Ordner im Medien-Reiter (leere, selbst angelegte Ordner)',
     migrate: (data) => ({ ...data, folders: [] }),
+  },
+  {
+    from: 2,
+    description: 'Etappe 5f: Videos können Untertitel haben (bisher keine)',
+    migrate: (data) => data,
   },
 ]
 

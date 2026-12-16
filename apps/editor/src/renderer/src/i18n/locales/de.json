@@ -195,7 +195,9 @@
     "effects": "Effekte ändern",
     "randomMedia": "Zufalls-Medium ändern",
     "animation": "Animation ändern",
-    "setTransition": "Seitenübergang ändern"
+    "setTransition": "Seitenübergang ändern",
+    "formatControl": "Regler/Schalter ändern",
+    "subtitles": "Untertitel ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -323,7 +325,8 @@
     "distributeTwoHint": "Zwei Elemente: gleichmäßig über die ganze Seite verteilen (gleicher Abstand zum Rand und zueinander).",
     "distributeHint": "Die äußeren Elemente bleiben stehen, die anderen rücken mit gleichen Abständen dazwischen.",
     "addRandomMedia": "Zufall",
-    "randomMediaPlaceholder": "🎲 Zufalls-Medium – rechts Fotos/Videos wählen"
+    "randomMediaPlaceholder": "🎲 Zufalls-Medium – rechts Fotos/Videos wählen",
+    "addControl": "Regler"
   },
   "elements": {
     "text": "Text",
@@ -331,7 +334,9 @@
     "unknown": "Element",
     "button": "Button",
     "video": "Video",
-    "randomMedia": "Zufalls-Medium"
+    "randomMedia": "Zufalls-Medium",
+    "slider": "Schieberegler",
+    "toggle": "Schalter"
   },
   "pages": {
     "newName": "Seite",
@@ -618,7 +623,10 @@
     "animation": "Wie das Element erscheint, wenn der Spieler die Seite betritt. Im Editor steht es still – ansehen kannst du es mit ▶ Testen.",
     "animationDelay": "So lange wartet das Element, bevor es erscheint. Tipp: Mehrere Elemente mit 0,3 s Abstand erscheinen nacheinander.",
     "buttonTransition": "Wie die nächste Seite nach dem Klick erscheint. „Standard des Projekts“ nimmt den Übergang aus dem Reiter „Projekt“.",
-    "defaultTransition": "Wie Seiten wechseln – gilt für alle Buttons, die keinen eigenen Übergang haben, und für Sprünge durch Regeln."
+    "defaultTransition": "Wie Seiten wechseln – gilt für alle Buttons, die keinen eigenen Übergang haben, und für Sprünge durch Regeln.",
+    "addControl": "Schieberegler (Zahl, z. B. Lautstärke) oder Schalter (an/aus, z. B. Untertitel) – für Einstellungsmenüs oder eigene Werte.",
+    "controlTarget": "Welchen Wert der Spieler hier einstellt: eine eigene Variable (Zahl beim Regler, Ja/Nein beim Schalter) oder eine Einstellung des Spielers. Einstellungen wirken sofort: Lautstärken, Sprache, Vollbild, Untertitel.",
+    "subtitles": "Untertitel werden im Spiel angezeigt, wenn die Einstellung „untertitel“ an ist (Standard: an) – in der Sprache, in der gespielt wird."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -1082,5 +1090,43 @@
     "trans_slideRight": "Nach rechts schieben",
     "trans_slideUp": "Nach oben schieben",
     "defaultTransition": "Seitenübergang (Standard)"
+  },
+  "controls": {
+    "setting_lautstaerke_gesamt": "Lautstärke gesamt",
+    "setting_lautstaerke_musik": "Lautstärke Musik",
+    "setting_lautstaerke_effekte": "Lautstärke Effekte",
+    "setting_lautstaerke_stimme": "Lautstärke Stimmen",
+    "setting_lautstaerke_video": "Lautstärke Videos",
+    "setting_vollbild": "Vollbild",
+    "setting_sprache": "Sprache",
+    "setting_textgeschwindigkeit": "Textgeschwindigkeit",
+    "setting_untertitel": "Untertitel",
+    "setting_tutorials": "Tutorials",
+    "target": "Stellt ein",
+    "chooseTarget": "– Wert wählen –",
+    "variables": "Eigene Variablen",
+    "settings": "Einstellungen des Spielers",
+    "min": "Von",
+    "max": "Bis",
+    "step": "Schritt",
+    "showValue": "Zahl anzeigen",
+    "trackColor": "Farbe Leiste",
+    "fillColor": "Farbe Füllung",
+    "knobColor": "Farbe Knopf",
+    "onColor": "Farbe „an“",
+    "offColor": "Farbe „aus“"
+  },
+  "subtitles": {
+    "open": "Untertitel",
+    "title": "Untertitel",
+    "save": "Untertitel speichern",
+    "language": "Sprache",
+    "empty": "Noch keine Zeilen. Video abspielen, anhalten und „+ Zeile“ klicken – oder eine SRT/VTT-Datei laden.",
+    "from": "von",
+    "to": "bis",
+    "textPlaceholder": "Text der Zeile",
+    "remove": "Zeile löschen",
+    "add": "Zeile ab aktueller Stelle",
+    "import": "SRT/VTT laden"
   }
 }

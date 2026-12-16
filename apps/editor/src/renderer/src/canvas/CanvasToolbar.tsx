@@ -14,6 +14,7 @@ interface Props {
   onAddButton: () => void
   onAddVideo: (asset: MediaAsset) => void
   onAddRandom: () => void
+  onAddControl: (type: 'slider' | 'toggle') => void
   onFit: () => void
   onReorder: (move: OrderMove) => void
   onArrange: (mode: ArrangeMode) => void
@@ -182,6 +183,40 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
       >
         <span aria-hidden="true">🎲</span> {t('canvas.addRandomMedia')}
       </button>
+      <Dropdown
+        label={
+          <>
+            <span aria-hidden="true">🎚</span> {t('canvas.addControl')}
+          </>
+        }
+        testId="add-control"
+        title={t('help.addControl')}
+      >
+        {(close) => (
+          <div className="context-menu toolbar-menu">
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddControl('slider')
+              }}
+              data-testid="add-slider"
+            >
+              🎚 {t('elements.slider')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddControl('toggle')
+              }}
+              data-testid="add-toggle"
+            >
+              ⏻ {t('elements.toggle')}
+            </button>
+          </div>
+        )}
+      </Dropdown>
 
       <span className="tool-separator" />
       <Dropdown

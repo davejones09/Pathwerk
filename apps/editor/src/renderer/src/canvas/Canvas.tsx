@@ -355,6 +355,25 @@ export function Canvas(): React.JSX.Element {
     addNew([el], undefined, true)
   }, [page, language, orientation, addNew, t])
 
+  /** Etappe 5f: Schieberegler oder Schalter (Wert wählt man rechts) */
+  const addControl = useCallback(
+    (type: 'slider' | 'toggle') => {
+      if (!page) return
+      const el = createElement(
+        type,
+        { language, orientation },
+        {
+          name: uniqueName(
+            t(`elements.${type}`),
+            page.elements.map((e) => e.name),
+          ),
+        },
+      )
+      addNew([el], undefined, true)
+    },
+    [page, language, orientation, addNew, t],
+  )
+
   const addVideo = useCallback(
     (asset: MediaAsset, center?: Point) => {
       if (!page) return
@@ -759,6 +778,7 @@ export function Canvas(): React.JSX.Element {
         onAddButton={addButton}
         onAddVideo={(a) => addVideo(a)}
         onAddRandom={addRandom}
+        onAddControl={addControl}
         onFit={fit}
         onReorder={reorder}
         onArrange={arrange}

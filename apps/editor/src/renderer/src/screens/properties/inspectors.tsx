@@ -5,6 +5,8 @@ import {
   type ButtonState,
   type VideoProps,
   type RandomMediaProps,
+  type SliderProps,
+  type ToggleProps,
   BUILTIN_FONTS,
   IMAGE_FITS,
   fontStack,
@@ -23,6 +25,7 @@ import { StyleMark } from '../../components/StyleMark'
 import { ActionsEditor } from '../../components/ActionsEditor'
 import { ButtonClickSoundField } from '../../components/SoundFields'
 import { ButtonTransitionField } from '../../components/MotionFields'
+import { SliderFields, ToggleFields } from '../../components/ControlFields'
 import {
   EffectFields,
   RandomMediaFields,
@@ -715,5 +718,17 @@ registerInspector(
     update,
   }: InspectorProps<RandomMediaProps>): React.JSX.Element {
     return <RandomMediaFields props={element.props} update={update} />
+  },
+)
+registerInspector(
+  'slider',
+  function SliderInspector({ element, update }: InspectorProps<SliderProps>): React.JSX.Element {
+    return <SliderFields props={element.props} update={update} />
+  },
+)
+registerInspector(
+  'toggle',
+  function ToggleInspector({ element, update }: InspectorProps<ToggleProps>): React.JSX.Element {
+    return <ToggleFields props={element.props} update={update} />
   },
 )

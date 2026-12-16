@@ -195,7 +195,9 @@
     "effects": "TODO: Change effects",
     "randomMedia": "TODO: Change random media",
     "animation": "TODO: Change animation",
-    "setTransition": "TODO: Change page transition"
+    "setTransition": "TODO: Change page transition",
+    "formatControl": "TODO: Change control",
+    "subtitles": "TODO: Change subtitles"
   },
   "backups": {
     "title": "Backups",
@@ -323,7 +325,8 @@
     "distributeTwoHint": "TODO: Two elements: spread evenly across the page.",
     "distributeHint": "TODO: Outer elements stay, the others get equal gaps.",
     "addRandomMedia": "TODO: Random",
-    "randomMediaPlaceholder": "TODO: 🎲 Random media – choose photos/videos on the right"
+    "randomMediaPlaceholder": "TODO: 🎲 Random media – choose photos/videos on the right",
+    "addControl": "TODO: Controls"
   },
   "elements": {
     "text": "Text",
@@ -331,7 +334,9 @@
     "unknown": "Element",
     "button": "Button",
     "video": "Video",
-    "randomMedia": "TODO: Random media"
+    "randomMedia": "TODO: Random media",
+    "slider": "TODO: Slider",
+    "toggle": "TODO: Switch"
   },
   "pages": {
     "newName": "Page",
@@ -618,7 +623,10 @@
     "animation": "TODO: How the element appears when the player enters the page. The editor stays still – watch it with ▶ Test.",
     "animationDelay": "TODO: How long the element waits before appearing.",
     "buttonTransition": "TODO: How the next page appears after the click.",
-    "defaultTransition": "TODO: How pages change – for all buttons without their own transition and for rule jumps."
+    "defaultTransition": "TODO: How pages change – for all buttons without their own transition and for rule jumps.",
+    "addControl": "TODO: Slider (number, e.g. volume) or switch (on/off, e.g. subtitles) – for settings menus or your own values.",
+    "controlTarget": "TODO: Which value the player sets here: an own variable or a player setting. Settings take effect immediately.",
+    "subtitles": "TODO: Subtitles are shown in the game when the setting “subtitles” is on (default: on) – in the language being played."
   },
   "flow": {
     "view": "Centre view",
@@ -1082,5 +1090,43 @@
     "trans_slideRight": "TODO: Push right",
     "trans_slideUp": "TODO: Push up",
     "defaultTransition": "TODO: Page transition (default)"
+  },
+  "controls": {
+    "setting_lautstaerke_gesamt": "TODO: Master volume",
+    "setting_lautstaerke_musik": "TODO: Music volume",
+    "setting_lautstaerke_effekte": "TODO: Effects volume",
+    "setting_lautstaerke_stimme": "TODO: Voice volume",
+    "setting_lautstaerke_video": "TODO: Video volume",
+    "setting_vollbild": "TODO: Fullscreen",
+    "setting_sprache": "TODO: Language",
+    "setting_textgeschwindigkeit": "TODO: Text speed",
+    "setting_untertitel": "TODO: Subtitles",
+    "setting_tutorials": "TODO: Tutorials",
+    "target": "TODO: Sets",
+    "chooseTarget": "TODO: – choose value –",
+    "variables": "TODO: Own variables",
+    "settings": "TODO: Player settings",
+    "min": "TODO: From",
+    "max": "TODO: To",
+    "step": "TODO: Step",
+    "showValue": "TODO: Show number",
+    "trackColor": "TODO: Track colour",
+    "fillColor": "TODO: Fill colour",
+    "knobColor": "TODO: Knob colour",
+    "onColor": "TODO: “On” colour",
+    "offColor": "TODO: “Off” colour"
+  },
+  "subtitles": {
+    "open": "TODO: Subtitles",
+    "title": "TODO: Subtitles",
+    "save": "TODO: Save subtitles",
+    "language": "TODO: Language",
+    "empty": "TODO: No lines yet. Play, pause and click “+ Line” – or load an SRT/VTT file.",
+    "from": "TODO: from",
+    "to": "TODO: to",
+    "textPlaceholder": "TODO: Line text",
+    "remove": "TODO: Delete line",
+    "add": "TODO: Line from current position",
+    "import": "TODO: Load SRT/VTT"
   }
 }

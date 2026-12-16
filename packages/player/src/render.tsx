@@ -23,6 +23,10 @@ import {
   effectAmount,
   evaluateValue,
   pickRandom,
+  subtitleAt,
+  type SubtitleCue,
+  type SliderProps,
+  type ToggleProps,
 } from '@pathwerk/core'
 import { holdMusic } from './sounds'
 import { animationStyle } from './motion'
@@ -57,6 +61,12 @@ export interface RenderContext {
   }
   /** Ist dieses Medium ein Video? (für das Zufalls-Medium) */
   isVideo?: (id: string) => boolean
+  /** Etappe 5f: Schieberegler/Schalter ändern einen Wert (nur im Spiel) */
+  onSetValue?: (name: string, value: number | boolean) => void
+  /** Etappe 5f: Untertitel eines Videos in der Spielsprache (nur wenn eingeschaltet) */
+  subtitles?: (assetId: string) => SubtitleCue[] | undefined
+  /** Etappe 5f: Lautstärke für Videos auf der Seite (0 … 1) */
+  videoVolume?: number
   /** Editor: Button-Zustand, der gerade angesehen wird (Element-ID → Zustand) */
   previewStates?: Record<string, ButtonState>
   /** Spiel: ein Button wurde angeklickt */
@@ -273,6 +283,27 @@ function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
   const autoplay = playing && p.autoplay
   useVideoMusicHold(ref, playing, p.musicDuring ?? 'keep', url)
 
+  // Etappe 5f: Lautstärke aus dem Einstellungsmenü
+  const volume = context.videoVolume ?? 1
+  useEffect(() => {
+    if (ref.current && playing) ref.current.volume = Math.max(0, Math.min(1, volume))
+  }, [volume, playing, url])
+
+  // Etappe 5f: Untertitel
+  const cues = playing && p.assetId ? context.subtitles?.(p.assetId) : undefined
+  const [subtitle, setSubtitle] = useState<string | null>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !cues || cues.length === 0) return
+    const update = (): void => setSubtitle(subtitleAt(cues, el.currentTime * 1000))
+    el.addEventListener('timeupdate', update)
+    el.addEventListener('seeked', update)
+    return () => {
+      el.removeEventListener('timeupdate', update)
+      el.removeEventListener('seeked', update)
+    }
+  }, [cues, url])
+
   // Außerhalb des Spiels immer stumm und angehalten – auch falls der Browser `muted` nicht übernimmt
   useEffect(() => {
     const el = ref.current
@@ -330,6 +361,7 @@ function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
           background: '#000',
         }}
       />
+      {cues && subtitle && <SubtitleLine text={subtitle} />}
     </Effects>
   )
 }
@@ -524,6 +556,183 @@ function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMe
   )
 }
 
+/** Untertitel-Zeile unten im Video */
+export function SubtitleLine({ text, size = 40 }: { text: string; size?: number }) {
+  return (
+    <div
+      data-testid="subtitle"
+      style={{
+        position: 'absolute',
+        left: '5%',
+        right: '5%',
+        bottom: '6%',
+        textAlign: 'center',
+        pointerEvents: 'none',
+      }}
+    >
+      <span
+        style={{
+          display: 'inline-block',
+          padding: '4px 14px',
+          borderRadius: 6,
+          background: 'rgba(0,0,0,0.7)',
+          color: '#fff',
+          font: `${size}px/1.3 Inter, system-ui, sans-serif`,
+          whiteSpace: 'pre-wrap',
+        }}
+      >
+        {text}
+      </span>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Etappe 5f: Schieberegler und Schalter
+// ---------------------------------------------------------------------------
+
+function currentValue(context: RenderContext, target: string): unknown {
+  return target && context.env ? context.env.get(target) : undefined
+}
+
+function SliderRenderer({ element, context }: ElementRendererProps<SliderProps>) {
+  const p = element.props
+  const raw = Number(currentValue(context, p.target))
+  const value = Number.isFinite(raw) ? Math.max(p.min, Math.min(p.max, raw)) : p.min
+  const pct = ((value - p.min) / (p.max - p.min)) * 100
+  const live = context.mode === 'play' && !!p.target
+  const set = (clientX: number, rect: DOMRect): void => {
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+    const stepped = Math.round((p.min + ratio * (p.max - p.min)) / p.step) * p.step
+    context.onSetValue?.(p.target, Math.max(p.min, Math.min(p.max, stepped)))
+  }
+  const h = element.frame.height
+  const bar = (width: string, color: string) => (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        width,
+        top: '50%',
+        height: h * 0.25,
+        transform: 'translateY(-50%)',
+        borderRadius: h,
+        background: color,
+      }}
+    />
+  )
+  return (
+    <div
+      style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', gap: h * 0.4 }}
+      data-testid="game-slider"
+    >
+      <div
+        role="slider"
+        aria-valuemin={p.min}
+        aria-valuemax={p.max}
+        aria-valuenow={value}
+        tabIndex={live ? 0 : -1}
+        style={{
+          position: 'relative',
+          flex: 1,
+          height: '100%',
+          cursor: live ? 'pointer' : 'default',
+        }}
+        onPointerDown={(e) => {
+          if (!live) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          set(e.clientX, e.currentTarget.getBoundingClientRect())
+        }}
+        onPointerMove={(e) => {
+          if (!live || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+          set(e.clientX, e.currentTarget.getBoundingClientRect())
+        }}
+        onKeyDown={(e) => {
+          if (!live) return
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp')
+            context.onSetValue?.(p.target, Math.min(p.max, value + p.step))
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowDown')
+            context.onSetValue?.(p.target, Math.max(p.min, value - p.step))
+        }}
+      >
+        {bar('100%', p.trackColor)}
+        {bar(`${pct}%`, p.fillColor)}
+        <div
+          style={{
+            position: 'absolute',
+            left: `${pct}%`,
+            top: '50%',
+            width: h * 0.7,
+            height: h * 0.7,
+            transform: 'translate(-50%, -50%)',
+            borderRadius: '50%',
+            background: p.knobColor,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+          }}
+        />
+      </div>
+      {p.showValue && (
+        <span
+          style={{
+            minWidth: p.fontSize * 2.2,
+            textAlign: 'right',
+            color: p.textColor,
+            font: `600 ${p.fontSize}px Inter, system-ui, sans-serif`,
+          }}
+        >
+          {Number.isInteger(p.step) ? Math.round(value) : value.toFixed(1)}
+        </span>
+      )}
+    </div>
+  )
+}
+
+function ToggleRenderer({ element, context }: ElementRendererProps<ToggleProps>) {
+  const p = element.props
+  const on = currentValue(context, p.target) === true
+  const live = context.mode === 'play' && !!p.target
+  const { width: w, height: h } = element.frame
+  const knob = h * 0.8
+  const flip = (): void => {
+    if (live) context.onSetValue?.(p.target, !on)
+  }
+  return (
+    <div
+      role="switch"
+      aria-checked={on}
+      tabIndex={live ? 0 : -1}
+      data-testid="game-toggle"
+      onClick={flip}
+      onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && flip()}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        borderRadius: h,
+        background: on ? p.onColor : p.offColor,
+        cursor: live ? 'pointer' : 'default',
+        transition: 'background 150ms',
+      }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          top: (h - knob) / 2,
+          left: on ? w - knob - (h - knob) / 2 : (h - knob) / 2,
+          width: knob,
+          height: knob,
+          borderRadius: '50%',
+          background: p.knobColor,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+          transition: 'left 150ms',
+        }}
+      />
+    </div>
+  )
+}
+
+registerElementRenderer('slider', SliderRenderer)
+registerElementRenderer('toggle', ToggleRenderer)
 registerElementRenderer('randomMedia', RandomMediaRenderer)
 registerElementRenderer('image', ImageRenderer)
 registerElementRenderer('text', TextRenderer)

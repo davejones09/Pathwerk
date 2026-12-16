@@ -195,7 +195,9 @@
     "effects": "TODO: Cambiar efectos",
     "randomMedia": "TODO: Cambiar medio aleatorio",
     "animation": "TODO: Cambiar animación",
-    "setTransition": "TODO: Cambiar transición"
+    "setTransition": "TODO: Cambiar transición",
+    "formatControl": "TODO: Cambiar control",
+    "subtitles": "TODO: Cambiar subtítulos"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -323,7 +325,8 @@
     "distributeTwoHint": "TODO: Dos elementos: repartir por toda la página.",
     "distributeHint": "TODO: Los extremos se quedan, el resto se reparte.",
     "addRandomMedia": "TODO: Azar",
-    "randomMediaPlaceholder": "TODO: 🎲 Medio aleatorio: elige fotos/vídeos a la derecha"
+    "randomMediaPlaceholder": "TODO: 🎲 Medio aleatorio: elige fotos/vídeos a la derecha",
+    "addControl": "TODO: Controles"
   },
   "elements": {
     "text": "Texto",
@@ -331,7 +334,9 @@
     "unknown": "Elemento",
     "button": "Botón",
     "video": "Vídeo",
-    "randomMedia": "TODO: Medio aleatorio"
+    "randomMedia": "TODO: Medio aleatorio",
+    "slider": "TODO: Deslizador",
+    "toggle": "TODO: Interruptor"
   },
   "pages": {
     "newName": "Página",
@@ -618,7 +623,10 @@
     "animation": "TODO: Cómo aparece el elemento al entrar en la página.",
     "animationDelay": "TODO: Tiempo de espera antes de aparecer.",
     "buttonTransition": "TODO: Cómo aparece la página siguiente.",
-    "defaultTransition": "TODO: Cómo cambian las páginas por defecto."
+    "defaultTransition": "TODO: Cómo cambian las páginas por defecto.",
+    "addControl": "TODO: Deslizador o interruptor para menús de ajustes o valores propios.",
+    "controlTarget": "TODO: Qué valor ajusta el jugador aquí.",
+    "subtitles": "TODO: Los subtítulos se muestran si el ajuste «subtítulos» está activado."
   },
   "flow": {
     "view": "Vista central",
@@ -1082,5 +1090,43 @@
     "trans_slideRight": "TODO: Empujar a la derecha",
     "trans_slideUp": "TODO: Empujar hacia arriba",
     "defaultTransition": "TODO: Transición de página (por defecto)"
+  },
+  "controls": {
+    "setting_lautstaerke_gesamt": "TODO: Volumen general",
+    "setting_lautstaerke_musik": "TODO: Volumen música",
+    "setting_lautstaerke_effekte": "TODO: Volumen efectos",
+    "setting_lautstaerke_stimme": "TODO: Volumen voces",
+    "setting_lautstaerke_video": "TODO: Volumen vídeos",
+    "setting_vollbild": "TODO: Pantalla completa",
+    "setting_sprache": "TODO: Idioma",
+    "setting_textgeschwindigkeit": "TODO: Velocidad del texto",
+    "setting_untertitel": "TODO: Subtítulos",
+    "setting_tutorials": "TODO: Tutoriales",
+    "target": "TODO: Ajusta",
+    "chooseTarget": "TODO: – elegir valor –",
+    "variables": "TODO: Variables propias",
+    "settings": "TODO: Ajustes del jugador",
+    "min": "TODO: Desde",
+    "max": "TODO: Hasta",
+    "step": "TODO: Paso",
+    "showValue": "TODO: Mostrar número",
+    "trackColor": "TODO: Color barra",
+    "fillColor": "TODO: Color relleno",
+    "knobColor": "TODO: Color botón",
+    "onColor": "TODO: Color «sí»",
+    "offColor": "TODO: Color «no»"
+  },
+  "subtitles": {
+    "open": "TODO: Subtítulos",
+    "title": "TODO: Subtítulos",
+    "save": "TODO: Guardar subtítulos",
+    "language": "TODO: Idioma",
+    "empty": "TODO: Aún no hay líneas.",
+    "from": "TODO: de",
+    "to": "TODO: a",
+    "textPlaceholder": "TODO: Texto",
+    "remove": "TODO: Eliminar línea",
+    "add": "TODO: Línea desde la posición actual",
+    "import": "TODO: Cargar SRT/VTT"
   }
 }

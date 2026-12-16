@@ -1,6 +1,6 @@
 {
-  "formatVersion": 12,
-  "id": "pag_0ckagllwptp7",
+  "formatVersion": 13,
+  "id": "pag_4s3v0myeb5lq",
   "name": "Shop",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_eolmpmxt5k1j",
+      "id": "elm_1k6rrlzmoi66",
       "type": "text",
       "name": "Angebot",
       "frame": {
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": "elm_vlrknps1y04o",
+      "id": "elm_if39jc3xorm1",
       "type": "text",
       "name": "Gekauft",
       "frame": {
@@ -104,7 +104,7 @@
       }
     },
     {
-      "id": "elm_l6f4ll3d7is3",
+      "id": "elm_bb1g0y3al4w8",
       "type": "button",
       "name": "Kaufen",
       "frame": {
@@ -135,7 +135,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_0cqh19hqf97v"
+          "nodeId": "nod_6wim5axcckhh"
         },
         "enabledIf": "geld >= preis",
         "whenDisabled": "grey",
@@ -188,7 +188,7 @@
       }
     },
     {
-      "id": "elm_7wtzc0imi0kd",
+      "id": "elm_7llgwkeh2afj",
       "type": "button",
       "name": "Zurück",
       "frame": {
@@ -219,7 +219,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_w2wlc0opvc8l"
+          "nodeId": "nod_7vfuw6nr2qmw"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

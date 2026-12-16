@@ -12,7 +12,16 @@ import { runActions } from './actions'
 import { initialTimeValues } from './calendar'
 import { evaluateCondition, renderTemplate, type FormulaEnvironment } from './formula'
 import { resolveText, type Language } from './i18n'
-import { createVariableFile, gameEnvironment, initialValues, type GameValues } from './variables'
+import {
+  createVariableFile,
+  findVariable,
+  fitValue,
+  gameEnvironment,
+  initialValues,
+  type GameValues,
+} from './variables'
+import { writeSetting } from './settings'
+import type { Value } from './formula'
 
 /**
  * Ablauf (Node-Editor): Seiten sind Knoten, jeder Button ist ein Anker mit einem Ziel.
@@ -326,6 +335,26 @@ export function followButton(
     if (next.pageId !== state.pageId) return next
   }
   return enterTarget(data, next, buttonTarget(element), lang)
+}
+
+/**
+ * Etappe 5f: Schieberegler/Schalter setzen einen Wert direkt (Variable oder Einstellung).
+ * Danach laufen die Regeln „Wert ändert sich“ wie bei jeder anderen Änderung.
+ */
+export function setValueByName(
+  data: Pick<ProjectData, 'pages'> & Partial<ProjectData>,
+  state: GameState,
+  name: string,
+  value: Value,
+  lang: PlayLanguage = { language: 'de', fallbackLanguage: 'de' },
+): GameState {
+  const variables = data.variables ?? EMPTY_VARIABLES
+  const variable = findVariable(variables.variables, name)
+  let values: GameValues | null
+  if (variable) values = { ...state.values, [variable.id]: fitValue(variable, value) }
+  else values = writeSetting(state.values, name, value, data)
+  if (!values || values === state.values) return state
+  return afterValueChange(data, state.values, { ...state, values }, lang)
 }
 
 /** Höchstens so viele Logik-Knoten hintereinander (Schutz vor Endlos-Kreisen ohne Seite) */

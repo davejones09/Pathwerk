@@ -3244,3 +3244,11 @@ input.invalid {
 .time-input input {
   width: 90px;
 }
+
+/* Etappe 5f: Untertitel */
+.subtitle-row {
+  display: grid;
+  grid-template-columns: 80px 80px 1fr auto;
+  gap: 6px;
+  align-items: center;
+}

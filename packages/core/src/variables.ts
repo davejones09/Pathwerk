@@ -350,6 +350,19 @@ export function registerSystemValues(
   systemProviders.push({ names, provide })
 }
 
+type SettingWriter = (
+  values: GameValues,
+  name: string,
+  value: Value,
+  data: Partial<ProjectData>,
+) => GameValues | null
+const settingWriters: SettingWriter[] = []
+
+/** Änderbare System-Werte (Etappe 5f: Einstellungen) einhängen */
+export function registerSettingWriter(writer: SettingWriter): void {
+  settingWriters.push(writer)
+}
+
 /** Namen, die Pathwerk selbst belegt (keine Variable darf so heißen). */
 export function reservedNames(data?: Partial<ProjectData>): string[] {
   return systemProviders.flatMap((p) => p.names(data))
@@ -394,6 +407,13 @@ export function applyAction(
 ): GameValues {
   const { target, value } = computeAssignment(src, gameEnvironment(data, values))
   const variable = findVariable(data.variables.variables, target)
-  if (!variable) return values
+  if (!variable) {
+    // Etappe 5f: Einstellungen des Spielers (lautstaerke_musik = 50 …) sind auch änderbar
+    for (const write of settingWriters) {
+      const next = write(values, target, value, data)
+      if (next) return next
+    }
+    return values
+  }
   return { ...values, [variable.id]: fitValue(variable, value) }
 }

@@ -12,6 +12,7 @@ import { formatBytes } from '../../lib/format'
 import { useProject } from '../../store/project'
 import { MediaThumb } from './MediaThumb'
 import { VideoEditorDialog } from './VideoEditorDialog'
+import { SubtitleDialog } from './SubtitleDialog'
 
 function formatDuration(ms: number): string {
   const total = Math.round(ms / 1000)
@@ -63,6 +64,7 @@ export function AssetProperties(): React.JSX.Element | null {
   const { dir, data, selectedAssetId, selectAsset, execute } = useProject()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [subtitling, setSubtitling] = useState(false)
   const asset = data?.media.assets.find((a) => a.id === selectedAssetId)
   if (!dir || !data || !asset) return null
 
@@ -161,7 +163,23 @@ export function AssetProperties(): React.JSX.Element | null {
           ✂ {t('videoEditor.open')}
         </button>
       )}
+      {asset.kind === 'video' && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setSubtitling(true)}
+          data-testid="open-subtitles"
+        >
+          💬 {t('subtitles.open')}
+          {asset.subtitles && Object.keys(asset.subtitles).length > 0
+            ? ` (${Object.keys(asset.subtitles).join(', ').toUpperCase()})`
+            : ''}
+        </button>
+      )}
       {editing && <VideoEditorDialog asset={asset} dir={dir} onClose={() => setEditing(false)} />}
+      {subtitling && (
+        <SubtitleDialog asset={asset} dir={dir} onClose={() => setSubtitling(false)} />
+      )}
 
       {confirmDelete ? (
         <div className="confirm-box">

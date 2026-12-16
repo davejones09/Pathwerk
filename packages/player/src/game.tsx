@@ -17,8 +17,12 @@ import {
   type TransitionKind,
   type ButtonTransition,
   transitionFor,
+  readSetting,
+  setValueByName,
+  volumeOf,
+  isLanguage,
 } from '@pathwerk/core'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { transitionStyles } from './motion'
 import { MusicPlayer } from './music'
 import { SoundPlayer, playSound } from './sounds'
@@ -77,13 +81,43 @@ export function GameView({
     return () => clearTimeout(timer)
   }, [pageId])
 
+  // Etappe 5f: Vollbild aus dem Einstellungsmenü
+  const fullscreen = readSetting(state.values, 'vollbild') === true
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    if (fullscreen && !document.fullscreenElement)
+      void document.documentElement.requestFullscreen?.().catch(() => undefined)
+    if (!fullscreen && document.fullscreenElement)
+      void document.exitFullscreen?.().catch(() => undefined)
+  }, [fullscreen])
+
   if (!page) return null
+  // Etappe 5f: Sprache aus dem Einstellungsmenü geht vor
+  const chosen = state.values['$set.sprache']
+  const playLanguage =
+    isLanguage(chosen) && data.project.languages.includes(chosen)
+      ? chosen
+      : (language ?? data.project.mainLanguage)
+  const lang = { language: playLanguage, fallbackLanguage: data.project.mainLanguage }
+  const showSubtitles = readSetting(state.values, 'untertitel') === true
+  const subtitles = (assetId: string) => {
+    if (!showSubtitles) return undefined
+    const subs = data.media?.assets.find((a) => a.id === assetId)?.subtitles
+    return subs?.[playLanguage] ?? subs?.[data.project.mainLanguage]
+  }
   const motion = leaving ? transitionStyles(leaving.kind, leaving.duration) : null
   const context: RenderContext = {
-    language: language ?? data.project.mainLanguage,
+    language: playLanguage,
     fallbackLanguage: data.project.mainLanguage,
     orientation: data.project.orientation,
     mode: 'play',
+    subtitles,
+    videoVolume: volumeOf(state.values, 'video'),
+    onSetValue: (name, value) => {
+      if (state.messages.length > 0) return
+      const next = setValueByName(data, state, name, value, lang)
+      if (next !== state) onStateChange(next)
+    },
     resolveAsset,
     isVideo: (id) => data.media?.assets.some((a) => a.id === id && a.kind === 'video') ?? false,
     env: gameEnvironment({ ...data, variables: data.variables ?? EMPTY_VARIABLES }, state.values),
@@ -94,12 +128,9 @@ export function GameView({
       if (context.env && isButtonEnabled(element, context.env)) {
         const click = clickSoundOf(element, data.project)
         const url = click ? resolveAsset(click) : null
-        if (url) playSound(url)
+        if (url) playSound(url, volumeOf(state.values, 'effekte'))
       }
-      const next = followButton(data, state, element, {
-        language: language ?? data.project.mainLanguage,
-        fallbackLanguage: data.project.mainLanguage,
-      })
+      const next = followButton(data, state, element, lang)
       // Nichts passiert und der Button ist frei → er hat weder Ziel noch Aktionen
       if (next === state) {
         if (context.env && isButtonEnabled(element, context.env)) onDeadEnd?.(element)
@@ -195,9 +226,22 @@ export function GameView({
         </div>
       </div>
       {/* Musik läuft außerhalb der Seite weiter (Etappe 5b) */}
-      <MusicPlayer music={readMusic(state.values)} resolveAsset={resolveAsset} />
-      <SoundPlayer sounds={readSounds(state.values)} resolveAsset={resolveAsset} />
-      <VideoOverlay videos={readVideos(state.values)} resolveAsset={resolveAsset} />
+      <MusicPlayer
+        music={readMusic(state.values)}
+        resolveAsset={resolveAsset}
+        volume={volumeOf(state.values, 'musik')}
+      />
+      <SoundPlayer
+        sounds={readSounds(state.values)}
+        resolveAsset={resolveAsset}
+        volume={volumeOf(state.values, 'effekte')}
+      />
+      <VideoOverlay
+        videos={readVideos(state.values)}
+        resolveAsset={resolveAsset}
+        volume={volumeOf(state.values, 'video')}
+        subtitles={subtitles}
+      />
       {/* Außerhalb des Scroll-Bereichs, damit die Meldung immer mittig im Bild steht */}
       {message !== undefined && (
         <MessageBox text={message} onOk={() => onStateChange(dismissMessage(state))} />

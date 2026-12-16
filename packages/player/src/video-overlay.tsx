@@ -1,6 +1,7 @@
-import type { VideoCue } from '@pathwerk/core'
+import { subtitleAt, type SubtitleCue, type VideoCue } from '@pathwerk/core'
 import { useEffect, useRef, useState } from 'react'
 import { holdMusic } from './sounds'
+import { SubtitleLine } from './render'
 
 /**
  * Etappe 5d: Video im Vollbild („Video abspielen“). Liegt über der Seite, zu der das Spiel schon
@@ -10,11 +11,14 @@ export function VideoOverlay({
   videos,
   resolveAsset,
   volume = 1,
+  subtitles,
 }: {
   videos: VideoCue[]
   resolveAsset: (id: string) => string | null
   volume?: number
+  subtitles?: (assetId: string) => SubtitleCue[] | undefined
 }) {
+  const [subtitle, setSubtitle] = useState<string | null>(null)
   // Beim Laden eines Spielstands nichts Altes nachspielen
   const seen = useRef(videos.at(-1)?.n ?? 0)
   const [current, setCurrent] = useState<VideoCue | null>(null)
@@ -69,9 +73,14 @@ export function VideoOverlay({
         disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
         onEnded={() => setCurrent(null)}
+        onTimeUpdate={(e) => {
+          const cues = subtitles?.(current.assetId)
+          setSubtitle(cues ? subtitleAt(cues, e.currentTarget.currentTime * 1000) : null)
+        }}
         onError={() => setCurrent(null)}
         style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
       />
+      {subtitle && <SubtitleLine text={subtitle} size={28} />}
       {current.skippable && (
         <div
           aria-hidden="true"
