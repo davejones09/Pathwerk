@@ -121,6 +121,8 @@ export interface ImageProps {
   assetId: Id | null
   fit: ImageFit
   borderRadius: number
+  /** Beim Größe-Ändern Seitenverhältnis beibehalten (Umschalttaste kehrt es um) */
+  lockRatio: boolean
 }
 
 export type TextAlign = 'left' | 'center' | 'right'
@@ -154,13 +156,14 @@ registerElementType<ImageProps>({
   type: 'image',
   labelKey: 'elements.image',
   defaultSize: () => ({ width: 640, height: 360 }),
-  createProps: () => ({ assetId: null, fit: 'contain', borderRadius: 0 }),
+  createProps: () => ({ assetId: null, fit: 'contain', borderRadius: 0, lockRatio: true }),
   validateProps(props) {
     const p = props as Partial<ImageProps> | null
     const errors: string[] = []
     if (!p || (p.assetId !== null && !isId(p.assetId, 'asset'))) errors.push('assetId')
     if (!p || !IMAGE_FITS.includes(p.fit as ImageFit)) errors.push('fit')
     if (!p || !isNum(p.borderRadius, 0)) errors.push('borderRadius')
+    if (!p || typeof p.lockRatio !== 'boolean') errors.push('lockRatio')
     return errors
   },
   assetIds: (props) => (props.assetId ? [props.assetId] : []),
@@ -295,6 +298,8 @@ export interface VideoProps {
   muted: boolean
   /** Abspiel-Leiste für den Spieler anzeigen */
   controls: boolean
+  /** Beim Größe-Ändern Seitenverhältnis beibehalten (Umschalttaste kehrt es um) */
+  lockRatio: boolean
 }
 
 const isLook = (l: unknown): boolean => {
@@ -389,6 +394,7 @@ registerElementType<VideoProps>({
     loop: false,
     muted: false,
     controls: false,
+    lockRatio: true,
   }),
   validateProps(props) {
     const p = props as Partial<VideoProps> | null
@@ -396,7 +402,7 @@ registerElementType<VideoProps>({
     const errors: string[] = []
     if (p.assetId !== null && !isId(p.assetId, 'asset')) errors.push('assetId')
     if (!['contain', 'cover'].includes(p.fit as string)) errors.push('fit')
-    for (const key of ['autoplay', 'loop', 'muted', 'controls'] as const)
+    for (const key of ['autoplay', 'loop', 'muted', 'controls', 'lockRatio'] as const)
       if (typeof p[key] !== 'boolean') errors.push(key)
     return errors
   },

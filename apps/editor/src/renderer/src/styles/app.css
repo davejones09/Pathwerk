@@ -2813,3 +2813,28 @@ input.invalid {
 .node-output .field-label {
   font-weight: 600;
 }
+
+.flow-edge-delete {
+  position: absolute;
+  pointer-events: all;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid var(--pw-accent);
+  background: var(--pw-surface);
+  color: var(--pw-text);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--pw-shadow);
+}
+
+.flow-edge-delete:hover {
+  background: var(--pw-accent);
+  color: #fff;
+}
+
+/* ✕ über den (unsichtbaren, breiten) Klickflächen der Linien */
+.flow-area .react-flow__edgelabel-renderer {
+  z-index: 1000;
+}

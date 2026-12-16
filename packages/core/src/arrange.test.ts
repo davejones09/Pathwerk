@@ -41,6 +41,11 @@ describe('Verteilen', () => {
   })
   it('braucht mindestens drei Elemente', () => {
     expect(distributeFrames([f(0, 0), f(9, 0)], 'vertical').map((x) => x.y)).toEqual([0, 0])
+    // Zwei Elemente: gleichmäßig über die Seite – gleiche Abstände zum Rand und zueinander
+    const two = distributeFrames([f(500, 0), f(0, 0)], 'horizontal', { width: 1000, height: 500 })
+    const w = two[0]!.width
+    const gap = (1000 - 2 * w) / 3
+    expect(two.map((x) => x.x)).toEqual([Math.round(gap * 2 + w), Math.round(gap)])
   })
 })
 

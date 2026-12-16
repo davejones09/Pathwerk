@@ -290,7 +290,9 @@
     "group": "Group",
     "ungroup": "Ungroup",
     "preview": "Preview",
-    "scrollHint": "Move the page up/down – also Shift + mouse wheel or Page Up/Down"
+    "scrollHint": "Move the page up/down – also Shift + mouse wheel or Page Up/Down",
+    "distributeTwoHint": "TODO: Two elements: spread evenly across the page.",
+    "distributeHint": "TODO: Outer elements stay, the others get equal gaps."
   },
   "elements": {
     "text": "Text",
@@ -424,7 +426,9 @@
     "disabledHint": "Hint on click",
     "disabledHintPlaceholder": "e.g. Not enough money – you have {money} €",
     "actions": "Actions on click",
-    "stayOnPage": "– stay on the page –"
+    "stayOnPage": "– stay on the page –",
+    "lockRatio": "Keep aspect ratio",
+    "video_lockRatio": "Keep aspect ratio"
   },
   "preview": {
     "title": "Preview",
@@ -547,7 +551,9 @@
     "ruleCondition": "TODO: Extra condition, e.g. day % 7 = 0.",
     "ruleOnce": "TODO: Only the first time per game.",
     "ruleActions": "TODO: What happens, in order.",
-    "ruleGoto": "TODO: Optionally go to this page afterwards."
+    "ruleGoto": "TODO: Optionally go to this page afterwards.",
+    "lockRatio": "TODO: When on, resizing keeps the aspect ratio. Hold Shift to do the opposite.",
+    "video_lockRatio": "TODO: When on, resizing keeps the aspect ratio. Hold Shift to do the opposite."
   },
   "flow": {
     "view": "Centre view",
@@ -562,7 +568,8 @@
     "empty": "No pages yet. Create a page on the left – it shows up here as a box.",
     "anchorStay": "No target needed: the button runs actions and you stay on the page.",
     "pagesGroup": "Pages",
-    "nodesGroup": "Logic boxes"
+    "nodesGroup": "Logic boxes",
+    "deleteEdge": "Delete connection"
   },
   "test": {
     "loading": "Loading test …",

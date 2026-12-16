@@ -67,8 +67,11 @@ export function alignFrames(
 export function distributeFrames(
   frames: readonly Frame[],
   axis: 'horizontal' | 'vertical',
+  /** Seite: bei zwei Elementen wird über die ganze Seite verteilt (gleiche Abstände auch zum Rand) */
+  page?: { width: number; height: number },
 ): Frame[] {
-  if (frames.length < 3) return [...frames]
+  const onPage = frames.length === 2 && page !== undefined
+  if (frames.length < 3 && !onPage) return [...frames]
   const h = axis === 'horizontal'
   const items = frames.map((f, index) => ({ f, index, b: frameBounds(f) }))
   items.sort((a, b) =>
@@ -76,11 +79,18 @@ export function distributeFrames(
   )
   const first = items[0]!.b
   const last = items[items.length - 1]!.b
-  const span = h ? last.right - first.left : last.bottom - first.top
   const sizes = items.map(({ b }) => (h ? b.right - b.left : b.bottom - b.top))
-  const gap = (span - sizes.reduce((a, s) => a + s, 0)) / (items.length - 1)
+  const total = sizes.reduce((a, s) => a + s, 0)
+  const span = onPage
+    ? h
+      ? page.width
+      : page.height
+    : h
+      ? last.right - first.left
+      : last.bottom - first.top
+  const gap = onPage ? (span - total) / (items.length + 1) : (span - total) / (items.length - 1)
   const result = [...frames]
-  let pos = h ? first.left : first.top
+  let pos = onPage ? gap : h ? first.left : first.top
   items.forEach(({ f, index, b }, i) => {
     const delta = pos - (h ? b.left : b.top)
     result[index] = h ? { ...f, x: Math.round(f.x + delta) } : { ...f, y: Math.round(f.y + delta) }

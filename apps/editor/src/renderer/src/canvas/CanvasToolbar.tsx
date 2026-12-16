@@ -203,7 +203,13 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
               <button
                 key={mode}
                 type="button"
-                disabled={props.selectionCount < 3}
+                disabled={props.selectionCount < 2}
+                title={
+                  props.selectionCount === 2
+                    ? t('canvas.distributeTwoHint')
+                    : t('canvas.distributeHint')
+                }
+                data-testid={`arrange-${mode}`}
                 onClick={() => {
                   close()
                   props.onArrange(mode)

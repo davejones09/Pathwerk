@@ -290,6 +290,16 @@ function ImageInspector({ element, update }: InspectorProps<ImageProps>): React.
           {t('inspector.useImageRatio')}
         </button>
       )}
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={p.lockRatio}
+          onChange={() => update({ props: { lockRatio: !p.lockRatio } }, 'commands.formatImage')}
+          data-testid="lock-ratio"
+        />
+        {t('inspector.lockRatio')}
+        <Help text={t('help.lockRatio')} />
+      </label>
     </>
   )
 }
@@ -573,7 +583,7 @@ function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.
   const p = element.props
   const videos = media?.assets.filter((a) => a.kind === 'video') ?? []
   const asset = videos.find((a) => a.id === p.assetId)
-  const toggle = (key: 'autoplay' | 'loop' | 'muted' | 'controls'): void =>
+  const toggle = (key: 'autoplay' | 'loop' | 'muted' | 'controls' | 'lockRatio'): void =>
     update({ props: { [key]: !p[key] } }, 'commands.formatVideo')
 
   return (
@@ -608,7 +618,7 @@ function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.
           <option value="cover">{t('inspector.fit_cover')}</option>
         </select>
       </label>
-      {(['autoplay', 'loop', 'muted', 'controls'] as const).map((key) => (
+      {(['autoplay', 'loop', 'muted', 'controls', 'lockRatio'] as const).map((key) => (
         <label key={key} className="check">
           <input type="checkbox" checked={p[key]} onChange={() => toggle(key)} />
           {t(`inspector.video_${key}`)}

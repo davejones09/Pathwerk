@@ -112,6 +112,19 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
     description: 'Etappe 4d: Button-Ziel darf auch ein Logik-Knoten sein (nichts umzubauen)',
     migrate: (data) => data,
   },
+  {
+    from: 6,
+    description:
+      'Davids Wunsch: Bilder und Videos behalten beim Größe-Ändern ihr Seitenverhältnis (abschaltbar)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        el['type'] === 'image' || el['type'] === 'video'
+          ? { ...el, props: { lockRatio: true, ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
+    }),
+  },
 ]
 
 /** kalender.json */

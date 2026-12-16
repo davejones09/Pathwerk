@@ -11,7 +11,7 @@ import {
 
 test.describe.configure({ mode: 'serial' })
 // Aktuelles Seitenformat (steigt mit neuen Funktionen)
-const FORMAT_PAGE = 6
+const FORMAT_PAGE = 7
 
 let workDir: string
 let userData: string
@@ -97,6 +97,19 @@ test('Button mit der Maus verbinden, rückgängig, per Auswahl verbinden', async
   await page.mouse.up()
   await expect(page.getByTestId('flow-anchor')).toHaveClass(/ok/)
   await expect(page.locator('.react-flow__edge')).toHaveCount(2)
+
+  // Verbindung anklicken und mit Entf löschen
+  await page.locator('.react-flow__edge:not(.start)').first().click({ force: true })
+  await page.keyboard.press('Delete')
+  await expect(page.getByTestId('flow-anchor')).toHaveClass(/open/)
+  await page.getByTestId('undo').click()
+  await expect(page.getByTestId('flow-anchor')).toHaveClass(/ok/)
+  // … oder über den ✕-Knopf an der ausgewählten Linie
+  await page.locator('.react-flow__edge:not(.start)').first().click({ force: true })
+  await page.getByTestId('edge-delete').click()
+  await expect(page.getByTestId('flow-anchor')).toHaveClass(/open/)
+  await page.getByTestId('undo').click()
+  await expect(page.getByTestId('flow-anchor')).toHaveClass(/ok/)
 
   await page.getByTestId('undo').click()
   await expect(page.getByTestId('flow-anchor')).toHaveClass(/open/)

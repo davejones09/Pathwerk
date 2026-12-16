@@ -290,7 +290,9 @@
     "group": "Gruppieren",
     "ungroup": "Gruppe lösen",
     "preview": "Vorschau",
-    "scrollHint": "Seite hoch/runter schieben – auch mit Umschalt + Mausrad oder Bild↑/Bild↓"
+    "scrollHint": "Seite hoch/runter schieben – auch mit Umschalt + Mausrad oder Bild↑/Bild↓",
+    "distributeTwoHint": "Zwei Elemente: gleichmäßig über die ganze Seite verteilen (gleicher Abstand zum Rand und zueinander).",
+    "distributeHint": "Die äußeren Elemente bleiben stehen, die anderen rücken mit gleichen Abständen dazwischen."
   },
   "elements": {
     "text": "Text",
@@ -424,7 +426,9 @@
     "disabledHint": "Hinweis beim Klick",
     "disabledHintPlaceholder": "z. B. Zu wenig Geld – du hast {geld} €",
     "actions": "Aktionen beim Klick",
-    "stayOnPage": "– auf der Seite bleiben –"
+    "stayOnPage": "– auf der Seite bleiben –",
+    "lockRatio": "Seitenverhältnis beibehalten",
+    "video_lockRatio": "Seitenverhältnis beibehalten"
   },
   "preview": {
     "title": "Vorschau",
@@ -547,7 +551,9 @@
     "ruleCondition": "Zusätzliche Bedingung, z. B. tag % 7 = 0 (jeden 7. Tag) oder geld < 0. Leer = die Regel greift immer, wenn der Auslöser passiert.",
     "ruleOnce": "„Nur einmal pro Spiel“: Die Regel greift beim ersten Mal und dann nie wieder (gut für Tutorials oder Erfolge). Ein Neustart setzt das zurück.",
     "ruleActions": "Was passiert, wenn die Regel greift – der Reihe nach. Ändert eine Aktion Werte, dürfen andere Regeln darauf reagieren.",
-    "ruleGoto": "Optional: Danach auf diese Seite wechseln, z. B. bei geld < 0 auf „Pleite“. Dann folgt das Spiel nicht mehr dem Ziel des Buttons."
+    "ruleGoto": "Optional: Danach auf diese Seite wechseln, z. B. bei geld < 0 auf „Pleite“. Dann folgt das Spiel nicht mehr dem Ziel des Buttons.",
+    "lockRatio": "Ist das an, behält das Bild bzw. Video beim Ziehen an den Ecken und Kanten sein Seitenverhältnis – es wird nicht verzerrt. Mit gedrückter Umschalttaste geht es ausnahmsweise andersherum.",
+    "video_lockRatio": "Ist das an, behält das Bild bzw. Video beim Ziehen an den Ecken und Kanten sein Seitenverhältnis – es wird nicht verzerrt. Mit gedrückter Umschalttaste geht es ausnahmsweise andersherum."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -562,7 +568,8 @@
     "empty": "Noch keine Seiten. Lege links eine Seite an – sie erscheint hier als Kasten.",
     "anchorStay": "Kein Ziel nötig: Der Button führt Aktionen aus und man bleibt auf der Seite.",
     "pagesGroup": "Seiten",
-    "nodesGroup": "Logik-Kästen"
+    "nodesGroup": "Logik-Kästen",
+    "deleteEdge": "Verbindung löschen"
   },
   "test": {
     "loading": "Test wird geladen …",

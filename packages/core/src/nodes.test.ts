@@ -189,9 +189,20 @@ describe('Logik-Knoten', () => {
     expect(g.pageId).toBe(s.shopPage.id) // bleibt einfach stehen
   })
 
+  it('Seitenformat 6 → 7: Bilder und Videos behalten ihr Seitenverhältnis', () => {
+    const img = createElement('image', ctx, { name: 'Foto' })
+    const oldProps = { ...(img.props as Record<string, unknown>) }
+    delete oldProps['lockRatio']
+    const old = { ...createPage('Alt'), formatVersion: 6, elements: [{ ...img, props: oldProps }] }
+    const r = migrateFile(old, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
+    expect(
+      r.ok && (r.data['elements'] as { props: { lockRatio: boolean } }[])[0]!.props.lockRatio,
+    ).toBe(true)
+  })
+
   it('Seitenformat 5 → 6', () => {
     const page = { ...createPage('Alt'), formatVersion: 5 }
     const r = migrateFile(page, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
-    expect(r.ok && r.data['formatVersion']).toBe(6)
+    expect(r.ok && r.data['formatVersion']).toBe(FORMAT_VERSIONS.page)
   })
 })

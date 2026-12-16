@@ -290,7 +290,9 @@
     "group": "Agrupar",
     "ungroup": "Desagrupar",
     "preview": "Vista previa",
-    "scrollHint": "Mover la página arriba/abajo; también Mayús + rueda o Re Pág/Av Pág"
+    "scrollHint": "Mover la página arriba/abajo; también Mayús + rueda o Re Pág/Av Pág",
+    "distributeTwoHint": "TODO: Dos elementos: repartir por toda la página.",
+    "distributeHint": "TODO: Los extremos se quedan, el resto se reparte."
   },
   "elements": {
     "text": "Texto",
@@ -424,7 +426,9 @@
     "disabledHint": "Aviso al pulsar",
     "disabledHintPlaceholder": "p. ej. No tienes suficiente dinero: tienes {dinero} €",
     "actions": "Acciones al pulsar",
-    "stayOnPage": "– quedarse en la página –"
+    "stayOnPage": "– quedarse en la página –",
+    "lockRatio": "Mantener proporción",
+    "video_lockRatio": "Mantener proporción"
   },
   "preview": {
     "title": "Vista previa",
@@ -547,7 +551,9 @@
     "ruleCondition": "TODO: Condición adicional.",
     "ruleOnce": "TODO: Solo la primera vez.",
     "ruleActions": "TODO: Qué pasa, en orden.",
-    "ruleGoto": "TODO: Ir a esta página después."
+    "ruleGoto": "TODO: Ir a esta página después.",
+    "lockRatio": "TODO: Si está activado, se mantiene la proporción. Mayús hace lo contrario.",
+    "video_lockRatio": "TODO: Si está activado, se mantiene la proporción. Mayús hace lo contrario."
   },
   "flow": {
     "view": "Vista central",
@@ -562,7 +568,8 @@
     "empty": "Aún no hay páginas. Crea una a la izquierda y aparecerá aquí.",
     "anchorStay": "No necesita destino: el botón ejecuta acciones y te quedas en la página.",
     "pagesGroup": "Páginas",
-    "nodesGroup": "Cajas lógicas"
+    "nodesGroup": "Cajas lógicas",
+    "deleteEdge": "Borrar conexión"
   },
   "test": {
     "loading": "Cargando prueba …",

@@ -362,6 +362,7 @@ export function Canvas(): React.JSX.Element {
           ? distributeFrames(
               items.map((e) => e.frame),
               mode === 'distribute-h' ? 'horizontal' : 'vertical',
+              board,
             )
           : alignFrames(
               items.map((e) => e.frame),
@@ -645,7 +646,12 @@ export function Canvas(): React.JSX.Element {
         if (sy?.guide != null) guides.horizontal.push(sy.guide)
       }
       setDraft({
-        frames: new Map([[it.id, resizeFrame(it.frame, it.handle, p, e.shiftKey)]]),
+        frames: new Map([
+          [
+            it.id,
+            resizeFrame(it.frame, it.handle, p, keepsRatio(page.elements, it.id) !== e.shiftKey),
+          ],
+        ]),
         guides,
         marquee: null,
       })
@@ -1033,6 +1039,15 @@ function AnchorLines({
 }
 
 /** Mitwachsende Texte: nur Breite ziehen (die Höhe ergibt sich aus dem Text). */
+/** Bilder und Videos mit gesperrtem Seitenverhältnis (Umschalttaste kehrt es beim Ziehen um) */
+function keepsRatio(elements: readonly PageElement[], id: Id): boolean {
+  const el = elements.find((x) => x.id === id)
+  return (
+    (el?.type === 'image' || el?.type === 'video') &&
+    (el.props as { lockRatio?: boolean }).lockRatio === true
+  )
+}
+
 function handlesFor(el: PageElement): typeof HANDLES {
   const auto = el.type === 'text' && (el.props as unknown as TextProps).autoHeight
   return auto ? HANDLES.filter((h) => h === 'e' || h === 'w') : HANDLES

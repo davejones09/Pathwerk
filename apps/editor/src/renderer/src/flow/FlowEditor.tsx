@@ -27,7 +27,10 @@ import { PageView, type RenderContext } from '@pathwerk/player'
 import {
   Background,
   BackgroundVariant,
+  BaseEdge,
   Controls,
+  EdgeLabelRenderer,
+  getBezierPath,
   Handle,
   MarkerType,
   Position,
@@ -37,6 +40,7 @@ import {
   useNodesState,
   type Connection,
   type Edge,
+  type EdgeProps,
   type Node,
   type NodeProps,
   useReactFlow,
@@ -241,6 +245,41 @@ const StartNode = memo(function StartNode({ data, selected }: NodeProps<StartNod
 })
 
 const nodeTypes = { page: PageNode, start: StartNode, logic: LogicNodeView }
+
+/** Verbindung mit ✕-Knopf, solange sie ausgewählt ist – so sieht man, wie man sie löscht */
+function DeletableEdge(props: EdgeProps): React.JSX.Element {
+  const { t } = useTranslation()
+  const flow = useReactFlow()
+  const [path, labelX, labelY] = getBezierPath(props)
+  return (
+    <>
+      <BaseEdge
+        id={props.id}
+        path={path}
+        markerEnd={props.markerEnd}
+        style={props.style}
+        interactionWidth={24}
+      />
+      {props.selected && props.deletable !== false && (
+        <EdgeLabelRenderer>
+          <button
+            type="button"
+            className="flow-edge-delete nodrag nopan"
+            style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}
+            onClick={() => void flow.deleteElements({ edges: [{ id: props.id }] })}
+            title={t('flow.deleteEdge')}
+            aria-label={t('flow.deleteEdge')}
+            data-testid="edge-delete"
+          >
+            ✕
+          </button>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  )
+}
+
+const edgeTypes = { default: DeletableEdge }
 
 function FlowInner(): React.JSX.Element | null {
   const { t } = useTranslation()
@@ -533,12 +572,30 @@ function FlowInner(): React.JSX.Element | null {
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={connect}
         onReconnect={(old, next) => {
           // Pfeilspitze auf eine andere Seite ziehen = Ziel ändern
           connect({ ...next, source: old.source, sourceHandle: old.sourceHandle ?? null })
+        }}
+        onReconnectEnd={(event, edge, _handleType, state) => {
+          if (state.isValid) return
+          // Pfeilspitze irgendwo auf einer Seite losgelassen → dorthin; ins Leere → Verbindung löschen
+          const point = 'changedTouches' in event ? event.changedTouches[0] : event
+          const nodeEl =
+            point &&
+            document.elementFromPoint(point.clientX, point.clientY)?.closest('.react-flow__node')
+          const targetId = nodeEl?.getAttribute('data-id')
+          if (targetId && targetId !== edge.source)
+            connect({
+              source: edge.source,
+              sourceHandle: edge.sourceHandle ?? null,
+              target: targetId,
+              targetHandle: 'in',
+            })
+          else if (!targetId && edge.deletable !== false) removeEdges([edge])
         }}
         edgesReconnectable
         onEdgesDelete={removeEdges}
