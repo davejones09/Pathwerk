@@ -1,0 +1,19 @@
+{
+  "formatVersion": 2,
+  "id": "prj_ksvddos302dc",
+  "name": "Auslöser Mini",
+  "languages": [
+    "de"
+  ],
+  "mainLanguage": "de",
+  "orientation": "landscape",
+  "startPageId": "pag_b18ddbls5itk",
+  "pageOrder": [
+    "pag_b18ddbls5itk",
+    "pag_flmj1ufdf3zo",
+    "pag_1vf3vic1ubwg",
+    "pag_8pl36ojpeycb"
+  ],
+  "createdAt": "2026-12-16T00:39:16.296Z",
+  "updatedAt": "2026-12-16T00:39:16.299Z"
+}

@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "id": "nod_d6i0wm91xfmk",
+  "type": "actions",
+  "name": "Kamera kaufen",
+  "props": {
+    "actions": [
+      {
+        "type": "change",
+        "formula": "geld -= preis"
+      },
+      {
+        "type": "change",
+        "formula": "kamera = wahr"
+      },
+      {
+        "type": "message",
+        "text": {
+          "de": "Kamera gekauft! Restguthaben {geld} €."
+        }
+      }
+    ]
+  },
+  "next": {
+    "out": {
+      "kind": "node",
+      "nodeId": "nod_47o68rywrkjd"
+    }
+  }
+}

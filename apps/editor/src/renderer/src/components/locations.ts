@@ -19,7 +19,8 @@ export function useLocationLabel(): (location: UsageLocation) => string {
           label && typeof label === 'object'
             ? resolveText(label as never, data.project.mainLanguage, data.project.mainLanguage)
             : ''
-        return `${page?.name ?? '?'} › ${name || el?.name || '?'}`
+        const title = el?.name ?? '?'
+        return `${page?.name ?? '?'} › ${name && name !== title ? `${title} („${name}“)` : title}`
       }
       if (location.kind === 'node') {
         const node = data.nodes.find((n) => n.id === location.id)

@@ -1,0 +1,29 @@
+{
+  "formatVersion": 1,
+  "positions": {
+    "nod_c4fu69zvoozh": {
+      "x": 300,
+      "y": 700
+    },
+    "nod_kgig6s503t60": {
+      "x": 600,
+      "y": 700
+    },
+    "nod_p18tlb5umhxy": {
+      "x": 900,
+      "y": 700
+    },
+    "nod_d6i0wm91xfmk": {
+      "x": 1200,
+      "y": 700
+    },
+    "nod_47o68rywrkjd": {
+      "x": 1500,
+      "y": 700
+    }
+  },
+  "start": {
+    "x": 0,
+    "y": 0
+  }
+}

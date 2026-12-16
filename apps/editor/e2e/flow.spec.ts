@@ -75,6 +75,8 @@ test('Seiten erscheinen im Ablauf, Buttons werden zu Ankern', async () => {
   // Erste Seite ist automatisch Startseite; der Button hat noch kein Ziel → rot
   await expect(page.getByTestId('flow-node').first()).toContainText('Start')
   await expect(page.getByTestId('flow-anchor')).toHaveClass(/open/)
+  // Anker heißen wie der Button (Name), die Beschriftung für den Spieler steht klein dahinter
+  await expect(page.getByTestId('flow-anchor')).toContainText('Button„Ins Studio“')
 
   // Prüfen meldet den Button ohne Ziel
   await page.getByTestId('check').click()

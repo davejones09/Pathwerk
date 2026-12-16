@@ -1,0 +1,41 @@
+{
+  "formatVersion": 1,
+  "variables": [
+    {
+      "id": "var_6qsgcrim2zdy",
+      "name": "geld",
+      "type": "number",
+      "initial": 300,
+      "min": -1000,
+      "max": null,
+      "description": "Kontostand in Euro"
+    },
+    {
+      "id": "var_2cet1eg3wuth",
+      "name": "ruf",
+      "type": "number",
+      "initial": 0,
+      "min": 0,
+      "max": 100,
+      "description": "Ansehen als Fotograf"
+    },
+    {
+      "id": "var_yg669n1za5ny",
+      "name": "kamera",
+      "type": "bool",
+      "initial": false,
+      "min": null,
+      "max": null,
+      "description": ""
+    },
+    {
+      "id": "var_b7hvhyt9923y",
+      "name": "preis",
+      "type": "number",
+      "initial": 250,
+      "min": null,
+      "max": null,
+      "description": "Preis der Einsteiger-Kamera"
+    }
+  ]
+}

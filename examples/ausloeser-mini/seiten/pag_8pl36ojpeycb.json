@@ -1,0 +1,126 @@
+{
+  "formatVersion": 7,
+  "id": "pag_8pl36ojpeycb",
+  "name": "Pleite",
+  "folder": "",
+  "background": {
+    "color": "#202227",
+    "assetId": null,
+    "fit": "cover"
+  },
+  "elements": [
+    {
+      "id": "elm_wx5d2ljaigoc",
+      "type": "text",
+      "name": "Pleite",
+      "frame": {
+        "x": 510,
+        "y": 220,
+        "width": 900,
+        "height": 160,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "props": {
+        "text": {
+          "de": "Pleite! Die Bank hat dein Studio geschlossen."
+        },
+        "fontFamily": "Inter",
+        "fontSize": 64,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 1.25,
+        "backgroundColor": null,
+        "padding": 0,
+        "borderRadius": 0,
+        "shadow": false,
+        "autoHeight": true
+      }
+    },
+    {
+      "id": "elm_yl0odgprg2s7",
+      "type": "button",
+      "name": "Zum Hauptmenü",
+      "frame": {
+        "x": 750,
+        "y": 645,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "props": {
+        "label": {
+          "de": "Zum Hauptmenü"
+        },
+        "target": {
+          "kind": "page",
+          "pageId": "pag_b18ddbls5itk"
+        },
+        "enabledIf": "",
+        "whenDisabled": "grey",
+        "disabledHint": {},
+        "actions": [],
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "bold": true,
+        "borderWidth": 0,
+        "borderRadius": 18,
+        "shadow": true,
+        "normal": {
+          "backgroundColor": "#c25a12",
+          "textColor": "#ffffff",
+          "borderColor": "#ffffff",
+          "imageAssetId": null,
+          "scale": 1,
+          "opacity": 1
+        },
+        "hover": {
+          "backgroundColor": "#d96a1d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 1.04,
+          "opacity": null
+        },
+        "pressed": {
+          "backgroundColor": "#a94c0d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 0.97,
+          "opacity": null
+        },
+        "disabled": {
+          "backgroundColor": "#55575d",
+          "textColor": "#b8b8b8",
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": null,
+          "opacity": 0.8
+        }
+      }
+    }
+  ],
+  "alternateLayout": null,
+  "height": null
+}

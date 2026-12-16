@@ -2962,3 +2962,9 @@ input.invalid {
   border-color: var(--pw-accent);
   background: var(--pw-accent-soft);
 }
+
+.flow-anchor-caption {
+  margin-left: 6px;
+  color: var(--pw-text-muted);
+  font-size: 10px;
+}

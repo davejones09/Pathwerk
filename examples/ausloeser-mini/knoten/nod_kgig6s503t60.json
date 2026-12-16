@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "id": "nod_kgig6s503t60",
+  "type": "actions",
+  "name": "Honorar",
+  "props": {
+    "actions": [
+      {
+        "type": "change",
+        "formula": "geld += 80 + ruf"
+      },
+      {
+        "type": "change",
+        "formula": "ruf += 10"
+      },
+      {
+        "type": "message",
+        "text": {
+          "de": "Shooting erledigt! Kontostand {geld} €, Ruf {ruf}."
+        }
+      }
+    ]
+  },
+  "next": {
+    "out": {
+      "kind": "node",
+      "nodeId": "nod_p18tlb5umhxy"
+    }
+  }
+}

@@ -149,7 +149,7 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
   const formulaIssues = checkProjectFormulas(data, i18n.language as Language)
   const language = contentLanguage ?? data.project.mainLanguage
   const pageName = (id: Id): string => data.pages.find((p) => p.id === id)?.name ?? '?'
-  // Buttons heißen im Dialog so, wie sie beschriftet sind – das erkennt man am leichtesten
+  // Name wie in der Ebenenliste, die Beschriftung für den Spieler in Klammern
   const elementName = (pageId: Id, id: Id): string => {
     const el = data.pages.find((p) => p.id === pageId)?.elements.find((e) => e.id === id)
     if (!el) return '?'
@@ -158,7 +158,7 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
       label && typeof label === 'object'
         ? resolveText(label as never, language, data.project.mainLanguage)
         : ''
-    return text || el.name
+    return text && text !== el.name ? `${el.name} („${text}“)` : el.name
   }
   const start = effectiveStartPage(data)
   const nodeName = (id: Id): string => {

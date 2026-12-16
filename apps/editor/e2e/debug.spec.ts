@@ -82,7 +82,7 @@ test('Verwendung, kaputte Formeln in „Prüfen“, Debug-Leiste mit Live-Werten
   await expect(row.getByTestId('variable-usage')).toHaveText('1× gelesen · 1× geändert')
   await row.getByTestId('variable-usage').click()
   await expect(page.getByTestId('usage-item')).toHaveCount(2)
-  await expect(page.getByTestId('usage-popover')).toContainText('Shop › Bezahlen')
+  await expect(page.getByTestId('usage-popover')).toContainText('Shop › Button („Bezahlen“)')
   // Klick springt zum Text
   await page.getByTestId('usage-item').filter({ hasText: 'liest' }).click()
   await expect(page.getByTestId('usage-popover')).toBeHidden()

@@ -8,3 +8,4 @@ playwright-report/
 .DS_Store
 Thumbs.db
 apps/editor/resources/ffmpeg/
+examples/ausloeser-mini/.backups/

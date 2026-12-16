@@ -1,0 +1,69 @@
+{
+  "formatVersion": 2,
+  "settings": {
+    "enabled": true,
+    "unit": "dayparts",
+    "dayparts": [
+      {
+        "de": "Morgen",
+        "en": "Morning",
+        "es": "Mañana"
+      },
+      {
+        "de": "Mittag",
+        "en": "Noon",
+        "es": "Mediodía"
+      },
+      {
+        "de": "Abend",
+        "en": "Evening",
+        "es": "Tarde"
+      },
+      {
+        "de": "Nacht",
+        "en": "Night",
+        "es": "Noche"
+      }
+    ],
+    "startMinute": 480,
+    "dayStartMinute": 480,
+    "startPart": 0,
+    "calendar": "real",
+    "startDate": {
+      "year": 2027,
+      "month": 1,
+      "day": 4
+    },
+    "daysPerMonth": 28,
+    "monthsPerYear": 12,
+    "startWeekday": 0,
+    "dateFormat": "WW, T. MMMM JJJJ"
+  },
+  "events": [
+    {
+      "id": "evt_1c5sunu4xs7j",
+      "name": "Versicherung",
+      "enabled": true,
+      "when": {
+        "kind": "monthly",
+        "day": 1
+      },
+      "at": null,
+      "from": null,
+      "until": null,
+      "actions": [
+        {
+          "type": "change",
+          "formula": "geld -= 40"
+        },
+        {
+          "type": "message",
+          "text": {
+            "de": "Versicherung: 40 € abgebucht."
+          }
+        }
+      ],
+      "goto": null
+    }
+  ]
+}

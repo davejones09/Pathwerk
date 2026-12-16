@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "id": "rul_0bb1o2a86tlz",
+  "name": "Miete alle 7 Tage",
+  "enabled": true,
+  "trigger": {
+    "kind": "valueChange",
+    "name": "tag"
+  },
+  "condition": "tag % 7 = 0",
+  "actions": [
+    {
+      "type": "change",
+      "formula": "geld -= 300"
+    },
+    {
+      "type": "message",
+      "text": {
+        "de": "Studiomiete: 300 € abgebucht. Kontostand {geld} €."
+      }
+    }
+  ],
+  "once": false,
+  "goto": null,
+  "order": 0
+}

@@ -1,0 +1,245 @@
+import {
+  addCalendarEvent,
+  addElements,
+  addNode,
+  addPage,
+  addRule,
+  addVariable,
+  createCalendarEvent,
+  createElement,
+  createNode,
+  createPage,
+  createProject,
+  createRule,
+  createVariable,
+  defaultCalendarSettings,
+  emptyProjectData,
+  setButtonTarget,
+  setNodeOutput,
+  setStartPage,
+  updateCalendarSettings,
+  updateElements,
+  updateNode,
+  type Command,
+  type Id,
+  type PageElement,
+  type ProjectData,
+} from '@pathwerk/core'
+
+/**
+ * Testspiel „Auslöser Mini“ (CLAUDE.md, Testprojekt): eine kleine Version des Fotografen-Spiels –
+ * Geld, Ruf, Kamera-Shop mit Preis, Shootings über den Tag, Miete alle 7 Tage, Versicherung jeden
+ * Monatsersten, Pleite bei Schulden. Ohne Medien, damit es klein bleibt.
+ * Erzeugt wird es aus denselben Befehlen wie im Editor; gespeichert liegt es in `examples/ausloeser-mini/`.
+ */
+
+const ctx = { language: 'de' as const, orientation: 'landscape' as const }
+
+export function buildAusloeserMini(): ProjectData {
+  let d = emptyProjectData(createProject({ name: 'Auslöser Mini' }))
+  const run = (c: Command<ProjectData> | null): void => {
+    if (c) d = c.apply(d)
+  }
+
+  // Werte
+  for (const v of [
+    { ...createVariable('geld', 'number', 300), min: -1000, description: 'Kontostand in Euro' },
+    {
+      ...createVariable('ruf', 'number', 0),
+      min: 0,
+      max: 100,
+      description: 'Ansehen als Fotograf',
+    },
+    createVariable('kamera', 'bool', false),
+    { ...createVariable('preis', 'number', 250), description: 'Preis der Einsteiger-Kamera' },
+  ])
+    run(addVariable(d, v))
+
+  // Spielzeit: Tage mit Tageszeiten, echter Kalender ab Montag, 4. Januar 2027
+  run(
+    updateCalendarSettings(d, {
+      ...defaultCalendarSettings(),
+      enabled: true,
+      unit: 'dayparts',
+      calendar: 'real',
+      startDate: { year: 2027, month: 1, day: 4 },
+      dateFormat: 'WW, T. MMMM JJJJ',
+    }),
+  )
+
+  // Seiten
+  const title = createPage('Titel')
+  const studio = createPage('Studio')
+  const shop = createPage('Shop')
+  const broke = createPage('Pleite')
+  for (const p of [title, studio, shop, broke]) run(addPage(d, p))
+  run(setStartPage(d, title.id))
+
+  const text = (name: string, y: number): PageElement =>
+    createElement('text', ctx, { name, center: { x: 960, y } })
+  const button = (name: string, x: number, y: number): PageElement =>
+    createElement('button', ctx, { name, center: { x, y } })
+
+  const titleText = text('Titel', 300)
+  const newGame = button('Neues Spiel', 960, 600)
+  run(addElements(d, title.id, [titleText, newGame]))
+
+  const status = text('Status', 120)
+  const toShop = button('Zum Shop', 560, 820)
+  const shoot = button('Shooting', 960, 820)
+  const sleep = button('Schlafen', 1360, 820)
+  run(addElements(d, studio.id, [status, toShop, shoot, sleep]))
+
+  const offer = text('Angebot', 300)
+  const owned = text('Gekauft', 300)
+  const buy = button('Kaufen', 960, 600)
+  const back = button('Zurück', 960, 820)
+  run(addElements(d, shop.id, [offer, owned, buy, back]))
+
+  const brokeText = text('Pleite', 300)
+  const toMenu = button('Zum Hauptmenü', 960, 700)
+  run(addElements(d, broke.id, [brokeText, toMenu]))
+
+  const label = (de: string) => ({ label: { de } })
+  const say = (de: string) => ({ text: { de } })
+  run(
+    updateElements(d, title.id, [
+      { id: titleText.id, change: { props: say('Auslöser Mini') } },
+      { id: newGame.id, change: { props: label('Neues Spiel') } },
+    ]),
+  )
+  run(
+    updateElements(d, studio.id, [
+      {
+        id: status.id,
+        change: { props: say('{datum} · {tageszeit}\nGeld: {geld} € · Ruf: {ruf}') },
+      },
+      { id: toShop.id, change: { props: label('Zum Shop') } },
+      {
+        id: shoot.id,
+        change: {
+          props: {
+            ...label('Shooting machen'),
+            enabledIf: 'kamera',
+            disabledHint: { de: 'Ohne Kamera kein Shooting – kauf dir erst eine im Shop!' },
+          },
+        },
+      },
+      {
+        id: sleep.id,
+        change: {
+          props: {
+            ...label('Schlafen'),
+            actions: [{ type: 'time', mode: 'nextDay', amount: 1, unit: 'days', target: 0 }],
+          },
+        },
+      },
+    ]),
+  )
+  run(
+    updateElements(d, shop.id, [
+      {
+        id: offer.id,
+        change: { props: say('Einsteiger-Kamera: {preis} €'), visibleIf: 'nicht kamera' },
+      },
+      { id: owned.id, change: { props: say('✔ Kamera gekauft'), visibleIf: 'kamera' } },
+      {
+        id: buy.id,
+        change: {
+          visibleIf: 'nicht kamera',
+          props: {
+            ...label('Kaufen'),
+            enabledIf: 'geld >= preis',
+            disabledHint: { de: 'Zu wenig Geld – du hast nur {geld} €.' },
+          },
+        },
+      },
+      { id: back.id, change: { props: label('Zurück') } },
+    ]),
+  )
+  run(
+    updateElements(d, broke.id, [
+      { id: brokeText.id, change: { props: say('Pleite! Die Bank hat dein Studio geschlossen.') } },
+      { id: toMenu.id, change: { props: label('Zum Hauptmenü') } },
+    ]),
+  )
+
+  // Logik-Kästen
+  let slot = 0
+  const node = (type: string, name: string, props: Record<string, unknown>): Id => {
+    const n = createNode(d, type, name)
+    // unter den Seiten in einer Reihe, damit im Ablauf nichts übereinanderliegt
+    run(addNode(d, n, { x: 300 + slot++ * 300, y: 700 }))
+    run(updateNode(d, n.id, { props }))
+    return n.id
+  }
+  const start = node('actions', 'Neues Spiel', {
+    actions: [
+      { type: 'change', formula: 'geld = 300' },
+      { type: 'change', formula: 'ruf = 0' },
+      { type: 'change', formula: 'kamera = falsch' },
+    ],
+  })
+  const fee = node('actions', 'Honorar', {
+    actions: [
+      { type: 'change', formula: 'geld += 80 + ruf' },
+      { type: 'change', formula: 'ruf += 10' },
+      { type: 'message', text: { de: 'Shooting erledigt! Kontostand {geld} €, Ruf {ruf}.' } },
+    ],
+  })
+  const later = node('time', 'Zeit vergeht', {
+    action: { type: 'time', mode: 'advance', amount: 1, unit: 'parts', target: 0 },
+  })
+  const purchase = node('actions', 'Kamera kaufen', {
+    actions: [
+      { type: 'change', formula: 'geld -= preis' },
+      { type: 'change', formula: 'kamera = wahr' },
+      { type: 'message', text: { de: 'Kamera gekauft! Restguthaben {geld} €.' } },
+    ],
+  })
+  const goBack = node('back', 'Zurück', {})
+
+  run(setButtonTarget(d, title.id, newGame.id, start))
+  run(setNodeOutput(d, start, 'out', { kind: 'page', pageId: studio.id }))
+  run(setButtonTarget(d, studio.id, toShop.id, shop.id))
+  run(setButtonTarget(d, studio.id, shoot.id, fee))
+  run(setNodeOutput(d, fee, 'out', { kind: 'node', nodeId: later }))
+  run(setNodeOutput(d, later, 'out', { kind: 'page', pageId: studio.id }))
+  run(setButtonTarget(d, shop.id, buy.id, purchase))
+  run(setNodeOutput(d, purchase, 'out', { kind: 'node', nodeId: goBack }))
+  run(setButtonTarget(d, shop.id, back.id, goBack))
+  run(setButtonTarget(d, broke.id, toMenu.id, title.id))
+
+  // Regeln: Miete alle 7 Tage, Pleite bei Schulden
+  run(
+    addRule(d, {
+      ...createRule('Miete alle 7 Tage'),
+      trigger: { kind: 'valueChange', name: 'tag' },
+      condition: 'tag % 7 = 0',
+      actions: [
+        { type: 'change', formula: 'geld -= 300' },
+        { type: 'message', text: { de: 'Studiomiete: 300 € abgebucht. Kontostand {geld} €.' } },
+      ],
+    }),
+  )
+  run(
+    addRule(d, {
+      ...createRule('Pleite'),
+      trigger: { kind: 'valueChange', name: 'geld' },
+      condition: 'geld < 0',
+      goto: broke.id,
+    }),
+  )
+  // Ereignis: Versicherung jeden Monatsersten
+  run(
+    addCalendarEvent(d, {
+      ...createCalendarEvent('Versicherung'),
+      when: { kind: 'monthly', day: 1 },
+      actions: [
+        { type: 'change', formula: 'geld -= 40' },
+        { type: 'message', text: { de: 'Versicherung: 40 € abgebucht.' } },
+      ],
+    }),
+  )
+  return d
+}

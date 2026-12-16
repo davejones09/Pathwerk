@@ -117,9 +117,13 @@ const PageNode = memo(function PageNode({ data, selected }: NodeProps<PageNodeTy
               : pageIds.has(targetId(target)!)
                 ? 'ok'
                 : 'broken'
-            const label =
-              resolveText(b.props.label, data.language as never, data.mainLanguage as never) ||
-              b.name
+            // Im Editor zählt der Name (so heißt der Button auch in der Ebenenliste);
+            // die Beschriftung, die der Spieler sieht, steht klein dahinter
+            const caption = resolveText(
+              b.props.label,
+              data.language as never,
+              data.mainLanguage as never,
+            )
             return (
               <li key={b.id} className={`flow-anchor ${state}`} data-testid="flow-anchor">
                 <span
@@ -133,7 +137,10 @@ const PageNode = memo(function PageNode({ data, selected }: NodeProps<PageNodeTy
                           : undefined
                   }
                 >
-                  {label}
+                  {b.name}
+                  {caption && caption !== b.name && (
+                    <small className="flow-anchor-caption">„{caption}“</small>
+                  )}
                 </span>
                 <Handle
                   type="source"

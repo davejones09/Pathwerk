@@ -1,0 +1,28 @@
+{
+  "formatVersion": 1,
+  "id": "nod_c4fu69zvoozh",
+  "type": "actions",
+  "name": "Neues Spiel",
+  "props": {
+    "actions": [
+      {
+        "type": "change",
+        "formula": "geld = 300"
+      },
+      {
+        "type": "change",
+        "formula": "ruf = 0"
+      },
+      {
+        "type": "change",
+        "formula": "kamera = falsch"
+      }
+    ]
+  },
+  "next": {
+    "out": {
+      "kind": "page",
+      "pageId": "pag_flmj1ufdf3zo"
+    }
+  }
+}

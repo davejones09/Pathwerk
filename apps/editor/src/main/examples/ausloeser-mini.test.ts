@@ -1,0 +1,117 @@
+import { mkdir, rm } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import {
+  PROJECT_FOLDERS,
+  checkFlow,
+  checkProjectFormulas,
+  dismissMessage,
+  followButton,
+  startGame,
+  type GameState,
+  type PageElement,
+} from '@pathwerk/core'
+import { describe, expect, it } from 'vitest'
+import { readProject, saveProject } from '../project-store'
+import { buildAusloeserMini } from './ausloeser-mini'
+
+/** Liegt im Repo unter examples/ausloeser-mini – kann auch in Pathwerk geöffnet werden. */
+const DIR = resolve(__dirname, '../../../../../examples/ausloeser-mini')
+
+// Neu erzeugen (nur bei Bedarf): PATHWERK_WRITE_EXAMPLE=1 npx vitest run ausloeser-mini
+if (process.env['PATHWERK_WRITE_EXAMPLE']) {
+  it('erzeugt examples/ausloeser-mini', async () => {
+    await rm(DIR, { recursive: true, force: true })
+    for (const folder of PROJECT_FOLDERS) await mkdir(join(DIR, folder), { recursive: true })
+    await saveProject(DIR, buildAusloeserMini())
+    await rm(join(DIR, '.backups'), { recursive: true, force: true })
+  })
+}
+
+describe('Testspiel „Auslöser Mini“ wird automatisch durchgespielt', () => {
+  async function load() {
+    const data = await readProject(DIR)
+    const lang = { language: 'de' as const, fallbackLanguage: 'de' as const }
+    const page = (s: GameState) => data.pages.find((p) => p.id === s.pageId)!
+    const press = (s: GameState, name: string): GameState => {
+      const el = page(s).elements.find((e) => e.name === name) as PageElement | undefined
+      if (!el) throw new Error(`Button „${name}“ fehlt auf Seite „${page(s).name}“`)
+      let next = followButton(data, s, el, lang)
+      // Meldungen wie ein Spieler mit OK bestätigen – gemerkt für die Prüfung
+      const seen = [...next.messages]
+      while (next.messages.length > 0) next = dismissMessage(next)
+      return Object.assign(next, { seen })
+    }
+    const value = (s: GameState, name: string) =>
+      s.values[data.variables.variables.find((v) => v.name === name)!.id]
+    return { data, lang, page, press, value }
+  }
+
+  it('ist sauber: Prüfen findet nur nichts', async () => {
+    const { data } = await load()
+    expect(checkFlow(data)).toEqual([])
+    expect(checkProjectFormulas(data, 'de')).toEqual([])
+  })
+
+  it('Kamera kaufen, Shootings, Miete alle 7 Tage, Versicherung am Monatsersten', async () => {
+    const { data, lang, page, press, value } = await load()
+    let s = startGame(data, undefined, lang)
+    expect(page(s).name).toBe('Titel')
+    s = press(s, 'Neues Spiel')
+    expect(page(s).name).toBe('Studio')
+    expect(value(s, 'geld')).toBe(300)
+
+    // Ohne Kamera kein Shooting – nur der Hinweis
+    s = press(s, 'Shooting')
+    expect((s as GameState & { seen: string[] }).seen[0]).toContain('Ohne Kamera')
+    expect(page(s).name).toBe('Studio')
+
+    s = press(s, 'Zum Shop')
+    s = press(s, 'Kaufen')
+    expect(page(s).name).toBe('Studio') // „Zurück“-Kasten
+    expect(value(s, 'geld')).toBe(50)
+    expect(value(s, 'kamera')).toBe(true)
+
+    // Ein Arbeitstag: vier Shootings (Morgen → Mittag → Abend → Nacht → nächster Morgen)
+    for (let i = 0; i < 4; i++) s = press(s, 'Shooting')
+    expect(value(s, 'ruf')).toBe(40)
+    expect(value(s, 'geld')).toBe(50 + 80 + 90 + 100 + 110)
+    expect(s.values['$day']).toBe(1) // nächster Morgen
+
+    // Bis Tag 7 schlafen → Miete 300 €
+    const before = value(s, 'geld') as number
+    for (let tag = 2; tag < 6; tag++) s = press(s, 'Schlafen') // Tag 2 → Tag 6
+    expect(value(s, 'geld')).toBe(before)
+    s = press(s, 'Schlafen')
+    expect((s as GameState & { seen: string[] }).seen.join(' ')).toContain('Studiomiete')
+    expect(value(s, 'geld')).toBe(before - 300)
+    expect(page(s).name).toBe('Studio')
+
+    // Bis zum 1. Februar: Versicherung 40 € (und weitere Mieten)
+    let insurance = false
+    while (!insurance && (s.values['$day'] as number) < 40) {
+      s = press(s, 'Shooting') // verdient genug, um nicht pleite zu gehen
+      s = press(s, 'Schlafen')
+      insurance = ((s as GameState & { seen: string[] }).seen ?? []).some((m) =>
+        m.includes('Versicherung'),
+      )
+    }
+    expect(insurance).toBe(true)
+  })
+
+  it('Pleite: zu wenig verdient → Miete → Regel schickt auf „Pleite“ → Hauptmenü', async () => {
+    const { data, lang, page, press, value } = await load()
+    let s = startGame(data, undefined, lang)
+    s = press(s, 'Neues Spiel')
+    s = press(s, 'Zum Shop')
+    s = press(s, 'Kaufen')
+    for (let day = 1; day < 7; day++) s = press(s, 'Schlafen')
+    expect(value(s, 'geld')).toBe(50 - 300)
+    expect(page(s).name).toBe('Pleite')
+    s = press(s, 'Zum Hauptmenü')
+    expect(page(s).name).toBe('Titel')
+    // Neues Spiel setzt alles zurück
+    s = press(s, 'Neues Spiel')
+    expect(value(s, 'geld')).toBe(300)
+    expect(value(s, 'kamera')).toBe(false)
+  })
+})

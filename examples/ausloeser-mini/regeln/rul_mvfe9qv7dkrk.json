@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "id": "rul_mvfe9qv7dkrk",
+  "name": "Pleite",
+  "enabled": true,
+  "trigger": {
+    "kind": "valueChange",
+    "name": "geld"
+  },
+  "condition": "geld < 0",
+  "actions": [],
+  "once": false,
+  "goto": "pag_8pl36ojpeycb",
+  "order": 1
+}
