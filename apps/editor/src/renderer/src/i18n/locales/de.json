@@ -189,7 +189,8 @@
     "moveStyle": "Stil verschieben",
     "addMediaFolder": "Ordner anlegen",
     "renameMediaFolder": "Ordner umbenennen",
-    "removeMediaFolder": "Ordner entfernen"
+    "removeMediaFolder": "Ordner entfernen",
+    "pageMusic": "Musik der Seite ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -586,7 +587,10 @@
     "nodeCaseName": "So heißt der Ausgang dieses Falls im Ablauf. Leer = die Bedingung steht dort.",
     "nodeCaseCondition": "Formel, z. B. „ESYS“ oder „geld >= 500“. Leer = trifft immer zu.",
     "nodeCaseActions": "Was passiert, wenn dieser Fall zutrifft, z. B. „geld += 80“.",
-    "mediaFolders": "Ordner sortieren deine Medien (z. B. „altstadt“, „shootings“). Zieh ein Medium auf einen Ordner, um es zu verschieben – die Datei zieht beim Speichern mit in den passenden Ordner im Projekt. Verweise auf Seiten bleiben erhalten."
+    "mediaFolders": "Ordner sortieren deine Medien (z. B. „altstadt“, „shootings“). Zieh ein Medium auf einen Ordner, um es zu verschieben – die Datei zieht beim Speichern mit in den passenden Ordner im Projekt. Verweise auf Seiten bleiben erhalten.",
+    "pageMusic": "Was passiert mit der Musik, wenn der Spieler diese Seite betritt? „Weiterlaufen lassen“: die bisherige Musik läuft einfach weiter. „Abspielen“: diese Playlist spielen – läuft sie schon (z. B. auf allen Altstadt-Seiten), geht sie ohne Unterbrechung weiter. „Anhalten“: Musik ausblenden.",
+    "musicPlaylist": "Die Titel laufen nacheinander (oder zufällig). Musik importierst du im Medien-Reiter als Art „Musik“.",
+    "musicFade": "Wie lange die alte Musik aus- und die neue eingeblendet wird (in Sekunden). 0 = sofort."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -709,7 +713,8 @@
     "up": "Nach oben",
     "down": "Nach unten",
     "remove": "Aktion entfernen",
-    "time": "Zeit vorspulen"
+    "time": "Zeit vorspulen",
+    "music": "Musik"
   },
   "calendar": {
     "title": "Spielzeit & Kalender",
@@ -960,5 +965,24 @@
     "moveUp": "Nach oben (der oberste gilt für neue Elemente)",
     "delete": "Stil löschen (Elemente behalten ihr Aussehen)",
     "howTo": "Aussehen eines Stils ändern: einen Button oder Text mit dem Stil auswählen, ändern und rechts „Stil von diesem Element übernehmen“ klicken."
+  },
+  "music": {
+    "title": "Musik",
+    "keep": "Weiterlaufen lassen",
+    "play": "Abspielen",
+    "stop": "Anhalten",
+    "playlist": "Playlist",
+    "emptyPlaylist": "Noch keine Musik gewählt.",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "remove": "Aus der Playlist nehmen",
+    "noMusic": "Keine Musik im Projekt – im Medien-Reiter als „Musik“ importieren",
+    "add": "+ Musik hinzufügen …",
+    "missing": "(Datei fehlt)",
+    "shuffle": "Zufällige Reihenfolge",
+    "loop": "Am Ende von vorn beginnen",
+    "fade": "Überblenden",
+    "action": "Musik",
+    "restart": "Neu beginnen, auch wenn diese Playlist schon läuft"
   }
 }

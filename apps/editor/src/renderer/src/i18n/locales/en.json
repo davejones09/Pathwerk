@@ -189,7 +189,8 @@
     "moveStyle": "TODO: Move style",
     "addMediaFolder": "TODO: Add folder",
     "renameMediaFolder": "TODO: Rename folder",
-    "removeMediaFolder": "TODO: Remove folder"
+    "removeMediaFolder": "TODO: Remove folder",
+    "pageMusic": "TODO: Change page music"
   },
   "backups": {
     "title": "Backups",
@@ -586,7 +587,10 @@
     "nodeCaseName": "TODO: The name of this case's output in the flow. Empty = the condition is shown.",
     "nodeCaseCondition": "TODO: Formula, e.g. “ESYS” or “geld >= 500”. Empty = always true.",
     "nodeCaseActions": "TODO: What happens when this case matches, e.g. “geld += 80”.",
-    "mediaFolders": "TODO: Folders sort your media (e.g. “oldtown”, “shootings”). Drag a medium onto a folder to move it – the file moves into the matching project folder when you save. References on pages stay intact."
+    "mediaFolders": "TODO: Folders sort your media (e.g. “oldtown”, “shootings”). Drag a medium onto a folder to move it – the file moves into the matching project folder when you save. References on pages stay intact.",
+    "pageMusic": "TODO: What happens to the music when the player enters this page? “Keep playing”: the current music continues. “Play”: play this playlist – if it is already playing (e.g. on all old-town pages) it continues without a break. “Stop”: fade the music out.",
+    "musicPlaylist": "TODO: Tracks play one after another (or shuffled). Import music in the media tab as kind “Music”.",
+    "musicFade": "TODO: How long the old music fades out and the new one fades in (seconds). 0 = instantly."
   },
   "flow": {
     "view": "Centre view",
@@ -709,7 +713,8 @@
     "up": "Move up",
     "down": "Move down",
     "remove": "Remove action",
-    "time": "Advance time"
+    "time": "Advance time",
+    "music": "TODO: Music"
   },
   "calendar": {
     "title": "Game time & calendar",
@@ -960,5 +965,24 @@
     "moveUp": "TODO: Move up (the top one is used for new elements)",
     "delete": "TODO: Delete style (elements keep their look)",
     "howTo": "TODO: To change a style's look: select a button or text using it, change it and click “Update style from this element” on the right."
+  },
+  "music": {
+    "title": "TODO: Music",
+    "keep": "TODO: Keep playing",
+    "play": "TODO: Play",
+    "stop": "TODO: Stop",
+    "playlist": "TODO: Playlist",
+    "emptyPlaylist": "TODO: No music chosen yet.",
+    "up": "TODO: Move up",
+    "down": "TODO: Move down",
+    "remove": "TODO: Remove from playlist",
+    "noMusic": "TODO: No music in the project – import it as “Music” in the media tab",
+    "add": "TODO: + Add music …",
+    "missing": "TODO: (file missing)",
+    "shuffle": "TODO: Shuffle",
+    "loop": "TODO: Start over at the end",
+    "fade": "TODO: Crossfade",
+    "action": "TODO: Music",
+    "restart": "TODO: Start over even if this playlist is already playing"
   }
 }

@@ -3165,3 +3165,33 @@ input.invalid {
   background: var(--pw-accent-soft);
   border-color: var(--pw-accent);
 }
+
+/* Etappe 5b: Musik */
+.music-fields,
+.music-action {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.music-tracks {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.music-tracks li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.music-tracks li span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

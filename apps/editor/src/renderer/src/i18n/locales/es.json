@@ -189,7 +189,8 @@
     "moveStyle": "TODO: Mover estilo",
     "addMediaFolder": "TODO: Crear carpeta",
     "renameMediaFolder": "TODO: Renombrar carpeta",
-    "removeMediaFolder": "TODO: Quitar carpeta"
+    "removeMediaFolder": "TODO: Quitar carpeta",
+    "pageMusic": "TODO: Cambiar música de la página"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -586,7 +587,10 @@
     "nodeCaseName": "TODO: Nombre de la salida de este caso en el flujo. Vacío = se muestra la condición.",
     "nodeCaseCondition": "TODO: Fórmula, p. ej. «ESYS» o «geld >= 500». Vacío = siempre.",
     "nodeCaseActions": "TODO: Qué ocurre si este caso se cumple, p. ej. «geld += 80».",
-    "mediaFolders": "TODO: Las carpetas ordenan tus medios. Arrastra un medio a una carpeta para moverlo: el archivo se mueve al guardar. Las referencias en las páginas se mantienen."
+    "mediaFolders": "TODO: Las carpetas ordenan tus medios. Arrastra un medio a una carpeta para moverlo: el archivo se mueve al guardar. Las referencias en las páginas se mantienen.",
+    "pageMusic": "TODO: ¿Qué pasa con la música al entrar en esta página? «Seguir sonando»: continúa la música actual. «Reproducir»: esta lista; si ya suena, continúa sin cortes. «Detener»: la música se desvanece.",
+    "musicPlaylist": "TODO: Las pistas suenan una tras otra (o al azar). Importa la música en la pestaña de medios como «Música».",
+    "musicFade": "TODO: Duración del fundido en segundos. 0 = al instante."
   },
   "flow": {
     "view": "Vista central",
@@ -709,7 +713,8 @@
     "up": "Subir",
     "down": "Bajar",
     "remove": "Quitar acción",
-    "time": "Avanzar tiempo"
+    "time": "Avanzar tiempo",
+    "music": "TODO: Música"
   },
   "calendar": {
     "title": "Tiempo y calendario",
@@ -960,5 +965,24 @@
     "moveUp": "TODO: Subir (el superior se usa para elementos nuevos)",
     "delete": "TODO: Eliminar estilo (los elementos conservan su aspecto)",
     "howTo": "TODO: Para cambiar un estilo: selecciona un botón o texto que lo use, cámbialo y pulsa «Actualizar el estilo desde este elemento» a la derecha."
+  },
+  "music": {
+    "title": "TODO: Música",
+    "keep": "TODO: Seguir sonando",
+    "play": "TODO: Reproducir",
+    "stop": "TODO: Detener",
+    "playlist": "TODO: Lista",
+    "emptyPlaylist": "TODO: Aún no hay música.",
+    "up": "TODO: Subir",
+    "down": "TODO: Bajar",
+    "remove": "TODO: Quitar de la lista",
+    "noMusic": "TODO: No hay música en el proyecto: impórtala como «Música»",
+    "add": "TODO: + Añadir música …",
+    "missing": "TODO: (falta el archivo)",
+    "shuffle": "TODO: Orden aleatorio",
+    "loop": "TODO: Volver a empezar al final",
+    "fade": "TODO: Fundido",
+    "action": "TODO: Música",
+    "restart": "TODO: Empezar de nuevo aunque esta lista ya suene"
   }
 }

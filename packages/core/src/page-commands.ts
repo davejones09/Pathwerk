@@ -43,7 +43,7 @@ export function addPage(
   }
 }
 
-export type PageChange = Partial<Pick<Page, 'name' | 'folder' | 'height'>> & {
+export type PageChange = Partial<Pick<Page, 'name' | 'folder' | 'height' | 'music'>> & {
   background?: Partial<PageBackground>
 }
 
@@ -61,6 +61,7 @@ export function updatePage(
     ...(change.name !== undefined ? { name: change.name.trim() || before.name } : {}),
     ...(change.folder !== undefined ? { folder: change.folder.trim() } : {}),
     ...(change.height !== undefined ? { height: change.height } : {}),
+    ...(change.music !== undefined ? { music: change.music } : {}),
     background,
     // Eigener Hintergrund auf der Seite → folgt der Vorlage nicht mehr
     ...(JSON.stringify(background) !== JSON.stringify(before.background)

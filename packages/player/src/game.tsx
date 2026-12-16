@@ -4,11 +4,13 @@ import {
   followButton,
   gameEnvironment,
   isButtonEnabled,
+  readMusic,
   type GameState,
   type Language,
   type PageElement,
   type ProjectData,
 } from '@pathwerk/core'
+import { MusicPlayer } from './music'
 import { PageView, pageLayout, type RenderContext } from './render'
 
 const EMPTY_VARIABLES = createVariableFile()
@@ -98,6 +100,8 @@ export function GameView({
           </div>
         </div>
       </div>
+      {/* Musik läuft außerhalb der Seite weiter (Etappe 5b) */}
+      <MusicPlayer music={readMusic(state.values)} resolveAsset={resolveAsset} />
       {/* Außerhalb des Scroll-Bereichs, damit die Meldung immer mittig im Bild steht */}
       {message !== undefined && (
         <MessageBox text={message} onOk={() => onStateChange(dismissMessage(state))} />

@@ -1,3 +1,4 @@
+import { defaultPageMusic, isPageMusic, type PageMusic } from './music'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import { createId, isId, type Id } from './ids'
 import {
@@ -45,6 +46,8 @@ export interface Page extends VersionedFile {
   templateId: Id | null
   /** Hintergrund kommt aus der Vorlage (bis er auf der Seite selbst geändert wird) */
   backgroundLinked: boolean
+  /** Was passiert mit der Musik beim Betreten der Seite (Etappe 5b) */
+  music: PageMusic
 }
 
 /** Größte erlaubte Seitenlänge (10 Bildschirme quer). */
@@ -72,6 +75,7 @@ export function createPage(name: string, folder = ''): Page {
     height: null,
     templateId: null,
     backgroundLinked: false,
+    music: defaultPageMusic(),
   }
 }
 
@@ -127,6 +131,7 @@ export function validatePage(data: unknown): string[] {
   const p = data as Record<string, unknown>
   if (p['templateId'] !== null && !isId(p['templateId'], 'template')) errors.push('templateId')
   if (typeof p['backgroundLinked'] !== 'boolean') errors.push('backgroundLinked')
+  if (!isPageMusic(p['music'])) errors.push('music')
   return errors
 }
 
@@ -186,6 +191,7 @@ export function validateBoard(data: unknown, kind: 'page' | 'template', version:
 export function pageAssetIds(page: Page): Id[] {
   const ids = new Set<Id>()
   if (page.background.assetId) ids.add(page.background.assetId)
+  if (page.music?.mode === 'play') for (const id of page.music.tracks) ids.add(id)
   for (const el of page.elements) {
     for (const id of getElementType(el.type)?.assetIds(el.props) ?? []) ids.add(id)
   }

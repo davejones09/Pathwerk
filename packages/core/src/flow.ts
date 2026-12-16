@@ -1,3 +1,4 @@
+import { enterPageMusic } from './music'
 import { setFieldCommand, type Command } from './commands'
 import type { ButtonProps, PageElement } from './elements'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
@@ -190,10 +191,13 @@ export function startGame(
   let state: GameState = {
     pageId: start?.id ?? null,
     history: [],
-    values: {
-      ...initialValues(data.variables?.variables ?? []),
-      ...initialTimeValues(data.calendar),
-    },
+    values: enterPageMusic(
+      {
+        ...initialValues(data.variables?.variables ?? []),
+        ...initialTimeValues(data.calendar),
+      },
+      start ?? undefined,
+    ),
     messages: [],
   }
   // Globale Regeln: „Spielstart“, dann „Seite betreten“ für die erste Seite
@@ -234,6 +238,10 @@ function applyRules(
       ...next,
       pageId: goto,
       history: next.pageId ? [...next.history, next.pageId] : next.history,
+      values: enterPageMusic(
+        next.values,
+        data.pages.find((p) => p.id === goto),
+      ),
     }
     next = applyRules(data, next, { kind: 'enterPage', pageId: goto }, lang, depth + 1)
   }
@@ -345,6 +353,10 @@ export function enterTarget(
         ...current,
         pageId,
         history: current.pageId ? [...current.history, current.pageId] : current.history,
+        values: enterPageMusic(
+          current.values,
+          data.pages.find((p) => p.id === pageId),
+        ),
       }
       return applyRules(data, arrived, { kind: 'enterPage', pageId }, lang)
     }

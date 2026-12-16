@@ -1,0 +1,98 @@
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test'
+
+test.describe.configure({ mode: 'serial' })
+
+let workDir: string
+let userData: string
+let app: ElectronApplication
+let page: Page
+let projectDir: string
+
+test.beforeAll(async () => {
+  workDir = await mkdtemp(join(tmpdir(), 'pathwerk-e2e-musik-'))
+  userData = await mkdtemp(join(tmpdir(), 'pathwerk-userdata-'))
+  app = await electron.launch({
+    args: [resolve(__dirname, '..')],
+    env: { ...process.env, PATHWERK_E2E_FOLDER: workDir, PATHWERK_USER_DATA: userData },
+  })
+  page = await app.firstWindow()
+  page.setDefaultTimeout(10_000)
+  await page.waitForSelector('[data-testid="welcome-title"]')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'pathwerk.settings',
+      JSON.stringify({ state: { language: 'de', theme: 'dark' }, version: 1 }),
+    ),
+  )
+  await page.reload()
+  await page.getByTestId('new-project').click()
+  await page.getByTestId('project-name').fill('Musiktest')
+  await page.getByTestId('choose-folder').click()
+  await page.getByTestId('create-project').click()
+  await expect(page.getByTestId('editor')).toBeVisible()
+  projectDir = join(workDir, 'Musiktest')
+})
+
+test.afterAll(async () => {
+  await app?.evaluate(({ app }) => app.exit(0)).catch(() => undefined)
+  await app?.close().catch(() => undefined)
+  for (const dir of [workDir, userData]) await rm(dir, { recursive: true, force: true })
+})
+
+async function commit(testId: string, value: string): Promise<void> {
+  await page.getByTestId(testId).fill(value)
+  await page.getByTestId(testId).press('Enter')
+}
+
+async function renamePage(index: number, name: string): Promise<void> {
+  await page.getByTestId('page-item').nth(index).dblclick()
+  const input = page.getByTestId('page-item').nth(index).locator('input')
+  await input.fill(name)
+  await input.press('Enter')
+}
+
+test('Seiten-Musik und Aktion „Musik“ einstellen und speichern', async () => {
+  await page.getByTestId('add-page').click()
+  await renamePage(0, 'Menü')
+  // Seiten-Eigenschaften: Musik anhalten
+  await page.locator('.board').click({ position: { x: 5, y: 5 } })
+  const section = page.getByTestId('page-music')
+  await expect(section.getByRole('button', { name: 'Weiterlaufen lassen' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await section.getByRole('button', { name: 'Abspielen' }).click()
+  await expect(page.getByTestId('page-music-add')).toBeVisible()
+  await section.getByRole('button', { name: 'Anhalten' }).click()
+  await commit('page-music-fade', '2')
+
+  // Button mit Aktion „Musik“
+  await page.getByTestId('add-button').click()
+  await page.getByTestId('add-action').click()
+  await page.getByTestId('action-type-0').selectOption({ label: 'Musik' })
+  await expect(page.getByTestId('action-music-0')).toBeVisible()
+
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      if (!file) return null
+      const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file!), 'utf8'))
+      return [
+        saved.formatVersion,
+        saved.music.mode,
+        saved.music.fade,
+        saved.elements[0]?.props.actions[0]?.type,
+      ]
+    })
+    .toEqual([9, 'stop', 2000, 'music'])
+})

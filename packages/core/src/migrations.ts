@@ -146,6 +146,14 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       }),
     }),
   },
+  {
+    from: 8,
+    description: 'Etappe 5b: Musik je Seite (Standard: Musik läuft weiter)',
+    migrate: (data) => ({
+      ...data,
+      music: { mode: 'keep', tracks: [], shuffle: false, loop: true, fade: 1000 },
+    }),
+  },
 ]
 
 /** medien.json */

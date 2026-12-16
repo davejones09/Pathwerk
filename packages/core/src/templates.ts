@@ -4,6 +4,7 @@ import { FORMAT_VERSIONS } from './format'
 import { createId, isId, type Id } from './ids'
 import { validateBoard, type Page } from './pages'
 import type { ProjectData } from './project-data'
+import { defaultPageMusic } from './music'
 
 /**
  * Etappe 4½: Layout-Vorlagen – wie der Folienmaster in PowerPoint.
@@ -41,6 +42,7 @@ export function createTemplate(name: string): Template {
     height: null,
     templateId: null,
     backgroundLinked: false,
+    music: defaultPageMusic(),
     isDefault: false,
   }
 }

@@ -7,8 +7,8 @@ export const FORMAT_VERSIONS = {
   project: 2,
   /** medien.json – Version 2: Ordner im Medien-Reiter (Etappe 5a) */
   media: 2,
-  /** seiten/<id>.json – Version 2: Verankerung und Gruppe (Etappe 2b); Version 3: Button-Ziel `target` (Etappe 3); Version 4: Seitenhöhe, mitwachsende Texte; Version 5: Sichtbarkeit, Button-Bedingung und -Aktionen (Etappe 4); Version 6: Button-Ziel kann ein Logik-Knoten sein (Etappe 4d); Version 7: Bilder/Videos mit gesperrtem Seitenverhältnis; Version 8: Layout-Vorlagen und Stile (Etappe 4½) */
-  page: 8,
+  /** seiten/<id>.json – Version 2: Verankerung und Gruppe (Etappe 2b); Version 3: Button-Ziel `target` (Etappe 3); Version 4: Seitenhöhe, mitwachsende Texte; Version 5: Sichtbarkeit, Button-Bedingung und -Aktionen (Etappe 4); Version 6: Button-Ziel kann ein Logik-Knoten sein (Etappe 4d); Version 7: Bilder/Videos mit gesperrtem Seitenverhältnis; Version 8: Layout-Vorlagen und Stile (Etappe 4½); Version 9: Musik je Seite (Etappe 5b) */
+  page: 9,
   /** farben.json – Farbbibliotheken des Projekts (Etappe 3) */
   colors: 1,
   /** ablauf.json – Positionen im Node-Editor (Etappe 3) */

@@ -1,7 +1,7 @@
 {
-  "formatVersion": 8,
-  "id": "pag_5e8nn0ay668d",
-  "name": "Pleite",
+  "formatVersion": 9,
+  "id": "pag_jad678n0mp4y",
+  "name": "Titel",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,9 +10,9 @@
   },
   "elements": [
     {
-      "id": "elm_qnn0j2gfjzcx",
+      "id": "elm_bdye7z3mhblo",
       "type": "text",
-      "name": "Pleite",
+      "name": "Titel",
       "frame": {
         "x": 510,
         "y": 220,
@@ -32,7 +32,7 @@
       "fromTemplate": null,
       "props": {
         "text": {
-          "de": "Pleite! Die Bank hat dein Studio geschlossen."
+          "de": "Auslöser Mini"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -52,12 +52,12 @@
       }
     },
     {
-      "id": "elm_p6asvfwwxn03",
+      "id": "elm_vk5dhtngrtj6",
       "type": "button",
-      "name": "Zum Hauptmenü",
+      "name": "Neues Spiel",
       "frame": {
         "x": 750,
-        "y": 645,
+        "y": 545,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -74,11 +74,11 @@
       "fromTemplate": null,
       "props": {
         "label": {
-          "de": "Zum Hauptmenü"
+          "de": "Neues Spiel"
         },
         "target": {
-          "kind": "page",
-          "pageId": "pag_oy14cirwvfzm"
+          "kind": "node",
+          "nodeId": "nod_ee1zo52pogyt"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -130,5 +130,12 @@
   "alternateLayout": null,
   "height": null,
   "templateId": null,
-  "backgroundLinked": false
+  "backgroundLinked": false,
+  "music": {
+    "mode": "keep",
+    "tracks": [],
+    "shuffle": false,
+    "loop": true,
+    "fade": 1000
+  }
 }

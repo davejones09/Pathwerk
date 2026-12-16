@@ -25,6 +25,7 @@ import { useEditorUi } from '../../store/editor-ui'
 import { useProject } from '../../store/project'
 import { getInspector } from './inspectors'
 import { StyleOverridesContext } from '../../components/StyleMark'
+import { PageMusicSection } from '../../components/MusicFields'
 import { StyleSection, TemplateInfo } from './StyleSection'
 
 /** Eigenschaften der ausgewählten Elemente (Position, Größe … plus die Felder der jeweiligen Art). */
@@ -357,6 +358,12 @@ export function PageProperties(): React.JSX.Element | null {
         </>
       )}
       {!isTemplate && <PageHeightField page={page} />}
+      {!isTemplate && (
+        <PageMusicSection
+          music={page.music}
+          onChange={(music) => execute(updatePage(data, page.id, { music }, 'commands.pageMusic'))}
+        />
+      )}
       <ColorField
         label={t('pages.backgroundColor')}
         help={t('help.pageBackgroundColor')}
