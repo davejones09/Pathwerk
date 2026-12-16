@@ -19,6 +19,7 @@ import type { Page } from './pages'
 import type { Project } from './project'
 import type { Id } from './ids'
 import type { Language } from './i18n'
+import type { GameObject, ObjectType } from './objects'
 
 /**
  * Alles, was zu einem geöffneten Projekt gehört und rückgängig gemacht werden kann.
@@ -45,6 +46,10 @@ export interface ProjectData {
   templates: Template[]
   /** Button- und Text-Stile (stile.json) */
   styles: StyleFile
+  /** Arten von Objekten (arten/<id>.json) – Personen, Orte & Objekte */
+  objectTypes: ObjectType[]
+  /** Objekte in Listen-Reihenfolge (objekte/<id>.json) */
+  objects: GameObject[]
 }
 
 /** Macht aus einem Befehl für projekt.json einen Befehl für das ganze Projekt. */

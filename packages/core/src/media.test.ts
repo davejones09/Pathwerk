@@ -169,6 +169,8 @@ describe('Medien-Befehle', () => {
     rules: [],
     templates: [],
     styles: createStyleFile(),
+    objectTypes: [],
+    objects: [],
   }
 
   it('Ordner (Etappe 5a): anlegen, Medien hineinziehen, umbenennen, leere entfernen', () => {

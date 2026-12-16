@@ -44,6 +44,8 @@ const empty = (): ProjectData => ({
   rules: [],
   templates: [],
   styles: createStyleFile(),
+  objectTypes: [],
+  objects: [],
 })
 
 describe('Seiten und Elemente anlegen', () => {

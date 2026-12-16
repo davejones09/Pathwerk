@@ -363,6 +363,32 @@ export function registerSettingWriter(writer: SettingWriter): void {
   settingWriters.push(writer)
 }
 
+/**
+ * „Gilt für“ (Personen, Orte & Objekte): Innerhalb eines Objekts heißen seine Felder einfach
+ * `preis` statt `profikamera.preis`. Das aktuelle Objekt steht im Spielstand unter `$ctx`.
+ */
+export const CONTEXT_KEY = '$ctx'
+
+export interface ContextResolver {
+  /** Wert eines Feldes des Objekts – `undefined` = kein solches Feld */
+  get(data: ProjectLike, values: GameValues, objectId: string, name: string): Value | undefined
+  /** Voller Name zum Ändern (`profikamera.besitzt`) – `null` = kein solches Feld */
+  target(data: ProjectLike, objectId: string, name: string): string | null
+  /** Kurze Namen, die innerhalb von Objekten gelten können (für Prüfen und Vorschläge) */
+  names(data: Partial<ProjectData>): string[]
+}
+const contextResolvers: ContextResolver[] = []
+
+export function registerContextResolver(resolver: ContextResolver): void {
+  contextResolvers.push(resolver)
+}
+
+/** Aktuelles Objekt: ausdrücklich gewählt oder das zuletzt angeklickte (`$ctx`) */
+function currentObject(values: GameValues, objectId?: string | null): string | null {
+  const id = objectId === undefined ? values[CONTEXT_KEY] : objectId
+  return typeof id === 'string' && id !== '' ? id : null
+}
+
 /** Namen, die Pathwerk selbst belegt (keine Variable darf so heißen). */
 export function reservedNames(data?: Partial<ProjectData>): string[] {
   return systemProviders.flatMap((p) => p.names(data))
@@ -372,8 +398,11 @@ export function reservedNames(data?: Partial<ProjectData>): string[] {
 export function gameEnvironment(
   data: Pick<ProjectData, 'variables'> & Partial<ProjectData>,
   values: GameValues,
+  /** „Gilt für“: dieses Objekt (weglassen = aktuelles Objekt aus dem Spielstand, `null` = keins) */
+  objectId?: string | null,
 ): FormulaEnvironment {
   const vars = data.variables.variables
+  const ctx = currentObject(values, objectId)
   let system: Record<string, Value> | null = null
   const systemValues = (): Record<string, Value> => {
     system ??= Object.assign({}, ...systemProviders.map((p) => p.provide({ data, values })))
@@ -381,19 +410,34 @@ export function gameEnvironment(
   }
   return {
     get(name) {
+      // Innerhalb eines Objekts haben seine Felder Vorrang (`preis` = Preis dieser Kamera)
+      if (ctx && !name.includes('.'))
+        for (const r of contextResolvers) {
+          const value = r.get(data, values, ctx, name)
+          if (value !== undefined) return value
+        }
       const v = findVariable(vars, name)
       if (v) return values[v.id] ?? v.initial
       const sys = systemValues()
       const key = Object.keys(sys).find((k) => k.toLowerCase() === name.toLowerCase())
       return key === undefined ? undefined : sys[key]
     },
-    names: () => [...vars.map((v) => v.name), ...reservedNames(data)],
+    names: () => [
+      ...vars.map((v) => v.name),
+      ...reservedNames(data),
+      ...(ctx ? contextResolvers.flatMap((r) => r.names(data)) : []),
+    ],
   }
 }
 
 /** Alle Namen, die Formeln kennen (für Prüfen und Vorschläge im Editor). */
 export function knownNames(data: ProjectLike): string[] {
-  return [...data.variables.variables.map((v) => v.name), ...reservedNames(data)]
+  return [
+    ...data.variables.variables.map((v) => v.name),
+    ...reservedNames(data),
+    // Felder von Objekten dürfen innerhalb von „Gilt für“ kurz geschrieben werden
+    ...contextResolvers.flatMap((r) => r.names(data)),
+  ]
 }
 
 /**
@@ -405,8 +449,19 @@ export function applyAction(
   values: GameValues,
   src: string,
 ): GameValues {
-  const { target, value } = computeAssignment(src, gameEnvironment(data, values))
-  const variable = findVariable(data.variables.variables, target)
+  const { target: written, value } = computeAssignment(src, gameEnvironment(data, values))
+  // `besitzt = wahr` innerhalb eines Objekts → `profikamera.besitzt`
+  const ctx = currentObject(values)
+  let target = written
+  if (ctx && !written.includes('.'))
+    for (const r of contextResolvers) {
+      const full = r.target(data, ctx, written)
+      if (full) {
+        target = full
+        break
+      }
+    }
+  const variable = target === written ? findVariable(data.variables.variables, target) : undefined
   if (!variable) {
     // Etappe 5f: Einstellungen des Spielers (lautstaerke_musik = 50 …) sind auch änderbar
     for (const write of settingWriters) {

@@ -21,5 +21,7 @@ export function emptyProjectData(project: Project): ProjectData {
     rules: [],
     templates: [],
     styles: createStyleFile(),
+    objectTypes: [],
+    objects: [],
   }
 }

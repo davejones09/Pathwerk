@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest'
+import { CommandHistory } from './commands'
+import { evaluateValue } from './formula'
+import {
+  addObject,
+  addObjectType,
+  createField,
+  createGameObject,
+  createObjectType,
+  objectKeyProblem,
+  removeObjectType,
+  stateKey,
+  suggestKey,
+  updateObject,
+  updateObjectType,
+  validateGameObject,
+  validateObjectType,
+} from './objects'
+import { createProject } from './project'
+import { emptyProjectData } from './project-defaults'
+import type { ProjectData } from './project-data'
+import {
+  addVariable,
+  applyAction,
+  CONTEXT_KEY,
+  createVariable,
+  gameEnvironment,
+  knownNames,
+  listProjectFormulas,
+} from './variables'
+import { addRule, createRule } from './rules'
+
+function shop() {
+  const h = new CommandHistory<ProjectData>()
+  let d = emptyProjectData(createProject({ name: 'Objekte' }))
+  const run = (c: Parameters<typeof h.execute>[1] | null) => (d = h.execute(d, c!))
+  run(addVariable(d, createVariable('geld', 'number', 1000)))
+  const kamera = createObjectType('Kamera', '📷')
+  const preis = { ...createField('preis'), initial: 100 }
+  const besitzt = { ...createField('besitzt', 'bool'), mode: 'state' as const }
+  kamera.fields = [preis, besitzt]
+  run(addObjectType(d, kamera))
+  const profi = createGameObject(kamera, 'profikamera', 'Profi-Kamera', 'de')
+  profi.values = { [preis.id]: 900 }
+  profi.description = { de: 'Für Profis', en: 'For pros' }
+  run(addObject(d, profi))
+  const einsteiger = createGameObject(kamera, 'einsteiger', 'Einsteiger', 'de')
+  run(addObject(d, einsteiger))
+  return {
+    h,
+    get d() {
+      return d
+    },
+    set d(v) {
+      d = v
+    },
+    kamera,
+    preis,
+    besitzt,
+    profi,
+    einsteiger,
+  }
+}
+
+describe('Personen, Orte & Objekte', () => {
+  it('Formeln kennen kamera.feld, Name und Info – Startwert, wenn kein Wert gesetzt ist', () => {
+    const s = shop()
+    expect(validateObjectType(s.kamera)).toEqual([])
+    expect(validateGameObject(s.profi)).toEqual([])
+    const env = gameEnvironment(s.d, {})
+    expect(evaluateValue('profikamera.preis', env)).toBe(900)
+    expect(evaluateValue('einsteiger.preis', env)).toBe(100)
+    expect(evaluateValue('profikamera.name', env)).toBe('Profi-Kamera')
+    expect(evaluateValue('profikamera.info', env)).toBe('Für Profis')
+    expect(evaluateValue('profikamera.besitzt', env)).toBe(false)
+    expect(knownNames(s.d)).toContain('profikamera.preis')
+  })
+
+  it('„Gilt für“: kurze Namen innerhalb des aktuellen Objekts, Kaufen ändert nur dieses Objekt', () => {
+    const s = shop()
+    let values: Record<string, unknown> = { [CONTEXT_KEY]: s.profi.id }
+    expect(evaluateValue('geld >= preis', gameEnvironment(s.d, values as never))).toBe(true)
+    values = applyAction(s.d, values as never, 'geld -= preis')
+    values = applyAction(s.d, values as never, 'besitzt = wahr')
+    const env = gameEnvironment(s.d, values as never)
+    expect(env.get('geld')).toBe(100)
+    expect(env.get('profikamera.besitzt')).toBe(true)
+    expect(env.get('einsteiger.besitzt')).toBe(false)
+    expect(values[stateKey(s.profi.id, s.besitzt.id)]).toBe(true)
+    // Ausdrücklich ein anderes Objekt
+    expect(gameEnvironment(s.d, values as never, s.einsteiger.id).get('preis')).toBe(100)
+    // Feste Felder bleiben fest
+    const after = applyAction(s.d, values as never, 'profikamera.preis = 1')
+    expect(gameEnvironment(s.d, after).get('profikamera.preis')).toBe(900)
+  })
+
+  it('Umbenennen von Kurzname und Feld schreibt alle Formeln um – Rückgängig exakt', () => {
+    const s = shop()
+    s.d = s.h.execute(
+      s.d,
+      addRule(s.d, {
+        ...createRule('Test'),
+        condition: 'profikamera.preis > 0 und preis > 0',
+        actions: [{ type: 'change', formula: 'geld -= profikamera.preis' }],
+      }),
+    )
+    const before = s.d
+    s.d = s.h.execute(s.d, updateObject(s.d, s.profi.id, { key: 'pro' })!)
+    s.d = s.h.execute(
+      s.d,
+      updateObjectType(s.d, s.kamera.id, {
+        fields: s.kamera.fields.map((f) => (f.id === s.preis.id ? { ...f, name: 'kosten' } : f)),
+      })!,
+    )
+    const formulas = listProjectFormulas(s.d).map((f) => f.src)
+    expect(formulas).toContain('pro.kosten > 0 und kosten > 0')
+    expect(formulas).toContain('geld -= pro.kosten')
+    s.d = s.h.undo(s.d)
+    s.d = s.h.undo(s.d)
+    expect(s.d.rules).toEqual(before.rules)
+    expect(s.d.objects).toEqual(before.objects)
+  })
+
+  it('Kurznamen prüfen, Vorschlag aus dem Namen, Art nur leer löschbar', () => {
+    const s = shop()
+    expect(objectKeyProblem(s.d, 'geld')).toBe('taken')
+    expect(objectKeyProblem(s.d, 'profikamera')).toBe('taken')
+    expect(objectKeyProblem(s.d, 'profikamera', s.profi.id)).toBeNull()
+    expect(objectKeyProblem(s.d, 'a.b')).toBe('invalid')
+    expect(suggestKey('Profi-Kamera Ü', () => false)).toBe('profikameraue')
+    expect(suggestKey('Anna', (k) => k === 'anna')).toBe('anna2')
+    expect(removeObjectType(s.d, s.kamera.id)).toBeNull()
+  })
+})

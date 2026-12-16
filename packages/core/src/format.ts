@@ -26,6 +26,10 @@ export const FORMAT_VERSIONS = {
   template: 1,
   /** stile.json – Button- und Text-Stile (Etappe 4½) */
   styles: 1,
+  /** arten/<id>.json – Arten von Objekten (Personen, Orte & Objekte) */
+  objectType: 1,
+  /** objekte/<id>.json */
+  object: 1,
 } as const
 
 /** Version des Projektformats (projekt.json). */

@@ -1,0 +1,106 @@
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test'
+
+test.describe.configure({ mode: 'serial' })
+
+let workDir: string
+let userData: string
+let app: ElectronApplication
+let page: Page
+let projectDir: string
+
+test.beforeAll(async () => {
+  workDir = await mkdtemp(join(tmpdir(), 'pathwerk-e2e-objekte-'))
+  userData = await mkdtemp(join(tmpdir(), 'pathwerk-userdata-'))
+  app = await electron.launch({
+    args: [resolve(__dirname, '..')],
+    env: { ...process.env, PATHWERK_E2E_FOLDER: workDir, PATHWERK_USER_DATA: userData },
+  })
+  page = await app.firstWindow()
+  page.setDefaultTimeout(10_000)
+  await page.waitForSelector('[data-testid="welcome-title"]')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'pathwerk.settings',
+      JSON.stringify({ state: { language: 'de', theme: 'dark' }, version: 1 }),
+    ),
+  )
+  await page.reload()
+  await page.getByTestId('new-project').click()
+  await page.getByTestId('project-name').fill('Objekttest')
+  await page.getByTestId('choose-folder').click()
+  await page.getByTestId('create-project').click()
+  await expect(page.getByTestId('editor')).toBeVisible()
+  projectDir = join(workDir, 'Objekttest')
+})
+
+test.afterAll(async () => {
+  await app?.evaluate(({ app }) => app.exit(0)).catch(() => undefined)
+  await app?.close().catch(() => undefined)
+  for (const dir of [workDir, userData]) await rm(dir, { recursive: true, force: true })
+})
+
+async function commit(testId: string, value: string): Promise<void> {
+  await page.getByTestId(testId).fill(value)
+  await page.getByTestId(testId).press('Enter')
+}
+
+async function readFolder(name: string): Promise<Record<string, unknown>[] | null> {
+  const files = await readdir(join(projectDir, name)).catch(() => null)
+  if (!files) return null
+  return Promise.all(
+    files.map(async (f) => JSON.parse(await readFile(join(projectDir, name, f), 'utf8'))),
+  )
+}
+
+test('Reiter „Objekte“: Art mit Feldern, Objekt mit Kurzname und Werten', async () => {
+  await page.getByTestId('bottom-tab-objects').click()
+  await page.getByTestId('add-type').click()
+  await commit('type-name', 'Kamera')
+  await page.getByTestId('add-field').click()
+  await commit('field-name-0', 'preis')
+  await page.getByTestId('add-field').click()
+  await commit('field-name-1', 'besitzt')
+  await page.getByTestId('field-kind-1').selectOption('bool')
+  await page.getByTestId('field-mode-1').selectOption('state')
+  await page.getByTestId('add-object').click()
+  await commit('object-name', 'Profi-Kamera')
+  await commit('object-key', 'profikamera')
+  await commit('object-value-0', '900')
+  await page.getByTestId('object-description').fill('Für Profis')
+  await page.getByTestId('object-description').blur()
+  await page.getByTestId('add-folder').click()
+  await expect(page.getByTestId('object-folder')).toHaveCount(1)
+  // Ungültiger Kurzname wird abgelehnt
+  await commit('object-key', 'a.b')
+  await expect(page.getByTestId('object-editor')).toContainText('geht nicht als Kurzname')
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const types = await readFolder('arten')
+      const objects = await readFolder('objekte')
+      if (!types?.length || !objects?.length) return null
+      const t = types[0] as { name: string; fields: { name: string; mode: string }[] }
+      const o = objects[0] as {
+        key: string
+        values: Record<string, number>
+        description: { de: string }
+      }
+      return [
+        t.name,
+        t.fields.map((f) => `${f.name}:${f.mode}`),
+        o.key,
+        Object.values(o.values),
+        o.description.de,
+      ]
+    })
+    .toEqual(['Kamera', ['preis:fixed', 'besitzt:state'], 'profikamera', [900], 'Für Profis'])
+})

@@ -18,6 +18,8 @@ import type {
   ProjectData,
   SourceKind,
   VariableFile,
+  GameObject,
+  ObjectType,
 } from '@pathwerk/core'
 
 export interface RecentProject {
@@ -68,6 +70,8 @@ export interface OpenedProject {
   rules: Rule[]
   templates: Template[]
   styles: StyleFile
+  objectTypes: ObjectType[]
+  objects: GameObject[]
   migratedFrom: number | null
 }
 

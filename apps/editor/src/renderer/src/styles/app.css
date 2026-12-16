@@ -212,6 +212,9 @@ select {
   border-top: 1px solid var(--pw-border);
   color: var(--pw-text-muted);
   font-size: 12px;
+  gap: var(--pw-space-3);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .accent-sample {
@@ -3263,6 +3266,8 @@ input.invalid {
 }
 .version-label {
   font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--pw-text-muted);
   opacity: 0.8;
   white-space: nowrap;
@@ -3275,4 +3280,89 @@ input.invalid {
   display: block;
   margin-top: var(--pw-space-4);
   text-align: right;
+}
+
+/* Reiter „Objekte“ (Personen, Orte & Objekte) */
+.objects-panel {
+  display: grid;
+  grid-template-columns: 200px 220px 1fr;
+  gap: var(--pw-space-3);
+  min-height: 0;
+  overflow: hidden;
+  height: 100%;
+}
+.objects-panel .row-head {
+  display: flex;
+  align-items: center;
+}
+.fields-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.fields-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--pw-text-muted);
+  padding: 2px 6px;
+}
+.fields-table td {
+  padding: 2px 6px;
+  vertical-align: middle;
+}
+.fields-table input:not([type='checkbox']),
+.fields-table select {
+  width: 100%;
+  min-width: 70px;
+}
+.object-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pw-space-3);
+}
+.object-image {
+  max-width: 180px;
+  max-height: 120px;
+  border-radius: 8px;
+  display: block;
+  margin-bottom: var(--pw-space-2);
+}
+.object-folder {
+  border: 1px solid var(--pw-border);
+  border-radius: 8px;
+  padding: 6px;
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.object-folder-head {
+  display: flex;
+  gap: 6px;
+}
+.object-folder-head input {
+  flex: 1;
+}
+.object-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.object-thumb {
+  position: relative;
+}
+.object-thumb img {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+.object-thumb button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.field.narrow input {
+  width: 56px;
 }

@@ -287,6 +287,8 @@ describe('Dateien beim Speichern einsortieren', () => {
       rules: [],
       templates: [],
       styles: createStyleFile(),
+      objectTypes: [],
+      objects: [],
     }
     data = h.execute(data, addAsset(data, imported.asset))
     const save = () => withMediaLock(dir, () => reconcileMedia(dir, data.media))
@@ -324,6 +326,8 @@ describe('Dateien beim Speichern einsortieren', () => {
       rules: [],
       templates: [],
       styles: createStyleFile(),
+      objectTypes: [],
+      objects: [],
     }
     const ghost = addAsset(data, {
       id: 'ast_000000000000' as never,

@@ -24,6 +24,8 @@ export const ID_PREFIX = {
   event: 'evt',
   template: 'tpl',
   style: 'sty',
+  objectType: 'art',
+  object: 'obj',
 } as const
 
 export type IdKind = keyof typeof ID_PREFIX

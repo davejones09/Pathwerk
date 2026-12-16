@@ -42,6 +42,12 @@ import {
   validateStyleFile,
   PAGE_MIGRATIONS,
   NODE_MIGRATIONS,
+  OBJECTS_FOLDER,
+  TYPES_FOLDER,
+  validateGameObject,
+  validateObjectType,
+  type GameObject,
+  type ObjectType,
   MEDIA_MIGRATIONS,
   validatePage,
   type Page,
@@ -211,6 +217,22 @@ export async function readProject(dir: string): Promise<LoadedProject> {
       validateStyleFile,
       createStyleFile,
     ),
+    objectTypes: ordered(
+      await readFolder<ObjectType & { order?: number }>(
+        dir,
+        TYPES_FOLDER,
+        FORMAT_VERSIONS.objectType,
+        validateObjectType,
+      ),
+    ),
+    objects: ordered(
+      await readFolder<GameObject & { order?: number }>(
+        dir,
+        OBJECTS_FOLDER,
+        FORMAT_VERSIONS.object,
+        validateGameObject,
+      ),
+    ),
     migratedFrom: result.migratedFrom,
   }
 }
@@ -272,6 +294,17 @@ async function writePages(dir: string, pages: readonly Page[]): Promise<void> {
   for (const name of await readdir(folder)) {
     if (name.endsWith('.json') && !wanted.has(name)) await rm(join(folder, name), { force: true })
   }
+}
+
+/** Nach `order` aus der Datei sortieren und das Feld wieder entfernen */
+function ordered<T extends { order?: number }>(items: T[]): Omit<T, 'order'>[] {
+  return items
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((item) => {
+      const copy = { ...item }
+      delete copy.order
+      return copy
+    })
 }
 
 /** Ordner mit einer JSON-Datei je Eintrag lesen (knoten/, regeln/ …). Fehlt der Ordner, ist die Liste leer. */
@@ -408,7 +441,9 @@ export async function saveProject(
     data.nodes.some((n) => validateNode(n).length > 0) ||
     data.rules.some((r) => validateRule(r).length > 0) ||
     data.templates.some((t) => validateTemplate(t).length > 0) ||
-    validateStyleFile(data.styles).length > 0
+    validateStyleFile(data.styles).length > 0 ||
+    data.objectTypes.some((t) => validateObjectType(t).length > 0) ||
+    data.objects.some((o) => validateGameObject(o).length > 0)
   ) {
     throw new ProjectError('invalid')
   }
@@ -434,6 +469,17 @@ export async function saveProject(
       data.templates.map((t, order) => ({ ...t, order, pageFormat: FORMAT_VERSIONS.page })),
     )
     await writeFileSafely(join(dir, STYLES_FILE), toProjectJson(data.styles))
+    // Personen, Orte & Objekte – Reihenfolge der Listen steht in jeder Datei (`order`)
+    await writeFolder(
+      dir,
+      TYPES_FOLDER,
+      data.objectTypes.map((t, order) => ({ ...t, order })),
+    )
+    await writeFolder(
+      dir,
+      OBJECTS_FOLDER,
+      data.objects.map((o, order) => ({ ...o, order })),
+    )
     await writeFileSafely(join(dir, PROJECT_FILE), toProjectJson(saved))
     await pruneBackups(dir, now)
   } catch (error) {
