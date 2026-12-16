@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next'
 import { ActionsEditor, registerActionEditor } from '../components/ActionsEditor'
 import { NumberField, Row, TextField, Toggles } from '../components/Fields'
 import { FieldLabel, Help } from '../components/Help'
+import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 
 function useUiLanguage(): Language {
@@ -498,10 +499,18 @@ function useEventSummary(): (event: CalendarEvent) => string {
 export function EventsPanel(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { data, execute } = useProject()
-  const [selected, setSelected] = useState<Id | null>(null)
+  const [picked, setPicked] = useState<Id | null>(null)
+  const focus = useEditorUi((s) => s.focus)
+  const setFocus = useEditorUi((s) => s.setFocus)
   const summary = useEventSummary()
   if (!data) return null
   const { settings, events } = data.calendar
+  // Aus der Übersicht oder „Prüfen“ angesprungen? Dann dieses Ereignis zeigen
+  const selected = focus?.kind === 'event' ? focus.id : picked
+  const setSelected = (id: Id): void => {
+    setFocus(null)
+    setPicked(id)
+  }
 
   if (!settings.enabled) {
     return (

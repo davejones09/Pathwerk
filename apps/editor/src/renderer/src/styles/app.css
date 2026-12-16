@@ -2838,3 +2838,127 @@ input.invalid {
 .flow-area .react-flow__edgelabel-renderer {
   z-index: 1000;
 }
+
+/* ---------- Etappe 4f: Übersicht & Debug ---------- */
+.flow-node.uses-value {
+  border-color: var(--pw-accent);
+  box-shadow:
+    0 0 0 3px var(--pw-accent-soft),
+    var(--pw-shadow);
+}
+
+.usage-button {
+  background: transparent;
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-s);
+  color: var(--pw-text);
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.usage-button:hover {
+  border-color: var(--pw-accent);
+}
+
+.usage-button.unused {
+  color: var(--pw-text-muted);
+}
+
+.usage-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.usage-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.usage-item code {
+  display: block;
+  font-size: 11px;
+  color: var(--pw-text-muted);
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+.usage-badge {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 2px 6px;
+  background: var(--pw-surface-raised);
+  border: 1px solid var(--pw-border);
+}
+
+.usage-badge.write {
+  border-color: var(--pw-accent);
+  color: var(--pw-accent);
+}
+
+.check-src {
+  display: block;
+  font-size: 11px;
+  color: var(--pw-text-muted);
+  margin-top: 2px;
+}
+
+.debug-panel {
+  flex: none;
+  overflow: auto;
+  background: var(--pw-surface);
+  border-left: 1px solid var(--pw-border);
+  color: var(--pw-text);
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.debug-panel h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.debug-panel h4 {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pw-text-muted);
+}
+
+.debug-row {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.debug-row code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.debug-row input[type='checkbox'] {
+  justify-self: start;
+}
+
+.debug-list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+.tool.active {
+  border-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+}

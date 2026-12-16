@@ -6,6 +6,7 @@ import {
   createNode,
   getNodeType,
   isId,
+  isPageLocation,
   layoutPositions,
   moveFlowNodes,
   nodeOutputs,
@@ -18,6 +19,7 @@ import {
   setStartPage,
   targetFromId,
   targetId,
+  valueUsage,
   type Id,
   type LogicNode,
   type Page,
@@ -64,6 +66,8 @@ type PageNodeData = {
   pageIds: Set<string>
   language: string
   mainLanguage: string
+  /** Benutzt den Wert, der gerade in der Variablenliste angesehen wird */
+  usesHighlighted: boolean
 }
 type PageNodeType = Node<PageNodeData, 'page'>
 type StartNodeType = Node<{ connected: boolean }, 'start'>
@@ -71,14 +75,19 @@ type StartNodeType = Node<{ connected: boolean }, 'start'>
 /** Seite als Knoten: Vorschaubild, Eingang links, je Button ein Anker rechts. */
 const PageNode = memo(function PageNode({ data, selected }: NodeProps<PageNodeType>) {
   const { t } = useTranslation()
-  const { page, context, isStart, isCurrent, pageIds } = data
+  const { page, context, isStart, isCurrent, pageIds, usesHighlighted } = data
   const buttons = pageButtons(page)
   const scale = THUMB_WIDTH / (context.orientation === 'portrait' ? 1080 : 1920)
   const height = (context.orientation === 'portrait' ? 1920 : 1080) * scale
 
   return (
     <div
-      className={['flow-node', selected && 'selected', isCurrent && 'current']
+      className={[
+        'flow-node',
+        selected && 'selected',
+        isCurrent && 'current',
+        usesHighlighted && 'uses-value',
+      ]
         .filter(Boolean)
         .join(' ')}
       data-testid="flow-node"
@@ -294,6 +303,7 @@ function FlowInner(): React.JSX.Element | null {
     contentLanguage,
     selectedNodeId,
     selectNode,
+    highlightName,
   } = useEditorUi()
   const outputLabel = useOutputLabel()
   const flow = useReactFlow()
@@ -322,6 +332,11 @@ function FlowInner(): React.JSX.Element | null {
     const targetIds = new Set<string>([...pageIds, ...data.nodes.map((n) => n.id)])
     const language = context.language
     const selectedLogic = data.nodes.find((n) => n.id === selectedNodeId)
+    // Wo wird der Wert benutzt, der gerade in der Variablenliste angesehen wird?
+    const using = new Set<string>()
+    if (highlightName)
+      for (const u of valueUsage(data, highlightName))
+        using.add(isPageLocation(u.location) ? u.location.pageId : u.location.id)
     // Springer: die unsichtbare Linie wird nur gezeigt, solange Absprung oder Landepunkt ausgewählt ist
     const linked = new Set<string>()
     if (selectedLogic?.type === 'jump' && selectedLogic.props['landingId'])
@@ -354,6 +369,7 @@ function FlowInner(): React.JSX.Element | null {
           pageIds: targetIds,
           language: context.language,
           mainLanguage: data.project.mainLanguage,
+          usesHighlighted: using.has(page.id),
         },
       })),
       ...data.nodes.map<LogicNodeType>((node) => ({
@@ -375,7 +391,7 @@ function FlowInner(): React.JSX.Element | null {
               state: !id ? 'open' : targetIds.has(id) ? 'ok' : 'broken',
             }
           }),
-          highlighted: linked.has(node.id),
+          highlighted: linked.has(node.id) || using.has(node.id),
         },
       })),
     ]
@@ -442,7 +458,7 @@ function FlowInner(): React.JSX.Element | null {
       }
     }
     return { nodes, edges }
-  }, [data, context, currentPageId, selectedNodeId, outputLabel])
+  }, [data, context, currentPageId, selectedNodeId, outputLabel, highlightName])
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(derived.nodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(derived.edges)

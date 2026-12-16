@@ -553,7 +553,8 @@
     "ruleActions": "Was passiert, wenn die Regel greift – der Reihe nach. Ändert eine Aktion Werte, dürfen andere Regeln darauf reagieren.",
     "ruleGoto": "Optional: Danach auf diese Seite wechseln, z. B. bei geld < 0 auf „Pleite“. Dann folgt das Spiel nicht mehr dem Ziel des Buttons.",
     "lockRatio": "Ist das an, behält das Bild bzw. Video beim Ziehen an den Ecken und Kanten sein Seitenverhältnis – es wird nicht verzerrt. Mit gedrückter Umschalttaste geht es ausnahmsweise andersherum.",
-    "video_lockRatio": "Ist das an, behält das Bild bzw. Video beim Ziehen an den Ecken und Kanten sein Seitenverhältnis – es wird nicht verzerrt. Mit gedrückter Umschalttaste geht es ausnahmsweise andersherum."
+    "video_lockRatio": "Ist das an, behält das Bild bzw. Video beim Ziehen an den Ecken und Kanten sein Seitenverhältnis – es wird nicht verzerrt. Mit gedrückter Umschalttaste geht es ausnahmsweise andersherum.",
+    "variableUsage": "Zeigt, wo dieser Wert gelesen (Bedingungen, Texte wie {geld}) und geändert wird (Aktionen). Klick auf einen Eintrag springt dorthin. Solange die Liste offen ist, leuchten im Ablauf alle Seiten und Logik-Kästen orange, die den Wert benutzen."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -595,7 +596,8 @@
     "clickHint": "Klick auf einen Eintrag springt zur Stelle. ⛔ verhindert den Test, ⚠ ist nur ein Hinweis.",
     "nodeOutputOpen": "Logik-Kasten „{{node}}“: Ausgang „{{output}}“ führt nirgendwohin – das Spiel bleibt dann einfach auf der Seite stehen.",
     "nodeTargetMissing": "Logik-Kasten „{{node}}“: Das Ziel von „{{output}}“ gibt es nicht mehr.",
-    "jumpWithoutLanding": "Ein Absprung hat keinen Landepunkt."
+    "jumpWithoutLanding": "Ein Absprung hat keinen Landepunkt.",
+    "formula": "Formel in „{{where}}“: {{message}}"
   },
   "colors": {
     "libraries": "Farbbibliotheken",
@@ -644,7 +646,14 @@
       "invalid": "Der Name muss mit einem Buchstaben anfangen und darf nur Buchstaben, Ziffern, _ und Punkte enthalten – keine Leerzeichen. Wörter wie „und“ oder „max“ sind schon belegt.",
       "taken": "Diesen Namen hat schon eine andere Variable.",
       "reserved": "Diesen Namen benutzt Pathwerk selbst (z. B. für den Kalender)."
-    }
+    },
+    "usage": "Verwendung",
+    "unused": "nicht benutzt",
+    "usageCount": "{{reads}}× gelesen · {{writes}}× geändert",
+    "usageTitle": "Wo wird {{name}} benutzt?",
+    "unusedHint": "Dieser Wert kommt noch in keiner Formel, keinem Text und keiner Regel vor.",
+    "reads": "liest",
+    "writes": "ändert"
   },
   "formula": {
     "conditionPlaceholder": "z. B. geld >= 500",
@@ -838,5 +847,25 @@
       "enterPage": "Beim Betreten: {{page}}",
       "valueChange": "Wenn {{name}} sich ändert"
     }
+  },
+  "locations": {
+    "node": "Logik-Kasten",
+    "rule": "Regel",
+    "event": "Ereignis"
+  },
+  "debug": {
+    "toggle": "Debug",
+    "toggleHint": "Live-Werte zeigen und zum Ausprobieren ändern",
+    "title": "Debug",
+    "hint": "Hier siehst du alle Werte live und kannst sie zum Ausprobieren ändern. Das gilt nur für diesen Test – dein Projekt bleibt, wie es ist.",
+    "variables": "Variablen",
+    "noVariables": "Noch keine Variablen.",
+    "time": "Spielzeit",
+    "timeHint": "Hier umgestellte Zeit löst keine Ereignisse aus.",
+    "onceRules": "Einmal-Regeln",
+    "noneFired": "Noch keine ausgelöst.",
+    "resetOnce": "Zurücksetzen (dürfen wieder greifen)",
+    "history": "Bisherige Seiten",
+    "noHistory": "Noch keine."
   }
 }

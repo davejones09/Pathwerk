@@ -14,16 +14,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TestSession } from '../../../preload/api'
 import { clockLabel } from './CalendarPanels'
+import { DEBUG_WIDTH, DebugPanel } from './DebugPanel'
 
 const BAR_HEIGHT = 40
 
-/** „Mo., 14.12.2026 · Morgen“ – damit man beim Testen sieht, wie die Zeit läuft */
 /** Sprache, in der der Test läuft (Meldungen aus Regeln beim Spielstart) */
 const playLanguage = (data: ProjectData) => ({
   language: data.project.mainLanguage,
   fallbackLanguage: data.project.mainLanguage,
 })
 
+/** „Mo., 14.12.2026 · Morgen“ – damit man beim Testen sieht, wie die Zeit läuft */
 function gameClock(data: ProjectData, state: GameState): string {
   const settings = data.calendar.settings
   const time = readTime(state.values, settings)
@@ -56,6 +57,7 @@ export function TestWindow(): React.JSX.Element {
   const [notice, setNotice] = useState<string | null>(null)
   const noticeTimer = useRef<number | undefined>(undefined)
   const size = useWindowSize()
+  const [debug, setDebug] = useState(false)
 
   const begin = useCallback((next: TestSession) => {
     setSession(next)
@@ -115,7 +117,10 @@ export function TestWindow(): React.JSX.Element {
   const { data, dir } = session
   const page = data.pages.find((p) => p.id === state.pageId)
   const ids = new Set<string>(data.media.assets.map((a) => a.id))
-  const screen = { width: size.width, height: Math.max(100, size.height - BAR_HEIGHT) }
+  const screen = {
+    width: Math.max(100, size.width - (debug ? DEBUG_WIDTH : 0)),
+    height: Math.max(100, size.height - BAR_HEIGHT),
+  }
 
   return (
     <div className="test-window" data-testid="test-window">
@@ -151,6 +156,16 @@ export function TestWindow(): React.JSX.Element {
         )}
         <button
           type="button"
+          className={debug ? 'tool active' : 'tool'}
+          onClick={() => setDebug(!debug)}
+          title={t('debug.toggleHint')}
+          aria-pressed={debug}
+          data-testid="test-debug"
+        >
+          🐞 {t('debug.toggle')}
+        </button>
+        <button
+          type="button"
           className="tool"
           onClick={() => window.pathwerk?.test.toggleFullscreen()}
           title="F11"
@@ -182,6 +197,7 @@ export function TestWindow(): React.JSX.Element {
         ) : (
           <div className="test-empty muted">{t('test.noPage')}</div>
         )}
+        {debug && <DebugPanel data={data} state={state} onChange={setState} />}
       </div>
       {notice && (
         <div className="toast" role="status" data-testid="test-notice">

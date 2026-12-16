@@ -11,10 +11,14 @@ import {
   type Variable,
   type VariableChange,
   type VariableType,
+  valueUsage,
 } from '@pathwerk/core'
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Help } from '../components/Help'
+import { useGoToLocation, useLocationLabel } from '../components/locations'
+import { Popover } from '../components/Popover'
+import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 
 /** Reiter „Variablen“: Werte, die sich im Spiel ändern (Geld, Ruf …). */
@@ -67,6 +71,9 @@ export function VariablesPanel(): React.JSX.Element | null {
               <th>{t('variables.max')}</th>
               <th>
                 {t('variables.description')} <Help text={t('help.variableDescription')} />
+              </th>
+              <th>
+                {t('variables.usage')} <Help text={t('help.variableUsage')} />
               </th>
               <th aria-label={t('variables.remove')} />
             </tr>
@@ -187,6 +194,9 @@ function VariableRow({
           />
         </td>
         <td>
+          <UsageButton name={v.name} />
+        </td>
+        <td>
           <button
             type="button"
             className="icon-button small"
@@ -201,7 +211,7 @@ function VariableRow({
       </tr>
       {nameError && (
         <tr>
-          <td colSpan={7}>
+          <td colSpan={8}>
             <small className="message error small" data-testid="variable-error">
               {nameError}
             </small>
@@ -256,5 +266,75 @@ function InitialValueInput({
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       data-testid="variable-initial"
     />
+  )
+}
+
+/**
+ * „Wo wird dieser Wert benutzt?“ – Zähler mit Liste aller Stellen. Solange die Liste offen ist,
+ * leuchten im Ablauf alle Seiten und Logik-Kästen auf, die den Wert benutzen.
+ */
+function UsageButton({ name }: { name: string }): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const data = useProject((s) => s.data)
+  const setHighlight = useEditorUi((s) => s.setHighlightName)
+  const goTo = useGoToLocation()
+  const label = useLocationLabel()
+  const [open, setOpen] = useState(false)
+  const anchor = useRef<HTMLButtonElement>(null)
+  const uses = useMemo(() => (data ? valueUsage(data, name) : []), [data, name])
+  if (!data) return null
+  const reads = uses.filter((u) => u.access === 'read').length
+  const writes = uses.length - reads
+  const close = (): void => {
+    setOpen(false)
+    setHighlight(null)
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        ref={anchor}
+        className={uses.length === 0 ? 'usage-button unused' : 'usage-button'}
+        onClick={() => {
+          if (open) return close()
+          setOpen(true)
+          setHighlight(name)
+        }}
+        title={t('help.variableUsage')}
+        data-testid="variable-usage"
+      >
+        {uses.length === 0 ? t('variables.unused') : t('variables.usageCount', { reads, writes })}
+      </button>
+      {open && (
+        <Popover anchor={anchor} onClose={close} width={360} testId="usage-popover">
+          <strong>{t('variables.usageTitle', { name })}</strong>
+          {uses.length === 0 && <p className="muted small-text">{t('variables.unusedHint')}</p>}
+          <ul className="usage-list">
+            {uses.map((u, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  className="menu-item usage-item"
+                  onClick={() => {
+                    goTo(u.location)
+                    close()
+                  }}
+                  data-testid="usage-item"
+                >
+                  <span className={`usage-badge ${u.access}`}>
+                    {u.access === 'write' ? t('variables.writes') : t('variables.reads')}
+                  </span>
+                  <span>
+                    {label(u.location)}
+                    <code>{u.src}</code>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Popover>
+      )}
+    </>
   )
 }

@@ -1,5 +1,7 @@
 import {
   checkFlow,
+  checkProjectFormulas,
+  type Language,
   effectiveStartPage,
   nodeOutputs,
   resolveText,
@@ -7,6 +9,7 @@ import {
   type Id,
 } from '@pathwerk/core'
 import { nodeTitle, useOutputLabel } from '../flow/NodeProperties'
+import { useGoToLocation, useLocationLabel } from '../components/locations'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '../components/Modal'
@@ -138,8 +141,12 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
   const data = useProject((s) => s.data)
   const { setPage, select, setCenterMode, centerMode, contentLanguage, selectNode } = useEditorUi()
   const outputLabel = useOutputLabel()
+  const { i18n } = useTranslation()
+  const goTo = useGoToLocation()
+  const where = useLocationLabel()
   if (!data) return null
   const issues = checkFlow(data)
+  const formulaIssues = checkProjectFormulas(data, i18n.language as Language)
   const language = contentLanguage ?? data.project.mainLanguage
   const pageName = (id: Id): string => data.pages.find((p) => p.id === id)?.name ?? '?'
   // Buttons heißen im Dialog so, wie sie beschriftet sind – das erkennt man am leichtesten
@@ -222,13 +229,15 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
         </button>
       }
     >
-      {issues.length === 0 ? (
+      {issues.length === 0 && formulaIssues.length === 0 ? (
         <p className="message success" data-testid="check-ok">
           {t('check.allGood', { count: data.pages.length, start: start ? start.name : '' })}
         </p>
       ) : (
         <>
-          <p className="muted">{t('check.intro', { count: issues.length })}</p>
+          <p className="muted">
+            {t('check.intro', { count: issues.length + formulaIssues.length })}
+          </p>
           <ul className="check-list">
             {issues.map((issue, i) => (
               <li key={i}>
@@ -240,6 +249,23 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
                 >
                   <span aria-hidden="true">{BLOCKING.includes(issue.kind) ? '⛔' : '⚠'}</span>{' '}
                   {text(issue)}
+                </button>
+              </li>
+            ))}
+            {formulaIssues.map((issue, i) => (
+              <li key={`f${i}`}>
+                <button
+                  type="button"
+                  className="check-issue"
+                  onClick={() => {
+                    goTo(issue.location)
+                    onClose()
+                  }}
+                  data-testid="check-formula-issue"
+                >
+                  <span aria-hidden="true">⚠</span>{' '}
+                  {t('check.formula', { where: where(issue.location), message: issue.message })}
+                  <code className="check-src">{issue.src}</code>
                 </button>
               </li>
             ))}

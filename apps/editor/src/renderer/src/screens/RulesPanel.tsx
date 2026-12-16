@@ -17,6 +17,7 @@ import { ActionsEditor } from '../components/ActionsEditor'
 import { Toggles } from '../components/Fields'
 import { FormulaField } from '../components/FormulaField'
 import { FieldLabel } from '../components/Help'
+import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 
 /** Kurze Beschreibung einer Regel, z. B. „Wenn tag sich ändert · jedes Mal“ */
@@ -43,10 +44,18 @@ function useRuleSummary(): (rule: Rule) => string {
 export function RulesPanel(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { data, execute } = useProject()
-  const [selected, setSelected] = useState<Id | null>(null)
+  const [picked, setPicked] = useState<Id | null>(null)
+  const focus = useEditorUi((s) => s.focus)
+  const setFocus = useEditorUi((s) => s.setFocus)
   const summary = useRuleSummary()
   if (!data) return null
   const rules = data.rules
+  // Aus der Übersicht oder „Prüfen“ angesprungen? Dann diese Regel zeigen
+  const selected = focus?.kind === 'rule' ? focus.id : picked
+  const setSelected = (id: Id): void => {
+    setFocus(null)
+    setPicked(id)
+  }
   const current = rules.find((r) => r.id === selected) ?? rules[0] ?? null
 
   function add(): void {

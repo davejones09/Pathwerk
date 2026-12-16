@@ -553,7 +553,8 @@
     "ruleActions": "TODO: Qué pasa, en orden.",
     "ruleGoto": "TODO: Ir a esta página después.",
     "lockRatio": "TODO: Si está activado, se mantiene la proporción. Mayús hace lo contrario.",
-    "video_lockRatio": "TODO: Si está activado, se mantiene la proporción. Mayús hace lo contrario."
+    "video_lockRatio": "TODO: Si está activado, se mantiene la proporción. Mayús hace lo contrario.",
+    "variableUsage": "TODO: Dónde se lee y se cambia este valor."
   },
   "flow": {
     "view": "Vista central",
@@ -595,7 +596,8 @@
     "clickHint": "Haz clic en una entrada para ir allí. ⛔ impide probar, ⚠ es solo un aviso.",
     "nodeOutputOpen": "TODO: Caja lógica «{{node}}»: la salida «{{output}}» no lleva a ningún sitio.",
     "nodeTargetMissing": "TODO: Caja lógica «{{node}}»: el destino de «{{output}}» ya no existe.",
-    "jumpWithoutLanding": "TODO: Un salto no tiene punto de llegada."
+    "jumpWithoutLanding": "TODO: Un salto no tiene punto de llegada.",
+    "formula": "TODO: Fórmula en «{{where}}»: {{message}}"
   },
   "colors": {
     "libraries": "Bibliotecas de colores",
@@ -644,7 +646,14 @@
       "invalid": "El nombre debe empezar por una letra y solo puede tener letras, cifras, _ y puntos, sin espacios. Palabras como «and» o «max» ya están en uso.",
       "taken": "Otra variable ya tiene este nombre.",
       "reserved": "Pathwerk ya usa este nombre (p. ej. para el calendario)."
-    }
+    },
+    "usage": "Uso",
+    "unused": "sin usar",
+    "usageCount": "{{reads}}× leído · {{writes}}× cambiado",
+    "usageTitle": "¿Dónde se usa {{name}}?",
+    "unusedHint": "TODO: Aún no se usa.",
+    "reads": "lee",
+    "writes": "cambia"
   },
   "formula": {
     "conditionPlaceholder": "p. ej. dinero >= 500",
@@ -838,5 +847,25 @@
       "enterPage": "Al entrar: {{page}}",
       "valueChange": "Cuando cambia {{name}}"
     }
+  },
+  "locations": {
+    "node": "Caja lógica",
+    "rule": "Regla",
+    "event": "Evento"
+  },
+  "debug": {
+    "toggle": "Debug",
+    "toggleHint": "TODO: Valores en vivo",
+    "title": "Debug",
+    "hint": "TODO: Valores en vivo, solo para esta prueba.",
+    "variables": "Variables",
+    "noVariables": "Aún no hay variables.",
+    "time": "Tiempo de juego",
+    "timeHint": "TODO: No activa eventos.",
+    "onceRules": "Reglas de una vez",
+    "noneFired": "Ninguna todavía.",
+    "resetOnce": "Restablecer",
+    "history": "Páginas visitadas",
+    "noHistory": "Ninguna todavía."
   }
 }

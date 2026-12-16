@@ -2,6 +2,8 @@ import type { ButtonState, Id, Language, PageElement } from '@pathwerk/core'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
+export type BottomTab = 'media' | 'variables' | 'calendar' | 'rules' | 'tables'
+
 /** Zustand der Bearbeitung, der nicht ins Projekt gespeichert wird (aktuelle Seite, Auswahl, Ansicht). */
 interface EditorUiState {
   currentPageId: Id | null
@@ -24,6 +26,12 @@ interface EditorUiState {
   previewOpen: boolean
   /** Bildschirmformat, mit dem die Vorschau öffnet */
   previewScreen: string
+  /** Reiter unten (Medien, Variablen, Kalender, Regeln …) */
+  bottomTab: BottomTab
+  /** Eintrag, zu dem gesprungen werden soll (Regel oder Ereignis) */
+  focus: { kind: 'rule' | 'event'; id: Id } | null
+  /** Wert, dessen Verwendung gerade hervorgehoben wird (z. B. aus der Variablenliste) */
+  highlightName: string | null
   /** Bereich, der zuletzt angeklickt wurde – Tastenkürzel wirken nur dort */
   activeArea: 'canvas' | 'flow'
   // Gemerkte Vorlieben
@@ -46,6 +54,9 @@ interface EditorUiState {
   setButtonPreview(id: Id, state: ButtonState): void
   setPreviewOpen(open: boolean, screen?: string): void
   setActiveArea(area: 'canvas' | 'flow'): void
+  setBottomTab(tab: BottomTab): void
+  setFocus(focus: { kind: 'rule' | 'event'; id: Id } | null): void
+  setHighlightName(name: string | null): void
   setCenterMode(mode: 'page' | 'flow' | 'split'): void
   setGrid(change: Partial<Pick<EditorUiState, 'showGrid' | 'snap' | 'gridSize'>>): void
   reset(): void
@@ -72,6 +83,9 @@ export const useEditorUi = create<EditorUiState>()(
       previewOpen: false,
       previewScreen: 'board',
       activeArea: 'canvas',
+      bottomTab: 'media',
+      focus: null,
+      highlightName: null,
       centerMode: 'page',
       showGrid: false,
       snap: true,
@@ -105,6 +119,9 @@ export const useEditorUi = create<EditorUiState>()(
       setPreviewOpen: (open, screen) =>
         set((s) => ({ previewOpen: open, previewScreen: screen ?? s.previewScreen })),
       setActiveArea: (area) => set({ activeArea: area }),
+      setBottomTab: (tab) => set({ bottomTab: tab }),
+      setFocus: (focus) => set({ focus }),
+      setHighlightName: (name) => set({ highlightName: name }),
       setCenterMode: (mode) =>
         set({ centerMode: mode, activeArea: mode === 'flow' ? 'flow' : 'canvas' }),
       setGrid: (change) => set(change),
@@ -120,6 +137,8 @@ export const useEditorUi = create<EditorUiState>()(
           rightTab: 'properties',
           buttonPreview: {},
           previewOpen: false,
+          focus: null,
+          highlightName: null,
         })),
     }),
     {

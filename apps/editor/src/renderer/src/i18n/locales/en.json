@@ -553,7 +553,8 @@
     "ruleActions": "TODO: What happens, in order.",
     "ruleGoto": "TODO: Optionally go to this page afterwards.",
     "lockRatio": "TODO: When on, resizing keeps the aspect ratio. Hold Shift to do the opposite.",
-    "video_lockRatio": "TODO: When on, resizing keeps the aspect ratio. Hold Shift to do the opposite."
+    "video_lockRatio": "TODO: When on, resizing keeps the aspect ratio. Hold Shift to do the opposite.",
+    "variableUsage": "TODO: Shows where this value is read and changed. Click to jump there."
   },
   "flow": {
     "view": "Centre view",
@@ -595,7 +596,8 @@
     "clickHint": "Click an entry to jump there. ⛔ blocks testing, ⚠ is just a hint.",
     "nodeOutputOpen": "Logic box “{{node}}”: output “{{output}}” leads nowhere – the game simply stays on the page.",
     "nodeTargetMissing": "Logic box “{{node}}”: the target of “{{output}}” no longer exists.",
-    "jumpWithoutLanding": "A jump has no landing point."
+    "jumpWithoutLanding": "A jump has no landing point.",
+    "formula": "Formula in “{{where}}”: {{message}}"
   },
   "colors": {
     "libraries": "Colour libraries",
@@ -644,7 +646,14 @@
       "invalid": "The name must start with a letter and may only contain letters, digits, _ and dots – no spaces. Words like “and” or “max” are taken.",
       "taken": "Another variable already has this name.",
       "reserved": "Pathwerk uses this name itself (e.g. for the calendar)."
-    }
+    },
+    "usage": "Used",
+    "unused": "unused",
+    "usageCount": "{{reads}}× read · {{writes}}× changed",
+    "usageTitle": "Where is {{name}} used?",
+    "unusedHint": "TODO: Not used anywhere yet.",
+    "reads": "reads",
+    "writes": "changes"
   },
   "formula": {
     "conditionPlaceholder": "e.g. money >= 500",
@@ -838,5 +847,25 @@
       "enterPage": "On entering: {{page}}",
       "valueChange": "When {{name}} changes"
     }
+  },
+  "locations": {
+    "node": "Logic box",
+    "rule": "Rule",
+    "event": "Event"
+  },
+  "debug": {
+    "toggle": "Debug",
+    "toggleHint": "TODO: Show live values",
+    "title": "Debug",
+    "hint": "TODO: Live values, editable for this test only.",
+    "variables": "Variables",
+    "noVariables": "No variables yet.",
+    "time": "Game time",
+    "timeHint": "TODO: Changing the time here does not fire events.",
+    "onceRules": "One-time rules",
+    "noneFired": "None fired yet.",
+    "resetOnce": "Reset",
+    "history": "Pages so far",
+    "noHistory": "None yet."
   }
 }

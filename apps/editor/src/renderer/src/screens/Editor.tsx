@@ -8,7 +8,7 @@ import {
   setOrientation,
   type Language,
 } from '@pathwerk/core'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FieldLabel } from '../components/Help'
 import { LANGUAGE_NAMES } from '../i18n'
@@ -16,7 +16,7 @@ import { formatTime } from '../lib/format'
 import { Canvas } from '../canvas/Canvas'
 import { FlowEditor } from '../flow/FlowEditor'
 import { TestControls } from './TestControls'
-import { useEditorUi } from '../store/editor-ui'
+import { useEditorUi, type BottomTab } from '../store/editor-ui'
 import { useProject } from '../store/project'
 import { ColorLibraries } from './ColorLibraries'
 import { LayerList, PageList } from './PagesPanel'
@@ -30,7 +30,6 @@ import { VariablesPanel } from './VariablesPanel'
 import { CalendarSettingsSection, EventsPanel } from './CalendarPanels'
 import { RulesPanel } from './RulesPanel'
 
-type BottomTab = 'media' | 'variables' | 'calendar' | 'rules' | 'tables'
 const BOTTOM_TABS: { id: BottomTab; stage: string }[] = [
   { id: 'media', stage: '1' },
   { id: 'variables', stage: '4' },
@@ -228,7 +227,8 @@ export function Editor(): React.JSX.Element | null {
     centerMode,
     setCenterMode,
   } = useEditorUi()
-  const [tab, setTab] = useState<BottomTab>('media')
+  const tab = useEditorUi((s) => s.bottomTab)
+  const setTab = useEditorUi((s) => s.setBottomTab)
 
   // Aktuelle Seite gibt es nicht (mehr)? Dann die erste nehmen.
   const pages = data?.pages
