@@ -150,7 +150,10 @@ export function addElements(
 
 /** Änderung an einem Element: alles außer ID und Art; `props` werden zusammengeführt. */
 export type ElementChange = Partial<
-  Pick<PageElement, 'name' | 'opacity' | 'hidden' | 'locked' | 'groupId' | 'visibleIf' | 'context'>
+  Pick<
+    PageElement,
+    'name' | 'opacity' | 'hidden' | 'locked' | 'groupId' | 'visibleIf' | 'chance' | 'context'
+  >
 > & {
   anchor?: Partial<PageElement['anchor']>
   frame?: Partial<PageElement['frame']>
@@ -209,6 +212,7 @@ function applyBasicChange(el: PageElement, change: ElementChange): PageElement {
     ...(change.locked !== undefined ? { locked: change.locked } : {}),
     ...(change.groupId !== undefined ? { groupId: change.groupId } : {}),
     ...(change.visibleIf !== undefined ? { visibleIf: change.visibleIf } : {}),
+    ...(change.chance !== undefined ? { chance: change.chance } : {}),
     ...(change.context !== undefined ? { context: change.context } : {}),
     anchor: { ...el.anchor, ...change.anchor },
     frame: { ...el.frame, ...change.frame },

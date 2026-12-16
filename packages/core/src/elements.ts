@@ -53,6 +53,11 @@ export interface PageElement<P = Record<string, unknown>> {
   /** Im Spiel nur sichtbar, wenn diese Bedingung stimmt (leer = immer) */
   visibleIf: string
   /**
+   * „Erscheint mit … %“ (Etappe 6a): beim Betreten der Seite wird einmal gewürfelt.
+   * Formel mit Ergebnis 0 … 100, leer = immer.
+   */
+  chance: string
+  /**
    * Kommt das Element aus einer Layout-Vorlage (Etappe 4½)? `id` = Element in der Vorlage.
    * Solange `detached` falsch ist, folgt es der Vorlage; nach einer eigenen Änderung nicht mehr.
    */

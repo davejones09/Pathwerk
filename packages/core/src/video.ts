@@ -110,6 +110,8 @@ registerNodeType<VideoSetting>({
 export interface RandomMediaProps extends EffectProps {
   /** Fotos und Videos, aus denen beim Betreten der Seite eins ausgewählt wird */
   assetIds: Id[]
+  /** Gewicht je Eintrag (Formel, z. B. „60“ oder „10 + ruf / 2“), leer = gleicher Anteil (Etappe 6a) */
+  weights: string[]
   fit: 'contain' | 'cover'
   borderRadius: number
   /** Für Videos */
@@ -126,6 +128,7 @@ registerElementType<RandomMediaProps>({
   defaultSize: () => ({ width: 640, height: 360 }),
   createProps: () => ({
     assetIds: [],
+    weights: [],
     fit: 'cover',
     borderRadius: 0,
     autoplay: true,
@@ -141,6 +144,12 @@ registerElementType<RandomMediaProps>({
     const errors: string[] = []
     if (!Array.isArray(p.assetIds) || !p.assetIds.every((id) => isId(id, 'asset')))
       errors.push('assetIds')
+    if (
+      !Array.isArray(p.weights) ||
+      p.weights.length !== (p.assetIds?.length ?? 0) ||
+      !p.weights.every((w) => typeof w === 'string')
+    )
+      errors.push('weights')
     if (!['contain', 'cover'].includes(p.fit as string)) errors.push('fit')
     if (typeof p.borderRadius !== 'number' || p.borderRadius < 0) errors.push('borderRadius')
     for (const key of ['autoplay', 'loop', 'muted', 'lockRatio'] as const)
@@ -150,8 +159,38 @@ registerElementType<RandomMediaProps>({
     return errors
   },
   assetIds: (p) => [...p.assetIds],
-  mapFormulas: (props, map) => mapEffectFormulas(props, map),
+  mapFormulas: (props, map) => {
+    const next = mapEffectFormulas(props, map)
+    let changed = false
+    const weights = next.weights.map((w, i) => {
+      const out = map(w, 'expression', `weights.${i}`)
+      if (out !== w) changed = true
+      return out
+    })
+    return changed ? { ...next, weights } : next
+  },
 })
+
+/**
+ * Gewichte eines Zufalls-Mediums ausrechnen: leere Einträge teilen sich, was bis 100 übrig ist
+ * (mindestens 0); stehen überall Zahlen, zählen die Zahlen relativ zueinander.
+ */
+export function mediaWeights(
+  weights: readonly string[],
+  evaluate: (src: string) => unknown,
+): number[] {
+  const given = weights.map((w) => {
+    if (w.trim() === '') return null
+    const v = evaluate(w)
+    return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0
+  })
+  const empty = given.filter((v) => v === null).length
+  if (empty === 0) return given as number[]
+  const used = given.reduce<number>((a, v) => a + (v ?? 0), 0)
+  // Alle leer → gleich oft. Sonst teilen sich die leeren den Rest bis 100 (mindestens ein kleiner Anteil).
+  const share = empty === weights.length ? 1 : Math.max(0, 100 - used) / empty
+  return given.map((v) => (v === null ? share : v))
+}
 
 /** Zufällige Auswahl (eigene Funktion, damit Tests sie ersetzen können) */
 export function pickRandom<T>(

@@ -2731,12 +2731,14 @@ input.invalid {
 
 .flow-logic.type-condition,
 .flow-logic.type-timeBranch,
-.flow-logic.type-cases {
+.flow-logic.type-cases,
+.flow-logic.type-random {
   border-left-color: #7b5cd6;
 }
 
 .flow-logic.type-actions,
-.flow-logic.type-time {
+.flow-logic.type-time,
+.flow-logic.type-calc {
   border-left-color: #2f7fe0;
 }
 
@@ -3511,4 +3513,35 @@ input.invalid {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Etappe 6a: Zufall- und Berechnen-Kasten, Gewichte im Zufalls-Medium */
+.node-random-row {
+  display: grid;
+  grid-template-columns: 1fr 76px auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.node-random-row input {
+  min-width: 0;
+}
+
+.node-random-sum {
+  font-size: 12px;
+}
+
+.weight-input {
+  width: 52px;
+  text-align: right;
+}
+
+.calc-row-limits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.warning-text {
+  color: var(--pw-accent);
 }

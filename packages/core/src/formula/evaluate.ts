@@ -1,5 +1,6 @@
 import { FormulaError } from './errors'
 import type { FormulaNode } from './parser'
+import { random } from '../random'
 
 /** Werte in Formeln: Zahl, Text, Ja/Nein oder Liste. */
 export type Value = number | string | boolean | Value[]
@@ -66,6 +67,21 @@ function numbers(args: Value[], node: FormulaNode): number[] {
   const flat = args.length === 1 && Array.isArray(args[0]) ? args[0] : args
   return flat.map((v) => num(v, node))
 }
+
+/** `zufall(1, 6)` = ganze Zufallszahl von 1 bis 6 (beide eingeschlossen); `zufall()` = 0 … <1 */
+registerFunction({
+  names: ['zufall', 'random'],
+  minArgs: 0,
+  maxArgs: 2,
+  call: (args, node) => {
+    if (args.length === 0) return random()
+    const a = Math.ceil(num(args[0]!, node))
+    const b = args.length > 1 ? Math.floor(num(args[1]!, node)) : 1
+    const lo = Math.min(a, b)
+    const hi = Math.max(a, b)
+    return lo + Math.floor(random() * (hi - lo + 1))
+  },
+})
 
 registerFunction({
   names: ['min'],

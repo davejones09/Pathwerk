@@ -254,6 +254,23 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 16,
+    description:
+      'Etappe 6a: „Erscheint mit … %“ an jedem Element, Gewichte im Zufalls-Medium (vorher: gleich oft)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) => {
+        const next: Record<string, unknown> = { ...el, chance: '' }
+        if (el['type'] === 'randomMedia') {
+          const props = el['props'] as Record<string, unknown>
+          const ids = (props['assetIds'] as unknown[] | undefined) ?? []
+          next['props'] = { ...props, weights: ids.map(() => '') }
+        }
+        return next
+      }),
+    }),
+  },
 ]
 
 /** medien.json */

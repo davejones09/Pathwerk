@@ -207,9 +207,18 @@ export function completionsAt(
   const prefix = src.slice(from, cursor).toLowerCase()
   const all: Completion[] = [
     ...names.map((n) => ({ label: n, kind: 'name' as const })),
-    ...['wenn', 'min', 'max', 'runden', 'abs', 'länge', 'enthält', 'summe', 'begrenzen'].map(
-      (n) => ({ label: n, kind: 'function' as const }),
-    ),
+    ...[
+      'wenn',
+      'min',
+      'max',
+      'runden',
+      'abs',
+      'länge',
+      'enthält',
+      'summe',
+      'begrenzen',
+      'zufall',
+    ].map((n) => ({ label: n, kind: 'function' as const })),
     ...['und', 'oder', 'nicht', 'wahr', 'falsch'].map((n) => ({
       label: n,
       kind: 'keyword' as const,

@@ -94,7 +94,7 @@ test('Seiten-Musik und Aktion „Musik“ einstellen und speichern', async () =>
         saved.elements[0]?.props.actions[0]?.type,
       ]
     })
-    .toEqual([16, 'stop', 2000, 'music'])
+    .toEqual([17, 'stop', 2000, 'music'])
 })
 
 test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound“', async () => {
@@ -152,7 +152,7 @@ test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', asy
         random?.props.borderRadius,
       ]
     })
-    .toEqual([16, '40', '100 - 20', 25])
+    .toEqual([17, '40', '100 - 20', 25])
   await expect
     .poll(async () => {
       const [node] = await readdir(join(projectDir, 'knoten')).catch(() => [])

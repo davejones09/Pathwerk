@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
-  "id": "obj_7c5i5npo5xrq",
-  "typeId": "art_8cyoyhivtbyn",
+  "id": "obj_4614fy08mikf",
+  "typeId": "art_umv5gsqmvbe1",
   "key": "vollformat",
   "name": {
     "de": "Vollformat"
@@ -12,8 +12,8 @@
   "image": null,
   "folders": [],
   "values": {
-    "fu04kygp4": 1500,
-    "fc56pef9z": 3
+    "f28ae47mm": 1500,
+    "fhizsuxtt": 3
   },
   "order": 2
 }

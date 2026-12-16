@@ -88,6 +88,27 @@ test('Fälle-Kasten: je Kamera ein Ausgang, Sonst', async () => {
   await expect(box.getByTestId('flow-logic-output').last()).toContainText('Sonst')
 })
 
+test('Etappe 6a: Zufall-Kasten mit Prozent, Berechnen-Kasten', async () => {
+  await page.getByTestId('add-node').click()
+  await page.getByTestId('add-node-random').click()
+  await expect(page.getByTestId('node-random-row')).toHaveCount(2)
+  await expect(page.getByTestId('node-random-sum')).toContainText('100')
+  await page.getByTestId('node-random-weight-0').fill('70')
+  await page.getByTestId('node-random-weight-0').press('Enter')
+  await expect(page.getByTestId('node-random-sum')).toContainText('120')
+  await page.getByTestId('node-random-weight-1').fill('30')
+  await page.getByTestId('node-random-weight-1').press('Enter')
+  await expect(page.getByTestId('node-random-sum')).toContainText('100')
+  const box = page.getByTestId('flow-logic').filter({ hasText: 'Zufall 1' })
+  await expect(box.getByTestId('flow-logic-output').first()).toContainText('70 %')
+
+  await page.getByTestId('add-node').click()
+  await page.getByTestId('add-node-calc').click()
+  await expect(page.getByTestId('node-calc-row')).toHaveCount(1)
+  await page.getByTestId('node-calc-add').click()
+  await expect(page.getByTestId('node-calc-row')).toHaveCount(2)
+})
+
 test('Regeln erscheinen als Kasten im Ablauf, Klick öffnet die Regel', async () => {
   await page.getByTestId('bottom-tab-rules').click()
   await page.getByTestId('add-rule').click()

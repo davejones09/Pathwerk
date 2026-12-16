@@ -115,6 +115,7 @@ export function createElement(
     anchor: { ...DEFAULT_ANCHOR },
     groupId: null,
     visibleIf: '',
+    chance: '',
     fromTemplate: null,
     animation: defaultAnimation(),
     context: null,
@@ -181,6 +182,7 @@ export function validateBoard(data: unknown, kind: 'page' | 'template', version:
       !ANCHOR_MODES.includes(el.anchor.vertical as AnchorMode) ||
       (el.groupId !== null && !isId(el.groupId, 'group')) ||
       typeof el.visibleIf !== 'string' ||
+      typeof el.chance !== 'string' ||
       !isContext(el.context) ||
       !isAnimation(el.animation) ||
       !(

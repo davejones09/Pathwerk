@@ -230,6 +230,10 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
         })
       case 'jumpWithoutLanding':
         return t('check.jumpWithoutLanding')
+      case 'randomSum':
+        return t('check.randomSum', { node: nodeName(issue.nodeId), sum: issue.sum })
+      case 'calcIncomplete':
+        return t('check.calcIncomplete', { node: nodeName(issue.nodeId), row: issue.row })
     }
   }
 

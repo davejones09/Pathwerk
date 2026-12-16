@@ -4,12 +4,19 @@ import type { Command } from './commands'
 import type { FormulaMapper } from './elements'
 import type { FlowTarget, Point } from './flow'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
-import { evaluateCondition } from './formula'
+import { evaluateCondition, evaluateValue } from './formula'
+import { pickWeighted } from './random'
 import { resolveText, type Language } from './i18n'
 import { createId, isId, type Id } from './ids'
 import type { Page } from './pages'
 import type { ProjectData } from './project-data'
-import { CONTEXT_KEY, gameEnvironment, registerFormulaWalker, type GameValues } from './variables'
+import {
+  applyAction,
+  CONTEXT_KEY,
+  gameEnvironment,
+  registerFormulaWalker,
+  type GameValues,
+} from './variables'
 
 /**
  * Logik-Knoten im Ablauf (Etappe 4d): Bedingung, Werte ändern, Zurück, Zeit vorspulen,
@@ -476,6 +483,199 @@ registerNodeType<CasesNodeProps>({
     if (!row) return { values: ctx.values, messages: ctx.messages, output: 'else' }
     const step = runNodeActions(row.actions, ctx)
     return step.then ? step : { ...step, output: row.id }
+  },
+})
+
+/**
+ * „Zufall“ (Etappe 6a): mehrere Ausgänge mit Prozent (oder Formel, z. B. `10 + ruf / 2`).
+ * Die Zahlen zählen im Verhältnis zueinander – 70/30 und 7/3 sind gleich. Ergeben alle 0,
+ * geht es über den ersten Ausgang. Ausgänge heißen nach der festen ID der Zeile.
+ */
+export interface RandomRow {
+  id: string
+  name: string
+  weight: string
+}
+
+export interface RandomNodeProps {
+  rows: RandomRow[]
+}
+
+export function createRandomRow(weight = ''): RandomRow {
+  return { id: `z${createId('node').slice(4, 12)}`, name: '', weight }
+}
+
+/** Gewichte eines Zufalls-Kastens ausrechnen (kaputt/leer = 0) */
+export function randomWeights(
+  props: RandomNodeProps,
+  env: Parameters<typeof evaluateValue>[1],
+): number[] {
+  return props.rows.map((r) => {
+    if (r.weight.trim() === '') return 0
+    const v = evaluateValue(r.weight, env)
+    return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0
+  })
+}
+
+registerNodeType<RandomNodeProps>({
+  type: 'random',
+  labelKey: 'nodes.random',
+  icon: '🎲',
+  hasInput: true,
+  create: () => ({ rows: [createRandomRow('50'), createRandomRow('50')] }),
+  validate: (p) => {
+    const r = p as RandomNodeProps
+    if (!r || !Array.isArray(r.rows)) return false
+    const ids = new Set<string>()
+    return r.rows.every((row) => {
+      const ok =
+        !!row &&
+        typeof row.id === 'string' &&
+        /^z[a-z0-9]+$/.test(row.id) &&
+        !ids.has(row.id) &&
+        typeof row.name === 'string' &&
+        typeof row.weight === 'string'
+      ids.add(row.id)
+      return ok
+    })
+  },
+  outputs: (p) =>
+    p.rows.map((row, i) => ({
+      id: row.id,
+      text: `${row.name.trim() || `${i + 1}.`}${row.weight.trim() ? ` · ${row.weight.trim()} %` : ''}`,
+    })),
+  mapFormulas: (p, map) => {
+    let changed = false
+    const rows = p.rows.map((row, i) => {
+      const weight = map(row.weight, 'expression', `rows.${i}.weight`)
+      if (weight === row.weight) return row
+      changed = true
+      return { ...row, weight }
+    })
+    return changed ? { ...p, rows } : p
+  },
+  run: (p, ctx) => {
+    const index = pickWeighted(randomWeights(p, gameEnvironment(ctx.data, ctx.values)))
+    const row = p.rows[index] ?? p.rows[0]
+    return { values: ctx.values, messages: ctx.messages, output: row ? row.id : null }
+  },
+})
+
+/**
+ * „Berechnen“ (Etappe 6a): Zeilen „Wert = Formel“ mit Runden und Grenzen – ohne dass man
+ * `begrenzen()` oder `runden()` kennen muss. Z. B. honorar = 150 + foto_aktiv, höchstens 300.
+ */
+export type RoundMode = 'none' | 'round' | 'down' | 'up'
+
+export interface CalcRow {
+  id: string
+  /** Variable (oder Objekt-Feld), in die das Ergebnis kommt */
+  target: string
+  formula: string
+  round: RoundMode
+  /** Formeln, leer = keine Grenze */
+  min: string
+  max: string
+}
+
+export interface CalcNodeProps {
+  rows: CalcRow[]
+}
+
+export function createCalcRow(): CalcRow {
+  return {
+    id: `k${createId('node').slice(4, 12)}`,
+    target: '',
+    formula: '',
+    round: 'none',
+    min: '',
+    max: '',
+  }
+}
+
+const ROUND_MODES: readonly RoundMode[] = ['none', 'round', 'down', 'up']
+
+/** Eine Zeile ausrechnen – `null`, wenn sie leer oder kaputt ist */
+export function calcRowValue(
+  row: CalcRow,
+  env: Parameters<typeof evaluateValue>[1],
+): number | null {
+  if (row.target.trim() === '' || row.formula.trim() === '') return null
+  const raw = evaluateValue(row.formula, env)
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return null
+  let v = raw
+  if (row.round === 'round') v = Math.round(v)
+  else if (row.round === 'down') v = Math.floor(v)
+  else if (row.round === 'up') v = Math.ceil(v)
+  const limit = (src: string): number | null => {
+    if (src.trim() === '') return null
+    const n = evaluateValue(src, env)
+    return typeof n === 'number' && Number.isFinite(n) ? n : null
+  }
+  const lo = limit(row.min)
+  const hi = limit(row.max)
+  if (lo !== null) v = Math.max(lo, v)
+  if (hi !== null) v = Math.min(hi, v)
+  return v
+}
+
+registerNodeType<CalcNodeProps>({
+  type: 'calc',
+  labelKey: 'nodes.calc',
+  icon: '🧮',
+  hasInput: true,
+  create: () => ({ rows: [createCalcRow()] }),
+  validate: (p) => {
+    const c = p as CalcNodeProps
+    if (!c || !Array.isArray(c.rows)) return false
+    return c.rows.every(
+      (row) =>
+        !!row &&
+        typeof row.id === 'string' &&
+        typeof row.target === 'string' &&
+        typeof row.formula === 'string' &&
+        ROUND_MODES.includes(row.round) &&
+        typeof row.min === 'string' &&
+        typeof row.max === 'string',
+    )
+  },
+  outputs: () => [{ id: 'out', labelKey: 'nodes.next' }],
+  mapFormulas: (p, map) => {
+    let changed = false
+    const rows = p.rows.map((row, i) => {
+      let next = row
+      // Ziel und Formel zusammen als Zuweisung, damit Umbenennen und „Verwendung“ das Schreiben erkennen
+      if (row.target.trim() && row.formula.trim()) {
+        const joined = `${row.target} = ${row.formula}`
+        const out = map(joined, 'action', `rows.${i}`)
+        if (out !== joined) {
+          const at = out.indexOf(' = ')
+          if (at > 0) next = { ...next, target: out.slice(0, at), formula: out.slice(at + 3) }
+        }
+      } else if (row.formula.trim()) {
+        const formula = map(row.formula, 'expression', `rows.${i}.formula`)
+        if (formula !== row.formula) next = { ...next, formula }
+      }
+      const min = map(row.min, 'expression', `rows.${i}.min`)
+      const max = map(row.max, 'expression', `rows.${i}.max`)
+      if (min !== row.min || max !== row.max) next = { ...next, min, max }
+      if (next !== row) changed = true
+      return next
+    })
+    return changed ? { ...p, rows } : p
+  },
+  run: (p, ctx) => {
+    let values = ctx.values
+    for (const row of p.rows) {
+      const v = calcRowValue(row, gameEnvironment(ctx.data, values))
+      if (v === null) continue
+      try {
+        values = applyAction(ctx.data, values, `${row.target.trim()} = ${v}`)
+      } catch {
+        // unbekanntes Ziel – „Prüfen“ meldet es
+      }
+    }
+    return { values, messages: ctx.messages, output: 'out' }
   },
 })
 

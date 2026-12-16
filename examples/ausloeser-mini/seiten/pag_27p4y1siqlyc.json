@@ -1,7 +1,7 @@
 {
-  "formatVersion": 16,
-  "id": "pag_yxmr38sciijz",
-  "name": "Kameraladen",
+  "formatVersion": 17,
+  "id": "pag_27p4y1siqlyc",
+  "name": "Shop",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,52 +10,14 @@
   },
   "elements": [
     {
-      "id": "elm_mkn81j0b5xec",
-      "type": "repeater",
-      "name": "Kameraliste",
-      "frame": {
-        "x": 140,
-        "y": 300,
-        "width": 520,
-        "height": 300,
-        "rotation": 0
-      },
-      "opacity": 1,
-      "hidden": false,
-      "locked": false,
-      "anchor": {
-        "horizontal": "center",
-        "vertical": "center"
-      },
-      "groupId": null,
-      "visibleIf": "",
-      "fromTemplate": null,
-      "animation": {
-        "kind": "none",
-        "delay": 0,
-        "duration": 500
-      },
-      "context": null,
-      "props": {
-        "typeId": "art_8cyoyhivtbyn",
-        "filter": "nicht besitzt",
-        "sortBy": "preis",
-        "descending": false,
-        "columns": 3,
-        "gapX": 40,
-        "gapY": 40,
-        "maxItems": 0
-      }
-    },
-    {
-      "id": "elm_uicl4jml50xg",
+      "id": "elm_cnizgdo1pakt",
       "type": "text",
-      "name": "Kamera",
+      "name": "Angebot",
       "frame": {
-        "x": 160,
-        "y": 320,
-        "width": 480,
-        "height": 120,
+        "x": 510,
+        "y": 220,
+        "width": 900,
+        "height": 160,
         "rotation": 0
       },
       "opacity": 1,
@@ -66,7 +28,8 @@
         "vertical": "center"
       },
       "groupId": null,
-      "visibleIf": "",
+      "visibleIf": "nicht kamera",
+      "chance": "",
       "fromTemplate": null,
       "animation": {
         "kind": "none",
@@ -76,7 +39,7 @@
       "context": null,
       "props": {
         "text": {
-          "de": "{name} – {preis} €"
+          "de": "Einsteiger-Kamera: {preis} €"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -96,14 +59,14 @@
       }
     },
     {
-      "id": "elm_mxt3b7gu44wq",
-      "type": "button",
-      "name": "Kamera kaufen",
+      "id": "elm_5h7ts8ace2ns",
+      "type": "text",
+      "name": "Gekauft",
       "frame": {
-        "x": 250,
-        "y": 485,
-        "width": 300,
-        "height": 90,
+        "x": 510,
+        "y": 220,
+        "width": 900,
+        "height": 160,
         "rotation": 0
       },
       "opacity": 1,
@@ -114,7 +77,57 @@
         "vertical": "center"
       },
       "groupId": null,
-      "visibleIf": "",
+      "visibleIf": "kamera",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "text": {
+          "de": "✔ Kamera gekauft"
+        },
+        "fontFamily": "Inter",
+        "fontSize": 64,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "left",
+        "verticalAlign": "top",
+        "lineHeight": 1.25,
+        "backgroundColor": null,
+        "padding": 0,
+        "borderRadius": 0,
+        "shadow": false,
+        "autoHeight": true,
+        "styleId": null,
+        "styleOverrides": []
+      }
+    },
+    {
+      "id": "elm_85q0euq7uqmy",
+      "type": "button",
+      "name": "Kaufen",
+      "frame": {
+        "x": 550,
+        "y": 545,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "nicht kamera",
+      "chance": "",
       "fromTemplate": null,
       "animation": {
         "kind": "none",
@@ -128,12 +141,12 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_lr1us2ikt8kx"
+          "nodeId": "nod_d9shxvwfghyu"
         },
         "enabledIf": "geld >= preis",
         "whenDisabled": "grey",
         "disabledHint": {
-          "de": "{name} kostet {preis} € – du hast nur {geld} €."
+          "de": "Zu wenig Geld – du hast nur {geld} €."
         },
         "actions": [],
         "fontFamily": "Inter",
@@ -181,12 +194,99 @@
       }
     },
     {
-      "id": "elm_9kwkgao47kdc",
+      "id": "elm_k7mbc4mklymc",
       "type": "button",
-      "name": "Zurück ins Studio",
+      "name": "Profi kaufen",
+      "frame": {
+        "x": 950,
+        "y": 545,
+        "width": 420,
+        "height": 110,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "nicht profi",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "context": null,
+      "props": {
+        "label": {
+          "de": "Profi kaufen ({profipreis} €)"
+        },
+        "target": {
+          "kind": "node",
+          "nodeId": "nod_d9shxvwfghyu",
+          "input": "eprofi"
+        },
+        "enabledIf": "geld >= profipreis",
+        "whenDisabled": "grey",
+        "disabledHint": {
+          "de": "Zu wenig Geld – du hast nur {geld} €."
+        },
+        "actions": [],
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "bold": true,
+        "borderWidth": 0,
+        "borderRadius": 18,
+        "shadow": true,
+        "normal": {
+          "backgroundColor": "#c25a12",
+          "textColor": "#ffffff",
+          "borderColor": "#ffffff",
+          "imageAssetId": null,
+          "scale": 1,
+          "opacity": 1
+        },
+        "hover": {
+          "backgroundColor": "#d96a1d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 1.04,
+          "opacity": null
+        },
+        "pressed": {
+          "backgroundColor": "#a94c0d",
+          "textColor": null,
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": 0.97,
+          "opacity": null
+        },
+        "disabled": {
+          "backgroundColor": "#55575d",
+          "textColor": "#b8b8b8",
+          "borderColor": null,
+          "imageAssetId": null,
+          "scale": null,
+          "opacity": 0.8
+        },
+        "styleId": null,
+        "styleOverrides": [],
+        "clickSound": "default",
+        "transition": "default"
+      }
+    },
+    {
+      "id": "elm_te6bymy4cl5r",
+      "type": "button",
+      "name": "Zurück",
       "frame": {
         "x": 750,
-        "y": 905,
+        "y": 765,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -200,6 +300,7 @@
       },
       "groupId": null,
       "visibleIf": "",
+      "chance": "",
       "fromTemplate": null,
       "animation": {
         "kind": "none",
@@ -209,11 +310,11 @@
       "context": null,
       "props": {
         "label": {
-          "de": "Zurück ins Studio"
+          "de": "Zurück"
         },
         "target": {
-          "kind": "page",
-          "pageId": "pag_gq4af3yagkzc"
+          "kind": "node",
+          "nodeId": "nod_t078x502a36t"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

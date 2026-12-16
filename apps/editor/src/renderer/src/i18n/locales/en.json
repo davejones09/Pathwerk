@@ -212,7 +212,8 @@
     "removeObject": "TODO: Objekt löschen",
     "moveObject": "TODO: Objekt verschieben",
     "appliesTo": "TODO: „Gilt für“ ändern",
-    "formatRepeater": "TODO: Wiederholer ändern"
+    "formatRepeater": "TODO: Wiederholer ändern",
+    "chance": "TODO: Wahrscheinlichkeit ändern"
   },
   "backups": {
     "title": "Backups",
@@ -504,7 +505,9 @@
     "repeaterMax": "TODO: Höchstens",
     "repeaterHint": "TODO: Alles, was in diesem Rahmen liegt, wird für jedes Objekt kopiert – mit seinen Werten: {name}, {preis}, Bild aus Objekt. Ein Button darin macht sein Objekt beim Klick zum aktuellen Objekt.",
     "repeaterCount_one": "TODO: Zeigt gerade 1 Objekt (mit Startwerten).",
-    "repeaterCount_other": "TODO: Zeigt gerade {{count}} Objekte (mit Startwerten)."
+    "repeaterCount_other": "TODO: Zeigt gerade {{count}} Objekte (mit Startwerten).",
+    "chance": "TODO: Erscheint mit … %",
+    "chancePlaceholder": "TODO: leer = immer"
   },
   "preview": {
     "title": "Preview",
@@ -690,7 +693,15 @@
     "repeaterSort": "TODO: Sortieren nach einem Feld, z. B. preis oder name. Leer = Reihenfolge der Liste im Reiter „Objekte“.",
     "repeaterColumns": "TODO: Wie viele Zellen nebeneinander. Danach geht es in der nächsten Zeile weiter.",
     "repeaterGap": "TODO: Abstand zwischen den Zellen in Pixeln.",
-    "repeaterMax": "TODO: Höchstens so viele Objekte zeigen (0 = alle)."
+    "repeaterMax": "TODO: Höchstens so viele Objekte zeigen (0 = alle).",
+    "nodeRandom": "TODO: Beim Durchlaufen wird gewürfelt, über welchen Ausgang es weitergeht. Trag je Ausgang eine Prozentzahl ein, z. B. 70 und 30. Erlaubt sind auch Formeln, z. B. 10 + ruf / 2 – so wird ein Ausgang mit steigendem Ruf wahrscheinlicher. Ergeben die Zahlen nicht 100, zählen sie im Verhältnis (7 und 3 ist dasselbe wie 70 und 30).",
+    "nodeCalc": "TODO: Rechnet der Reihe nach Werte aus und speichert sie in Variablen. Anders als bei „Werte ändern“ kannst du hier ohne Formel-Kenntnisse runden und Grenzen setzen – z. B. Honorar = 150 + foto_aktiv, höchstens 300.",
+    "nodeCalcTarget": "TODO: Die Variable, in der das Ergebnis landet, z. B. honorar. Sie muss im Reiter „Variablen“ angelegt sein (Art: Zahl).",
+    "nodeCalcFormula": "TODO: Was ausgerechnet wird, z. B. 150 + foto_aktiv oder geld * 0.1. Du kannst auch zufall(1, 6) für eine Würfelzahl benutzen.",
+    "nodeCalcRound": "TODO: Kaufmännisch: ab ,5 nach oben. Abrunden: immer nach unten (3,9 → 3). Aufrunden: immer nach oben (3,1 → 4).",
+    "nodeCalcLimits": "TODO: Das Ergebnis wird hier begrenzt. Höchstens 300 heißt: Kommt mehr heraus, gibt es trotzdem nur 300. Auch Formeln sind erlaubt, z. B. leben_max. Leer = keine Grenze.",
+    "chance": "TODO: Beim Betreten der Seite wird gewürfelt, ob dieses Element zu sehen ist. 20 heißt: ungefähr bei jedem fünften Besuch. Auch Formeln sind erlaubt, z. B. 10 + ruf / 2. Zusammen mit „Sichtbar nur wenn“ erscheint es nur, wenn beides passt. Leer = immer.",
+    "randomWeights": "TODO: Wie oft jedes Foto/Video im Verhältnis kommt, z. B. 60, 30 und 10. Leere Felder teilen sich, was bis 100 übrig bleibt. Ohne Zahlen kommen alle gleich oft. Auch Formeln sind erlaubt, z. B. ruf / 2."
   },
   "flow": {
     "view": "Centre view",
@@ -755,7 +766,9 @@
       "repeaterNoType": "TODO: Wiederholer „{{where}}“: keine Art gewählt – er zeigt nichts.",
       "repeaterEmpty": "TODO: Wiederholer „{{where}}“: im Rahmen liegt nichts, was wiederholt werden könnte.",
       "imageMissing": "TODO: {{where}}: ein Bild (Hauptbild oder Ordner) gibt es nicht mehr in den Medien."
-    }
+    },
+    "randomSum": "TODO: Zufall „{{node}}“: Die Prozente ergeben zusammen {{sum}} statt 100. Sie zählen dann im Verhältnis zueinander – prüfe, ob das so gewollt ist.",
+    "calcIncomplete": "TODO: Berechnen „{{node}}“: In Rechnung {{row}} fehlt das Ziel oder die Rechnung."
   },
   "colors": {
     "libraries": "Colour libraries",
@@ -948,7 +961,9 @@
       "jump": "TODO: Jumps invisibly to a landing point – against line clutter.",
       "landing": "TODO: Jumps arrive here. Several jumps may lead here.",
       "cases": "TODO: Several “if … then change values” in one box – each case has its own output, plus “Otherwise”.",
-      "video": "TODO: Shows a video in fullscreen. The game already moves on – when the video ends you see the next page."
+      "video": "TODO: Shows a video in fullscreen. The game already moves on – when the video ends you see the next page.",
+      "random": "TODO: Würfelt einen von mehreren Ausgängen aus – z. B. 70 % „klappt“, 30 % „Panne“.",
+      "calc": "TODO: Rechnet Werte aus und speichert sie – mit Runden, Mindest- und Höchstwert (z. B. Honorar-Deckel)."
     },
     "yes": "Yes",
     "no": "No",
@@ -994,7 +1009,29 @@
     "entryName": "TODO: Name (shown at input and output)",
     "entryNamePlaceholder": "TODO: e.g. Pro camera",
     "entryDefault": "TODO: Entry {{n}}",
-    "entryAdd": "TODO: Entry"
+    "entryAdd": "TODO: Entry",
+    "random": "TODO: Zufall",
+    "calc": "TODO: Berechnen",
+    "randomLabel": "TODO: Ausgänge und ihre Wahrscheinlichkeit",
+    "randomNamePlaceholder": "TODO: Ausgang {{n}}",
+    "randomWeight": "TODO: Wahrscheinlichkeit in % (oder Formel)",
+    "randomSum": "TODO: Zusammen {{sum}} % – die Zahlen zählen dann im Verhältnis zueinander.",
+    "randomSumOk": "TODO: Zusammen 100 % ✓",
+    "randomAdd": "TODO: Ausgang",
+    "calcLabel": "TODO: Rechnungen (von oben nach unten)",
+    "calcTarget": "TODO: Ergebnis speichern in",
+    "calcTargetPlaceholder": "TODO: z. B. honorar",
+    "calcFormula": "TODO: Rechnung",
+    "calcFormulaPlaceholder": "TODO: z. B. 150 + foto_aktiv",
+    "calcRound": "TODO: Runden",
+    "round_none": "TODO: nicht runden",
+    "round_round": "TODO: kaufmännisch runden",
+    "round_down": "TODO: abrunden",
+    "round_up": "TODO: aufrunden",
+    "calcMin": "TODO: Mindestens",
+    "calcMax": "TODO: Höchstens",
+    "calcNoLimit": "TODO: keine Grenze",
+    "calcAdd": "TODO: Rechnung"
   },
   "rules": {
     "add": "Rule",
@@ -1140,7 +1177,9 @@
     "list": "TODO: Photos and videos",
     "empty": "TODO: Nothing chosen yet.",
     "remove": "TODO: Remove",
-    "add": "TODO: + Add photo or video …"
+    "add": "TODO: + Add photo or video …",
+    "weight": "TODO: Wie oft dieses Foto/Video kommt, in % (oder Formel)",
+    "weightsHint": "TODO: Häufigkeit in %"
   },
   "videoEditor": {
     "open": "TODO: Cut video",

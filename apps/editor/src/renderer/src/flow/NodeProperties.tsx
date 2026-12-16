@@ -5,6 +5,8 @@ import {
   type ActionsEntry,
   type ActionsNodeProps,
   createCaseRow,
+  createCalcRow,
+  createRandomRow,
   formatClock,
   getNodeType,
   nodeOutputs,
@@ -16,6 +18,11 @@ import {
   type Action,
   type CaseRow,
   type CasesNodeProps,
+  type CalcNodeProps,
+  type CalcRow,
+  type RandomNodeProps,
+  type RandomRow,
+  type RoundMode,
   type ClockRange,
   type Id,
   type LogicNode,
@@ -279,6 +286,187 @@ registerNodeInspector('cases', function CasesInspector({ node, change }) {
         'data-testid': 'node-case-add',
       },
       `+ ${t('nodes.caseAdd')}`,
+    ),
+  )
+})
+
+/** Etappe 6a: Zufall – Ausgänge mit Prozent (oder Formel) */
+registerNodeInspector('random', function RandomInspector({ node, change }) {
+  const { t } = useTranslation()
+  const rows = (node.props as unknown as RandomNodeProps).rows
+  const set = (next: RandomRow[]): void => change({ rows: next })
+  const update = (i: number, row: Partial<RandomRow>): void =>
+    set(rows.map((r, j) => (j === i ? { ...r, ...row } : r)))
+  const numbers = rows.map((r) => Number(r.weight.trim().replace(',', '.')))
+  const allNumbers = rows.every((r) => r.weight.trim() !== '') && numbers.every(Number.isFinite)
+  const sum = allNumbers ? Math.round(numbers.reduce((a, b) => a + b, 0) * 100) / 100 : null
+  return h(
+    'div',
+    { className: 'node-cases' },
+    h(FieldLabel, { text: t('nodes.randomLabel'), help: t('help.nodeRandom') }),
+    rows.map((row, i) =>
+      h(
+        'div',
+        { key: row.id, className: 'node-random-row', 'data-testid': 'node-random-row' },
+        h('input', {
+          key: `n${row.name}`,
+          defaultValue: row.name,
+          placeholder: t('nodes.randomNamePlaceholder', { n: i + 1 }),
+          'aria-label': t('nodes.caseName'),
+          onBlur: (e: React.FocusEvent<HTMLInputElement>) =>
+            e.currentTarget.value !== row.name && update(i, { name: e.currentTarget.value }),
+          onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) =>
+            e.key === 'Enter' && e.currentTarget.blur(),
+          'data-testid': `node-random-name-${i}`,
+        }),
+        h('input', {
+          key: `w${row.weight}`,
+          defaultValue: row.weight,
+          className: 'weight-input',
+          placeholder: '0',
+          title: t('nodes.randomWeight'),
+          onBlur: (e: React.FocusEvent<HTMLInputElement>) =>
+            e.currentTarget.value.trim() !== row.weight &&
+            update(i, { weight: e.currentTarget.value.trim() }),
+          onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) =>
+            e.key === 'Enter' && e.currentTarget.blur(),
+          'data-testid': `node-random-weight-${i}`,
+        }),
+        h('span', { className: 'muted small' }, '%'),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'icon-button small',
+            title: t('nodes.caseRemove'),
+            disabled: rows.length <= 1,
+            onClick: () => set(rows.filter((_, j) => j !== i)),
+          },
+          '✕',
+        ),
+      ),
+    ),
+    sum !== null &&
+      h(
+        'small',
+        {
+          className: sum === 100 ? 'muted node-random-sum' : 'node-random-sum warning-text',
+          'data-testid': 'node-random-sum',
+        },
+        sum === 100 ? t('nodes.randomSumOk') : t('nodes.randomSum', { sum }),
+      ),
+    h(
+      'button',
+      {
+        type: 'button',
+        className: 'btn small',
+        onClick: () => set([...rows, createRandomRow()]),
+        'data-testid': 'node-random-add',
+      },
+      `+ ${t('nodes.randomAdd')}`,
+    ),
+  )
+})
+
+/** Etappe 6a: Berechnen – „Wert = Formel“ mit Runden und Grenzen */
+registerNodeInspector('calc', function CalcInspector({ node, change }) {
+  const { t } = useTranslation()
+  const rows = (node.props as unknown as CalcNodeProps).rows
+  const set = (next: CalcRow[]): void => change({ rows: next })
+  const update = (i: number, row: Partial<CalcRow>): void =>
+    set(rows.map((r, j) => (j === i ? { ...r, ...row } : r)))
+  return h(
+    'div',
+    { className: 'node-cases' },
+    h(FieldLabel, { text: t('nodes.calcLabel'), help: t('help.nodeCalc') }),
+    rows.map((row, i) =>
+      h(
+        'div',
+        { key: row.id, className: 'node-case', 'data-testid': 'node-calc-row' },
+        h(
+          'div',
+          { className: 'node-case-head' },
+          h('strong', null, `${i + 1}.`),
+          h('span', { className: 'spacer' }),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'icon-button small',
+              title: t('nodes.caseRemove'),
+              onClick: () => set(rows.filter((_, j) => j !== i)),
+            },
+            '✕',
+          ),
+        ),
+        h(FormulaField, {
+          label: t('nodes.calcTarget'),
+          help: t('help.nodeCalcTarget'),
+          value: row.target,
+          kind: 'expression',
+          placeholder: t('nodes.calcTargetPlaceholder'),
+          onCommit: (target: string) => update(i, { target: target.trim() }),
+          testId: `node-calc-target-${i}`,
+        }),
+        h(FormulaField, {
+          label: t('nodes.calcFormula'),
+          help: t('help.nodeCalcFormula'),
+          value: row.formula,
+          kind: 'expression',
+          placeholder: t('nodes.calcFormulaPlaceholder'),
+          onCommit: (formula: string) => update(i, { formula }),
+          testId: `node-calc-formula-${i}`,
+        }),
+        h(
+          'label',
+          { className: 'field' },
+          h(FieldLabel, { text: t('nodes.calcRound'), help: t('help.nodeCalcRound') }),
+          h(
+            'select',
+            {
+              value: row.round,
+              onChange: (e: React.ChangeEvent<HTMLSelectElement>) =>
+                update(i, { round: e.target.value as RoundMode }),
+              'data-testid': `node-calc-round-${i}`,
+            },
+            (['none', 'round', 'down', 'up'] as const).map((m) =>
+              h('option', { key: m, value: m }, t(`nodes.round_${m}`)),
+            ),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'calc-row-limits' },
+          h(FormulaField, {
+            label: t('nodes.calcMin'),
+            help: t('help.nodeCalcLimits'),
+            value: row.min,
+            kind: 'expression',
+            placeholder: t('nodes.calcNoLimit'),
+            onCommit: (min: string) => update(i, { min }),
+            testId: `node-calc-min-${i}`,
+          }),
+          h(FormulaField, {
+            label: t('nodes.calcMax'),
+            help: t('help.nodeCalcLimits'),
+            value: row.max,
+            kind: 'expression',
+            placeholder: t('nodes.calcNoLimit'),
+            onCommit: (max: string) => update(i, { max }),
+            testId: `node-calc-max-${i}`,
+          }),
+        ),
+      ),
+    ),
+    h(
+      'button',
+      {
+        type: 'button',
+        className: 'btn small',
+        onClick: () => set([...rows, createCalcRow()]),
+        'data-testid': 'node-calc-add',
+      },
+      `+ ${t('nodes.calcAdd')}`,
     ),
   )
 })

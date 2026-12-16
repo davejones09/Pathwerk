@@ -468,6 +468,10 @@ export type FlowIssue =
   | { kind: 'nodeOutputOpen'; nodeId: Id; output: string }
   | { kind: 'nodeTargetMissing'; nodeId: Id; output: string }
   | { kind: 'jumpWithoutLanding'; nodeId: Id }
+  /** Zufall-Kasten: Zahlen ergeben nicht 100 (sie zählen dann im Verhältnis – nur ein Hinweis) */
+  | { kind: 'randomSum'; nodeId: Id; sum: number }
+  /** Berechnen-Kasten: Zeile ohne Ziel oder ohne Formel */
+  | { kind: 'calcIncomplete'; nodeId: Id; row: number }
 
 type CheckData = Pick<ProjectData, 'project' | 'pages'> &
   Partial<Pick<ProjectData, 'nodes' | 'calendar' | 'rules'>>
@@ -555,6 +559,26 @@ export function checkFlow(data: CheckData): FlowIssue[] {
       const landing = node.props['landingId'] as Id | null
       if (!landing || !nodes.some((n) => n.id === landing && n.type === 'landing'))
         issues.push({ kind: 'jumpWithoutLanding', nodeId: node.id })
+    }
+    if (node.type === 'random') {
+      const rows = (node.props['rows'] as { weight: string }[] | undefined) ?? []
+      const numbers = rows.map((r) => Number(r.weight.trim().replace(',', '.')))
+      // Nur prüfen, wenn überall feste Zahlen stehen (Formeln kennt man erst im Spiel)
+      if (
+        rows.length > 0 &&
+        rows.every((r) => r.weight.trim() !== '') &&
+        numbers.every(Number.isFinite)
+      ) {
+        const sum = Math.round(numbers.reduce((a, b) => a + b, 0) * 100) / 100
+        if (sum !== 100) issues.push({ kind: 'randomSum', nodeId: node.id, sum })
+      }
+    }
+    if (node.type === 'calc') {
+      const rows = (node.props['rows'] as { target: string; formula: string }[] | undefined) ?? []
+      rows.forEach((r, i) => {
+        if (!r.target.trim() || !r.formula.trim())
+          issues.push({ kind: 'calcIncomplete', nodeId: node.id, row: i + 1 })
+      })
     }
     for (const output of definition.outputs(node.props as never, data, 'de')) {
       const t = node.next[output.id] ?? null

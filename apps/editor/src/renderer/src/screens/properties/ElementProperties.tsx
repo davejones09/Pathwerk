@@ -181,6 +181,15 @@ export function ElementProperties(): React.JSX.Element | null {
         onCommit={(visibleIf) => update({ visibleIf }, 'commands.visibleIf')}
         testId="visible-if"
       />
+      <FormulaField
+        label={t('inspector.chance')}
+        help={t('help.chance')}
+        value={el.chance ?? ''}
+        kind="expression"
+        placeholder={t('inspector.chancePlaceholder')}
+        onCommit={(chance) => update({ chance }, 'commands.chance')}
+        testId="element-chance"
+      />
       <ObjectSelect
         value={el.context}
         onChange={(context) => update({ context }, 'commands.appliesTo')}

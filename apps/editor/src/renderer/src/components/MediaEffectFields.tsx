@@ -1,5 +1,6 @@
 import { AssetPicker } from './AssetPicker'
 import {
+  mediaWeights,
   type EffectProps,
   type Id,
   type MusicDuring,
@@ -65,6 +66,13 @@ export function RandomMediaFields({ props, update }: { props: RandomMediaProps; 
   const set = (change: Partial<RandomMediaProps>, labelKey = 'commands.randomMedia'): void =>
     update({ props: change }, labelKey)
   const hasVideo = props.assetIds.some((id) => assets.find((a) => a.id === id)?.kind === 'video')
+  // Anteile zur Anzeige (Formeln mit Variablen zählen hier als 0 – erst im Spiel bekannt)
+  const raw = mediaWeights(props.weights, (src) => {
+    const n = Number(src.replace(',', '.'))
+    return Number.isFinite(n) ? n : 0
+  })
+  const total = raw.reduce((a, b) => a + b, 0)
+  const shares = raw.map((w) => (total > 0 ? (w / total) * 100 : 0))
 
   return (
     <>
@@ -74,10 +82,30 @@ export function RandomMediaFields({ props, update }: { props: RandomMediaProps; 
         {props.assetIds.map((id, i) => (
           <li key={`${id}-${i}`}>
             <span title={label(id)}>{label(id)}</span>
+            <input
+              key={props.weights[i] ?? ''}
+              className="weight-input"
+              defaultValue={props.weights[i] ?? ''}
+              placeholder={shares[i] !== undefined ? String(Math.round(shares[i]!)) : ''}
+              title={t('randomMedia.weight')}
+              onBlur={(e) => {
+                const v = e.currentTarget.value.trim()
+                if (v === (props.weights[i] ?? '')) return
+                set({ weights: props.weights.map((w, j) => (j === i ? v : w)) })
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              data-testid="random-media-weight"
+            />
+            <span className="muted small">%</span>
             <button
               type="button"
               className="icon-button small"
-              onClick={() => set({ assetIds: props.assetIds.filter((_, j) => j !== i) })}
+              onClick={() =>
+                set({
+                  assetIds: props.assetIds.filter((_, j) => j !== i),
+                  weights: props.weights.filter((_, j) => j !== i),
+                })
+              }
               title={t('randomMedia.remove')}
             >
               ✕
@@ -85,10 +113,15 @@ export function RandomMediaFields({ props, update }: { props: RandomMediaProps; 
           </li>
         ))}
       </ol>
+      {props.assetIds.length > 1 && (
+        <FieldLabel text={t('randomMedia.weightsHint')} help={t('help.randomWeights')} />
+      )}
       <AssetPicker
         kinds={['image', 'video']}
         addLabel={t('randomMedia.add').replace(/^\+\s*/, '')}
-        onChange={(id) => id && set({ assetIds: [...props.assetIds, id] })}
+        onChange={(id) =>
+          id && set({ assetIds: [...props.assetIds, id], weights: [...props.weights, ''] })
+        }
         testId="random-media-add"
       />
       <label className="field">

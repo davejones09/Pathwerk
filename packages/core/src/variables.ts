@@ -208,6 +208,8 @@ export function mapProjectFormulas(
         }
         const visibleIf = elementMap(el.visibleIf, 'expression', 'visibleIf')
         if (visibleIf !== el.visibleIf) next = { ...next, visibleIf }
+        const chance = elementMap(el.chance ?? '', 'expression', 'chance')
+        if (chance !== (el.chance ?? '')) next = { ...next, chance }
         if (next !== el) pageChanged = true
         return next
       })

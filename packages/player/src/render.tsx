@@ -23,6 +23,9 @@ import {
   effectAmount,
   evaluateValue,
   pickRandom,
+  pickWeighted,
+  chanceHits,
+  mediaWeights,
   subtitleAt,
   type SubtitleCue,
   type SliderProps,
@@ -506,8 +509,15 @@ function useVideoMusicHold(
 
 function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMediaProps>) {
   const p = element.props
-  // Bei jedem Betreten der Seite neu würfeln (die Seite wird dann neu aufgebaut)
-  const [pick] = useState(() => pickRandom(p.assetIds))
+  // Bei jedem Betreten der Seite neu würfeln (die Seite wird dann neu aufgebaut) – nach Gewichten
+  const [pick] = useState(() => {
+    const env = context.env
+    const weights = mediaWeights(p.weights ?? [], (src) =>
+      env ? evaluateValue(src, env) : Number(src.replace(',', '.')),
+    )
+    const index = pickWeighted(weights)
+    return index >= 0 ? p.assetIds[index] : pickRandom(p.assetIds)
+  })
   const shown = context.mode === 'play' ? pick : p.assetIds[0]
   const url = shown ? context.resolveAsset(shown) : null
   if (!url || !shown) {
@@ -928,6 +938,19 @@ export function PageView({
   screen?: { width: number; height: number }
 }) {
   const { board, extra, width, height } = pageLayout(context.orientation, screen, page)
+  // „Erscheint mit … %“: einmal je Seitenbesuch würfeln (die Seite wird beim Betreten neu aufgebaut)
+  const rolls = useRef(new Map<string, boolean>())
+  const appears = (el: PageElement, key: string, env: FormulaEnvironment): boolean => {
+    const src = (el.chance ?? '').trim()
+    if (src === '') return true
+    let hit = rolls.current.get(key)
+    if (hit === undefined) {
+      const v = evaluateValue(src, env)
+      hit = chanceHits(typeof v === 'number' ? v : Number.NaN)
+      rolls.current.set(key, hit)
+    }
+    return hit
+  }
   return (
     <div
       style={{ position: 'relative', width, height, overflow: 'hidden', userSelect: 'none' }}
@@ -954,7 +977,12 @@ export function PageView({
             ...withObject(el, el.context ?? page.context ?? null, context),
           }))
           // Im Spiel: „Sichtbar nur wenn …“ und ausgeblendete gesperrte Buttons
-          .filter(({ el, ctx }) => ctx.mode !== 'play' || !ctx.env || isElementVisible(el, ctx.env))
+          .filter(
+            ({ el, ctx, key }) =>
+              ctx.mode !== 'play' ||
+              !ctx.env ||
+              (isElementVisible(el, ctx.env) && appears(el, key, ctx.env)),
+          )
           .map(({ el, ctx, key }) => (
             <ElementView
               key={key}

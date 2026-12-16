@@ -1,7 +1,7 @@
 {
-  "formatVersion": 16,
-  "id": "pag_gq4af3yagkzc",
-  "name": "Studio",
+  "formatVersion": 17,
+  "id": "pag_im8vqsqfdu62",
+  "name": "Titel",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,12 +10,12 @@
   },
   "elements": [
     {
-      "id": "elm_ymgb9ij5ux1p",
+      "id": "elm_inkd3ox9owxh",
       "type": "text",
-      "name": "Status",
+      "name": "Titel",
       "frame": {
         "x": 510,
-        "y": 40,
+        "y": 220,
         "width": 900,
         "height": 160,
         "rotation": 0
@@ -29,6 +29,7 @@
       },
       "groupId": null,
       "visibleIf": "",
+      "chance": "",
       "fromTemplate": null,
       "animation": {
         "kind": "none",
@@ -38,7 +39,7 @@
       "context": null,
       "props": {
         "text": {
-          "de": "{datum} · {tageszeit}\nGeld: {geld} € · Ruf: {ruf}"
+          "de": "Auslöser Mini"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -58,95 +59,12 @@
       }
     },
     {
-      "id": "elm_iyl6mmsl0r50",
+      "id": "elm_5pdrvpvcis4g",
       "type": "button",
-      "name": "Zum Shop",
-      "frame": {
-        "x": 350,
-        "y": 765,
-        "width": 420,
-        "height": 110,
-        "rotation": 0
-      },
-      "opacity": 1,
-      "hidden": false,
-      "locked": false,
-      "anchor": {
-        "horizontal": "center",
-        "vertical": "center"
-      },
-      "groupId": null,
-      "visibleIf": "",
-      "fromTemplate": null,
-      "animation": {
-        "kind": "none",
-        "delay": 0,
-        "duration": 500
-      },
-      "context": null,
-      "props": {
-        "label": {
-          "de": "Zum Shop"
-        },
-        "target": {
-          "kind": "page",
-          "pageId": "pag_dd5gnxdke5sw"
-        },
-        "enabledIf": "",
-        "whenDisabled": "grey",
-        "disabledHint": {},
-        "actions": [],
-        "fontFamily": "Inter",
-        "fontSize": 44,
-        "bold": true,
-        "borderWidth": 0,
-        "borderRadius": 18,
-        "shadow": true,
-        "normal": {
-          "backgroundColor": "#c25a12",
-          "textColor": "#ffffff",
-          "borderColor": "#ffffff",
-          "imageAssetId": null,
-          "scale": 1,
-          "opacity": 1
-        },
-        "hover": {
-          "backgroundColor": "#d96a1d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 1.04,
-          "opacity": null
-        },
-        "pressed": {
-          "backgroundColor": "#a94c0d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 0.97,
-          "opacity": null
-        },
-        "disabled": {
-          "backgroundColor": "#55575d",
-          "textColor": "#b8b8b8",
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": null,
-          "opacity": 0.8
-        },
-        "styleId": null,
-        "styleOverrides": [],
-        "clickSound": "default",
-        "transition": "default"
-      }
-    },
-    {
-      "id": "elm_afsld121rqzn",
-      "type": "button",
-      "name": "Shooting",
+      "name": "Neues Spiel",
       "frame": {
         "x": 750,
-        "y": 765,
+        "y": 545,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -160,6 +78,7 @@
       },
       "groupId": null,
       "visibleIf": "",
+      "chance": "",
       "fromTemplate": null,
       "animation": {
         "kind": "none",
@@ -169,17 +88,15 @@
       "context": null,
       "props": {
         "label": {
-          "de": "Shooting machen"
+          "de": "Neues Spiel"
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_3vm2hm7a25x3"
+          "nodeId": "nod_6ddjfebiwenv"
         },
-        "enabledIf": "kamera",
+        "enabledIf": "",
         "whenDisabled": "grey",
-        "disabledHint": {
-          "de": "Ohne Kamera kein Shooting – kauf dir erst eine im Shop!"
-        },
+        "disabledHint": {},
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
@@ -226,100 +143,12 @@
       }
     },
     {
-      "id": "elm_nuoqwior06zh",
+      "id": "elm_5jttb7vu1iux",
       "type": "button",
-      "name": "Schlafen",
-      "frame": {
-        "x": 1150,
-        "y": 765,
-        "width": 420,
-        "height": 110,
-        "rotation": 0
-      },
-      "opacity": 1,
-      "hidden": false,
-      "locked": false,
-      "anchor": {
-        "horizontal": "center",
-        "vertical": "center"
-      },
-      "groupId": null,
-      "visibleIf": "",
-      "fromTemplate": null,
-      "animation": {
-        "kind": "none",
-        "delay": 0,
-        "duration": 500
-      },
-      "context": null,
-      "props": {
-        "label": {
-          "de": "Schlafen"
-        },
-        "target": null,
-        "enabledIf": "",
-        "whenDisabled": "grey",
-        "disabledHint": {},
-        "actions": [
-          {
-            "type": "time",
-            "mode": "nextDay",
-            "amount": 1,
-            "unit": "days",
-            "target": 0
-          }
-        ],
-        "fontFamily": "Inter",
-        "fontSize": 44,
-        "bold": true,
-        "borderWidth": 0,
-        "borderRadius": 18,
-        "shadow": true,
-        "normal": {
-          "backgroundColor": "#c25a12",
-          "textColor": "#ffffff",
-          "borderColor": "#ffffff",
-          "imageAssetId": null,
-          "scale": 1,
-          "opacity": 1
-        },
-        "hover": {
-          "backgroundColor": "#d96a1d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 1.04,
-          "opacity": null
-        },
-        "pressed": {
-          "backgroundColor": "#a94c0d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 0.97,
-          "opacity": null
-        },
-        "disabled": {
-          "backgroundColor": "#55575d",
-          "textColor": "#b8b8b8",
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": null,
-          "opacity": 0.8
-        },
-        "styleId": null,
-        "styleOverrides": [],
-        "clickSound": "default",
-        "transition": "default"
-      }
-    },
-    {
-      "id": "elm_8jdjhw2gtwz5",
-      "type": "button",
-      "name": "Kameraladen",
+      "name": "Einstellungen",
       "frame": {
         "x": 750,
-        "y": 905,
+        "y": 705,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -333,6 +162,7 @@
       },
       "groupId": null,
       "visibleIf": "",
+      "chance": "",
       "fromTemplate": null,
       "animation": {
         "kind": "none",
@@ -342,11 +172,11 @@
       "context": null,
       "props": {
         "label": {
-          "de": "Kameraladen"
+          "de": "Einstellungen"
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_yxmr38sciijz"
+          "pageId": "pag_7mci5ns9bjdy"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
