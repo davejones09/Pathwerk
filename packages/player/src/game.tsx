@@ -23,6 +23,7 @@ import {
   isLanguage,
   CONTEXT_KEY,
   objectImages,
+  expandRepeaters,
 } from '@pathwerk/core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { transitionStyles } from './motion'
@@ -133,6 +134,8 @@ export function GameView({
     objectId:
       typeof state.values[CONTEXT_KEY] === 'string' ? (state.values[CONTEXT_KEY] as string) : null,
     objectImages: (objectId, folder) => objectImages(data, objectId, folder),
+    expandPage: (p) =>
+      expandRepeaters({ ...data, variables: data.variables ?? EMPTY_VARIABLES }, state.values, p),
     onButtonClick: (element) => {
       const env = context.envFor?.(element.context) ?? context.env
       // Solange eine Meldung offen ist, reagieren Buttons dahinter nicht

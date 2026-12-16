@@ -19,6 +19,7 @@ import {
   type TextProps,
   type VerticalAlign,
   objectFolderNames,
+  type RepeaterProps,
 } from '@pathwerk/core'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,6 +28,7 @@ import { ActionsEditor } from '../../components/ActionsEditor'
 import { ButtonClickSoundField } from '../../components/SoundFields'
 import { ButtonTransitionField } from '../../components/MotionFields'
 import { SliderFields, ToggleFields } from '../../components/ControlFields'
+import { RepeaterFields } from '../../components/RepeaterFields'
 import {
   EffectFields,
   RandomMediaFields,
@@ -793,5 +795,15 @@ registerInspector(
   'toggle',
   function ToggleInspector({ element, update }: InspectorProps<ToggleProps>): React.JSX.Element {
     return <ToggleFields props={element.props} update={update} />
+  },
+)
+
+registerInspector(
+  'repeater',
+  function RepeaterInspector({
+    element,
+    update,
+  }: InspectorProps<RepeaterProps>): React.JSX.Element {
+    return <RepeaterFields props={element.props} update={update} />
   },
 )

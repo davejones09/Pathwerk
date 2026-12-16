@@ -198,9 +198,8 @@ describe('Personen, Orte & Objekte', () => {
 
 describe('Bilder aus Objekten', () => {
   it('Hauptbild oder Ordner nach Namen', async () => {
-    const { objectImages, createImageFolder, createGameObject, createObjectType } = await import(
-      './objects'
-    )
+    const { objectImages, createImageFolder, createGameObject, createObjectType } =
+      await import('./objects')
     const type = createObjectType('Ort')
     const o = createGameObject(type, 'park', 'Park', 'de')
     o.image = 'ast_aaaaaaaaaaaa' as never
@@ -210,5 +209,39 @@ describe('Bilder aus Objekten', () => {
     expect(objectImages(data, o.id, 'shooting')).toEqual(['ast_bbbbbbbbbbbb'])
     expect(objectImages(data, o.id, 'Studio')).toEqual([])
     expect(objectImages(data, null, null)).toEqual([])
+  })
+})
+
+describe('Wiederholer', () => {
+  it('kopiert die Zelle je Objekt, filtert, sortiert, verschiebt in Spalten', async () => {
+    const { expandRepeaters, repeaterItems } = await import('./repeater')
+    const s = shop()
+    const ctx = { language: 'de' as const, orientation: 'landscape' as const }
+    const box = createElement('repeater', ctx, { name: 'Liste', size: { width: 400, height: 200 } })
+    box.frame = { ...box.frame, x: 100, y: 100 }
+    box.props = { ...box.props, typeId: s.kamera.id, columns: 2, gapX: 20, gapY: 10 }
+    const label = createElement('text', ctx, { name: 'Name', size: { width: 100, height: 40 } })
+    label.frame = { ...label.frame, x: 150, y: 150 }
+    const outside = createElement('text', ctx, { name: 'Titel', size: { width: 100, height: 40 } })
+    outside.frame = { ...outside.frame, x: 1500, y: 900 }
+    const page = { elements: [box, label, outside] }
+    const r = expandRepeaters(s.d, {}, page)
+    expect(r.map((x) => x.element.name)).toEqual(['Name', 'Name', 'Titel'])
+    expect(r[0]!.element.context).toBe(s.profi.id)
+    expect(r[1]!.element.context).toBe(s.einsteiger.id)
+    expect([r[1]!.element.frame.x, r[1]!.element.frame.y]).toEqual([150 + 420, 150])
+    // Sortiert nach Preis, nur bezahlbare / noch nicht gekaufte
+    const props = { ...(box.props as never as import('./repeater').RepeaterProps) }
+    expect(repeaterItems(s.d, {}, { ...props, sortBy: 'preis' }).map((o) => o.key)).toEqual([
+      'einsteiger',
+      'profikamera',
+    ])
+    expect(repeaterItems(s.d, {}, { ...props, filter: 'preis < 500' }).map((o) => o.key)).toEqual([
+      'einsteiger',
+    ])
+    const owned = { [stateKey(s.profi.id, s.besitzt.id)]: true }
+    expect(
+      repeaterItems(s.d, owned, { ...props, filter: 'nicht besitzt' }).map((o) => o.key),
+    ).toEqual(['einsteiger'])
   })
 })

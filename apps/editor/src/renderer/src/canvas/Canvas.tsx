@@ -23,6 +23,12 @@ import {
   type TextProps,
   withMediaRadius,
   objectImages,
+  cellOffset,
+  initialValues,
+  repeaterItems,
+  repeaterOf,
+  type RepeatedElement,
+  type RepeaterProps,
 } from '@pathwerk/core'
 import {
   ElementView,
@@ -130,6 +136,7 @@ export function Canvas(): React.JSX.Element {
         button: t('canvas.buttonPlaceholder'),
         randomMedia: t('canvas.randomMediaPlaceholder'),
         objectImage: t('canvas.objectImagePlaceholder'),
+        repeater: t('elements.repeater'),
       },
       previewStates: ui.buttonPreview,
       objectId: page?.context ?? null,
@@ -314,6 +321,52 @@ export function Canvas(): React.JSX.Element {
     ui.setEditingText(el.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, data, project, language, orientation, addNew, t])
+
+  // Wiederholer: Vorschau der weiteren Zellen und das Objekt der ersten Zelle
+  const { ghosts, firstItem } = useMemo(() => {
+    const none = { ghosts: [] as RepeatedElement[], firstItem: new Map<string, Id>() }
+    if (!data || !page || !page.elements.some((e) => e.type === 'repeater')) return none
+    const values = initialValues(data.variables.variables)
+    const firstItem = new Map<string, Id>()
+    const ghosts: RepeatedElement[] = []
+    for (const r of page.elements.filter((e) => e.type === 'repeater')) {
+      const items = repeaterItems(data, values, r.props as unknown as RepeaterProps)
+      const members = page.elements.filter((el) => repeaterOf(page, el)?.id === r.id)
+      for (const m of members) if (items[0]) firstItem.set(m.id, items[0].id)
+      items.slice(1).forEach((obj, i) => {
+        const off = cellOffset(r, i + 1)
+        for (const m of members)
+          ghosts.push({
+            key: `${m.id}~${obj.id}`,
+            element: {
+              ...m,
+              context: m.context ?? obj.id,
+              frame: { ...m.frame, x: m.frame.x + off.x, y: m.frame.y + off.y },
+            },
+          })
+      })
+    }
+    return { ghosts, firstItem }
+  }, [data, page])
+
+  const addRepeater = useCallback(() => {
+    if (!page || !data) return
+    const el = createElement(
+      'repeater',
+      { language, orientation },
+      {
+        name: uniqueName(
+          t('elements.repeater'),
+          page.elements.map((e) => e.name),
+        ),
+      },
+    )
+    addNew(
+      [{ ...el, props: { ...el.props, typeId: data.objectTypes[0]?.id ?? null } }],
+      undefined,
+      true,
+    )
+  }, [page, data, language, orientation, addNew, t])
 
   const addObjectImage = useCallback(() => {
     if (!page) return
@@ -654,7 +707,17 @@ export function Canvas(): React.JSX.Element {
           : [...new Set([...ids, ...targets])]
       } else if (!ids.includes(hit.id)) ids = targets
       ui.select(ids)
-      const moving = page.elements.filter((el) => ids.includes(el.id) && !el.locked)
+      const chosen = page.elements.filter((el) => ids.includes(el.id) && !el.locked)
+      // Ein Wiederholer nimmt beim Verschieben alles mit, was in seinem Rahmen liegt
+      const boxes = new Set(chosen.filter((el) => el.type === 'repeater').map((el) => el.id))
+      const moving =
+        boxes.size === 0
+          ? chosen
+          : page.elements.filter(
+              (el) =>
+                !el.locked &&
+                (ids.includes(el.id) || boxes.has(repeaterOf(page, el)?.id ?? ('' as Id))),
+            )
       if (moving.length > 0 && ids.includes(hit.id)) {
         interaction.current = {
           kind: 'move',
@@ -808,6 +871,7 @@ export function Canvas(): React.JSX.Element {
         onAddText={addText}
         onAddImage={(a) => addImage(a)}
         onAddObjectImage={addObjectImage}
+        onAddRepeater={addRepeater}
         onAddButton={addButton}
         onAddVideo={(a) => addVideo(a)}
         onAddRandom={addRandom}
@@ -855,7 +919,15 @@ export function Canvas(): React.JSX.Element {
           >
             <PageBackgroundView page={page} context={context} />
             {page.elements.map((el) => (
-              <ElementView key={el.id} element={{ ...el, frame: frameOf(el) }} context={context}>
+              <ElementView
+                key={el.id}
+                element={{
+                  ...el,
+                  frame: frameOf(el),
+                  context: el.context ?? firstItem.get(el.id) ?? null,
+                }}
+                context={context}
+              >
                 {ui.editingTextId === el.id && el.type === 'text' ? (
                   <TextEditor
                     element={el as unknown as PageElement<TextProps>}
@@ -864,6 +936,12 @@ export function Canvas(): React.JSX.Element {
                 ) : undefined}
               </ElementView>
             ))}
+            {/* Wiederholer: weitere Zellen blass als Vorschau (mit den Objekten der Art) */}
+            <div className="repeater-ghosts">
+              {ghosts.map(({ element, key }) => (
+                <ElementView key={key} element={element} context={context} />
+              ))}
+            </div>
             {board.height > screenHeight && (
               // Gestrichelte Linien: hier endet jeweils ein Bildschirm
               <div className="screen-folds" style={{ backgroundSize: `100% ${screenHeight}px` }} />

@@ -211,7 +211,8 @@
     "renameObject": "TODO: Kurzname ändern",
     "removeObject": "TODO: Objekt löschen",
     "moveObject": "TODO: Objekt verschieben",
-    "appliesTo": "TODO: „Gilt für“ ändern"
+    "appliesTo": "TODO: „Gilt für“ ändern",
+    "formatRepeater": "TODO: Wiederholer ändern"
   },
   "backups": {
     "title": "Backups",
@@ -342,7 +343,8 @@
     "randomMediaPlaceholder": "TODO: 🎲 Random media – choose photos/videos on the right",
     "addControl": "TODO: Controls",
     "objectImagePlaceholder": "TODO: 🖼 Bild aus Objekt",
-    "addObjectImage": "TODO: Bild aus Objekt (Hauptbild oder Ordner)"
+    "addObjectImage": "TODO: Bild aus Objekt (Hauptbild oder Ordner)",
+    "addRepeater": "TODO: Wiederholer"
   },
   "elements": {
     "text": "Text",
@@ -352,7 +354,8 @@
     "video": "Video",
     "randomMedia": "TODO: Random media",
     "slider": "TODO: Slider",
-    "toggle": "TODO: Switch"
+    "toggle": "TODO: Switch",
+    "repeater": "TODO: Wiederholer"
   },
   "pages": {
     "newName": "Page",
@@ -488,7 +491,19 @@
     "imageSource_main": "TODO: Hauptbild des Objekts",
     "imageSource_folder": "TODO: Zufällig aus einem Ordner des Objekts",
     "imageFolder": "TODO: Ordner",
-    "imageFromObjectHint": "TODO: Welches Objekt? Das aus „Gilt für“ unten – oder das aktuelle Objekt (zuletzt angeklickt)."
+    "imageFromObjectHint": "TODO: Welches Objekt? Das aus „Gilt für“ unten – oder das aktuelle Objekt (zuletzt angeklickt).",
+    "repeaterType": "TODO: Objekte der Art",
+    "repeaterNoType": "TODO: – Art wählen –",
+    "repeaterFilter": "TODO: Nur wenn",
+    "repeaterSort": "TODO: Sortieren nach",
+    "repeaterDescending": "TODO: absteigend",
+    "repeaterColumns": "TODO: Spalten",
+    "repeaterGapX": "TODO: Abstand waagrecht",
+    "repeaterGapY": "TODO: Abstand senkrecht",
+    "repeaterMax": "TODO: Höchstens",
+    "repeaterHint": "TODO: Alles, was in diesem Rahmen liegt, wird für jedes Objekt kopiert – mit seinen Werten: {name}, {preis}, Bild aus Objekt. Ein Button darin macht sein Objekt beim Klick zum aktuellen Objekt.",
+    "repeaterCount_one": "TODO: Zeigt gerade 1 Objekt (mit Startwerten).",
+    "repeaterCount_other": "TODO: Zeigt gerade {{count}} Objekte (mit Startwerten)."
   },
   "preview": {
     "title": "Preview",
@@ -667,7 +682,14 @@
     "nodeAppliesTo": "TODO: Für welches Objekt dieser Kasten rechnet. Leer = das aktuelle Objekt (vom angeklickten Button). Dann heißt es einfach geld -= preis.",
     "entryAppliesTo": "TODO: Für welches Objekt dieser Eintrag rechnet – z. B. je Kamera ein Eintrag mit geld -= preis.",
     "imageSource": "TODO: Ein Bild kann aus einem Objekt kommen: sein Hauptbild oder bei jedem Betreten der Seite ein zufälliges Bild aus einem seiner Bilder-Ordner (z. B. „Shooting“). So zeigt dieselbe Seite für jede Kamera ihr eigenes Bild.",
-    "imageFolder": "TODO: Name des Bilder-Ordners, wie er bei den Objekten heißt (z. B. „Shooting“)."
+    "imageFolder": "TODO: Name des Bilder-Ordners, wie er bei den Objekten heißt (z. B. „Shooting“).",
+    "addRepeater": "TODO: Ein Rahmen, der für jedes Objekt einer Art wiederholt wird – z. B. ein Shop, der alle Kameras zeigt. Gestalte die erste Zelle: Alles, was im Rahmen liegt, wird je Objekt kopiert.",
+    "repeaterType": "TODO: Welche Objekte die Liste zeigt.",
+    "repeaterFilter": "TODO: Nur Objekte, für die diese Bedingung stimmt – z. B. nicht besitzt oder preis <= geld. Leer = alle.",
+    "repeaterSort": "TODO: Sortieren nach einem Feld, z. B. preis oder name. Leer = Reihenfolge der Liste im Reiter „Objekte“.",
+    "repeaterColumns": "TODO: Wie viele Zellen nebeneinander. Danach geht es in der nächsten Zeile weiter.",
+    "repeaterGap": "TODO: Abstand zwischen den Zellen in Pixeln.",
+    "repeaterMax": "TODO: Höchstens so viele Objekte zeigen (0 = alle)."
   },
   "flow": {
     "view": "Centre view",

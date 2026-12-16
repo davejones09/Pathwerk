@@ -145,3 +145,27 @@ test('Bild aus Objekt: Hauptbild oder zufällig aus einem Ordner', async () => {
     })
     .toEqual({ folder: 'Shooting' })
 })
+
+test('Wiederholer: Liste aus allen Objekten einer Art', async () => {
+  // zweite Kamera, damit die Liste zwei Zellen hat
+  await page.getByTestId('bottom-tab-objects').click()
+  await page.getByTestId('add-object').click()
+  await commit('object-key', 'einsteiger')
+  await page.getByTestId('add-repeater').click()
+  await expect(page.getByTestId('repeater-type')).toHaveValue(/art_/)
+  await expect(page.getByTestId('repeater-count')).toContainText('2 Objekte')
+  await commit('repeater-columns', '2')
+  await page.getByTestId('repeater-filter').fill('preis > 100')
+  await page.getByTestId('repeater-filter').press('Enter')
+  await expect(page.getByTestId('repeater-count')).toContainText('1 Objekt')
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const pages = await readFolder('seiten')
+      const r = (
+        pages?.[0]?.['elements'] as { type: string; props: Record<string, unknown> }[] | undefined
+      )?.find((e) => e.type === 'repeater')
+      return r ? [r.props['columns'], r.props['filter']] : null
+    })
+    .toEqual([2, 'preis > 100'])
+})

@@ -1,4 +1,12 @@
-import { findBoard, resolveText, type Language, type PageElement } from '@pathwerk/core'
+import {
+  findBoard,
+  resolveText,
+  type Language,
+  type PageElement,
+  expandRepeaters,
+  initialValues,
+  objectImages,
+} from '@pathwerk/core'
 import { PageView, pageLayout, type RenderContext } from '@pathwerk/player'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -77,6 +85,10 @@ export function PreviewDialog(): React.JSX.Element | null {
     resolveAsset: (id) =>
       assetIds.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null,
     isVideo: (id) => data.media.assets.some((a) => a.id === id && a.kind === 'video'),
+    // Wiederholer und Bilder aus Objekten mit den Startwerten zeigen
+    expandPage: (p) => expandRepeaters(data, initialValues(data.variables.variables), p),
+    objectImages: (objectId, folder) => objectImages(data, objectId, folder),
+    objectId: page.context ?? null,
     onButtonClick: (el: PageElement) => {
       const label = resolveText(
         (el.props as { label?: Record<string, string> }).label ?? {},

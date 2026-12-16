@@ -27,6 +27,8 @@ import {
   type SubtitleCue,
   type SliderProps,
   type ToggleProps,
+  type RepeatedElement,
+  type RepeaterProps,
 } from '@pathwerk/core'
 import { holdMusic } from './sounds'
 import { animationStyle } from './motion'
@@ -59,6 +61,7 @@ export interface RenderContext {
     button: string
     randomMedia?: string
     objectImage?: string
+    repeater?: string
   }
   /** Ist dieses Medium ein Video? (für das Zufalls-Medium) */
   isVideo?: (id: string) => boolean
@@ -78,6 +81,8 @@ export interface RenderContext {
   envFor?: (objectId: string | null | undefined) => FormulaEnvironment
   /** Aktuelles Objekt (Seite bzw. zuletzt angeklickt) – für Bilder aus Objekten */
   objectId?: string | null
+  /** Spiel: Seite mit aufgelösten Wiederholern (je Objekt eine Kopie der Zelle) */
+  expandPage?: (page: Page) => RepeatedElement[]
   /** Bilder eines Objekts: Hauptbild (`folder: null`) oder ein Bilder-Ordner */
   objectImages?: (objectId: string | null | undefined, folder: string | null) => string[]
 }
@@ -758,6 +763,41 @@ function ToggleRenderer({ element, context }: ElementRendererProps<ToggleProps>)
 registerElementRenderer('slider', SliderRenderer)
 registerElementRenderer('toggle', ToggleRenderer)
 registerElementRenderer('randomMedia', RandomMediaRenderer)
+registerElementRenderer('repeater', RepeaterRenderer)
+
+/** Wiederholer: im Editor ein gestrichelter Rahmen (= eine Zelle), im Spiel unsichtbar */
+function RepeaterRenderer({ context }: ElementRendererProps<RepeaterProps>) {
+  if (context.mode === 'play') return null
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        border: '4px dashed rgba(194, 90, 18, 0.8)',
+        borderRadius: 12,
+        boxSizing: 'border-box',
+        pointerEvents: 'none',
+        position: 'relative',
+      }}
+    >
+      <span
+        style={{
+          position: 'absolute',
+          left: 12,
+          top: 12,
+          padding: '2px 12px',
+          borderRadius: 999,
+          background: 'rgba(194, 90, 18, 0.9)',
+          color: '#fff',
+          font: '600 24px Inter, sans-serif',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        🔁 {context.placeholders?.repeater ?? ''}
+      </span>
+    </div>
+  )
+}
 registerElementRenderer('image', ImageRenderer)
 registerElementRenderer('text', TextRenderer)
 registerElementRenderer('button', ButtonRenderer)
@@ -904,14 +944,20 @@ export function PageView({
           height: board.height,
         }}
       >
-        {page.elements
+        {(context.expandPage
+          ? context.expandPage(page)
+          : page.elements.map((element) => ({ element, key: element.id }))
+        )
           // „Gilt für“: Element → Seite → (sonst) aktuelles Objekt aus dem Spielstand
-          .map((el) => withObject(el, el.context ?? page.context ?? null, context))
+          .map(({ element: el, key }) => ({
+            key,
+            ...withObject(el, el.context ?? page.context ?? null, context),
+          }))
           // Im Spiel: „Sichtbar nur wenn …“ und ausgeblendete gesperrte Buttons
           .filter(({ el, ctx }) => ctx.mode !== 'play' || !ctx.env || isElementVisible(el, ctx.env))
-          .map(({ el, ctx }) => (
+          .map(({ el, ctx, key }) => (
             <ElementView
-              key={el.id}
+              key={key}
               element={
                 extra.x || extra.y
                   ? { ...el, frame: anchoredFrame(el.frame, el.anchor, extra) }

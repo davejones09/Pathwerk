@@ -13,6 +13,8 @@ interface Props {
   onAddImage: (asset: MediaAsset) => void
   /** Bild-Element, das sein Bild aus einem Objekt holt (Personen, Orte & Objekte) */
   onAddObjectImage: () => void
+  /** Wiederholer (Liste aus allen Objekten einer Art) */
+  onAddRepeater: () => void
   onAddButton: () => void
   onAddVideo: (asset: MediaAsset) => void
   onAddRandom: () => void
@@ -212,6 +214,15 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
         title={t('help.addRandomMedia')}
       >
         <span aria-hidden="true">🎲</span> {t('canvas.addRandomMedia')}
+      </button>
+      <button
+        type="button"
+        className="tool"
+        onClick={props.onAddRepeater}
+        data-testid="add-repeater"
+        title={t('help.addRepeater')}
+      >
+        <span aria-hidden="true">🔁</span> {t('canvas.addRepeater')}
       </button>
       <Dropdown
         label={
