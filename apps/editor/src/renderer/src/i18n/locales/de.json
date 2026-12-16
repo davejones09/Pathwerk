@@ -198,7 +198,8 @@
     "setTransition": "Seitenübergang ändern",
     "formatControl": "Regler/Schalter ändern",
     "subtitles": "Untertitel ändern",
-    "removeEntry": "Eintrag löschen"
+    "removeEntry": "Eintrag löschen",
+    "setMediaRadius": "Standard-Eckrundung ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -466,7 +467,8 @@
     "actions": "Aktionen beim Klick",
     "stayOnPage": "– auf der Seite bleiben –",
     "lockRatio": "Seitenverhältnis beibehalten",
-    "video_lockRatio": "Seitenverhältnis beibehalten"
+    "video_lockRatio": "Seitenverhältnis beibehalten",
+    "defaultMediaRadius": "Eckrundung für neue Bilder & Videos"
   },
   "preview": {
     "title": "Vorschau",
@@ -629,7 +631,8 @@
     "controlTarget": "Welchen Wert der Spieler hier einstellt: eine eigene Variable (Zahl beim Regler, Ja/Nein beim Schalter) oder eine Einstellung des Spielers. Einstellungen wirken sofort: Lautstärken, Sprache, Vollbild, Untertitel.",
     "subtitles": "Untertitel werden im Spiel angezeigt, wenn die Einstellung „untertitel“ an ist (Standard: an) – in der Sprache, in der gespielt wird.",
     "nodeEntries": "Jeder Eintrag hat links einen eigenen Eingang und rechts einen eigenen Ausgang – wie mehrere einzelne Kästen „Werte ändern“ in einem. Beispiel Kameraladen: je Kamera ein Eintrag mit ihrem Preis; den Button „Profi kaufen“ verbindest du mit dem Eingang „Profi-Kamera“.",
-    "nodeEntryName": "Damit du im Ablauf und in Ziel-Auswahlen („Kamera kaufen › Profi-Kamera“) siehst, welcher Eingang welcher ist."
+    "nodeEntryName": "Damit du im Ablauf und in Ziel-Auswahlen („Kamera kaufen › Profi-Kamera“) siehst, welcher Eingang welcher ist.",
+    "defaultMediaRadius": "Mit dieser Rundung (in Pixeln) kommen neue Bilder, Videos und Zufalls-Medien auf die Seite. Vorhandene Elemente bleiben, wie sie sind – dort stellst du die Rundung einzeln ein. 0 = eckig."
   },
   "flow": {
     "view": "Ansicht der Mitte",

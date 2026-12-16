@@ -677,6 +677,15 @@ function VideoInspector({ element, update }: InspectorProps<VideoProps>): React.
           <option value="cover">{t('inspector.fit_cover')}</option>
         </select>
       </label>
+      <NumberField
+        label={t('inspector.radius')}
+        help={t('help.radius')}
+        value={p.borderRadius}
+        min={0}
+        suffix="px"
+        onCommit={(v) => update({ props: { borderRadius: v } }, 'commands.formatVideo')}
+        testId="video-radius"
+      />
       {(['autoplay', 'loop', 'muted', 'controls', 'lockRatio'] as const).map((key) => (
         <label key={key} className="check">
           <input type="checkbox" checked={p[key]} onChange={() => toggle(key)} />

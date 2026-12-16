@@ -21,6 +21,7 @@ import {
   type OrderMove,
   type PageElement,
   type TextProps,
+  withMediaRadius,
 } from '@pathwerk/core'
 import {
   ElementView,
@@ -260,6 +261,8 @@ export function Canvas(): React.JSX.Element {
   const addNew = useCallback(
     (elements: PageElement[], labelKey?: string, avoidOverlap = false) => {
       if (!data || !page) return
+      // Neu erzeugte (nicht eingefügte) Medien bekommen die Standard-Eckrundung des Projekts
+      if (!labelKey) elements = elements.map((el) => withMediaRadius(el, data.project))
       if (avoidOverlap) {
         // Liegt an der Stelle schon ein Element, rückt das neue um 40 px nach rechts unten (wie in PowerPoint)
         const taken = new Set(page.elements.map((e) => `${e.frame.x},${e.frame.y}`))

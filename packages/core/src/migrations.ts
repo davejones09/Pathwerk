@@ -28,6 +28,12 @@ export const PROJECT_MIGRATIONS: readonly Migration[] = [
     description: 'Etappe 5e: Seitenübergang (bisherige Projekte: ohne Übergang)',
     migrate: (data) => ({ ...data, transition: { kind: 'none', duration: 350 } }),
   },
+  {
+    from: 4,
+    description:
+      'Davids Wunsch: Standard-Eckrundung für Bilder und Videos (25 px; vorhandene Elemente bleiben)',
+    migrate: (data) => ({ ...data, mediaRadius: 25 }),
+  },
 ]
 
 export type MigrationResult =
@@ -211,6 +217,18 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
     description:
       'Etappe 5f: neue Element-Arten Schieberegler und Schalter (alte Seiten unverändert)',
     migrate: (data) => data,
+  },
+  {
+    from: 13,
+    description: 'Davids Wunsch: Eckrundung auch für Videos (vorhandene Videos bleiben eckig)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        el['type'] === 'video'
+          ? { ...el, props: { borderRadius: 0, ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
+    }),
   },
 ]
 

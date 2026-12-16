@@ -8,6 +8,7 @@ import {
   type ButtonTransition,
   type ElementAnimation,
   type TransitionKind,
+  setMediaRadius,
 } from '@pathwerk/core'
 import { useTranslation } from 'react-i18next'
 import { NumberField, Row } from './Fields'
@@ -133,6 +134,26 @@ export function TransitionSection(): React.JSX.Element | null {
           testId="project-transition-duration"
         />
       )}
+    </div>
+  )
+}
+
+/** Reiter „Projekt“: Standard-Eckrundung für neue Bilder, Videos und Zufalls-Medien */
+export function MediaRadiusSection(): React.JSX.Element | null {
+  const { t } = useTranslation()
+  const { data, execute } = useProject()
+  if (!data) return null
+  return (
+    <div className="inspector-section" data-testid="media-radius-section">
+      <NumberField
+        label={t('inspector.defaultMediaRadius')}
+        help={t('help.defaultMediaRadius')}
+        value={data.project.mediaRadius}
+        min={0}
+        suffix="px"
+        onCommit={(v) => execute(onProject(setMediaRadius(data.project, v)))}
+        testId="project-media-radius"
+      />
     </div>
   )
 }

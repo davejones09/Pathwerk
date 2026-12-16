@@ -359,6 +359,7 @@ function VideoRenderer({ element, context }: ElementRendererProps<VideoProps>) {
           objectFit: p.fit,
           display: 'block',
           background: '#000',
+          borderRadius: p.borderRadius ?? 0,
         }}
       />
       {cues && subtitle && <SubtitleLine text={subtitle} />}
@@ -529,6 +530,7 @@ function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMe
               controls: false,
               lockRatio: p.lockRatio,
               musicDuring: p.musicDuring,
+              borderRadius: 0,
               shake: p.shake,
               quality: p.quality,
             },

@@ -198,7 +198,8 @@
     "setTransition": "TODO: Cambiar transición",
     "formatControl": "TODO: Cambiar control",
     "subtitles": "TODO: Cambiar subtítulos",
-    "removeEntry": "TODO: Eliminar entrada"
+    "removeEntry": "TODO: Eliminar entrada",
+    "setMediaRadius": "TODO: Cambiar redondeo predeterminado"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -466,7 +467,8 @@
     "actions": "Acciones al pulsar",
     "stayOnPage": "– quedarse en la página –",
     "lockRatio": "Mantener proporción",
-    "video_lockRatio": "Mantener proporción"
+    "video_lockRatio": "Mantener proporción",
+    "defaultMediaRadius": "TODO: Redondeo de esquinas para imágenes y vídeos nuevos"
   },
   "preview": {
     "title": "Vista previa",
@@ -629,7 +631,8 @@
     "controlTarget": "TODO: Qué valor ajusta el jugador aquí.",
     "subtitles": "TODO: Los subtítulos se muestran si el ajuste «subtítulos» está activado.",
     "nodeEntries": "TODO: Cada entrada tiene su propia entrada y salida.",
-    "nodeEntryName": "TODO: Se muestra en el flujo."
+    "nodeEntryName": "TODO: Se muestra en el flujo.",
+    "defaultMediaRadius": "TODO: Las imágenes y vídeos nuevos reciben este redondeo (px)."
   },
   "flow": {
     "view": "Vista central",

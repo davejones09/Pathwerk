@@ -18,6 +18,25 @@ export function setClickSound(project: Project, assetId: Id | null): Command<Pro
   return setFieldCommand('commands.setClickSound', project, 'clickSound', assetId)
 }
 
+/** Standard-Eckrundung neuer Bilder, Videos und Zufalls-Medien */
+export function setMediaRadius(project: Project, radius: number): Command<Project> {
+  return setFieldCommand(
+    'commands.setMediaRadius',
+    project,
+    'mediaRadius',
+    Math.max(0, Math.round(radius)),
+  )
+}
+
+/** Neue Bilder, Videos und Zufalls-Medien bekommen die Standard-Eckrundung des Projekts. */
+export function withMediaRadius<E extends { type: string; props: Record<string, unknown> }>(
+  element: E,
+  project: Pick<Project, 'mediaRadius'>,
+): E {
+  if (!['image', 'video', 'randomMedia'].includes(element.type)) return element
+  return { ...element, props: { ...element.props, borderRadius: project.mediaRadius } }
+}
+
 /** Sprachen ändern – die Hauptsprache bleibt immer enthalten. */
 export function setLanguages(project: Project, languages: Language[]): Command<Project> {
   return setFieldCommand(

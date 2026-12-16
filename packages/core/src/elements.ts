@@ -402,6 +402,8 @@ export interface VideoProps extends EffectProps {
   musicDuring: 'keep' | 'duck' | 'pause'
   /** Beim Größe-Ändern Seitenverhältnis beibehalten (Umschalttaste kehrt es um) */
   lockRatio: boolean
+  /** Eckrundung in px (Davids Wunsch: wie bei Bildern) */
+  borderRadius: number
 }
 
 const isLook = (l: unknown): boolean => {
@@ -509,6 +511,7 @@ registerElementType<VideoProps>({
     controls: false,
     lockRatio: true,
     musicDuring: 'duck',
+    borderRadius: 0,
     ...EFFECT_DEFAULTS,
   }),
   validateProps(props) {
@@ -520,6 +523,7 @@ registerElementType<VideoProps>({
     for (const key of ['autoplay', 'loop', 'muted', 'controls', 'lockRatio'] as const)
       if (typeof p[key] !== 'boolean') errors.push(key)
     if (!['keep', 'duck', 'pause'].includes(p.musicDuring as string)) errors.push('musicDuring')
+    if (!isNum(p.borderRadius, 0)) errors.push('borderRadius')
     if (!isEffects(p)) errors.push('effects')
     return errors
   },

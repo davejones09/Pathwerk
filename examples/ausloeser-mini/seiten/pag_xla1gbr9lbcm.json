@@ -1,6 +1,6 @@
 {
-  "formatVersion": 13,
-  "id": "pag_lp5zattahudf",
+  "formatVersion": 14,
+  "id": "pag_xla1gbr9lbcm",
   "name": "Pleite",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_bigzk6sxjcy8",
+      "id": "elm_151k6dfp6cdf",
       "type": "text",
       "name": "Pleite",
       "frame": {
@@ -57,7 +57,7 @@
       }
     },
     {
-      "id": "elm_ob1vj1bdez9i",
+      "id": "elm_wt7zeqmqzex1",
       "type": "button",
       "name": "Zum Hauptmenü",
       "frame": {
@@ -88,7 +88,7 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_i3v0qc7ew0kj"
+          "pageId": "pag_gvzgej7fb75x"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

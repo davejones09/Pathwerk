@@ -94,12 +94,13 @@ test('Seiten-Musik und Aktion „Musik“ einstellen und speichern', async () =>
         saved.elements[0]?.props.actions[0]?.type,
       ]
     })
-    .toEqual([13, 'stop', 2000, 'music'])
+    .toEqual([14, 'stop', 2000, 'music'])
 })
 
 test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound“', async () => {
   await page.getByTestId('project-tab').click()
   await expect(page.getByTestId('project-click-sound')).toBeVisible()
+  await expect(page.getByTestId('project-media-radius')).toHaveValue('25')
   await page.getByRole('tab', { name: 'Eigenschaften' }).click()
   await page.getByTestId('page-item').first().click()
   await page.getByTestId('layer').first().click()
@@ -117,7 +118,7 @@ test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound�
     })
     .toEqual(['none', 'sound'])
   const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
-  expect(project.formatVersion).toBe(4)
+  expect(project.formatVersion).toBe(5)
   expect(project.clickSound).toBeNull()
 
   // Etappe 5g: Prüfen meldet die Aktionen ohne Datei
@@ -144,9 +145,14 @@ test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', asy
       if (!file) return null
       const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file), 'utf8'))
       const random = saved.elements.find((e: { type: string }) => e.type === 'randomMedia')
-      return [saved.formatVersion, random?.props.shake, random?.props.quality]
+      return [
+        saved.formatVersion,
+        random?.props.shake,
+        random?.props.quality,
+        random?.props.borderRadius,
+      ]
     })
-    .toEqual([13, '40', '100 - 20'])
+    .toEqual([14, '40', '100 - 20', 25])
   await expect
     .poll(async () => {
       const [node] = await readdir(join(projectDir, 'knoten')).catch(() => [])

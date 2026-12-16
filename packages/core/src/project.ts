@@ -39,6 +39,9 @@ export const AUTOSAVE_INTERVAL_MS = 2 * 60 * 1000
 export const LOW_DISK_SPACE_BYTES = 5 * 1024 ** 3
 
 /** Inhalt von projekt.json */
+/** Grundeinstellung der Eckrundung für Medien */
+export const DEFAULT_MEDIA_RADIUS = 25
+
 export interface Project extends VersionedFile {
   id: Id
   name: string
@@ -55,6 +58,8 @@ export interface Project extends VersionedFile {
   clickSound: Id | null
   /** Standard-Seitenübergang (Etappe 5e) */
   transition: Transition
+  /** Standard-Eckrundung neuer Bilder, Videos und Zufalls-Medien in px (Davids Wunsch: 25) */
+  mediaRadius: number
   createdAt: string
   updatedAt: string
 }
@@ -85,6 +90,7 @@ export function createProject(input: NewProjectInput, now: Date = new Date()): P
     startPageId: null,
     clickSound: null,
     transition: defaultTransition(),
+    mediaRadius: DEFAULT_MEDIA_RADIUS,
     pageOrder: [],
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -115,6 +121,7 @@ export function validateProject(data: unknown): string[] {
   }
   if (p['clickSound'] !== null && !isId(p['clickSound'], 'asset')) errors.push('clickSound')
   if (!isTransition(p['transition'])) errors.push('transition')
+  if (typeof p['mediaRadius'] !== 'number' || !(p['mediaRadius'] >= 0)) errors.push('mediaRadius')
   if (typeof p['createdAt'] !== 'string') errors.push('createdAt')
   if (typeof p['updatedAt'] !== 'string') errors.push('updatedAt')
   return errors

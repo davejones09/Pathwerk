@@ -198,7 +198,8 @@
     "setTransition": "TODO: Change page transition",
     "formatControl": "TODO: Change control",
     "subtitles": "TODO: Change subtitles",
-    "removeEntry": "TODO: Delete entry"
+    "removeEntry": "TODO: Delete entry",
+    "setMediaRadius": "TODO: Change default corner radius"
   },
   "backups": {
     "title": "Backups",
@@ -466,7 +467,8 @@
     "actions": "Actions on click",
     "stayOnPage": "– stay on the page –",
     "lockRatio": "Keep aspect ratio",
-    "video_lockRatio": "Keep aspect ratio"
+    "video_lockRatio": "Keep aspect ratio",
+    "defaultMediaRadius": "TODO: Corner radius for new images & videos"
   },
   "preview": {
     "title": "Preview",
@@ -629,7 +631,8 @@
     "controlTarget": "TODO: Which value the player sets here: an own variable or a player setting. Settings take effect immediately.",
     "subtitles": "TODO: Subtitles are shown in the game when the setting “subtitles” is on (default: on) – in the language being played.",
     "nodeEntries": "TODO: Each entry has its own input and output – like several “Change values” boxes in one.",
-    "nodeEntryName": "TODO: Shown in the flow and in target lists."
+    "nodeEntryName": "TODO: Shown in the flow and in target lists.",
+    "defaultMediaRadius": "TODO: New images, videos and random media get this corner radius (px). Existing elements stay unchanged."
   },
   "flow": {
     "view": "Centre view",

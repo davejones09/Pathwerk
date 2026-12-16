@@ -1,7 +1,7 @@
 {
-  "formatVersion": 13,
-  "id": "pag_i3v0qc7ew0kj",
-  "name": "Titel",
+  "formatVersion": 14,
+  "id": "pag_ra01d7b54dso",
+  "name": "Einstellungen",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,12 +10,12 @@
   },
   "elements": [
     {
-      "id": "elm_0oczeawr93pq",
+      "id": "elm_48hfdytbg1jl",
       "type": "text",
-      "name": "Titel",
+      "name": "Überschrift",
       "frame": {
         "x": 510,
-        "y": 220,
+        "y": 120,
         "width": 900,
         "height": 160,
         "rotation": 0
@@ -37,7 +37,7 @@
       },
       "props": {
         "text": {
-          "de": "Auslöser Mini"
+          "de": "Einstellungen\nMusik: {lautstaerke_musik} %"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -57,14 +57,14 @@
       }
     },
     {
-      "id": "elm_cp7m8qu68dtm",
-      "type": "button",
-      "name": "Neues Spiel",
+      "id": "elm_2nraoj0vluqa",
+      "type": "slider",
+      "name": "Musik",
       "frame": {
-        "x": 750,
-        "y": 545,
-        "width": 420,
-        "height": 110,
+        "x": 640,
+        "y": 388,
+        "width": 640,
+        "height": 64,
         "rotation": 0
       },
       "opacity": 1,
@@ -83,68 +83,58 @@
         "duration": 500
       },
       "props": {
-        "label": {
-          "de": "Neues Spiel"
-        },
-        "target": {
-          "kind": "node",
-          "nodeId": "nod_jjjw33jduvqv"
-        },
-        "enabledIf": "",
-        "whenDisabled": "grey",
-        "disabledHint": {},
-        "actions": [],
-        "fontFamily": "Inter",
-        "fontSize": 44,
-        "bold": true,
-        "borderWidth": 0,
-        "borderRadius": 18,
-        "shadow": true,
-        "normal": {
-          "backgroundColor": "#c25a12",
-          "textColor": "#ffffff",
-          "borderColor": "#ffffff",
-          "imageAssetId": null,
-          "scale": 1,
-          "opacity": 1
-        },
-        "hover": {
-          "backgroundColor": "#d96a1d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 1.04,
-          "opacity": null
-        },
-        "pressed": {
-          "backgroundColor": "#a94c0d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 0.97,
-          "opacity": null
-        },
-        "disabled": {
-          "backgroundColor": "#55575d",
-          "textColor": "#b8b8b8",
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": null,
-          "opacity": 0.8
-        },
-        "styleId": null,
-        "styleOverrides": [],
-        "clickSound": "default",
-        "transition": "default"
+        "target": "lautstaerke_musik",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "showValue": true,
+        "trackColor": "#3a3c42",
+        "fillColor": "#c25a12",
+        "knobColor": "#ffffff",
+        "textColor": "#ffffff",
+        "fontSize": 32
       }
     },
     {
-      "id": "elm_xtwo22foj1ck",
+      "id": "elm_i3ly2ihwyfyg",
+      "type": "toggle",
+      "name": "Untertitel",
+      "frame": {
+        "x": 880,
+        "y": 540,
+        "width": 160,
+        "height": 80,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500
+      },
+      "props": {
+        "target": "untertitel",
+        "onColor": "#c25a12",
+        "offColor": "#3a3c42",
+        "knobColor": "#ffffff"
+      }
+    },
+    {
+      "id": "elm_p3f8opl40ba5",
       "type": "button",
-      "name": "Einstellungen",
+      "name": "Fertig",
       "frame": {
         "x": 750,
-        "y": 705,
+        "y": 765,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -166,11 +156,11 @@
       },
       "props": {
         "label": {
-          "de": "Einstellungen"
+          "de": "Fertig"
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_d0mgxro9vok5"
+          "pageId": "pag_gvzgej7fb75x"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

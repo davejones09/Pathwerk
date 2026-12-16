@@ -37,3 +37,33 @@ describe('Animationen & Übergänge (Etappe 5e)', () => {
     expect(pg.ok && validatePage(pg.data)).toEqual([])
   })
 })
+
+describe('Standard-Eckrundung für Medien (Davids Wunsch)', () => {
+  it('neue Projekte: 25 px; alte Projekte bekommen beim Öffnen 25 px', async () => {
+    const { createProject, validateProject } = await import('./project')
+    const { migrateFile, PROJECT_MIGRATIONS } = await import('./migrations')
+    const { FORMAT_VERSIONS } = await import('./format')
+    const p = createProject({ name: 'R' })
+    expect(p.mediaRadius).toBe(25)
+    const { mediaRadius: _x, ...old } = { ...p, formatVersion: 4 }
+    void _x
+    const r = migrateFile(old, PROJECT_MIGRATIONS, FORMAT_VERSIONS.project)
+    expect(r.ok && r.data['mediaRadius']).toBe(25)
+    expect(r.ok && validateProject(r.data)).toEqual([])
+  })
+
+  it('withMediaRadius gilt nur für Bilder, Videos und Zufalls-Medien', async () => {
+    const { withMediaRadius } = await import('./project-commands')
+    const project = { mediaRadius: 12 }
+    expect(
+      withMediaRadius({ type: 'image', props: { borderRadius: 0 } }, project).props.borderRadius,
+    ).toBe(12)
+    expect(
+      withMediaRadius({ type: 'randomMedia', props: { borderRadius: 0 } }, project).props
+        .borderRadius,
+    ).toBe(12)
+    expect(
+      withMediaRadius({ type: 'button', props: { borderRadius: 18 } }, project).props.borderRadius,
+    ).toBe(18)
+  })
+})
