@@ -213,7 +213,9 @@
     "moveObject": "TODO: Objekt verschieben",
     "appliesTo": "TODO: „Gilt für“ ändern",
     "formatRepeater": "TODO: Wiederholer ändern",
-    "chance": "TODO: Wahrscheinlichkeit ändern"
+    "chance": "TODO: Wahrscheinlichkeit ändern",
+    "formatBar": "TODO: Balken ändern",
+    "formatChart": "TODO: Diagramm ändern"
   },
   "backups": {
     "title": "Backups",
@@ -346,7 +348,8 @@
     "addControl": "TODO: Controls",
     "objectImagePlaceholder": "TODO: 🖼 Bild aus Objekt",
     "addObjectImage": "TODO: Bild aus Objekt (Hauptbild oder Ordner)",
-    "addRepeater": "TODO: Wiederholer"
+    "addRepeater": "TODO: Wiederholer",
+    "addDisplay": "TODO: Anzeige"
   },
   "elements": {
     "text": "Text",
@@ -357,7 +360,9 @@
     "randomMedia": "TODO: Random media",
     "slider": "TODO: Slider",
     "toggle": "TODO: Switch",
-    "repeater": "TODO: Wiederholer"
+    "repeater": "TODO: Wiederholer",
+    "bar": "TODO: Balken",
+    "chart": "TODO: Diagramm"
   },
   "pages": {
     "newName": "Page",
@@ -701,7 +706,22 @@
     "nodeCalcRound": "TODO: Kaufmännisch: ab ,5 nach oben. Abrunden: immer nach unten (3,9 → 3). Aufrunden: immer nach oben (3,1 → 4).",
     "nodeCalcLimits": "TODO: Das Ergebnis wird hier begrenzt. Höchstens 300 heißt: Kommt mehr heraus, gibt es trotzdem nur 300. Auch Formeln sind erlaubt, z. B. leben_max. Leer = keine Grenze.",
     "chance": "TODO: Beim Betreten der Seite wird gewürfelt, ob dieses Element zu sehen ist. 20 heißt: ungefähr bei jedem fünften Besuch. Auch Formeln sind erlaubt, z. B. 10 + ruf / 2. Zusammen mit „Sichtbar nur wenn“ erscheint es nur, wenn beides passt. Leer = immer.",
-    "randomWeights": "TODO: Wie oft jedes Foto/Video im Verhältnis kommt, z. B. 60, 30 und 10. Leere Felder teilen sich, was bis 100 übrig bleibt. Ohne Zahlen kommen alle gleich oft. Auch Formeln sind erlaubt, z. B. ruf / 2."
+    "randomWeights": "TODO: Wie oft jedes Foto/Video im Verhältnis kommt, z. B. 60, 30 und 10. Leere Felder teilen sich, was bis 100 übrig bleibt. Ohne Zahlen kommen alle gleich oft. Auch Formeln sind erlaubt, z. B. ruf / 2.",
+    "addDisplay": "TODO: Balken (z. B. Lebenspunkte) oder Diagramme (z. B. Kontostand der letzten 30 Tage) auf die Seite legen.",
+    "barValue": "TODO: Was der Balken anzeigt, z. B. leben oder ausdauer. Im Editor siehst du ihn mit den Startwerten.",
+    "barMax": "TODO: Bei welchem Wert der Balken ganz voll ist, z. B. 100 oder leben_max. Leer = 100.",
+    "barShape": "TODO: Waagrecht wie eine Lebensleiste, senkrecht wie ein Füllstand, oder als Ring.",
+    "barColorSteps": "TODO: Unter wie viel Prozent der Balken die Farbe wechselt – z. B. unter 50 % gelb und unter 25 % rot. 0 = kein Wechsel.",
+    "barLabel": "TODO: Welche Zahl im Balken steht.",
+    "chartKind": "TODO: Säulen (senkrecht), Balken (waagrecht) oder eine Linie – Linien passen gut zu Verläufen.",
+    "chartSource": "TODO: Eigene Werte: du trägst Zeilen ein (z. B. Angriff, Verteidigung, Tempo). Aus Objekten: ein Wert je Objekt einer Art (z. B. die Foto-Werte aller Kameras). Verlauf: wie sich ein Wert im Spiel entwickelt hat (z. B. Kontostand der letzten 30 Tage).",
+    "chartRows": "TODO: Jede Zeile ist eine Säule bzw. ein Balken: Beschriftung + Wert (Formel).",
+    "chartType": "TODO: Von welcher Art die Objekte kommen. Jedes Objekt wird eine Säule mit seinem Namen.",
+    "chartField": "TODO: Welcher Wert je Objekt gezeigt wird, z. B. foto oder preis – auch Formeln wie staerke * 2.",
+    "chartHistory": "TODO: Welcher Wert mitgeschrieben wird, z. B. geld oder ruf. Pathwerk merkt sich die Werte im Spielstand.",
+    "chartRecord": "TODO: Jeden Spieltag: ein Punkt pro Tag (braucht die Spielzeit). Bei jeder Änderung: ein Punkt, sobald sich der Wert ändert.",
+    "chartPoints": "TODO: Wie viele der letzten Punkte gezeigt werden. 0 = alle.",
+    "chartMax": "TODO: Bis zu welchem Wert die Achse reicht, z. B. 100. Leer = so hoch wie der größte Wert."
   },
   "flow": {
     "view": "Centre view",
@@ -1321,5 +1341,59 @@
     "all": "TODO: Alle",
     "nothing": "TODO: Nichts gefunden.",
     "missing": "TODO: (Datei fehlt)"
+  },
+  "bar": {
+    "value": "TODO: Wert",
+    "valuePlaceholder": "TODO: z. B. leben",
+    "max": "TODO: Voller Balken bei",
+    "shape": "TODO: Form",
+    "shape_horizontal": "TODO: Waagrecht",
+    "shape_vertical": "TODO: Senkrecht",
+    "shape_ring": "TODO: Ring",
+    "fillColor": "TODO: Farbe",
+    "backColor": "TODO: Hintergrund",
+    "colorSteps": "TODO: Farbwechsel",
+    "midBelow": "TODO: Gelb unter",
+    "lowBelow": "TODO: Rot unter",
+    "midColor": "TODO: Farbe (mittel)",
+    "lowColor": "TODO: Farbe (niedrig)",
+    "ringWidth": "TODO: Ring-Dicke",
+    "label": "TODO: Beschriftung",
+    "label_none": "TODO: keine",
+    "label_value": "TODO: Wert (74)",
+    "label_valueMax": "TODO: Wert / Maximum (74 / 100)",
+    "label_percent": "TODO: Prozent (74 %)",
+    "animate": "TODO: Weich zum neuen Wert gleiten"
+  },
+  "chart": {
+    "kind": "TODO: Art",
+    "kind_columns": "TODO: Säulen",
+    "kind_bars": "TODO: Balken",
+    "kind_line": "TODO: Linie",
+    "source": "TODO: Daten",
+    "source_values": "TODO: Eigene Werte (z. B. Angriff, Verteidigung)",
+    "source_objects": "TODO: Aus Objekten (z. B. alle Kameras)",
+    "source_history": "TODO: Verlauf eines Werts (z. B. Kontostand)",
+    "rows": "TODO: Werte",
+    "noRows": "TODO: Noch keine Werte – füge unten einen hinzu.",
+    "rowLabel": "TODO: Beschriftung",
+    "rowLabelPlaceholder": "TODO: z. B. Angriff",
+    "rowFormula": "TODO: Wert",
+    "rowFormulaPlaceholder": "TODO: z. B. angriff",
+    "rowAdd": "TODO: Wert",
+    "field": "TODO: Wert je Objekt",
+    "fieldPlaceholder": "TODO: z. B. foto",
+    "filterPlaceholder": "TODO: leer = alle",
+    "history": "TODO: Wert",
+    "record": "TODO: Neuer Punkt",
+    "record_day": "TODO: jeden Spieltag",
+    "record_change": "TODO: bei jeder Änderung",
+    "points": "TODO: Letzte Punkte",
+    "max": "TODO: Höchster Wert der Achse",
+    "maxAuto": "TODO: leer = automatisch",
+    "color": "TODO: Farbe",
+    "gridColor": "TODO: Linien",
+    "showValues": "TODO: Zahlen anzeigen",
+    "showLabels": "TODO: Beschriftungen anzeigen"
   }
 }

@@ -12,6 +12,7 @@ import {
   type LogicNode,
 } from './nodes'
 import { MAX_RULE_DEPTH, changedNames, runRules, type RuleEvent } from './rules'
+import { recordHistory } from './charts'
 import { updateElements } from './page-commands'
 import type { Page } from './pages'
 import { onProject, type ProjectData } from './project-data'
@@ -225,7 +226,8 @@ export function startGame(
   state = applyRules(data, state, { kind: 'start' }, lang)
   if (state.pageId === start?.id && start)
     state = applyRules(data, state, { kind: 'enterPage', pageId: start.id }, lang)
-  return state
+  // Etappe 6b: Verläufe für Diagramme beginnen mit dem Startwert
+  return withHistory(data, null, state)
 }
 
 type RunData = Pick<ProjectData, 'pages'> & Partial<ProjectData>
@@ -269,22 +271,32 @@ function applyRules(
   return next
 }
 
-/** Nach Wert-Änderungen: Regeln „Wert ändert sich“ auslösen */
+/** Etappe 6b: Verläufe für Diagramme mitschreiben */
+function withHistory(data: RunData, before: GameValues | null, state: GameState): GameState {
+  const values = recordHistory(
+    { ...data, variables: data.variables ?? EMPTY_VARIABLES },
+    before,
+    state.values,
+  )
+  return values === state.values ? state : { ...state, values }
+}
+
+/** Nach Wert-Änderungen: Regeln „Wert ändert sich“ auslösen, Verläufe mitschreiben */
 function afterValueChange(
   data: RunData,
   before: GameValues,
   state: GameState,
   lang: PlayLanguage,
 ): GameState {
-  if (!data.rules || data.rules.length === 0) return state
+  if (!data.rules || data.rules.length === 0) return withHistory(data, before, state)
   const changed = changedNames(
     { ...data, variables: data.variables ?? EMPTY_VARIABLES },
     before,
     state.values,
   )
-  return changed.length === 0
-    ? state
-    : applyRules(data, state, { kind: 'valueChange', changed }, lang)
+  const next =
+    changed.length === 0 ? state : applyRules(data, state, { kind: 'valueChange', changed }, lang)
+  return withHistory(data, before, next)
 }
 
 /** Ist das Element im Spiel sichtbar? (Sichtbar-wenn, bei Buttons auch „ausblenden, wenn gesperrt“) */

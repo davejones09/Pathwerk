@@ -32,6 +32,8 @@ import {
   type ToggleProps,
   type RepeatedElement,
   type RepeaterProps,
+  type ChartPoint,
+  type ChartProps,
 } from '@pathwerk/core'
 import { holdMusic } from './sounds'
 import { animationStyle } from './motion'
@@ -86,6 +88,10 @@ export interface RenderContext {
   objectId?: string | null
   /** Spiel: Seite mit aufgelösten Wiederholern (je Objekt eine Kopie der Zelle) */
   expandPage?: (page: Page) => RepeatedElement[]
+  /** Etappe 6b: Werte für Balken/Diagramme im Editor und in der Vorschau (Startwerte) */
+  previewEnv?: FormulaEnvironment
+  /** Etappe 6b: Daten eines Diagramms (Spiel: aktuelle Werte, Editor: Startwerte) */
+  chartData?: (props: ChartProps) => ChartPoint[]
   /** Bilder eines Objekts: Hauptbild (`folder: null`) oder ein Bilder-Ordner */
   objectImages?: (objectId: string | null | undefined, folder: string | null) => string[]
 }

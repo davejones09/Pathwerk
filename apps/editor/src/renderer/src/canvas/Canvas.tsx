@@ -28,6 +28,9 @@ import {
   repeaterItems,
   repeaterOf,
   repeaterInsertIndex,
+  chartData,
+  gameEnvironment,
+  type ChartProps,
   type RepeatedElement,
   type RepeaterProps,
 } from '@pathwerk/core'
@@ -142,6 +145,20 @@ export function Canvas(): React.JSX.Element {
       previewStates: ui.buttonPreview,
       objectId: page?.context ?? null,
       objectImages: (objectId, folder) => (data ? objectImages(data, objectId, folder) : []),
+      // Etappe 6b: Balken und Diagramme mit den Startwerten zeigen
+      ...(data
+        ? {
+            previewEnv: gameEnvironment(data, initialValues(data.variables.variables)),
+            chartData: (props: ChartProps) =>
+              chartData(
+                data,
+                initialValues(data.variables.variables),
+                props,
+                language,
+                project?.mainLanguage ?? language,
+              ),
+          }
+        : {}),
     }),
     [
       language,
@@ -444,7 +461,7 @@ export function Canvas(): React.JSX.Element {
 
   /** Etappe 5f: Schieberegler oder Schalter (Wert wählt man rechts) */
   const addControl = useCallback(
-    (type: 'slider' | 'toggle') => {
+    (type: 'slider' | 'toggle' | 'bar' | 'chart') => {
       if (!page) return
       const el = createElement(
         type,

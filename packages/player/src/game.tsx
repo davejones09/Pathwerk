@@ -23,6 +23,7 @@ import {
   isLanguage,
   CONTEXT_KEY,
   objectImages,
+  chartData,
   expandRepeaters,
 } from '@pathwerk/core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -134,6 +135,14 @@ export function GameView({
     objectId:
       typeof state.values[CONTEXT_KEY] === 'string' ? (state.values[CONTEXT_KEY] as string) : null,
     objectImages: (objectId, folder) => objectImages(data, objectId, folder),
+    chartData: (props) =>
+      chartData(
+        { ...data, variables: data.variables ?? EMPTY_VARIABLES },
+        state.values,
+        props,
+        playLanguage,
+        data.project.mainLanguage,
+      ),
     expandPage: (p) =>
       expandRepeaters({ ...data, variables: data.variables ?? EMPTY_VARIABLES }, state.values, p),
     onButtonClick: (element) => {

@@ -109,6 +109,23 @@ test('Etappe 6a: Zufall-Kasten mit Prozent, Berechnen-Kasten', async () => {
   await expect(page.getByTestId('node-calc-row')).toHaveCount(2)
 })
 
+test('Etappe 6b: Balken und Diagramm auf die Seite legen', async () => {
+  await page.getByTestId('center-page').click()
+  await page.getByTestId('add-display').click()
+  await page.getByTestId('add-bar').click()
+  await commit('bar-value', '50')
+  const bar = page.getByTestId('board').getByTestId('game-bar')
+  await expect(bar).toHaveAttribute('data-fraction', '0.500')
+  await page.getByTestId('add-display').click()
+  await page.getByTestId('add-chart').click()
+  await expect(page.getByTestId('board').getByTestId('game-chart')).toBeVisible()
+  await page.getByTestId('chart-row-add').click()
+  await expect(page.getByTestId('chart-row')).toHaveCount(1)
+  await commit('chart-row-formula-0', '7')
+  await expect(page.getByTestId('board').getByTestId('game-chart')).toHaveAttribute('data-points', '1')
+  await page.getByTestId('center-flow').click()
+})
+
 test('Regeln erscheinen als Kasten im Ablauf, Klick öffnet die Regel', async () => {
   await page.getByTestId('bottom-tab-rules').click()
   await page.getByTestId('add-rule').click()

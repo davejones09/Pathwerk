@@ -213,7 +213,9 @@
     "moveObject": "Objekt verschieben",
     "appliesTo": "„Gilt für“ ändern",
     "formatRepeater": "Wiederholer ändern",
-    "chance": "Wahrscheinlichkeit ändern"
+    "chance": "Wahrscheinlichkeit ändern",
+    "formatBar": "Balken ändern",
+    "formatChart": "Diagramm ändern"
   },
   "backups": {
     "title": "Sicherungen",
@@ -346,7 +348,8 @@
     "addControl": "Regler",
     "objectImagePlaceholder": "🖼 Bild aus Objekt",
     "addObjectImage": "Bild aus Objekt (Hauptbild oder Ordner)",
-    "addRepeater": "Wiederholer"
+    "addRepeater": "Wiederholer",
+    "addDisplay": "Anzeige"
   },
   "elements": {
     "text": "Text",
@@ -357,7 +360,9 @@
     "randomMedia": "Zufalls-Medium",
     "slider": "Schieberegler",
     "toggle": "Schalter",
-    "repeater": "Wiederholer"
+    "repeater": "Wiederholer",
+    "bar": "Balken",
+    "chart": "Diagramm"
   },
   "pages": {
     "newName": "Seite",
@@ -701,7 +706,22 @@
     "nodeCalcRound": "Kaufmännisch: ab ,5 nach oben. Abrunden: immer nach unten (3,9 → 3). Aufrunden: immer nach oben (3,1 → 4).",
     "nodeCalcLimits": "Das Ergebnis wird hier begrenzt. Höchstens 300 heißt: Kommt mehr heraus, gibt es trotzdem nur 300. Auch Formeln sind erlaubt, z. B. leben_max. Leer = keine Grenze.",
     "chance": "Beim Betreten der Seite wird gewürfelt, ob dieses Element zu sehen ist. 20 heißt: ungefähr bei jedem fünften Besuch. Auch Formeln sind erlaubt, z. B. 10 + ruf / 2. Zusammen mit „Sichtbar nur wenn“ erscheint es nur, wenn beides passt. Leer = immer.",
-    "randomWeights": "Wie oft jedes Foto/Video im Verhältnis kommt, z. B. 60, 30 und 10. Leere Felder teilen sich, was bis 100 übrig bleibt. Ohne Zahlen kommen alle gleich oft. Auch Formeln sind erlaubt, z. B. ruf / 2."
+    "randomWeights": "Wie oft jedes Foto/Video im Verhältnis kommt, z. B. 60, 30 und 10. Leere Felder teilen sich, was bis 100 übrig bleibt. Ohne Zahlen kommen alle gleich oft. Auch Formeln sind erlaubt, z. B. ruf / 2.",
+    "addDisplay": "Balken (z. B. Lebenspunkte) oder Diagramme (z. B. Kontostand der letzten 30 Tage) auf die Seite legen.",
+    "barValue": "Was der Balken anzeigt, z. B. leben oder ausdauer. Im Editor siehst du ihn mit den Startwerten.",
+    "barMax": "Bei welchem Wert der Balken ganz voll ist, z. B. 100 oder leben_max. Leer = 100.",
+    "barShape": "Waagrecht wie eine Lebensleiste, senkrecht wie ein Füllstand, oder als Ring.",
+    "barColorSteps": "Unter wie viel Prozent der Balken die Farbe wechselt – z. B. unter 50 % gelb und unter 25 % rot. 0 = kein Wechsel.",
+    "barLabel": "Welche Zahl im Balken steht.",
+    "chartKind": "Säulen (senkrecht), Balken (waagrecht) oder eine Linie – Linien passen gut zu Verläufen.",
+    "chartSource": "Eigene Werte: du trägst Zeilen ein (z. B. Angriff, Verteidigung, Tempo). Aus Objekten: ein Wert je Objekt einer Art (z. B. die Foto-Werte aller Kameras). Verlauf: wie sich ein Wert im Spiel entwickelt hat (z. B. Kontostand der letzten 30 Tage).",
+    "chartRows": "Jede Zeile ist eine Säule bzw. ein Balken: Beschriftung + Wert (Formel).",
+    "chartType": "Von welcher Art die Objekte kommen. Jedes Objekt wird eine Säule mit seinem Namen.",
+    "chartField": "Welcher Wert je Objekt gezeigt wird, z. B. foto oder preis – auch Formeln wie staerke * 2.",
+    "chartHistory": "Welcher Wert mitgeschrieben wird, z. B. geld oder ruf. Pathwerk merkt sich die Werte im Spielstand.",
+    "chartRecord": "Jeden Spieltag: ein Punkt pro Tag (braucht die Spielzeit). Bei jeder Änderung: ein Punkt, sobald sich der Wert ändert.",
+    "chartPoints": "Wie viele der letzten Punkte gezeigt werden. 0 = alle.",
+    "chartMax": "Bis zu welchem Wert die Achse reicht, z. B. 100. Leer = so hoch wie der größte Wert."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -1321,5 +1341,59 @@
     "all": "Alle",
     "nothing": "Nichts gefunden.",
     "missing": "(Datei fehlt)"
+  },
+  "bar": {
+    "value": "Wert",
+    "valuePlaceholder": "z. B. leben",
+    "max": "Voller Balken bei",
+    "shape": "Form",
+    "shape_horizontal": "Waagrecht",
+    "shape_vertical": "Senkrecht",
+    "shape_ring": "Ring",
+    "fillColor": "Farbe",
+    "backColor": "Hintergrund",
+    "colorSteps": "Farbwechsel",
+    "midBelow": "Gelb unter",
+    "lowBelow": "Rot unter",
+    "midColor": "Farbe (mittel)",
+    "lowColor": "Farbe (niedrig)",
+    "ringWidth": "Ring-Dicke",
+    "label": "Beschriftung",
+    "label_none": "keine",
+    "label_value": "Wert (74)",
+    "label_valueMax": "Wert / Maximum (74 / 100)",
+    "label_percent": "Prozent (74 %)",
+    "animate": "Weich zum neuen Wert gleiten"
+  },
+  "chart": {
+    "kind": "Art",
+    "kind_columns": "Säulen",
+    "kind_bars": "Balken",
+    "kind_line": "Linie",
+    "source": "Daten",
+    "source_values": "Eigene Werte (z. B. Angriff, Verteidigung)",
+    "source_objects": "Aus Objekten (z. B. alle Kameras)",
+    "source_history": "Verlauf eines Werts (z. B. Kontostand)",
+    "rows": "Werte",
+    "noRows": "Noch keine Werte – füge unten einen hinzu.",
+    "rowLabel": "Beschriftung",
+    "rowLabelPlaceholder": "z. B. Angriff",
+    "rowFormula": "Wert",
+    "rowFormulaPlaceholder": "z. B. angriff",
+    "rowAdd": "Wert",
+    "field": "Wert je Objekt",
+    "fieldPlaceholder": "z. B. foto",
+    "filterPlaceholder": "leer = alle",
+    "history": "Wert",
+    "record": "Neuer Punkt",
+    "record_day": "jeden Spieltag",
+    "record_change": "bei jeder Änderung",
+    "points": "Letzte Punkte",
+    "max": "Höchster Wert der Achse",
+    "maxAuto": "leer = automatisch",
+    "color": "Farbe",
+    "gridColor": "Linien",
+    "showValues": "Zahlen anzeigen",
+    "showLabels": "Beschriftungen anzeigen"
   }
 }

@@ -18,7 +18,7 @@ interface Props {
   onAddButton: () => void
   onAddVideo: (asset: MediaAsset) => void
   onAddRandom: () => void
-  onAddControl: (type: 'slider' | 'toggle') => void
+  onAddControl: (type: 'slider' | 'toggle' | 'bar' | 'chart') => void
   onFit: () => void
   onReorder: (move: OrderMove) => void
   onArrange: (mode: ArrangeMode) => void
@@ -254,6 +254,40 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
               data-testid="add-toggle"
             >
               ⏻ {t('elements.toggle')}
+            </button>
+          </div>
+        )}
+      </Dropdown>
+      <Dropdown
+        label={
+          <>
+            <span aria-hidden="true">📊</span> {t('canvas.addDisplay')}
+          </>
+        }
+        testId="add-display"
+        title={t('help.addDisplay')}
+      >
+        {(close) => (
+          <div className="context-menu toolbar-menu">
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddControl('bar')
+              }}
+              data-testid="add-bar"
+            >
+              ▬ {t('elements.bar')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddControl('chart')
+              }}
+              data-testid="add-chart"
+            >
+              📊 {t('elements.chart')}
             </button>
           </div>
         )}

@@ -50,7 +50,10 @@ describe('Video & Zufalls-Medium (Etappe 5d)', () => {
     d = h.execute(d, addVariable(d, v))
     const ids = [createId('asset'), createId('asset')]
     const el = createElement('randomMedia', ctx, { name: 'Zufall' })
-    const withMedia = { ...el, props: { ...el.props, assetIds: ids, weights: ['', ''], shake: '100 - skill * 10' } }
+    const withMedia = {
+      ...el,
+      props: { ...el.props, assetIds: ids, weights: ['', ''], shake: '100 - skill * 10' },
+    }
     d = h.execute(d, addElements(d, p.id, [withMedia])!)
     expect(validatePage(d.pages[0]!)).toEqual([])
     d = h.execute(d, updateVariable(d, v.id, { name: 'ruhe' })!)

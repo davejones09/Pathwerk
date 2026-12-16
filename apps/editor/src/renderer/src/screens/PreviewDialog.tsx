@@ -6,6 +6,8 @@ import {
   expandRepeaters,
   initialValues,
   objectImages,
+  chartData,
+  gameEnvironment,
 } from '@pathwerk/core'
 import { PageView, pageLayout, type RenderContext } from '@pathwerk/player'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -89,6 +91,9 @@ export function PreviewDialog(): React.JSX.Element | null {
     expandPage: (p) => expandRepeaters(data, initialValues(data.variables.variables), p),
     objectImages: (objectId, folder) => objectImages(data, objectId, folder),
     objectId: page.context ?? null,
+    previewEnv: gameEnvironment(data, initialValues(data.variables.variables)),
+    chartData: (props) =>
+      chartData(data, initialValues(data.variables.variables), props, lang, main),
     onButtonClick: (el: PageElement) => {
       const label = resolveText(
         (el.props as { label?: Record<string, string> }).label ?? {},

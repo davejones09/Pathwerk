@@ -1,3 +1,5 @@
+import { BarFields, ChartFields } from '../../components/ChartFields'
+import type { BarProps, ChartProps } from '@pathwerk/core'
 import { AssetPicker } from '../../components/AssetPicker'
 import {
   BUTTON_STATES,
@@ -774,6 +776,19 @@ registerInspector(
   'toggle',
   function ToggleInspector({ element, update }: InspectorProps<ToggleProps>): React.JSX.Element {
     return <ToggleFields props={element.props} update={update} />
+  },
+)
+
+registerInspector(
+  'bar',
+  function BarInspector({ element, update }: InspectorProps<BarProps>): React.JSX.Element {
+    return <BarFields props={element.props} update={update} />
+  },
+)
+registerInspector(
+  'chart',
+  function ChartInspector({ element, update }: InspectorProps<ChartProps>): React.JSX.Element {
+    return <ChartFields props={element.props} update={update} />
   },
 )
 
