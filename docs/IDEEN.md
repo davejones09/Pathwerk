@@ -21,3 +21,9 @@ Neue Wünsche, die nicht zur aktuellen Etappe gehören, kommen hierher und werde
 - **Layout-Vorlagen wie Folienmaster:** Elemente einer Vorlage erscheinen auf allen Seiten, die sie benutzen; Änderung an der Vorlage wirkt überall (z. B. Datum, Geld immer an derselben Stelle). → **Zusatz-Etappe 4½, direkt nach Etappe 4**
 - **Button-Stile wie Formatvorlagen:** Farben, Schrift, Rahmen, Zustände als benannter Stil; verbundene Buttons ändern sich mit. → **Zusatz-Etappe 4½**
 - **App-Icon / Logo:** Davids Entwürfe (dunkelblau, blau-lila Knoten, oranger Weg zur Burg). Empfehlung: Schriftzug für Startseite/Website, für das Icon vereinfachte Variante ohne Schrift. → **Etappe 8** (Installer), auf Wunsch früher
+
+## Rückmeldungen aus Davids Testspiel (16.12.2026)
+
+- **Medien-Reiter mit eigenen Ordnern** – Medien in selbst angelegten Ordnern ablegen und sortieren (zusätzlich zu Art/Kategorie). → Etappe 5 oder vorgezogen als kleiner Zusatz.
+- **Logik-Kasten „Fälle“** – ein Kasten mit mehreren Zeilen „Wenn … dann Werte ändern“ und je einem eigenen Ausgang (statt Kette aus Bedingung + Werte ändern je Kamera). → Etappe 6 (Daten & Systeme) oder vorgezogen.
+- **Mehrere Klick-Bedingungen mit je eigenem Hinweis** am Button (z. B. „Zu wenig Geld“ / „Ruf zu niedrig“). → offen, mit David absprechen.
