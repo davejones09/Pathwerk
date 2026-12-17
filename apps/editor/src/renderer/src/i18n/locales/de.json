@@ -768,7 +768,8 @@
     "addTutorialHint": "Eine Sprechblase, die dem Spieler etwas erklärt – erscheint nur einmal.",
     "addAchievementList": "Liste aller Erfolge – z. B. für ein Erfolge-Menü.",
     "hintText": "Was erklärt wird, z. B. „Klicke hier, um deine Kamera zu wechseln“.",
-    "hintArrow": "In welche Richtung die Spitze der Sprechblase zeigt – z. B. auf den Button, um den es geht."
+    "hintArrow": "In welche Richtung die Spitze der Sprechblase zeigt – z. B. auf den Button, um den es geht.",
+    "effectNoise": "Körnung wie bei wenig Licht oder hoher ISO. 0 = sauberes Bild, 100 = sehr starkes Rauschen. Geht auch mit Formel, z. B. „50 - qualität / 2“ – so kann die Kamera das Rauschen bestimmen und dein Können die Schärfe. Im Editor siehst du nur feste Zahlen, Formeln wirken im Spiel."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -1252,7 +1253,9 @@
     "shakePlaceholder": "leer = ruhig, z. B. 100 - skill * 10",
     "quality": "Qualität (%)",
     "qualityPlaceholder": "leer = scharf, z. B. kamera_qualitaet",
-    "skippable": "Spieler darf überspringen (Klick)"
+    "skippable": "Spieler darf überspringen (Klick)",
+    "noise": "Bildrauschen (%)",
+    "noisePlaceholder": "leer = kein Rauschen, z. B. 100 - qualität"
   },
   "randomMedia": {
     "list": "Fotos und Videos",
@@ -1405,7 +1408,11 @@
     "search": "Suchen …",
     "all": "Alle",
     "nothing": "Nichts gefunden.",
-    "missing": "(Datei fehlt)"
+    "missing": "(Datei fehlt)",
+    "selectAll": "Alle auswählen",
+    "selectNone": "Keine auswählen",
+    "multiHint": "Klick = an/aus · Umschalt + Klick = Bereich",
+    "addCount": "Hinzufügen ({{count}})"
   },
   "bar": {
     "value": "Wert",

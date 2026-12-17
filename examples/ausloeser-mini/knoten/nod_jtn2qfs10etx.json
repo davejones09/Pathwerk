@@ -1,6 +1,6 @@
 {
   "formatVersion": 3,
-  "id": "nod_9ju4seef2gqd",
+  "id": "nod_jtn2qfs10etx",
   "type": "random",
   "name": "Klappt es?",
   "props": {
@@ -20,11 +20,11 @@
   "next": {
     "zklappt": {
       "kind": "node",
-      "nodeId": "nod_fftcbtydqcf4"
+      "nodeId": "nod_gqqks3clsdum"
     },
     "zpanne": {
       "kind": "node",
-      "nodeId": "nod_eju3cfpfhter"
+      "nodeId": "nod_dlhlv5c0w4fx"
     }
   },
   "context": null

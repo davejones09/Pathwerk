@@ -164,18 +164,23 @@ export interface EffectProps {
   shake: string
   /** Bildqualität in % (100 = scharf, darunter zunehmend weich/verpixelt) */
   quality: string
+  /** Bildrauschen in % (0 = sauber, 100 = sehr starkes Rauschen wie bei hoher ISO) */
+  noise: string
 }
 
-export const EFFECT_DEFAULTS: EffectProps = { shake: '', quality: '' }
+export const EFFECT_DEFAULTS: EffectProps = { shake: '', quality: '', noise: '' }
 
 export const isEffects = (p: Partial<EffectProps>): boolean =>
-  typeof p.shake === 'string' && typeof p.quality === 'string'
+  typeof p.shake === 'string' && typeof p.quality === 'string' && typeof p.noise === 'string'
 
 /** Formeln der Effekte beim Umbenennen von Variablen mitändern */
 export function mapEffectFormulas<P extends EffectProps>(props: P, map: FormulaMapper): P {
   const shake = map(props.shake, 'expression', 'shake')
   const quality = map(props.quality, 'expression', 'quality')
-  return shake === props.shake && quality === props.quality ? props : { ...props, shake, quality }
+  const noise = map(props.noise, 'expression', 'noise')
+  return shake === props.shake && quality === props.quality && noise === props.noise
+    ? props
+    : { ...props, shake, quality, noise }
 }
 
 export interface ImageProps extends EffectProps {

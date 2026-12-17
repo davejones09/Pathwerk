@@ -9,12 +9,15 @@ type Kind = 'image' | 'video'
 /**
  * Auswahl eines Bildes oder Videos mit kleinen Vorschaubildern statt einer langen Namensliste.
  * Knopf zeigt das gewählte Medium; Klick öffnet ein Raster mit Suche und Ordnern.
- * `addMode`: Knopf heißt „+ …“ und zeigt nichts Gewähltes (zum Hinzufügen zu einer Liste).
+ * `addLabel`: Knopf heißt „+ …“ und zeigt nichts Gewähltes (zum Hinzufügen zu einer Liste).
+ * Dann wählt man mehrere aus (Klick = an/aus, Umschalt + Klick = Bereich, „Alle“ = alles
+ * Sichtbare, z. B. einen ganzen Ordner) und fügt sie mit einem Klick hinzu (`onAdd`).
  */
 export function AssetPicker({
   value,
   kinds,
   onChange,
+  onAdd,
   emptyLabel,
   addLabel,
   exclude = [],
@@ -22,7 +25,9 @@ export function AssetPicker({
 }: {
   value?: Id | null
   kinds: Kind[]
-  onChange: (id: Id | null) => void
+  onChange?: (id: Id | null) => void
+  /** Hinzufügen-Knopf: alle gewählten Medien auf einmal */
+  onAdd?: (ids: Id[]) => void
   /** Text für „kein Bild“ – ohne Angabe gibt es diese Kachel nicht */
   emptyLabel?: string
   /** gesetzt = Hinzufügen-Knopf statt Auswahlfeld */
@@ -36,6 +41,9 @@ export function AssetPicker({
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [folder, setFolder] = useState<string | null>(null)
+  const [chosen, setChosen] = useState<Id[]>([])
+  const [lastClicked, setLastClicked] = useState<Id | null>(null)
+  const multi = !!addLabel
 
   const assets = useMemo(
     () =>
@@ -58,9 +66,45 @@ export function AssetPicker({
   const url = (a: MediaAsset): string => (dir && window.pathwerk?.media.previewUrl(dir, a.id)) || ''
 
   function pick(id: Id | null): void {
-    onChange(id)
+    onChange?.(id)
     setOpen(false)
   }
+
+  function close(): void {
+    setOpen(false)
+    setChosen([])
+    setLastClicked(null)
+  }
+
+  /** Mehrfachauswahl: Klick schaltet um, Umschalt + Klick wählt den Bereich bis zum letzten Klick */
+  function toggle(id: Id, range: boolean): void {
+    if (range && lastClicked) {
+      const ids = shown.map((a) => a.id)
+      const from = ids.indexOf(lastClicked)
+      const to = ids.indexOf(id)
+      if (from >= 0 && to >= 0) {
+        const part = ids.slice(Math.min(from, to), Math.max(from, to) + 1)
+        setChosen((c) => [...c, ...part.filter((x) => !c.includes(x))])
+        setLastClicked(id)
+        return
+      }
+    }
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+    setLastClicked(id)
+  }
+
+  function addChosen(): void {
+    // Reihenfolge wie im Raster, nicht wie angeklickt
+    const order = assets.map((a) => a.id)
+    const ids = [...chosen].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+    if (ids.length > 0) {
+      if (onAdd) onAdd(ids)
+      else ids.forEach((id) => onChange?.(id))
+    }
+    close()
+  }
+
+  const allShownChosen = shown.length > 0 && shown.every((a) => chosen.includes(a.id))
 
   const preview = (a: MediaAsset): React.JSX.Element =>
     a.kind === 'video' ? (
@@ -75,7 +119,7 @@ export function AssetPicker({
         ref={anchor}
         type="button"
         className={addLabel ? 'btn small asset-picker add' : 'asset-picker'}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? close() : setOpen(true))}
         data-testid={testId}
       >
         {addLabel ? (
@@ -95,7 +139,7 @@ export function AssetPicker({
       {open && (
         <Popover
           anchor={anchor}
-          onClose={() => setOpen(false)}
+          onClose={close}
           width={420}
           testId={testId ? `${testId}-menu` : undefined}
         >
@@ -143,21 +187,60 @@ export function AssetPicker({
               <button
                 key={a.id}
                 type="button"
-                className={a.id === value ? 'asset-tile selected' : 'asset-tile'}
+                className={
+                  (multi ? chosen.includes(a.id) : a.id === value)
+                    ? 'asset-tile selected'
+                    : 'asset-tile'
+                }
                 title={`${a.name} (${a.category})`}
-                onClick={() => pick(a.id)}
+                onClick={(e) => (multi ? toggle(a.id, e.shiftKey) : pick(a.id))}
+                aria-pressed={multi ? chosen.includes(a.id) : undefined}
                 data-testid={testId ? `${testId}-option` : undefined}
                 data-asset={a.id}
               >
                 <span className="asset-tile-thumb">
                   {preview(a)}
                   {a.kind === 'video' && <span className="asset-tile-badge">🎬</span>}
+                  {multi && chosen.includes(a.id) && (
+                    <span className="asset-tile-check" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
                 </span>
                 <span className="asset-tile-name">{a.name}</span>
               </button>
             ))}
           </div>
           {shown.length === 0 && <p className="muted small">{t('picker.nothing')}</p>}
+          {multi && (
+            <div className="asset-picker-footer">
+              <button
+                type="button"
+                className="btn small"
+                disabled={shown.length === 0}
+                onClick={() =>
+                  setChosen((c) =>
+                    allShownChosen
+                      ? c.filter((id) => !shown.some((a) => a.id === id))
+                      : [...c, ...shown.map((a) => a.id).filter((id) => !c.includes(id))],
+                  )
+                }
+                data-testid={testId ? `${testId}-all` : undefined}
+              >
+                {allShownChosen ? t('picker.selectNone') : t('picker.selectAll')}
+              </button>
+              <span className="muted small">{t('picker.multiHint')}</span>
+              <button
+                type="button"
+                className="btn small primary"
+                disabled={chosen.length === 0}
+                onClick={addChosen}
+                data-testid={testId ? `${testId}-confirm` : undefined}
+              >
+                {t('picker.addCount', { count: chosen.length })}
+              </button>
+            </div>
+          )}
         </Popover>
       )}
     </>

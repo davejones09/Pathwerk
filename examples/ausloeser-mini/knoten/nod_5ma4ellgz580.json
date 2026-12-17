@@ -1,8 +1,8 @@
 {
   "formatVersion": 3,
-  "id": "nod_qcgkfpq3n03p",
+  "id": "nod_5ma4ellgz580",
   "type": "actions",
-  "name": "Kamera aus dem Laden",
+  "name": "Honorar",
   "props": {
     "entries": [
       {
@@ -11,20 +11,16 @@
         "actions": [
           {
             "type": "change",
-            "formula": "geld -= preis"
+            "formula": "geld += 80 + ruf + wenn(profi; 50; 0)"
           },
           {
             "type": "change",
-            "formula": "besitzt = wahr"
-          },
-          {
-            "type": "change",
-            "formula": "kamera = wahr"
+            "formula": "ruf += 10"
           },
           {
             "type": "message",
             "text": {
-              "de": "{name} gekauft! Restguthaben {geld} €."
+              "de": "Shooting erledigt! Kontostand {geld} €, Ruf {ruf}."
             }
           }
         ]
@@ -33,8 +29,8 @@
   },
   "next": {
     "out": {
-      "kind": "page",
-      "pageId": "pag_r40rbltlvtue"
+      "kind": "node",
+      "nodeId": "nod_0ayi46eo1lus"
     }
   },
   "context": null

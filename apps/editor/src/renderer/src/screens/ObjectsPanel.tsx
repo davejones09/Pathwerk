@@ -668,7 +668,7 @@ function ObjectEditor({
                 kinds={['image']}
                 addLabel={t('objects.addImage')}
                 exclude={folder.assetIds}
-                onChange={(id) => id && setFolder(folder, { assetIds: [...folder.assetIds, id] })}
+                onAdd={(ids) => setFolder(folder, { assetIds: [...folder.assetIds, ...ids] })}
                 testId="folder-add-image"
               />
             </div>

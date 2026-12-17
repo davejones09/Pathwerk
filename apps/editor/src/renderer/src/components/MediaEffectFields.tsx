@@ -20,7 +20,7 @@ import { useProject } from '../store/project'
 
 type Update = (change: { props: Record<string, unknown> }, labelKey?: string) => void
 
-/** Etappe 5d: Effekte für Bilder und Videos (Verwacklung, Qualität), per Formel */
+/** Etappe 5d: Effekte für Bilder und Videos (Verwacklung, Qualität, Rauschen), per Formel */
 export function EffectFields({ props, update }: { props: EffectProps; update: Update }) {
   const { t } = useTranslation()
   return (
@@ -42,6 +42,15 @@ export function EffectFields({ props, update }: { props: EffectProps; update: Up
         placeholder={t('effects.qualityPlaceholder')}
         onCommit={(quality) => update({ props: { quality } }, 'commands.effects')}
         testId="effect-quality"
+      />
+      <FormulaField
+        label={t('effects.noise')}
+        help={t('help.effectNoise')}
+        value={props.noise}
+        kind="expression"
+        placeholder={t('effects.noisePlaceholder')}
+        onCommit={(noise) => update({ props: { noise } }, 'commands.effects')}
+        testId="effect-noise"
       />
     </div>
   )
@@ -122,8 +131,11 @@ export function RandomMediaFields({ props, update }: { props: RandomMediaProps; 
       <AssetPicker
         kinds={['image', 'video']}
         addLabel={t('randomMedia.add').replace(/^\+\s*/, '')}
-        onChange={(id) =>
-          id && set({ assetIds: [...props.assetIds, id], weights: [...props.weights, ''] })
+        onAdd={(ids) =>
+          set({
+            assetIds: [...props.assetIds, ...ids],
+            weights: [...props.weights, ...ids.map(() => '')],
+          })
         }
         testId="random-media-add"
       />
@@ -298,7 +310,7 @@ export function LevelImageFields({ props, update }: { props: LevelImageProps; up
             <AssetPicker
               kinds={['image']}
               addLabel={t('levelImage.addVariant')}
-              onChange={(id) => id && setLevel(i, { assetIds: [...level.assetIds, id] })}
+              onAdd={(ids) => setLevel(i, { assetIds: [...level.assetIds, ...ids] })}
               testId={`level-image-add-${i}`}
             />
           </div>

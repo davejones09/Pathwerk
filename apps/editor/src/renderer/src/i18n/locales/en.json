@@ -768,7 +768,8 @@
     "addTutorialHint": "TODO: Eine Sprechblase, die dem Spieler etwas erklärt – erscheint nur einmal.",
     "addAchievementList": "TODO: Liste aller Erfolge – z. B. für ein Erfolge-Menü.",
     "hintText": "TODO: Was erklärt wird, z. B. „Klicke hier, um deine Kamera zu wechseln“.",
-    "hintArrow": "TODO: In welche Richtung die Spitze der Sprechblase zeigt – z. B. auf den Button, um den es geht."
+    "hintArrow": "TODO: In welche Richtung die Spitze der Sprechblase zeigt – z. B. auf den Button, um den es geht.",
+    "effectNoise": "TODO: Körnung wie bei wenig Licht oder hoher ISO. 0 = sauberes Bild, 100 = sehr starkes Rauschen. Geht auch mit Formel, z. B. „50 - qualität / 2“ – so kann die Kamera das Rauschen bestimmen und dein Können die Schärfe. Im Editor siehst du nur feste Zahlen, Formeln wirken im Spiel."
   },
   "flow": {
     "view": "Centre view",
@@ -1252,7 +1253,9 @@
     "shakePlaceholder": "TODO: empty = steady, e.g. 100 - skill * 10",
     "quality": "TODO: Quality (%)",
     "qualityPlaceholder": "TODO: empty = sharp, e.g. camera_quality",
-    "skippable": "TODO: Player may skip (click)"
+    "skippable": "TODO: Player may skip (click)",
+    "noise": "TODO: Bildrauschen (%)",
+    "noisePlaceholder": "TODO: empty = no noise, e.g. 100 - quality"
   },
   "randomMedia": {
     "list": "TODO: Photos and videos",
@@ -1405,7 +1408,11 @@
     "search": "TODO: Suchen …",
     "all": "TODO: Alle",
     "nothing": "TODO: Nichts gefunden.",
-    "missing": "TODO: (Datei fehlt)"
+    "missing": "TODO: (Datei fehlt)",
+    "selectAll": "TODO: Alle auswählen",
+    "selectNone": "TODO: Keine auswählen",
+    "multiHint": "TODO: Klick = an/aus · Umschalt + Klick = Bereich",
+    "addCount": "TODO: Hinzufügen ({{count}})"
   },
   "bar": {
     "value": "TODO: Wert",

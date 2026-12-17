@@ -438,6 +438,30 @@ function ensureShakeKeyframes(): void {
   document.head.appendChild(style)
 }
 
+const NOISE_STYLE_ID = 'pathwerk-noise-keyframes'
+
+/** Körnung: graues Rauschen als kachelbares SVG (feTurbulence), springt mehrmals pro Sekunde */
+const NOISE_IMAGE = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">' +
+    '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>' +
+    '<feColorMatrix type="saturate" values="0"/></filter>' +
+    '<rect width="100%" height="100%" filter="url(#n)"/></svg>',
+)}")`
+
+function ensureNoiseKeyframes(): void {
+  if (typeof document === 'undefined' || document.getElementById(NOISE_STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = NOISE_STYLE_ID
+  style.textContent = `@keyframes pathwerk-noise {
+  0% { background-position: 0 0; }
+  25% { background-position: -73px 41px; }
+  50% { background-position: 37px -89px; }
+  75% { background-position: -101px -23px; }
+  100% { background-position: 59px 67px; }
+}`
+  document.head.appendChild(style)
+}
+
 /**
  * Stärke der Effekte: Formeln werden nur im Spiel mit echten Werten ausgerechnet.
  * Im Editor zeigt eine Zahl (z. B. „40“) die Wirkung schon an, Formeln mit Variablen nicht.
@@ -445,13 +469,14 @@ function ensureShakeKeyframes(): void {
 export function effectStrengths(
   p: EffectProps,
   context: RenderContext,
-): { shake: number; quality: number } {
-  if (context.mode === 'thumbnail') return { shake: 0, quality: 100 }
+): { shake: number; quality: number; noise: number } {
+  if (context.mode === 'thumbnail') return { shake: 0, quality: 100, noise: 0 }
   const env: FormulaEnvironment = context.env ?? { get: () => undefined, names: () => [] }
   const value = (src: string): unknown => evaluateValue(src, env)
   return {
     shake: effectAmount(value(p.shake ?? ''), 0),
     quality: effectAmount(value(p.quality ?? ''), 100),
+    noise: effectAmount(value(p.noise ?? ''), 0),
   }
 }
 
@@ -465,9 +490,10 @@ function Effects({
   context: RenderContext
   children: React.ReactNode
 }) {
-  const { shake, quality } = effectStrengths(props, context)
-  if (shake <= 0 && quality >= 100) return <>{children}</>
+  const { shake, quality, noise } = effectStrengths(props, context)
+  if (shake <= 0 && quality >= 100 && noise <= 0) return <>{children}</>
   if (shake > 0) ensureShakeKeyframes()
+  if (noise > 0) ensureNoiseKeyframes()
   // Leichte Verwacklung = langsam und klein, starke = schnell und weit
   const amplitude = (shake / 100) * 14
   const duration = 0.9 - (shake / 100) * 0.6
@@ -478,6 +504,7 @@ function Effects({
           width: '100%',
           height: '100%',
           overflow: 'hidden',
+          position: 'relative',
           '--pw-shake': amplitude,
         } as CSSProperties
       }
@@ -493,6 +520,23 @@ function Effects({
       >
         {children}
       </div>
+      {noise > 0 && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            backgroundImage: NOISE_IMAGE,
+            backgroundSize: '240px 240px',
+            mixBlendMode: 'overlay',
+            // 100 % Rauschen = sehr deutlich, aber das Bild bleibt erkennbar
+            opacity: Math.min(1, (noise / 100) * 0.95),
+            animation:
+              context.mode === 'play' ? 'pathwerk-noise 0.4s steps(1) infinite' : undefined,
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -552,6 +596,7 @@ function LevelImageRenderer({ element, context }: ElementRendererProps<LevelImag
           fromObject: null,
           shake: p.shake,
           quality: p.quality,
+          noise: p.noise,
         },
       }}
       context={context}
@@ -621,6 +666,7 @@ function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMe
               borderRadius: 0,
               shake: p.shake,
               quality: p.quality,
+              noise: p.noise,
             },
           }}
           context={context}
@@ -637,6 +683,7 @@ function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMe
               fromObject: null,
               shake: p.shake,
               quality: p.quality,
+              noise: p.noise,
             },
           }}
           context={context}

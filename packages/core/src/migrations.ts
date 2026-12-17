@@ -271,6 +271,18 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       }),
     }),
   },
+  {
+    from: 17,
+    description: 'Davids Wunsch: Bildrauschen als Effekt an Bildern und Videos (vorher: keins)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        ['image', 'video', 'randomMedia', 'levelImage'].includes(el['type'] as string)
+          ? { ...el, props: { noise: '', ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
+    }),
+  },
 ]
 
 /** medien.json */

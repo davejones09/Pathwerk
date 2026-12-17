@@ -175,6 +175,7 @@ describe('Zufall (Etappe 6a)', () => {
     media.props = { ...media.props, assetIds: ['ast_aaaaaaaaaaaa', 'ast_bbbbbbbbbbbb'] }
     delete media.props['weights']
     delete media['chance']
+    delete media.props['noise']
     old['elements'] = [media]
     old['formatVersion'] = 16
     const result = migrateFile(old, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
@@ -186,5 +187,21 @@ describe('Zufall (Etappe 6a)', () => {
     ).elements[0]!
     expect(m.chance).toBe('')
     expect(m.props.weights).toEqual(['', ''])
+    // Seitenformat 18: Bildrauschen kommt leer dazu
+    expect((m.props as unknown as { noise: string }).noise).toBe('')
+  })
+
+  it('Bildrauschen: Formel wird beim Umbenennen mitgeändert', () => {
+    const h = new CommandHistory<ProjectData>()
+    let d = emptyProjectData(createProject({ name: 'R' }))
+    const p = createPage('S')
+    d = h.execute(d, addPage(d, p))
+    const v = createVariable('iso', 'number', 0)
+    d = h.execute(d, addVariable(d, v))
+    const el = createElement('image', ctx, { name: 'Foto' })
+    el.props = { ...el.props, noise: 'iso / 64' }
+    d = h.execute(d, addElements(d, p.id, [el])!)
+    d = h.execute(d, updateVariable(d, v.id, { name: 'empfindlichkeit' })!)
+    expect((d.pages[0]!.elements[0]!.props as { noise: string }).noise).toBe('empfindlichkeit / 64')
   })
 })

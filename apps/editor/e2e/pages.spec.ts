@@ -224,3 +224,14 @@ test('Buttons ausrichten, gruppieren und in der Vorschau anklicken', async () =>
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('preview')).toBeHidden()
 })
+
+test('Zufalls-Medium: mehrere Bilder auf einmal hinzufügen', async () => {
+  await page.getByTestId('add-random-media').click()
+  await page.getByTestId('random-media-add').click()
+  await expect(page.getByTestId('random-media-add-confirm')).toBeDisabled()
+  await page.getByTestId('random-media-add-all').click()
+  await expect(page.getByTestId('random-media-add-confirm')).toContainText('(1)')
+  await page.getByTestId('random-media-add-confirm').click()
+  await expect(page.getByTestId('random-media-add-menu')).toHaveCount(0)
+  await expect(page.getByTestId('random-media-weight')).toHaveCount(1)
+})
