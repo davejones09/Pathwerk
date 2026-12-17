@@ -4,6 +4,22 @@ Davids Regel (17.12.2026): Beim Neubau von „Auslöser“ wird **nichts am Code
 
 **Warum:** Prüfen, wie gut man um Probleme herumbauen kann – und wie gut der Spickzettel (vorläufiges Handbuch) allein reicht, denn Käufer haben keine KI zum Fragen. Käufer bekommen später auch nicht täglich Updates; sie müssen bei kleineren Problemen trotzdem weiterbauen können.
 
+## Zeitmessung „Prolog“ (ab 17.12.2026)
+
+**Umfang:** Startseite, Hauptmenü, Einstellungen, Studio, kleine Storyline, Büro, Kameraregal, Kamerashop, 4 Kameras, Stufe-1-Shootings, Übungsshootings, Charakterstatus, Fähigkeiten, Geld- und Rufsystem.
+
+**Erlaubt:** KI für Bilder und zum Schreiben der Geschichte. **Nicht erlaubt:** KI fragen, wie etwas in Pathwerk geht – nur der ausgedruckte Spickzettel (jede Frage = Handbuch-Lücke, dann wird sie trotzdem beantwortet und notiert).
+
+**Messen:** Gesamtzeit nur fürs Bauen in Pathwerk (Bilder erzeugen und Story schreiben als eigene Zeit), Zwischenzeit je Baustein, Pausen anhalten.
+
+**Fertig, wenn:** Prolog ist von der Startseite bis zum Ende durchspielbar, „Prüfen“ ist sauber (oder jede verbliebene Meldung ist erklärt), einmal komplett mit ▶ Testen durchgespielt.
+
+### Zwischenzeiten
+
+| Baustein | Zeit | Handbuch nachgeschlagen | Bemerkung |
+| --- | --- | --- | --- |
+| | | | |
+
 Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlimm (⛔ blockiert · ⚠ stört · 💡 Wunsch).
 
 ## Fehler
