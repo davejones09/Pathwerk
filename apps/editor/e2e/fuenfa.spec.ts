@@ -153,6 +153,9 @@ test('Etappe 6e: Figur anlegen, Dialogbox auf der Seite, Dialog-Kasten mit Antwo
   await page.getByTestId('dialog-box-text-de').blur()
   await expect(page.getByTestId('board').getByTestId('game-dialog-box')).toContainText('Anna')
   await expect(page.getByTestId('board').getByTestId('game-dialog-box')).toContainText('Hallo!')
+  // ✕ oben rechts entfernt die Dialogbox
+  await page.getByTestId('dialog-box-close').click()
+  await expect(page.getByTestId('board').getByTestId('game-dialog-box')).toHaveCount(0)
 
   await page.getByTestId('center-flow').click()
   await page.getByTestId('add-node').click()

@@ -363,7 +363,8 @@
     "objectImagePlaceholder": "TODO: 🖼 Bild aus Objekt",
     "addObjectImage": "TODO: Bild aus Objekt (Hauptbild oder Ordner)",
     "addRepeater": "TODO: Wiederholer",
-    "addDisplay": "TODO: Anzeige"
+    "addDisplay": "TODO: Anzeige",
+    "removeDialogBox": "TODO: Dialogbox entfernen"
   },
   "elements": {
     "text": "Texto",

@@ -363,7 +363,8 @@
     "objectImagePlaceholder": "🖼 Bild aus Objekt",
     "addObjectImage": "Bild aus Objekt (Hauptbild oder Ordner)",
     "addRepeater": "Wiederholer",
-    "addDisplay": "Anzeige"
+    "addDisplay": "Anzeige",
+    "removeDialogBox": "Dialogbox entfernen"
   },
   "elements": {
     "text": "Text",

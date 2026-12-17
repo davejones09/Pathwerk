@@ -717,6 +717,14 @@ export function Canvas(): React.JSX.Element {
     if (!page || e.button === 2) return
     const target = e.target as HTMLElement
     if (target.closest('textarea')) return
+    // ✕ an Dialogboxen: Element entfernen (wie Entf)
+    const closeId = target.closest<HTMLElement>('[data-close-element]')?.dataset['closeElement']
+    if (closeId) {
+      e.stopPropagation()
+      execute(deleteElements(data!, page.id, [closeId as Id]))
+      ui.select([])
+      return
+    }
     viewport.current?.setPointerCapture(e.pointerId)
     const point = toBoard(e.clientX, e.clientY)
 
@@ -1031,6 +1039,23 @@ export function Canvas(): React.JSX.Element {
                     borderWidth: 2 * line,
                   }}
                 >
+                  {single === el && !el.locked && el.type === 'dialogBox' && (
+                    <span
+                      className="element-close"
+                      data-close-element={el.id}
+                      data-testid="dialog-box-close"
+                      title={t('canvas.removeDialogBox')}
+                      style={{
+                        width: handleSize * 2.2,
+                        height: handleSize * 2.2,
+                        top: -handleSize * 1.1,
+                        right: -handleSize * 1.1,
+                        fontSize: handleSize * 1.4,
+                      }}
+                    >
+                      ✕
+                    </span>
+                  )}
                   {single === el && !el.locked && ui.editingTextId !== el.id && (
                     <>
                       {handlesFor(el).map((h) => (
