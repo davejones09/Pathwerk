@@ -24,7 +24,7 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Fehler
 
-_(noch keine)_
+- ⚠ Veraltete Hilfetexte (gefunden beim Nachschlagen 17.12.2026): `inspector.videoHint` („Musik und Ton steuerst du ab Etappe 5“) und `help.mediaKind` („… ab Etappe 5 extra gesteuert“) – Etappe 5 ist längst da. Nach dem Prüfstein korrigieren.
 
 ## Umwege, die gut funktioniert haben
 
