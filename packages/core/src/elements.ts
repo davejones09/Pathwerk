@@ -152,6 +152,9 @@ export function elementTypes(): string[] {
 // Eingebaute Arten (Etappe 2a): Bild und Text
 // ---------------------------------------------------------------------------
 
+/** Davids Wunsch: Ecken sind von Anfang an abgerundet (wer nicht mag, stellt 0 ein) */
+export const DEFAULT_CORNER_RADIUS = 25
+
 export type ImageFit = 'contain' | 'cover' | 'fill'
 export const IMAGE_FITS: readonly ImageFit[] = ['contain', 'cover', 'fill']
 
@@ -338,7 +341,7 @@ registerElementType<TextProps>({
     lineHeight: 1.25,
     backgroundColor: null,
     padding: 0,
-    borderRadius: 0,
+    borderRadius: DEFAULT_CORNER_RADIUS,
     shadow: false,
     autoHeight: true,
     styleId: null,
@@ -492,7 +495,7 @@ registerElementType<ButtonProps>({
     fontSize: 44,
     bold: true,
     borderWidth: 0,
-    borderRadius: 18,
+    borderRadius: DEFAULT_CORNER_RADIUS,
     shadow: true,
     normal: {
       ...emptyLook(),

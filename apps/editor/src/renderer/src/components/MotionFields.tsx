@@ -138,7 +138,7 @@ export function TransitionSection(): React.JSX.Element | null {
   )
 }
 
-/** Reiter „Projekt“: Standard-Eckrundung für neue Bilder, Videos und Zufalls-Medien */
+/** Reiter „Projekt“: Standard-Eckrundung für neue Elemente mit Ecken */
 export function MediaRadiusSection(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { data, execute } = useProject()

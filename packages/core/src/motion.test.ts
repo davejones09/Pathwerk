@@ -52,7 +52,7 @@ describe('Standard-Eckrundung für Medien (Davids Wunsch)', () => {
     expect(r.ok && validateProject(r.data)).toEqual([])
   })
 
-  it('withMediaRadius gilt nur für Bilder, Videos und Zufalls-Medien', async () => {
+  it('Standard-Eckrundung gilt für alle Elemente mit Ecken, außer Arten mit Stil', async () => {
     const { withMediaRadius } = await import('./project-commands')
     const project = { mediaRadius: 12 }
     expect(
@@ -65,5 +65,13 @@ describe('Standard-Eckrundung für Medien (Davids Wunsch)', () => {
     expect(
       withMediaRadius({ type: 'button', props: { borderRadius: 18 } }, project).props.borderRadius,
     ).toBe(18)
+    expect(
+      withMediaRadius({ type: 'bar', props: { borderRadius: 4 } }, project).props.borderRadius,
+    ).toBe(12)
+    expect(
+      withMediaRadius({ type: 'dialogBox', props: { borderRadius: 4 } }, project).props
+        .borderRadius,
+    ).toBe(12)
+    expect(withMediaRadius({ type: 'repeater', props: {} }, project).props).toEqual({})
   })
 })

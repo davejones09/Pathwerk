@@ -1,3 +1,4 @@
+import { getElementType } from './elements'
 import { setFieldCommand, type Command } from './commands'
 import type { Language } from './i18n'
 import type { Id } from './ids'
@@ -28,14 +29,22 @@ export function setMediaRadius(project: Project, radius: number): Command<Projec
   )
 }
 
-/** Neue Bilder, Videos und Zufalls-Medien bekommen die Standard-Eckrundung des Projekts. */
+/**
+ * Neue Elemente mit Ecken bekommen die Standard-Eckrundung des Projekts (Davids Wunsch:
+ * „von Anfang an geschmeidig“). Ausnahme: Arten mit Stil (Button, Text) – dort gibt der Stil
+ * die Rundung vor (Standard-Stile haben ebenfalls 25 px).
+ */
 export function withMediaRadius<E extends { type: string; props: Record<string, unknown> }>(
   element: E,
   project: Pick<Project, 'mediaRadius'>,
 ): E {
-  if (!['image', 'video', 'randomMedia', 'levelImage'].includes(element.type)) return element
+  if (typeof element.props['borderRadius'] !== 'number') return element
+  if (getElementType(element.type)?.styleKeys?.includes('borderRadius')) return element
   return { ...element, props: { ...element.props, borderRadius: project.mediaRadius } }
 }
+
+/** Neuer Name – gilt für alle Elemente mit Ecken, nicht nur für Medien */
+export const withDefaultRadius = withMediaRadius
 
 /** Sprachen ändern – die Hauptsprache bleibt immer enthalten. */
 export function setLanguages(project: Project, languages: Language[]): Command<Project> {
