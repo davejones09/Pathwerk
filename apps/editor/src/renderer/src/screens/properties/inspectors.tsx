@@ -26,6 +26,7 @@ import {
   IMAGE_FITS,
   fontStack,
   targetFromId,
+  createButtonCondition,
   type ElementChange,
   type ImageFit,
   type ImageProps,
@@ -463,7 +464,7 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
           onCommit={(enabledIf) => set({ enabledIf }, 'commands.buttonCondition')}
           testId="enabled-if"
         />
-        {p.enabledIf.trim() !== '' && (
+        {(p.enabledIf.trim() !== '' || p.moreConditions.length > 0) && (
           <>
             <Toggles<'grey' | 'hide'>
               label={t('inspector.whenDisabled')}
@@ -496,6 +497,83 @@ function ButtonInspector({ element, update }: InspectorProps<ButtonProps>): Reac
                   }
                 />
               ))}
+            {p.moreConditions.map((c, i) => (
+              <div key={c.id} className="more-condition" data-testid="more-condition">
+                <div className="more-condition-head">
+                  <span>{t('inspector.moreCondition', { n: i + 2 })}</span>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    title={t('inspector.removeCondition')}
+                    onClick={() =>
+                      set(
+                        { moreConditions: p.moreConditions.filter((x) => x.id !== c.id) },
+                        'commands.buttonCondition',
+                      )
+                    }
+                    data-testid={`more-condition-remove-${i}`}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <FormulaField
+                  label={t('inspector.enabledIf')}
+                  help={t('help.moreCondition')}
+                  value={c.condition}
+                  kind="expression"
+                  placeholder={t('inspector.moreConditionPlaceholder')}
+                  onCommit={(condition) =>
+                    set(
+                      {
+                        moreConditions: p.moreConditions.map((x) =>
+                          x.id === c.id ? { ...x, condition } : x,
+                        ),
+                      },
+                      'commands.buttonCondition',
+                    )
+                  }
+                  testId={`more-condition-${i}`}
+                />
+                {p.whenDisabled === 'grey' &&
+                  languages.map((lang) => (
+                    <TextField
+                      key={lang}
+                      label={
+                        languages.length > 1
+                          ? `${t('inspector.disabledHint')} · ${LANGUAGE_NAMES[lang]}`
+                          : t('inspector.disabledHint')
+                      }
+                      help={t('help.disabledHint')}
+                      value={c.hint[lang] ?? ''}
+                      placeholder={t('inspector.moreHintPlaceholder')}
+                      testId={`more-condition-hint-${i}-${lang}`}
+                      onCommit={(v) =>
+                        set(
+                          {
+                            moreConditions: p.moreConditions.map((x) =>
+                              x.id === c.id ? { ...x, hint: { ...x.hint, [lang]: v } } : x,
+                            ),
+                          },
+                          'commands.buttonCondition',
+                        )
+                      }
+                    />
+                  ))}
+              </div>
+            ))}
+            <button
+              type="button"
+              className="btn small"
+              onClick={() =>
+                set(
+                  { moreConditions: [...p.moreConditions, createButtonCondition()] },
+                  'commands.buttonCondition',
+                )
+              }
+              data-testid="add-more-condition"
+            >
+              {t('inspector.addCondition')}
+            </button>
           </>
         )}
         <ActionsEditor

@@ -303,6 +303,18 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 19,
+    description: 'Davids Wunsch: Buttons mit weiteren Klick-Bedingungen und je eigenem Hinweis',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        el['type'] === 'button'
+          ? { ...el, props: { moreConditions: [], ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
+    }),
+  },
 ]
 
 /** medien.json */

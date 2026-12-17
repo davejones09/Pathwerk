@@ -134,6 +134,13 @@ test('Kaufen-Button: Bedingung, Aktionen, Meldung, gesperrt mit Hinweis', async 
 
   await page.getByTestId('disabled-hint-de').fill('Zu wenig Geld – nur {geld:0} €')
   await page.getByTestId('disabled-hint-de').press('Enter')
+  // Weitere Bedingung mit eigenem Hinweis (stimmt hier immer)
+  await page.getByTestId('add-more-condition').click()
+  await expect(page.getByTestId('more-condition')).toHaveCount(1)
+  await page.getByTestId('more-condition-0').fill('geld >= 0')
+  await page.getByTestId('more-condition-0').press('Enter')
+  await page.getByTestId('more-condition-hint-0-de').fill('Schulden!')
+  await page.getByTestId('more-condition-hint-0-de').press('Enter')
   await page.getByTestId('add-action').click()
   await page.getByTestId('action-formula-0').fill('geld -= 800')
   await page.getByTestId('action-formula-0').press('Enter')
@@ -173,8 +180,13 @@ test('Kaufen-Button: Bedingung, Aktionen, Meldung, gesperrt mit Hinweis', async 
   await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
   const files = await readdir(join(projectDir, 'seiten'))
   const saved = JSON.parse(await readFile(join(projectDir, 'seiten', files[0]!), 'utf8'))
-  expect(saved.formatVersion).toBe(19)
+  expect(saved.formatVersion).toBe(20)
   const button = saved.elements.find((e: { type: string }) => e.type === 'button')
+  expect(button.props.moreConditions).toHaveLength(1)
+  expect(button.props.moreConditions[0]).toMatchObject({
+    condition: 'geld >= 0',
+    hint: { de: 'Schulden!' },
+  })
   expect(button.props).toMatchObject({
     enabledIf: 'geld >= 800',
     whenDisabled: 'grey',

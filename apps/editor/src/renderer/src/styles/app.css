@@ -3667,3 +3667,19 @@ input.invalid {
   line-height: 1;
   z-index: 2;
 }
+
+/* Weitere Klick-Bedingungen am Button */
+.more-condition {
+  border: 1px solid var(--pw-border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 6px 0;
+}
+
+.more-condition-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--pw-text-muted);
+}

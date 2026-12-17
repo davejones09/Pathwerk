@@ -531,7 +531,12 @@
     "repeaterCount_one": "Zeigt gerade 1 Objekt (mit Startwerten).",
     "repeaterCount_other": "Zeigt gerade {{count}} Objekte (mit Startwerten).",
     "chance": "Erscheint mit … %",
-    "chancePlaceholder": "leer = immer"
+    "chancePlaceholder": "leer = immer",
+    "moreCondition": "Weitere Bedingung {{n}}",
+    "removeCondition": "Bedingung entfernen",
+    "addCondition": "+ weitere Bedingung",
+    "moreConditionPlaceholder": "z. B. ruf >= 20",
+    "moreHintPlaceholder": "z. B. Dein Ruf ist noch zu niedrig"
   },
   "preview": {
     "title": "Vorschau",
@@ -773,7 +778,8 @@
     "effectNoise": "Körnung wie bei wenig Licht oder hoher ISO. 0 = sauberes Bild, 100 = sehr starkes Rauschen. Geht auch mit Formel, z. B. „50 - qualität / 2“ – so kann die Kamera das Rauschen bestimmen und dein Können die Schärfe. Im Editor siehst du nur feste Zahlen, Formeln wirken im Spiel.",
     "effectInvert_shake": "Dreht die Zahl um: Dann heißt 100 = ganz ruhig und 0 = stark verwackelt. Praktisch, wenn deine Werte „je höher, desto besser“ sind (z. B. ein Skill).",
     "effectInvert_quality": "Dreht die Zahl um: Dann heißt 0 = scharf und 100 = sehr unscharf. Praktisch, wenn deine Werte „je höher, desto schlechter“ sind.",
-    "effectInvert_noise": "Dreht die Zahl um: Dann heißt 100 = sauber und 0 = starkes Rauschen – genau wie bei der Schärfe. So kannst du z. B. einfach „qualität“ eintragen: gute Kamera = wenig Rauschen."
+    "effectInvert_noise": "Dreht die Zahl um: Dann heißt 100 = sauber und 0 = starkes Rauschen – genau wie bei der Schärfe. So kannst du z. B. einfach „qualität“ eintragen: gute Kamera = wenig Rauschen.",
+    "moreCondition": "Der Button ist nur klickbar, wenn diese Bedingung und alle anderen stimmen. Stimmt eine nicht, zeigt der Klick den Hinweis der ersten Bedingung, die nicht stimmt – so kann der Spieler sehen, woran es liegt (z. B. erst „Zu wenig Geld“, dann „Ruf zu niedrig“)."
   },
   "flow": {
     "view": "Ansicht der Mitte",

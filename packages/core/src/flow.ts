@@ -20,7 +20,7 @@ import { onProject, type ProjectData } from './project-data'
 import { runActions } from './actions'
 import { initialTimeValues } from './calendar'
 import { evaluateCondition, renderTemplate, type FormulaEnvironment } from './formula'
-import { resolveText, type Language } from './i18n'
+import { resolveText, type Language, type LocalizedText } from './i18n'
 import {
   createVariableFile,
   findVariable,
@@ -305,14 +305,30 @@ export function isElementVisible(element: PageElement, env: FormulaEnvironment):
   if (!evaluateCondition(element.visibleIf ?? '', env)) return false
   if (element.type === 'button') {
     const p = element.props as unknown as ButtonProps
-    if (p.whenDisabled === 'hide' && !evaluateCondition(p.enabledIf ?? '', env)) return false
+    if (p.whenDisabled === 'hide' && failingButtonCondition(element, env) !== null) return false
   }
   return true
 }
 
+/**
+ * Welche Klick-Bedingung stimmt gerade nicht? `null` = alle stimmen (Button klickbar).
+ * Sonst der Hinweis dieser Bedingung (erste Bedingung zuerst, dann die weiteren der Reihe nach).
+ */
+export function failingButtonCondition(
+  element: PageElement,
+  env: FormulaEnvironment,
+): { hint: LocalizedText } | null {
+  const p = element.props as unknown as ButtonProps
+  if (!evaluateCondition(p.enabledIf ?? '', env)) return { hint: p.disabledHint ?? {} }
+  for (const c of p.moreConditions ?? []) {
+    if (!evaluateCondition(c.condition, env)) return { hint: c.hint }
+  }
+  return null
+}
+
 /** Lässt sich der Button gerade anklicken? */
 export function isButtonEnabled(element: PageElement, env: FormulaEnvironment): boolean {
-  return evaluateCondition((element.props as unknown as ButtonProps).enabledIf ?? '', env)
+  return failingButtonCondition(element, env) === null
 }
 
 /**
@@ -331,8 +347,9 @@ export function followButton(
   const context = element.context ?? data.pages.find((p) => p.id === state.pageId)?.context ?? null
   if (context) state = { ...state, values: { ...state.values, [CONTEXT_KEY]: context } }
   const env = gameEnvironment({ ...data, variables }, state.values)
-  if (!isButtonEnabled(element, env)) {
-    const hint = resolveText(props.disabledHint ?? {}, lang.language, lang.fallbackLanguage)
+  const failing = failingButtonCondition(element, env)
+  if (failing) {
+    const hint = resolveText(failing.hint, lang.language, lang.fallbackLanguage)
     if (hint.trim() === '') return state
     return {
       ...state,

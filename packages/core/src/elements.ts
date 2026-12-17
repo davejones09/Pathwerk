@@ -1,7 +1,7 @@
 import { isButtonTransition, type ButtonTransition, type ElementAnimation } from './motion'
 import type { Language, LocalizedText } from './i18n'
 import type { Id } from './ids'
-import { isId } from './ids'
+import { createId, isId } from './ids'
 import { mapActionFormulas, validateActions, type Action } from './actions'
 import type { FormulaKind } from './formula'
 import type { Orientation } from './project'
@@ -271,6 +271,29 @@ export const TEXT_STYLE_KEYS = [
 ] as const
 
 /** Was ein Button-Stil vorgibt */
+/** Weitere Klick-Bedingung eines Buttons mit eigenem Hinweis */
+export interface ButtonCondition {
+  id: string
+  condition: string
+  hint: LocalizedText
+}
+
+export const isButtonCondition = (c: unknown): c is ButtonCondition => {
+  const x = c as Partial<ButtonCondition> | null
+  return (
+    !!x &&
+    typeof x.id === 'string' &&
+    typeof x.condition === 'string' &&
+    typeof x.hint === 'object' &&
+    x.hint !== null
+  )
+}
+
+/** Neue weitere Klick-Bedingung (leer) */
+export function createButtonCondition(): ButtonCondition {
+  return { id: `b${createId('element').slice(4, 12)}`, condition: '', hint: {} }
+}
+
 export const BUTTON_STYLE_KEYS = [
   'fontFamily',
   'fontSize',
@@ -405,6 +428,11 @@ export interface ButtonProps extends StyledProps {
   whenDisabled: 'grey' | 'hide'
   /** Hinweis beim Klick auf einen ausgegrauten Button, z. B. „Zu wenig Geld“ */
   disabledHint: LocalizedText
+  /**
+   * Davids Wunsch: weitere Bedingungen mit je eigenem Hinweis (z. B. „Ruf zu niedrig“).
+   * Klickbar nur, wenn alle stimmen; der Hinweis kommt von der ersten, die nicht stimmt.
+   */
+  moreConditions: ButtonCondition[]
   /** Was beim Klick passiert, bevor zum Ziel gewechselt wird */
   actions: Action[]
   fontFamily: string
@@ -490,6 +518,7 @@ registerElementType<ButtonProps>({
     enabledIf: '',
     whenDisabled: 'grey',
     disabledHint: {},
+    moreConditions: [],
     actions: [],
     fontFamily: 'Inter',
     fontSize: 44,
@@ -531,6 +560,8 @@ registerElementType<ButtonProps>({
     if (typeof p.enabledIf !== 'string') errors.push('enabledIf')
     if (p.whenDisabled !== 'grey' && p.whenDisabled !== 'hide') errors.push('whenDisabled')
     if (typeof p.disabledHint !== 'object' || p.disabledHint === null) errors.push('disabledHint')
+    if (!Array.isArray(p.moreConditions) || !p.moreConditions.every(isButtonCondition))
+      errors.push('moreConditions')
     if (!validateActions(p.actions)) errors.push('actions')
     if (typeof p.fontFamily !== 'string') errors.push('fontFamily')
     if (!isNum(p.fontSize, 1, 2000)) errors.push('fontSize')
@@ -552,12 +583,28 @@ registerElementType<ButtonProps>({
     const enabledIf = map(props.enabledIf, 'expression', 'enabledIf')
     const disabledHint = mapLocalizedTemplate(props.disabledHint, map, 'disabledHint')
     const actions = mapActionFormulas(props.actions, map, 'actions')
+    let moreChanged = false
+    const moreConditions = props.moreConditions.map((c, i) => {
+      const condition = map(c.condition, 'expression', `moreConditions.${i}`)
+      const hint = mapLocalizedTemplate(c.hint, map, `moreConditions.${i}.hint`)
+      if (condition === c.condition && hint === c.hint) return c
+      moreChanged = true
+      return { ...c, condition, hint }
+    })
     return label === props.label &&
       enabledIf === props.enabledIf &&
       disabledHint === props.disabledHint &&
-      actions === props.actions
+      actions === props.actions &&
+      !moreChanged
       ? props
-      : { ...props, label, enabledIf, disabledHint, actions }
+      : {
+          ...props,
+          label,
+          enabledIf,
+          disabledHint,
+          actions,
+          moreConditions: moreChanged ? moreConditions : props.moreConditions,
+        }
   },
 })
 
