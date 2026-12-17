@@ -1,8 +1,8 @@
 {
   "formatVersion": 3,
-  "id": "nod_vi10niwqs5by",
+  "id": "nod_3qat4nzodj4u",
   "type": "actions",
-  "name": "Kamera aus dem Laden",
+  "name": "Annas Auftrag",
   "props": {
     "entries": [
       {
@@ -11,20 +11,22 @@
         "actions": [
           {
             "type": "change",
-            "formula": "geld -= preis"
+            "formula": "geld += 50"
           },
           {
             "type": "change",
-            "formula": "besitzt = wahr"
+            "formula": "anna.sympathie += 5"
           },
           {
-            "type": "change",
-            "formula": "kamera = wahr"
+            "type": "inventory",
+            "objectId": "obj_jgwgtp72okvx",
+            "mode": "add",
+            "amount": ""
           },
           {
             "type": "message",
             "text": {
-              "de": "{name} gekauft! Restguthaben {geld} €."
+              "de": "Anna ist begeistert! Akkus: {akku.anzahl}."
             }
           }
         ]
@@ -34,7 +36,7 @@
   "next": {
     "out": {
       "kind": "page",
-      "pageId": "pag_vreqzg71o6i8"
+      "pageId": "pag_xz0l2kyifa42"
     }
   },
   "context": null

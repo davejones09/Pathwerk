@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
-  "id": "obj_n4y2tkudf53u",
-  "typeId": "art_md9mar4hsgah",
+  "id": "obj_vbwq1z6i6wnr",
+  "typeId": "art_g1qo29e7buo8",
   "key": "kompakt",
   "name": {
     "de": "Kompaktkamera"
@@ -12,8 +12,8 @@
   "image": null,
   "folders": [],
   "values": {
-    "fz8d2q6vm": 150,
-    "ffbcemsqh": 1
+    "f5cub81qo": 150,
+    "f56kbukx5": 1
   },
   "order": 0
 }

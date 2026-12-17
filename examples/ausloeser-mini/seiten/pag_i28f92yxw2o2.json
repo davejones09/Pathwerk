@@ -1,7 +1,7 @@
 {
-  "formatVersion": 19,
-  "id": "pag_vreqzg71o6i8",
-  "name": "Kameraladen",
+  "formatVersion": 22,
+  "id": "pag_i28f92yxw2o2",
+  "name": "Einstellungen",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,53 +10,14 @@
   },
   "elements": [
     {
-      "id": "elm_2l7rfp06rq1f",
-      "type": "repeater",
-      "name": "Kameraliste",
-      "frame": {
-        "x": 140,
-        "y": 300,
-        "width": 520,
-        "height": 300,
-        "rotation": 0
-      },
-      "opacity": 1,
-      "hidden": false,
-      "locked": false,
-      "anchor": {
-        "horizontal": "center",
-        "vertical": "center"
-      },
-      "groupId": null,
-      "visibleIf": "",
-      "chance": "",
-      "fromTemplate": null,
-      "animation": {
-        "kind": "none",
-        "delay": 0,
-        "duration": 500
-      },
-      "context": null,
-      "props": {
-        "typeId": "art_md9mar4hsgah",
-        "filter": "nicht besitzt",
-        "sortBy": "preis",
-        "descending": false,
-        "columns": 3,
-        "gapX": 40,
-        "gapY": 40,
-        "maxItems": 0
-      }
-    },
-    {
-      "id": "elm_qpst6926h8eo",
+      "id": "elm_m4z65kpf439f",
       "type": "text",
-      "name": "Kamera",
+      "name": "Überschrift",
       "frame": {
-        "x": 160,
-        "y": 320,
-        "width": 480,
-        "height": 120,
+        "x": 510,
+        "y": 120,
+        "width": 900,
+        "height": 160,
         "rotation": 0
       },
       "opacity": 1,
@@ -73,12 +34,14 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
         "text": {
-          "de": "{name} – {preis} €"
+          "de": "Einstellungen\nMusik: {lautstaerke_musik} %"
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -90,22 +53,23 @@
         "lineHeight": 1.25,
         "backgroundColor": null,
         "padding": 0,
-        "borderRadius": 0,
+        "borderRadius": 25,
         "shadow": false,
         "autoHeight": true,
         "styleId": null,
-        "styleOverrides": []
+        "styleOverrides": [],
+        "links": []
       }
     },
     {
-      "id": "elm_95nixx98sc5k",
-      "type": "button",
-      "name": "Kamera kaufen",
+      "id": "elm_u57xckapsi9j",
+      "type": "slider",
+      "name": "Musik",
       "frame": {
-        "x": 250,
-        "y": 485,
-        "width": 300,
-        "height": 90,
+        "x": 640,
+        "y": 388,
+        "width": 640,
+        "height": 64,
         "rotation": 0
       },
       "opacity": 1,
@@ -122,74 +86,68 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
-        "label": {
-          "de": "Kaufen"
-        },
-        "target": {
-          "kind": "node",
-          "nodeId": "nod_vi10niwqs5by"
-        },
-        "enabledIf": "geld >= preis",
-        "whenDisabled": "grey",
-        "disabledHint": {
-          "de": "{name} kostet {preis} € – du hast nur {geld} €."
-        },
-        "actions": [],
-        "fontFamily": "Inter",
-        "fontSize": 44,
-        "bold": true,
-        "borderWidth": 0,
-        "borderRadius": 18,
-        "shadow": true,
-        "normal": {
-          "backgroundColor": "#c25a12",
-          "textColor": "#ffffff",
-          "borderColor": "#ffffff",
-          "imageAssetId": null,
-          "scale": 1,
-          "opacity": 1
-        },
-        "hover": {
-          "backgroundColor": "#d96a1d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 1.04,
-          "opacity": null
-        },
-        "pressed": {
-          "backgroundColor": "#a94c0d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 0.97,
-          "opacity": null
-        },
-        "disabled": {
-          "backgroundColor": "#55575d",
-          "textColor": "#b8b8b8",
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": null,
-          "opacity": 0.8
-        },
-        "styleId": null,
-        "styleOverrides": [],
-        "clickSound": "default",
-        "transition": "default"
+        "target": "lautstaerke_musik",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "showValue": true,
+        "trackColor": "#3a3c42",
+        "fillColor": "#c25a12",
+        "knobColor": "#ffffff",
+        "textColor": "#ffffff",
+        "fontSize": 32
       }
     },
     {
-      "id": "elm_s6q2mjd0i824",
+      "id": "elm_c83fzc0g7lml",
+      "type": "toggle",
+      "name": "Untertitel",
+      "frame": {
+        "x": 880,
+        "y": 540,
+        "width": 160,
+        "height": 80,
+        "rotation": 0
+      },
+      "opacity": 1,
+      "hidden": false,
+      "locked": false,
+      "anchor": {
+        "horizontal": "center",
+        "vertical": "center"
+      },
+      "groupId": null,
+      "visibleIf": "",
+      "chance": "",
+      "fromTemplate": null,
+      "animation": {
+        "kind": "none",
+        "delay": 0,
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
+      },
+      "context": null,
+      "props": {
+        "target": "untertitel",
+        "onColor": "#c25a12",
+        "offColor": "#3a3c42",
+        "knobColor": "#ffffff"
+      }
+    },
+    {
+      "id": "elm_nru0zvwv3jgn",
       "type": "button",
-      "name": "Zurück ins Studio",
+      "name": "Fertig",
       "frame": {
         "x": 750,
-        "y": 905,
+        "y": 765,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -208,26 +166,29 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
         "label": {
-          "de": "Zurück ins Studio"
+          "de": "Fertig"
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_qmw41rai85c6"
+          "pageId": "pag_2tgzalcmfhyf"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
         "disabledHint": {},
+        "moreConditions": [],
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
         "bold": true,
         "borderWidth": 0,
-        "borderRadius": 18,
+        "borderRadius": 25,
         "shadow": true,
         "normal": {
           "backgroundColor": "#c25a12",

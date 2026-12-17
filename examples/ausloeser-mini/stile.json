@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "styles": [
     {
-      "id": "sty_7ux949dfjegr",
+      "id": "sty_5l7xmnngdq2k",
       "name": "Standard",
       "elementType": "button",
       "values": {
@@ -10,7 +10,7 @@
         "fontSize": 44,
         "bold": true,
         "borderWidth": 0,
-        "borderRadius": 18,
+        "borderRadius": 25,
         "shadow": true,
         "normal": {
           "backgroundColor": "#c25a12",
@@ -47,7 +47,7 @@
       }
     },
     {
-      "id": "sty_moe4ujcnizex",
+      "id": "sty_tuid17xj1oye",
       "name": "Standard",
       "elementType": "text",
       "values": {
@@ -61,7 +61,7 @@
         "lineHeight": 1.25,
         "backgroundColor": null,
         "padding": 0,
-        "borderRadius": 0,
+        "borderRadius": 25,
         "shadow": false
       }
     }

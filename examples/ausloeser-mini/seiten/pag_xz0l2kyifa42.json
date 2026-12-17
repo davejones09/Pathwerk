@@ -1,6 +1,6 @@
 {
-  "formatVersion": 19,
-  "id": "pag_qmw41rai85c6",
+  "formatVersion": 22,
+  "id": "pag_xz0l2kyifa42",
   "name": "Studio",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_qh48q6o8zb1k",
+      "id": "elm_989zbdoi2w8p",
       "type": "text",
       "name": "Status",
       "frame": {
@@ -34,7 +34,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -51,15 +53,16 @@
         "lineHeight": 1.25,
         "backgroundColor": null,
         "padding": 0,
-        "borderRadius": 0,
+        "borderRadius": 25,
         "shadow": false,
         "autoHeight": true,
         "styleId": null,
-        "styleOverrides": []
+        "styleOverrides": [],
+        "links": []
       }
     },
     {
-      "id": "elm_4ajjgwoniop5",
+      "id": "elm_aidfmzfeof30",
       "type": "button",
       "name": "Zum Shop",
       "frame": {
@@ -83,7 +86,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -92,17 +97,18 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_cdvpv40az7u1"
+          "pageId": "pag_ezmyhh1ba7lz"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
         "disabledHint": {},
+        "moreConditions": [],
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
         "bold": true,
         "borderWidth": 0,
-        "borderRadius": 18,
+        "borderRadius": 25,
         "shadow": true,
         "normal": {
           "backgroundColor": "#c25a12",
@@ -143,7 +149,7 @@
       }
     },
     {
-      "id": "elm_92obkm3hfghh",
+      "id": "elm_lxso0mf1gid0",
       "type": "button",
       "name": "Shooting",
       "frame": {
@@ -167,7 +173,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -176,19 +184,20 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_lhbwt7bv8znx"
+          "nodeId": "nod_ir3ppz71ddop"
         },
         "enabledIf": "kamera",
         "whenDisabled": "grey",
         "disabledHint": {
           "de": "Ohne Kamera kein Shooting – kauf dir erst eine im Shop!"
         },
+        "moreConditions": [],
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
         "bold": true,
         "borderWidth": 0,
-        "borderRadius": 18,
+        "borderRadius": 25,
         "shadow": true,
         "normal": {
           "backgroundColor": "#c25a12",
@@ -229,7 +238,7 @@
       }
     },
     {
-      "id": "elm_i0bpfv21ocx8",
+      "id": "elm_kuo0xzysm27d",
       "type": "button",
       "name": "Schlafen",
       "frame": {
@@ -253,7 +262,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -264,6 +275,7 @@
         "enabledIf": "",
         "whenDisabled": "grey",
         "disabledHint": {},
+        "moreConditions": [],
         "actions": [
           {
             "type": "time",
@@ -277,7 +289,7 @@
         "fontSize": 44,
         "bold": true,
         "borderWidth": 0,
-        "borderRadius": 18,
+        "borderRadius": 25,
         "shadow": true,
         "normal": {
           "backgroundColor": "#c25a12",
@@ -318,7 +330,7 @@
       }
     },
     {
-      "id": "elm_0ul4qcty4tyr",
+      "id": "elm_v25bi4c02dzk",
       "type": "button",
       "name": "Kameraladen",
       "frame": {
@@ -342,7 +354,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -351,17 +365,18 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_vreqzg71o6i8"
+          "pageId": "pag_wzxth4bwbro4"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
         "disabledHint": {},
+        "moreConditions": [],
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
         "bold": true,
         "borderWidth": 0,
-        "borderRadius": 18,
+        "borderRadius": 25,
         "shadow": true,
         "normal": {
           "backgroundColor": "#c25a12",
@@ -402,7 +417,7 @@
       }
     },
     {
-      "id": "elm_vbmakg7fqgn7",
+      "id": "elm_rv17f1qf35md",
       "type": "bar",
       "name": "Ruf-Balken",
       "frame": {
@@ -426,7 +441,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -449,7 +466,7 @@
       }
     },
     {
-      "id": "elm_cjyhtz9zq3wn",
+      "id": "elm_26qokjqt4qwl",
       "type": "chart",
       "name": "Kontostand",
       "frame": {
@@ -473,7 +490,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -500,7 +519,7 @@
       }
     },
     {
-      "id": "elm_zq0iny6swcm0",
+      "id": "elm_wzlafkek8bsv",
       "type": "tutorialHint",
       "name": "Tipp",
       "frame": {
@@ -524,7 +543,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -539,7 +560,7 @@
       }
     },
     {
-      "id": "elm_wk851kqv8hqy",
+      "id": "elm_der4blxjo09p",
       "type": "button",
       "name": "Straßenfotos",
       "frame": {
@@ -563,7 +584,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -572,17 +595,18 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_8ruvc3yhx14x"
+          "nodeId": "nod_ze81ryw7gzp2"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
         "disabledHint": {},
+        "moreConditions": [],
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
         "bold": true,
         "borderWidth": 0,
-        "borderRadius": 18,
+        "borderRadius": 25,
         "shadow": true,
         "normal": {
           "backgroundColor": "#c25a12",
@@ -623,7 +647,7 @@
       }
     },
     {
-      "id": "elm_ewo5dmcmiubk",
+      "id": "elm_d33mjbc2svi6",
       "type": "button",
       "name": "Anna ansprechen",
       "frame": {
@@ -647,7 +671,9 @@
       "animation": {
         "kind": "none",
         "delay": 0,
-        "duration": 500
+        "duration": 500,
+        "trigger": "enter",
+        "step": 1
       },
       "context": null,
       "props": {
@@ -656,17 +682,18 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_j8oc0ltzy1dj"
+          "nodeId": "nod_0u33s5rmre6c"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
         "disabledHint": {},
+        "moreConditions": [],
         "actions": [],
         "fontFamily": "Inter",
         "fontSize": 44,
         "bold": true,
         "borderWidth": 0,
-        "borderRadius": 18,
+        "borderRadius": 25,
         "shadow": true,
         "normal": {
           "backgroundColor": "#c25a12",

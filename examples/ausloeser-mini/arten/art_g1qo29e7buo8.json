@@ -1,25 +1,25 @@
 {
   "formatVersion": 1,
-  "id": "art_md9mar4hsgah",
+  "id": "art_g1qo29e7buo8",
   "name": "Kamera",
   "icon": "📷",
   "fields": [
     {
-      "id": "fz8d2q6vm",
+      "id": "f5cub81qo",
       "name": "preis",
       "kind": "number",
       "mode": "fixed",
       "initial": 0
     },
     {
-      "id": "ffbcemsqh",
+      "id": "f56kbukx5",
       "name": "qualitaet",
       "kind": "number",
       "mode": "fixed",
       "initial": 1
     },
     {
-      "id": "f802mcdhl",
+      "id": "fa40wd9v0",
       "name": "besitzt",
       "kind": "bool",
       "mode": "state",

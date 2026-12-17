@@ -1,47 +1,47 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "positions": {
-    "nod_dtrdu1txn4vg": {
+    "nod_qfl5jgijbp8c": {
       "x": 300,
       "y": 700
     },
-    "nod_lhbwt7bv8znx": {
+    "nod_ir3ppz71ddop": {
       "x": 600,
       "y": 700
     },
-    "nod_amvjue079uh2": {
+    "nod_mo9wh8x6zn0c": {
       "x": 900,
       "y": 700
     },
-    "nod_vgbrt1h6x6y9": {
+    "nod_d8dhop2jk0nb": {
       "x": 1200,
       "y": 700
     },
-    "nod_3nxshc9baiwl": {
+    "nod_3j0e8dx8m45o": {
       "x": 1500,
       "y": 700
     },
-    "nod_vi10niwqs5by": {
+    "nod_tu60nofq04d2": {
       "x": 1800,
       "y": 700
     },
-    "nod_j8oc0ltzy1dj": {
+    "nod_0u33s5rmre6c": {
       "x": 2100,
       "y": 700
     },
-    "nod_0nlt880e47lh": {
+    "nod_3qat4nzodj4u": {
       "x": 2400,
       "y": 700
     },
-    "nod_8ruvc3yhx14x": {
+    "nod_ze81ryw7gzp2": {
       "x": 2700,
       "y": 700
     },
-    "nod_uyg5vjim5w10": {
+    "nod_gtz02x7nctlc": {
       "x": 3000,
       "y": 700
     },
-    "nod_6alo4757o1sx": {
+    "nod_4j8c6gpmfd99": {
       "x": 3300,
       "y": 700
     }
@@ -49,5 +49,15 @@
   "start": {
     "x": 0,
     "y": 0
-  }
+  },
+  "tabs": [
+    {
+      "id": "tab_1",
+      "name": "Kapitel 1"
+    }
+  ],
+  "tabOf": {},
+  "frames": [],
+  "crossChapter": [],
+  "chapterJumps": []
 }

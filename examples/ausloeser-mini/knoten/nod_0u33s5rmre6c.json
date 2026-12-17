@@ -1,21 +1,21 @@
 {
   "formatVersion": 3,
-  "id": "nod_j8oc0ltzy1dj",
+  "id": "nod_0u33s5rmre6c",
   "type": "dialog",
   "name": "Anna fragt",
   "props": {
     "lines": [
       {
-        "id": "dquyev0b3",
-        "characterId": "chr_hxjdweein9rw",
+        "id": "dx7tt7kcq",
+        "characterId": "chr_9hh3onlvccpb",
         "mood": "",
         "text": {
           "de": "Hallo! Machst du Fotos von meinem Café?"
         }
       },
       {
-        "id": "dtej6wvoj",
-        "characterId": "chr_hxjdweein9rw",
+        "id": "dma7217gy",
+        "characterId": "chr_9hh3onlvccpb",
         "mood": "",
         "text": {
           "de": "Ich zahle 50 € und lege einen Akku drauf."
@@ -42,11 +42,11 @@
   "next": {
     "ajaa": {
       "kind": "node",
-      "nodeId": "nod_0nlt880e47lh"
+      "nodeId": "nod_3qat4nzodj4u"
     },
     "anein": {
       "kind": "page",
-      "pageId": "pag_qmw41rai85c6"
+      "pageId": "pag_xz0l2kyifa42"
     }
   },
   "context": null

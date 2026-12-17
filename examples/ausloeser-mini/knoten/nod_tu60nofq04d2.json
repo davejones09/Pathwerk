@@ -1,8 +1,8 @@
 {
   "formatVersion": 3,
-  "id": "nod_dtrdu1txn4vg",
+  "id": "nod_tu60nofq04d2",
   "type": "actions",
-  "name": "Neues Spiel",
+  "name": "Kamera aus dem Laden",
   "props": {
     "entries": [
       {
@@ -11,19 +11,21 @@
         "actions": [
           {
             "type": "change",
-            "formula": "geld = 300"
+            "formula": "geld -= preis"
           },
           {
             "type": "change",
-            "formula": "ruf = 0"
+            "formula": "besitzt = wahr"
           },
           {
             "type": "change",
-            "formula": "kamera = falsch"
+            "formula": "kamera = wahr"
           },
           {
-            "type": "change",
-            "formula": "profi = falsch"
+            "type": "message",
+            "text": {
+              "de": "{name} gekauft! Restguthaben {geld} €."
+            }
           }
         ]
       }
@@ -32,7 +34,7 @@
   "next": {
     "out": {
       "kind": "page",
-      "pageId": "pag_qmw41rai85c6"
+      "pageId": "pag_wzxth4bwbro4"
     }
   },
   "context": null

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "id": "chr_hxjdweein9rw",
+  "id": "chr_9hh3onlvccpb",
   "key": "anna",
   "name": {
     "de": "Anna"
@@ -8,7 +8,7 @@
   "color": "#4caf6e",
   "portraits": [
     {
-      "id": "mfdqqlqns",
+      "id": "m1kdjs471",
       "mood": "normal",
       "assetId": null
     }
@@ -16,7 +16,7 @@
   "voiceAssetId": null,
   "values": [
     {
-      "id": "vhves3y3v",
+      "id": "v5muc4ehx",
       "name": "sympathie",
       "kind": "number",
       "initial": 10

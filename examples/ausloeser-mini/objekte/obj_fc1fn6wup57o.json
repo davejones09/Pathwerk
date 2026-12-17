@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
-  "id": "obj_9m07zw04ae9d",
-  "typeId": "art_md9mar4hsgah",
+  "id": "obj_fc1fn6wup57o",
+  "typeId": "art_g1qo29e7buo8",
   "key": "spiegelreflex",
   "name": {
     "de": "Spiegelreflex"
@@ -12,8 +12,8 @@
   "image": null,
   "folders": [],
   "values": {
-    "fz8d2q6vm": 600,
-    "ffbcemsqh": 2
+    "f5cub81qo": 600,
+    "f56kbukx5": 2
   },
   "order": 1
 }
