@@ -38,4 +38,5 @@ _(noch keine)_
 
 Stellen, an denen der ausgedruckte Spickzettel nicht gereicht hat (fehlt, unklar, falsch).
 
-_(noch keine)_
+- 17.12.2026 (David beim Durchblättern, vor dem Bauen): **Musik hinzufügen** fehlt im Spickzettel (Import als Musik, Seiten-Eigenschaften „Musik“, Aktion „Musik“). → im Spickzettel nachgetragen.
+- 17.12.2026: **Speichern/Laden** und **Spiel beenden** stehen nirgends – gibt es noch nicht (Spielstände, Speicherplatz-Liste, Beenden kommen mit Etappe 7). ⚠ Für den Prolog: Umweg = Button „Hauptmenü“; Speichern/Laden-Seiten nur als Attrappe bauen. → im Spickzettel als „Noch nicht da“ vermerkt.
