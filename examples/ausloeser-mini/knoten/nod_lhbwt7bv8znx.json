@@ -1,8 +1,8 @@
 {
   "formatVersion": 3,
-  "id": "nod_aqu1zsy9pqu4",
+  "id": "nod_lhbwt7bv8znx",
   "type": "actions",
-  "name": "Neues Spiel",
+  "name": "Honorar",
   "props": {
     "entries": [
       {
@@ -11,19 +11,17 @@
         "actions": [
           {
             "type": "change",
-            "formula": "geld = 300"
+            "formula": "geld += 80 + ruf + wenn(profi; 50; 0)"
           },
           {
             "type": "change",
-            "formula": "ruf = 0"
+            "formula": "ruf += 10"
           },
           {
-            "type": "change",
-            "formula": "kamera = falsch"
-          },
-          {
-            "type": "change",
-            "formula": "profi = falsch"
+            "type": "message",
+            "text": {
+              "de": "Shooting erledigt! Kontostand {geld} €, Ruf {ruf}."
+            }
           }
         ]
       }
@@ -31,8 +29,8 @@
   },
   "next": {
     "out": {
-      "kind": "page",
-      "pageId": "pag_q2gby47r9l4p"
+      "kind": "node",
+      "nodeId": "nod_amvjue079uh2"
     }
   },
   "context": null

@@ -1,6 +1,6 @@
 {
   "formatVersion": 3,
-  "id": "nod_adhs5oxu001y",
+  "id": "nod_0nlt880e47lh",
   "type": "actions",
   "name": "Annas Auftrag",
   "props": {
@@ -19,7 +19,7 @@
           },
           {
             "type": "inventory",
-            "objectId": "obj_3p38xf3kskeb",
+            "objectId": "obj_so7slt6n2eh0",
             "mode": "add",
             "amount": ""
           },
@@ -36,7 +36,7 @@
   "next": {
     "out": {
       "kind": "page",
-      "pageId": "pag_q2gby47r9l4p"
+      "pageId": "pag_qmw41rai85c6"
     }
   },
   "context": null

@@ -1,7 +1,7 @@
 {
-  "formatVersion": 18,
-  "id": "pag_kqaywll4j16s",
-  "name": "Titel",
+  "formatVersion": 19,
+  "id": "pag_jxtjdi6ib7wo",
+  "name": "Pleite",
   "folder": "",
   "background": {
     "color": "#202227",
@@ -10,9 +10,9 @@
   },
   "elements": [
     {
-      "id": "elm_6byiymi08td7",
+      "id": "elm_lwoeopa57x1r",
       "type": "text",
-      "name": "Titel",
+      "name": "Pleite",
       "frame": {
         "x": 510,
         "y": 220,
@@ -39,7 +39,7 @@
       "context": null,
       "props": {
         "text": {
-          "de": "Auslöser Mini"
+          "de": "Pleite! Die Bank hat dein Studio geschlossen."
         },
         "fontFamily": "Inter",
         "fontSize": 64,
@@ -59,12 +59,12 @@
       }
     },
     {
-      "id": "elm_gr8qm4dubnz4",
+      "id": "elm_h3dvhz8vvzw4",
       "type": "button",
-      "name": "Neues Spiel",
+      "name": "Zum Hauptmenü",
       "frame": {
         "x": 750,
-        "y": 545,
+        "y": 645,
         "width": 420,
         "height": 110,
         "rotation": 0
@@ -88,95 +88,11 @@
       "context": null,
       "props": {
         "label": {
-          "de": "Neues Spiel"
-        },
-        "target": {
-          "kind": "node",
-          "nodeId": "nod_aqu1zsy9pqu4"
-        },
-        "enabledIf": "",
-        "whenDisabled": "grey",
-        "disabledHint": {},
-        "actions": [],
-        "fontFamily": "Inter",
-        "fontSize": 44,
-        "bold": true,
-        "borderWidth": 0,
-        "borderRadius": 18,
-        "shadow": true,
-        "normal": {
-          "backgroundColor": "#c25a12",
-          "textColor": "#ffffff",
-          "borderColor": "#ffffff",
-          "imageAssetId": null,
-          "scale": 1,
-          "opacity": 1
-        },
-        "hover": {
-          "backgroundColor": "#d96a1d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 1.04,
-          "opacity": null
-        },
-        "pressed": {
-          "backgroundColor": "#a94c0d",
-          "textColor": null,
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": 0.97,
-          "opacity": null
-        },
-        "disabled": {
-          "backgroundColor": "#55575d",
-          "textColor": "#b8b8b8",
-          "borderColor": null,
-          "imageAssetId": null,
-          "scale": null,
-          "opacity": 0.8
-        },
-        "styleId": null,
-        "styleOverrides": [],
-        "clickSound": "default",
-        "transition": "default"
-      }
-    },
-    {
-      "id": "elm_hxtw1gpp9y3l",
-      "type": "button",
-      "name": "Einstellungen",
-      "frame": {
-        "x": 750,
-        "y": 705,
-        "width": 420,
-        "height": 110,
-        "rotation": 0
-      },
-      "opacity": 1,
-      "hidden": false,
-      "locked": false,
-      "anchor": {
-        "horizontal": "center",
-        "vertical": "center"
-      },
-      "groupId": null,
-      "visibleIf": "",
-      "chance": "",
-      "fromTemplate": null,
-      "animation": {
-        "kind": "none",
-        "delay": 0,
-        "duration": 500
-      },
-      "context": null,
-      "props": {
-        "label": {
-          "de": "Einstellungen"
+          "de": "Zum Hauptmenü"
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_q9dp6p59xu7o"
+          "pageId": "pag_wfa4afrjyha3"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

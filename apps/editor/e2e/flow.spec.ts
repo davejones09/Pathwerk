@@ -11,7 +11,7 @@ import {
 
 test.describe.configure({ mode: 'serial' })
 // Aktuelles Seitenformat (steigt mit neuen Funktionen)
-const FORMAT_PAGE = 18
+const FORMAT_PAGE = 19
 
 let workDir: string
 let userData: string

@@ -283,6 +283,26 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 18,
+    description: 'Davids Wunsch: Effekte umkehrbar (vorher: immer normale Richtung)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        ['image', 'video', 'randomMedia', 'levelImage'].includes(el['type'] as string)
+          ? {
+              ...el,
+              props: {
+                shakeInvert: false,
+                qualityInvert: false,
+                noiseInvert: false,
+                ...(el['props'] as Record<string, unknown>),
+              },
+            }
+          : el,
+      ),
+    }),
+  },
 ]
 
 /** medien.json */

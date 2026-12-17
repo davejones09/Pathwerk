@@ -769,7 +769,10 @@
     "addAchievementList": "TODO: Liste aller Erfolge – z. B. für ein Erfolge-Menü.",
     "hintText": "TODO: Was erklärt wird, z. B. „Klicke hier, um deine Kamera zu wechseln“.",
     "hintArrow": "TODO: In welche Richtung die Spitze der Sprechblase zeigt – z. B. auf den Button, um den es geht.",
-    "effectNoise": "TODO: Körnung wie bei wenig Licht oder hoher ISO. 0 = sauberes Bild, 100 = sehr starkes Rauschen. Geht auch mit Formel, z. B. „50 - qualität / 2“ – so kann die Kamera das Rauschen bestimmen und dein Können die Schärfe. Im Editor siehst du nur feste Zahlen, Formeln wirken im Spiel."
+    "effectNoise": "TODO: Körnung wie bei wenig Licht oder hoher ISO. 0 = sauberes Bild, 100 = sehr starkes Rauschen. Geht auch mit Formel, z. B. „50 - qualität / 2“ – so kann die Kamera das Rauschen bestimmen und dein Können die Schärfe. Im Editor siehst du nur feste Zahlen, Formeln wirken im Spiel.",
+    "effectInvert_shake": "TODO: Dreht die Zahl um: Dann heißt 100 = ganz ruhig und 0 = stark verwackelt. Praktisch, wenn deine Werte „je höher, desto besser“ sind (z. B. ein Skill).",
+    "effectInvert_quality": "TODO: Dreht die Zahl um: Dann heißt 0 = scharf und 100 = sehr unscharf. Praktisch, wenn deine Werte „je höher, desto schlechter“ sind.",
+    "effectInvert_noise": "TODO: Dreht die Zahl um: Dann heißt 100 = sauber und 0 = starkes Rauschen – genau wie bei der Schärfe. So kannst du z. B. einfach „qualität“ eintragen: gute Kamera = wenig Rauschen."
   },
   "flow": {
     "view": "Centre view",
@@ -1255,7 +1258,14 @@
     "qualityPlaceholder": "TODO: empty = sharp, e.g. camera_quality",
     "skippable": "TODO: Player may skip (click)",
     "noise": "TODO: Bildrauschen (%)",
-    "noisePlaceholder": "TODO: empty = no noise, e.g. 100 - quality"
+    "noisePlaceholder": "TODO: empty = no noise, e.g. 100 - quality",
+    "invert": "TODO: Umkehren",
+    "shakeInverted": "TODO: Ruhe (%)",
+    "shakeInvertedPlaceholder": "TODO: 100 = ruhig, 0 = stark verwackelt",
+    "qualityInverted": "TODO: Unschärfe (%)",
+    "qualityInvertedPlaceholder": "TODO: 0 = scharf, 100 = sehr unscharf",
+    "noiseInverted": "TODO: Rauschfreiheit (%)",
+    "noiseInvertedPlaceholder": "TODO: 100 = sauber, z. B. qualität"
   },
   "randomMedia": {
     "list": "TODO: Photos and videos",

@@ -1,6 +1,6 @@
 {
-  "formatVersion": 18,
-  "id": "pag_q2gby47r9l4p",
+  "formatVersion": 19,
+  "id": "pag_qmw41rai85c6",
   "name": "Studio",
   "folder": "",
   "background": {
@@ -10,7 +10,7 @@
   },
   "elements": [
     {
-      "id": "elm_rdb7nypyofvl",
+      "id": "elm_qh48q6o8zb1k",
       "type": "text",
       "name": "Status",
       "frame": {
@@ -59,7 +59,7 @@
       }
     },
     {
-      "id": "elm_u6dlad3nfi5f",
+      "id": "elm_4ajjgwoniop5",
       "type": "button",
       "name": "Zum Shop",
       "frame": {
@@ -92,7 +92,7 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_kterl8pnly0y"
+          "pageId": "pag_cdvpv40az7u1"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -143,7 +143,7 @@
       }
     },
     {
-      "id": "elm_jzewfsejmoj2",
+      "id": "elm_92obkm3hfghh",
       "type": "button",
       "name": "Shooting",
       "frame": {
@@ -176,7 +176,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_5ma4ellgz580"
+          "nodeId": "nod_lhbwt7bv8znx"
         },
         "enabledIf": "kamera",
         "whenDisabled": "grey",
@@ -229,7 +229,7 @@
       }
     },
     {
-      "id": "elm_0s35vjqii0ju",
+      "id": "elm_i0bpfv21ocx8",
       "type": "button",
       "name": "Schlafen",
       "frame": {
@@ -318,7 +318,7 @@
       }
     },
     {
-      "id": "elm_6k8espeufpcj",
+      "id": "elm_0ul4qcty4tyr",
       "type": "button",
       "name": "Kameraladen",
       "frame": {
@@ -351,7 +351,7 @@
         },
         "target": {
           "kind": "page",
-          "pageId": "pag_zwzy17scwdue"
+          "pageId": "pag_vreqzg71o6i8"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -402,7 +402,7 @@
       }
     },
     {
-      "id": "elm_4wbwu7dx2q6s",
+      "id": "elm_vbmakg7fqgn7",
       "type": "bar",
       "name": "Ruf-Balken",
       "frame": {
@@ -449,7 +449,7 @@
       }
     },
     {
-      "id": "elm_e33r5o9ofmbf",
+      "id": "elm_cjyhtz9zq3wn",
       "type": "chart",
       "name": "Kontostand",
       "frame": {
@@ -500,7 +500,7 @@
       }
     },
     {
-      "id": "elm_e1jbh9804ev1",
+      "id": "elm_zq0iny6swcm0",
       "type": "tutorialHint",
       "name": "Tipp",
       "frame": {
@@ -539,7 +539,7 @@
       }
     },
     {
-      "id": "elm_luodwk1wm11w",
+      "id": "elm_wk851kqv8hqy",
       "type": "button",
       "name": "Straßenfotos",
       "frame": {
@@ -572,7 +572,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_jtn2qfs10etx"
+          "nodeId": "nod_8ruvc3yhx14x"
         },
         "enabledIf": "",
         "whenDisabled": "grey",
@@ -623,7 +623,7 @@
       }
     },
     {
-      "id": "elm_z1knx3bmvxqo",
+      "id": "elm_ewo5dmcmiubk",
       "type": "button",
       "name": "Anna ansprechen",
       "frame": {
@@ -656,7 +656,7 @@
         },
         "target": {
           "kind": "node",
-          "nodeId": "nod_971j1dqholpb"
+          "nodeId": "nod_j8oc0ltzy1dj"
         },
         "enabledIf": "",
         "whenDisabled": "grey",

@@ -1,8 +1,8 @@
 {
   "formatVersion": 3,
-  "id": "nod_dlhlv5c0w4fx",
+  "id": "nod_uyg5vjim5w10",
   "type": "actions",
-  "name": "Panne",
+  "name": "Fotos verkauft",
   "props": {
     "entries": [
       {
@@ -10,10 +10,8 @@
         "name": "",
         "actions": [
           {
-            "type": "message",
-            "text": {
-              "de": "Mist – die Speicherkarte ist voll."
-            }
+            "type": "change",
+            "formula": "geld += 20"
           }
         ]
       }
@@ -22,7 +20,7 @@
   "next": {
     "out": {
       "kind": "page",
-      "pageId": "pag_q2gby47r9l4p"
+      "pageId": "pag_qmw41rai85c6"
     }
   },
   "context": null

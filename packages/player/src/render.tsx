@@ -20,7 +20,7 @@ import {
   type TextProps,
   type EffectProps,
   type RandomMediaProps,
-  effectAmount,
+  effectValue,
   evaluateValue,
   pickRandom,
   pickWeighted,
@@ -474,9 +474,9 @@ export function effectStrengths(
   const env: FormulaEnvironment = context.env ?? { get: () => undefined, names: () => [] }
   const value = (src: string): unknown => evaluateValue(src, env)
   return {
-    shake: effectAmount(value(p.shake ?? ''), 0),
-    quality: effectAmount(value(p.quality ?? ''), 100),
-    noise: effectAmount(value(p.noise ?? ''), 0),
+    shake: effectValue(value(p.shake ?? ''), 'shake', !!p.shakeInvert),
+    quality: effectValue(value(p.quality ?? ''), 'quality', !!p.qualityInvert),
+    noise: effectValue(value(p.noise ?? ''), 'noise', !!p.noiseInvert),
   }
 }
 
@@ -597,6 +597,9 @@ function LevelImageRenderer({ element, context }: ElementRendererProps<LevelImag
           shake: p.shake,
           quality: p.quality,
           noise: p.noise,
+          shakeInvert: p.shakeInvert,
+          qualityInvert: p.qualityInvert,
+          noiseInvert: p.noiseInvert,
         },
       }}
       context={context}
@@ -667,6 +670,9 @@ function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMe
               shake: p.shake,
               quality: p.quality,
               noise: p.noise,
+              shakeInvert: p.shakeInvert,
+              qualityInvert: p.qualityInvert,
+              noiseInvert: p.noiseInvert,
             },
           }}
           context={context}
@@ -684,6 +690,9 @@ function RandomMediaRenderer({ element, context }: ElementRendererProps<RandomMe
               shake: p.shake,
               quality: p.quality,
               noise: p.noise,
+              shakeInvert: p.shakeInvert,
+              qualityInvert: p.qualityInvert,
+              noiseInvert: p.noiseInvert,
             },
           }}
           context={context}

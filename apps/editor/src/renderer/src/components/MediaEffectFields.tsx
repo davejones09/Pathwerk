@@ -4,6 +4,7 @@ import {
   createImageLevel,
   type ImageLevel,
   type LevelImageProps,
+  type EffectKey,
   type EffectProps,
   type Id,
   type MusicDuring,
@@ -23,35 +24,42 @@ type Update = (change: { props: Record<string, unknown> }, labelKey?: string) =>
 /** Etappe 5d: Effekte für Bilder und Videos (Verwacklung, Qualität, Rauschen), per Formel */
 export function EffectFields({ props, update }: { props: EffectProps; update: Update }) {
   const { t } = useTranslation()
+  const help: Record<EffectKey, string> = {
+    shake: 'help.effectShake',
+    quality: 'help.effectQuality',
+    noise: 'help.effectNoise',
+  }
   return (
     <div className="inspector-section effect-fields">
-      <FormulaField
-        label={t('effects.shake')}
-        help={t('help.effectShake')}
-        value={props.shake}
-        kind="expression"
-        placeholder={t('effects.shakePlaceholder')}
-        onCommit={(shake) => update({ props: { shake } }, 'commands.effects')}
-        testId="effect-shake"
-      />
-      <FormulaField
-        label={t('effects.quality')}
-        help={t('help.effectQuality')}
-        value={props.quality}
-        kind="expression"
-        placeholder={t('effects.qualityPlaceholder')}
-        onCommit={(quality) => update({ props: { quality } }, 'commands.effects')}
-        testId="effect-quality"
-      />
-      <FormulaField
-        label={t('effects.noise')}
-        help={t('help.effectNoise')}
-        value={props.noise}
-        kind="expression"
-        placeholder={t('effects.noisePlaceholder')}
-        onCommit={(noise) => update({ props: { noise } }, 'commands.effects')}
-        testId="effect-noise"
-      />
+      {(['shake', 'quality', 'noise'] as const).map((key) => {
+        const invertKey = `${key}Invert` as const
+        const inverted = props[invertKey]
+        return (
+          <div key={key} className="effect-field">
+            <FormulaField
+              label={t(inverted ? `effects.${key}Inverted` : `effects.${key}`)}
+              help={t(help[key])}
+              value={props[key]}
+              kind="expression"
+              placeholder={t(
+                inverted ? `effects.${key}InvertedPlaceholder` : `effects.${key}Placeholder`,
+              )}
+              onCommit={(value) => update({ props: { [key]: value } }, 'commands.effects')}
+              testId={`effect-${key}`}
+            />
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={inverted}
+                onChange={() => update({ props: { [invertKey]: !inverted } }, 'commands.effects')}
+                data-testid={`effect-${key}-invert`}
+              />
+              {t('effects.invert')}
+              <Help text={t(`help.effectInvert_${key}`)} />
+            </label>
+          </div>
+        )
+      })}
     </div>
   )
 }

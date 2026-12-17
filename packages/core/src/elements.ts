@@ -166,12 +166,45 @@ export interface EffectProps {
   quality: string
   /** Bildrauschen in % (0 = sauber, 100 = sehr starkes Rauschen wie bei hoher ISO) */
   noise: string
+  /**
+   * Davids Wunsch: Richtung umkehren, damit alle Effekte gleich „denken“ können
+   * (z. B. Rauschen umgekehrt: 100 = sauber, 0 = starkes Rauschen – wie die Schärfe)
+   */
+  shakeInvert: boolean
+  qualityInvert: boolean
+  noiseInvert: boolean
 }
 
-export const EFFECT_DEFAULTS: EffectProps = { shake: '', quality: '', noise: '' }
+export type EffectKey = 'shake' | 'quality' | 'noise'
+
+export const EFFECT_DEFAULTS: EffectProps = {
+  shake: '',
+  quality: '',
+  noise: '',
+  shakeInvert: false,
+  qualityInvert: false,
+  noiseInvert: false,
+}
 
 export const isEffects = (p: Partial<EffectProps>): boolean =>
-  typeof p.shake === 'string' && typeof p.quality === 'string' && typeof p.noise === 'string'
+  typeof p.shake === 'string' &&
+  typeof p.quality === 'string' &&
+  typeof p.noise === 'string' &&
+  typeof p.shakeInvert === 'boolean' &&
+  typeof p.qualityInvert === 'boolean' &&
+  typeof p.noiseInvert === 'boolean'
+
+/**
+ * Wert eines Effekts in seiner eigenen Richtung (Verwacklung/Rauschen: 0 = keins,
+ * Qualität: 100 = scharf). `entered` = ausgerechnete Formel; leer/ungültig = kein Effekt.
+ * Umgekehrt wird die eingegebene Zahl vorher zu 100 − Zahl.
+ */
+export function effectValue(entered: unknown, key: EffectKey, invert: boolean): number {
+  const none = key === 'quality' ? 100 : 0
+  if (typeof entered !== 'number' || !Number.isFinite(entered)) return none
+  const v = Math.max(0, Math.min(100, entered))
+  return invert ? 100 - v : v
+}
 
 /** Formeln der Effekte beim Umbenennen von Variablen mitändern */
 export function mapEffectFormulas<P extends EffectProps>(props: P, map: FormulaMapper): P {

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { CommandHistory } from './commands'
 import { evaluateValue } from './formula'
 import { createElement, createPage, validatePage } from './pages'
+import { effectValue } from './elements'
 import { addElements, addPage } from './page-commands'
 import { createProject } from './project'
 import { emptyProjectData } from './project-defaults'
@@ -176,6 +177,7 @@ describe('Zufall (Etappe 6a)', () => {
     delete media.props['weights']
     delete media['chance']
     delete media.props['noise']
+    delete media.props['noiseInvert']
     old['elements'] = [media]
     old['formatVersion'] = 16
     const result = migrateFile(old, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
@@ -189,6 +191,8 @@ describe('Zufall (Etappe 6a)', () => {
     expect(m.props.weights).toEqual(['', ''])
     // Seitenformat 18: Bildrauschen kommt leer dazu
     expect((m.props as unknown as { noise: string }).noise).toBe('')
+    // Seitenformat 19: Umkehren aus
+    expect((m.props as unknown as { noiseInvert: boolean }).noiseInvert).toBe(false)
   })
 
   it('Bildrauschen: Formel wird beim Umbenennen mitgeändert', () => {
@@ -203,5 +207,15 @@ describe('Zufall (Etappe 6a)', () => {
     d = h.execute(d, addElements(d, p.id, [el])!)
     d = h.execute(d, updateVariable(d, v.id, { name: 'empfindlichkeit' })!)
     expect((d.pages[0]!.elements[0]!.props as { noise: string }).noise).toBe('empfindlichkeit / 64')
+  })
+
+  it('Effekte umkehren: Rauschen 100 = sauber, leer bleibt ohne Effekt', () => {
+    expect(effectValue(30, 'noise', false)).toBe(30)
+    expect(effectValue(30, 'noise', true)).toBe(70)
+    expect(effectValue(100, 'noise', true)).toBe(0)
+    expect(effectValue(undefined, 'noise', true)).toBe(0)
+    expect(effectValue(undefined, 'quality', true)).toBe(100)
+    expect(effectValue(20, 'quality', true)).toBe(80)
+    expect(effectValue(150, 'shake', true)).toBe(0)
   })
 })

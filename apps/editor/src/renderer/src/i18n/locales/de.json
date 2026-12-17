@@ -769,7 +769,10 @@
     "addAchievementList": "Liste aller Erfolge – z. B. für ein Erfolge-Menü.",
     "hintText": "Was erklärt wird, z. B. „Klicke hier, um deine Kamera zu wechseln“.",
     "hintArrow": "In welche Richtung die Spitze der Sprechblase zeigt – z. B. auf den Button, um den es geht.",
-    "effectNoise": "Körnung wie bei wenig Licht oder hoher ISO. 0 = sauberes Bild, 100 = sehr starkes Rauschen. Geht auch mit Formel, z. B. „50 - qualität / 2“ – so kann die Kamera das Rauschen bestimmen und dein Können die Schärfe. Im Editor siehst du nur feste Zahlen, Formeln wirken im Spiel."
+    "effectNoise": "Körnung wie bei wenig Licht oder hoher ISO. 0 = sauberes Bild, 100 = sehr starkes Rauschen. Geht auch mit Formel, z. B. „50 - qualität / 2“ – so kann die Kamera das Rauschen bestimmen und dein Können die Schärfe. Im Editor siehst du nur feste Zahlen, Formeln wirken im Spiel.",
+    "effectInvert_shake": "Dreht die Zahl um: Dann heißt 100 = ganz ruhig und 0 = stark verwackelt. Praktisch, wenn deine Werte „je höher, desto besser“ sind (z. B. ein Skill).",
+    "effectInvert_quality": "Dreht die Zahl um: Dann heißt 0 = scharf und 100 = sehr unscharf. Praktisch, wenn deine Werte „je höher, desto schlechter“ sind.",
+    "effectInvert_noise": "Dreht die Zahl um: Dann heißt 100 = sauber und 0 = starkes Rauschen – genau wie bei der Schärfe. So kannst du z. B. einfach „qualität“ eintragen: gute Kamera = wenig Rauschen."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -1255,7 +1258,14 @@
     "qualityPlaceholder": "leer = scharf, z. B. kamera_qualitaet",
     "skippable": "Spieler darf überspringen (Klick)",
     "noise": "Bildrauschen (%)",
-    "noisePlaceholder": "leer = kein Rauschen, z. B. 100 - qualität"
+    "noisePlaceholder": "leer = kein Rauschen, z. B. 100 - qualität",
+    "invert": "Umkehren",
+    "shakeInverted": "Ruhe (%)",
+    "shakeInvertedPlaceholder": "100 = ruhig, 0 = stark verwackelt",
+    "qualityInverted": "Unschärfe (%)",
+    "qualityInvertedPlaceholder": "0 = scharf, 100 = sehr unscharf",
+    "noiseInverted": "Rauschfreiheit (%)",
+    "noiseInvertedPlaceholder": "100 = sauber, z. B. qualität"
   },
   "randomMedia": {
     "list": "Fotos und Videos",

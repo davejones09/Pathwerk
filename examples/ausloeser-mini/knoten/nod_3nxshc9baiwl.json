@@ -1,6 +1,6 @@
 {
   "formatVersion": 3,
-  "id": "nod_3srhcq6mj8jw",
+  "id": "nod_3nxshc9baiwl",
   "type": "actions",
   "name": "Kamera kaufen",
   "props": {
@@ -54,11 +54,11 @@
   "next": {
     "eprofi": {
       "kind": "node",
-      "nodeId": "nod_j4wvmqje3k8x"
+      "nodeId": "nod_vgbrt1h6x6y9"
     },
     "out": {
       "kind": "node",
-      "nodeId": "nod_j4wvmqje3k8x"
+      "nodeId": "nod_vgbrt1h6x6y9"
     }
   },
   "context": null

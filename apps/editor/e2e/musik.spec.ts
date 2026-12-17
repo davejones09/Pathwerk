@@ -94,7 +94,7 @@ test('Seiten-Musik und Aktion „Musik“ einstellen und speichern', async () =>
         saved.elements[0]?.props.actions[0]?.type,
       ]
     })
-    .toEqual([18, 'stop', 2000, 'music'])
+    .toEqual([19, 'stop', 2000, 'music'])
 })
 
 test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound“', async () => {
@@ -134,6 +134,7 @@ test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', asy
   await commit('effect-shake', '40')
   await commit('effect-quality', '100 - 20')
   await commit('effect-noise', '30')
+  await page.getByTestId('effect-noise-invert').check()
   await page.getByTestId('center-flow').click()
   await page.getByTestId('add-node').click()
   await page.getByTestId('add-node-video').click()
@@ -151,10 +152,11 @@ test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', asy
         random?.props.shake,
         random?.props.quality,
         random?.props.noise,
+        random?.props.noiseInvert,
         random?.props.borderRadius,
       ]
     })
-    .toEqual([18, '40', '100 - 20', '30', 25])
+    .toEqual([19, '40', '100 - 20', '30', true, 25])
   await expect
     .poll(async () => {
       const [node] = await readdir(join(projectDir, 'knoten')).catch(() => [])
