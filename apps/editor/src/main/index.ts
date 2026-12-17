@@ -40,10 +40,14 @@ function createMainWindow(): BrowserWindow {
   })
 
   const devServerUrl = process.env['ELECTRON_RENDERER_URL']
+  // Automatische Tests: ohne Pathwerk-Intro starten
+  const query = process.env['PATHWERK_USER_DATA'] ? '?intro=0' : ''
   if (!app.isPackaged && devServerUrl) {
-    void window.loadURL(devServerUrl)
+    void window.loadURL(`${devServerUrl}${query}`)
   } else {
-    void window.loadFile(join(__dirname, '../renderer/index.html'))
+    void window.loadFile(join(__dirname, '../renderer/index.html'), {
+      query: query ? { intro: '0' } : {},
+    })
   }
   return window
 }

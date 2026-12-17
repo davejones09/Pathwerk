@@ -10,14 +10,26 @@ import {
 let app: ElectronApplication
 let page: Page
 
+/** Pathwerk-Intro beim Start: erscheint und lässt sich per Klick überspringen */
+async function skipIntro(): Promise<void> {
+  const intro = page.getByTestId('pathwerk-intro')
+  if (await intro.count()) {
+    await intro.click().catch(() => undefined)
+    await expect(intro).toHaveCount(0)
+  }
+}
+
 test.beforeAll(async () => {
   app = await electron.launch({ args: [resolve(__dirname, '..')] })
   page = await app.firstWindow()
   await page.waitForSelector('[data-testid="welcome-title"]')
+  await expect(page.getByTestId('pathwerk-intro')).toHaveCount(1)
+  await skipIntro()
   // Mit sauberen Einstellungen starten
   await page.evaluate(() => localStorage.clear())
   await page.reload()
   await page.waitForSelector('[data-testid="welcome-title"]')
+  await skipIntro()
 })
 
 test.afterAll(async () => {

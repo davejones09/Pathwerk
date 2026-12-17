@@ -9,7 +9,7 @@ import {
   type GameState,
   type ProjectData,
 } from '@pathwerk/core'
-import { GameView } from '@pathwerk/player'
+import { GameView, introWanted } from '@pathwerk/player'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TestSession } from '../../../preload/api'
@@ -50,6 +50,8 @@ function useWindowSize(): { width: number; height: number } {
 }
 
 /** Das Test-Fenster: spielt das Projekt ab, oben eine schmale Leiste zum Steuern. */
+const showIntro = introWanted()
+
 export function TestWindow(): React.JSX.Element {
   const { t } = useTranslation()
   const [session, setSession] = useState<TestSession | null>(null)
@@ -193,6 +195,7 @@ export function TestWindow(): React.JSX.Element {
               ids.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null
             }
             onDeadEnd={() => showNotice(t('test.deadEnd'))}
+            intro={showIntro}
           />
         ) : (
           <div className="test-empty muted">{t('test.noPage')}</div>

@@ -37,8 +37,15 @@ function createTestWindow(): BrowserWindow {
     return { action: 'deny' }
   })
   const devServerUrl = process.env['ELECTRON_RENDERER_URL']
-  if (!app.isPackaged && devServerUrl) void window.loadURL(`${devServerUrl}#test`)
-  else void window.loadFile(join(__dirname, '../renderer/index.html'), { hash: 'test' })
+  // Automatische Tests: ohne Pathwerk-Intro vor dem Spiel
+  const noIntro = Boolean(process.env['PATHWERK_USER_DATA'])
+  if (!app.isPackaged && devServerUrl)
+    void window.loadURL(`${devServerUrl}${noIntro ? '?intro=0' : ''}#test`)
+  else
+    void window.loadFile(join(__dirname, '../renderer/index.html'), {
+      hash: 'test',
+      query: noIntro ? { intro: '0' } : {},
+    })
 
   window.on('closed', () => {
     testWindow = null

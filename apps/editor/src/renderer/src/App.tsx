@@ -9,6 +9,7 @@ import { UnsavedDialog } from './screens/UnsavedDialog'
 import { useProject } from './store/project'
 import { useSettings } from './store/settings'
 import { VersionLabel } from './components/VersionLabel'
+import { PathwerkIntro, introWanted } from '@pathwerk/player'
 
 /** Was nach „Speichern / Nicht speichern“ passieren soll. */
 type PendingAction = 'close-project' | 'close-window' | null
@@ -19,6 +20,8 @@ export function App(): React.JSX.Element {
   const { project, dirty, migratedFrom, openSession, closeSession } = useProject()
   const [pending, setPending] = useState<PendingAction>(null)
   const [showBackups, setShowBackups] = useState(false)
+  // Davids Wunsch: Pathwerk-Intro beim Start der Software
+  const [intro, setIntro] = useState(introWanted)
   const isEditing = project !== null
 
   useEffect(() => {
@@ -61,6 +64,7 @@ export function App(): React.JSX.Element {
 
   return (
     <div className="app">
+      {intro && <PathwerkIntro onDone={() => setIntro(false)} />}
       <TopBar title={project?.name}>
         {isEditing && (
           <EditorToolbar

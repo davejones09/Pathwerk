@@ -30,6 +30,7 @@ import {
   expandRepeaters,
 } from '@pathwerk/core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { PathwerkIntro } from './intro'
 import { transitionStyles } from './motion'
 import { MusicPlayer } from './music'
 import { SoundPlayer, playSound } from './sounds'
@@ -59,6 +60,7 @@ export function GameView({
   language,
   screen,
   onDeadEnd,
+  intro = false,
 }: {
   data: Pick<ProjectData, 'project' | 'pages'> & Partial<ProjectData>
   state: GameState
@@ -69,7 +71,10 @@ export function GameView({
   screen: { width: number; height: number }
   /** Button ohne (gültiges) Ziel wurde angeklickt */
   onDeadEnd?: (element: PageElement) => void
+  /** Davids Wunsch: vor dem Spiel das Pathwerk-Intro zeigen */
+  intro?: boolean
 }) {
+  const [introDone, setIntroDone] = useState(!intro)
   const page = data.pages.find((p) => p.id === state.pageId)
 
   // Etappe 5e: Seitenübergang – die alte Seite bleibt kurz darunter stehen
@@ -196,6 +201,11 @@ export function GameView({
     : null
   const layout = pageLayout(data.project.orientation, screen, page)
   const scale = layout.scale
+  // Pathwerk-Intro vor dem Spiel – Seite und Musik starten erst danach
+  if (!introDone)
+    return (
+      <PathwerkIntro onDone={() => setIntroDone(true)} volume={volumeOf(state.values, 'video')} />
+    )
   return (
     <div
       style={{
