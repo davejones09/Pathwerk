@@ -29,6 +29,7 @@ import {
   subtitleAt,
   type SubtitleCue,
   type SliderProps,
+  type InputProps,
   type ToggleProps,
   type RepeatedElement,
   type RepeaterProps,
@@ -73,11 +74,12 @@ export interface RenderContext {
     repeater?: string
     achievements?: string
     hintOk?: string
+    input?: string
   }
   /** Ist dieses Medium ein Video? (für das Zufalls-Medium) */
   isVideo?: (id: string) => boolean
   /** Etappe 5f: Schieberegler/Schalter ändern einen Wert (nur im Spiel) */
-  onSetValue?: (name: string, value: number | boolean) => void
+  onSetValue?: (name: string, value: number | boolean | string) => void
   /** Etappe 5f: Untertitel eines Videos in der Spielsprache (nur wenn eingeschaltet) */
   subtitles?: (assetId: string) => SubtitleCue[] | undefined
   /** Etappe 5f: Lautstärke für Videos auf der Seite (0 … 1) */
@@ -742,6 +744,63 @@ function currentValue(context: RenderContext, target: string): unknown {
   return target && context.env ? context.env.get(target) : undefined
 }
 
+/** Eingabefeld: tippt der Spieler etwas, wird es mit Enter oder beim Verlassen gespeichert */
+function InputRenderer({ element, context }: ElementRendererProps<InputProps>) {
+  const p = element.props
+  const live = context.mode === 'play' && !!p.target
+  const stored = currentValue(context, p.target)
+  const storedText = stored === undefined || stored === null ? '' : String(stored)
+  const [draft, setDraft] = useState(storedText)
+  const [focused, setFocused] = useState(false)
+  // Ändert sich der Wert von außen (Aktion, Regel), zeigt das Feld ihn an – außer beim Tippen
+  useEffect(() => {
+    if (!focused) setDraft(storedText)
+  }, [storedText, focused])
+  const placeholder =
+    resolveText(p.placeholder, context.language, context.fallbackLanguage) ||
+    (context.mode === 'editor' ? (context.placeholders?.input ?? '') : '')
+  const commit = (): void => {
+    if (live && draft !== storedText) context.onSetValue?.(p.target, draft)
+  }
+  const style: CSSProperties = {
+    width: '100%',
+    height: '100%',
+    boxSizing: 'border-box',
+    padding: `0 ${p.padding}px`,
+    fontFamily: fontStack(p.fontFamily),
+    fontSize: p.fontSize,
+    color: p.textColor,
+    background: p.backgroundColor,
+    border: `${p.borderWidth}px solid ${p.borderColor}`,
+    borderRadius: p.borderRadius,
+    outline: 'none',
+  }
+  return (
+    <input
+      type="text"
+      data-testid="game-input"
+      style={style}
+      value={live ? draft : storedText}
+      placeholder={placeholder}
+      maxLength={p.maxLength}
+      readOnly={!live}
+      tabIndex={live ? 0 : -1}
+      inputMode={typeof stored === 'number' ? 'decimal' : 'text'}
+      onChange={(e) => setDraft(e.target.value)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => {
+        setFocused(false)
+        commit()
+      }}
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+      }}
+      onPointerDown={(e) => live && e.stopPropagation()}
+    />
+  )
+}
+
 function SliderRenderer({ element, context }: ElementRendererProps<SliderProps>) {
   const p = element.props
   const raw = Number(currentValue(context, p.target))
@@ -879,6 +938,7 @@ function ToggleRenderer({ element, context }: ElementRendererProps<ToggleProps>)
 }
 
 registerElementRenderer('slider', SliderRenderer)
+registerElementRenderer('input', InputRenderer)
 registerElementRenderer('toggle', ToggleRenderer)
 registerElementRenderer('randomMedia', RandomMediaRenderer)
 registerElementRenderer('repeater', RepeaterRenderer)

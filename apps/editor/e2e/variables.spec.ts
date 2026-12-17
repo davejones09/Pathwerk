@@ -196,3 +196,28 @@ test('Kaufen-Button: Bedingung, Aktionen, Meldung, gesperrt mit Hinweis', async 
     ],
   })
 })
+
+test('Eingabefeld: Spieler tippt einen Wert, der in der Variable landet', async () => {
+  await page.getByTestId('add-control').click()
+  await page.getByTestId('add-input').click()
+  await page.getByTestId('control-target').selectOption('geld')
+  await page.getByTestId('input-placeholder-de').fill('Kontostand eingeben')
+  await page.getByTestId('input-placeholder-de').press('Enter')
+  await expect(page.getByTestId('board').getByTestId('game-input')).toHaveAttribute(
+    'placeholder',
+    'Kontostand eingeben',
+  )
+  const [testWindow] = await Promise.all([
+    app.waitForEvent('window'),
+    page.getByTestId('test-start').click(),
+  ])
+  const field = testWindow.getByTestId('game-input')
+  await field.fill('2500')
+  await field.press('Enter')
+  await expect(testWindow.getByTestId('test-window')).toContainText('Konto: 2.500')
+  await testWindow
+    .getByTestId('test-close')
+    .click({ noWaitAfter: true })
+    .catch(() => undefined)
+  await expect.poll(() => app.windows().length).toBe(1)
+})

@@ -24,7 +24,9 @@ describe('Mehrere Klick-Bedingungen am Button', () => {
     const ruf = createVariable('ruf', 'number', 0)
     d = h.execute(d, addVariable(d, geld))
     d = h.execute(d, addVariable(d, ruf))
-    const btn = createElement('button', ctx, { name: 'Kaufen' }) as unknown as PageElement<ButtonProps>
+    const btn = createElement('button', ctx, {
+      name: 'Kaufen',
+    }) as unknown as PageElement<ButtonProps>
     btn.props = {
       ...btn.props,
       enabledIf: 'geld >= 50',

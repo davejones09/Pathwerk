@@ -143,6 +143,7 @@ export function Canvas(): React.JSX.Element {
         repeater: t('elements.repeater'),
         achievements: t('achievements.listPlaceholder'),
         hintOk: t('achievements.hintOk'),
+        input: t('controls.inputEditorPlaceholder'),
       },
       previewStates: ui.buttonPreview,
       objectId: page?.context ?? null,
@@ -466,7 +467,14 @@ export function Canvas(): React.JSX.Element {
   const addControl = useCallback(
     (
       type:
-        'slider' | 'toggle' | 'bar' | 'chart' | 'levelImage' | 'achievementList' | 'tutorialHint',
+        | 'slider'
+        | 'toggle'
+        | 'input'
+        | 'bar'
+        | 'chart'
+        | 'levelImage'
+        | 'achievementList'
+        | 'tutorialHint',
     ) => {
       if (!page) return
       const el = createElement(

@@ -1,9 +1,10 @@
-import { SETTINGS, type SliderProps, type ToggleProps } from '@pathwerk/core'
+import { SETTINGS, type InputProps, type SliderProps, type ToggleProps } from '@pathwerk/core'
 import { useTranslation } from 'react-i18next'
-import { NumberField, Row } from './Fields'
+import { NumberField, Row, TextField } from './Fields'
 import { ColorField } from './ColorField'
 import { FieldLabel } from './Help'
 import { useProject } from '../store/project'
+import { LANGUAGE_NAMES } from '../i18n'
 
 type Update = (change: { props: Record<string, unknown> }, labelKey?: string) => void
 
@@ -14,13 +15,16 @@ function TargetField({
   onChange,
 }: {
   value: string
-  kind: 'number' | 'bool'
+  kind: 'number' | 'bool' | 'input'
   onChange: (name: string) => void
 }) {
   const { t } = useTranslation()
   const variables = useProject((s) => s.data?.variables.variables) ?? []
-  const own = variables.filter((v) => v.type === kind)
-  const settings = SETTINGS.filter((s) => s.type === kind)
+  // Eingabefeld: eigene Text- und Zahl-Variablen, keine Einstellungen
+  const own = variables.filter((v) =>
+    kind === 'input' ? v.type === 'text' || v.type === 'number' : v.type === kind,
+  )
+  const settings = kind === 'input' ? [] : SETTINGS.filter((s) => s.type === kind)
   const known = [...own.map((v) => v.name), ...settings.map((s) => s.name)]
   return (
     <label className="field">
@@ -42,13 +46,15 @@ function TargetField({
             ))}
           </optgroup>
         )}
-        <optgroup label={t('controls.settings')}>
-          {settings.map((s) => (
-            <option key={s.name} value={s.name}>
-              {t(`controls.setting_${s.name}`)} ({s.name})
-            </option>
-          ))}
-        </optgroup>
+        {settings.length > 0 && (
+          <optgroup label={t('controls.settings')}>
+            {settings.map((s) => (
+              <option key={s.name} value={s.name}>
+                {t(`controls.setting_${s.name}`)} ({s.name})
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
     </label>
   )
@@ -143,6 +149,81 @@ export function ToggleFields({ props: p, update }: { props: ToggleProps; update:
         label={t('controls.knobColor')}
         value={p.knobColor}
         onCommit={(knobColor) => set({ knobColor })}
+      />
+    </>
+  )
+}
+
+/** Eingabefeld: welche Variable, Platzhalter, Länge, Aussehen */
+export function InputFields({ props: p, update }: { props: InputProps; update: Update }) {
+  const { t } = useTranslation()
+  const languages = useProject((s) => s.data?.project.languages) ?? ['de']
+  const set = (change: Partial<InputProps>): void =>
+    update({ props: change }, 'commands.formatControl')
+  return (
+    <>
+      <TargetField value={p.target} kind="input" onChange={(target) => set({ target })} />
+      {languages.map((lang) => (
+        <TextField
+          key={lang}
+          label={
+            languages.length > 1
+              ? `${t('controls.inputPlaceholder')} · ${LANGUAGE_NAMES[lang]}`
+              : t('controls.inputPlaceholder')
+          }
+          help={t('help.inputPlaceholder')}
+          value={p.placeholder[lang] ?? ''}
+          placeholder={t('controls.inputPlaceholderExample')}
+          testId={`input-placeholder-${lang}`}
+          onCommit={(v) => set({ placeholder: { ...p.placeholder, [lang]: v } })}
+        />
+      ))}
+      <Row>
+        <NumberField
+          label={t('controls.inputMaxLength')}
+          help={t('help.inputMaxLength')}
+          value={p.maxLength}
+          min={1}
+          onCommit={(maxLength) => set({ maxLength: Math.min(1000, Math.max(1, maxLength)) })}
+        />
+        <NumberField
+          label={t('inspector.fontSize')}
+          value={p.fontSize}
+          min={1}
+          suffix="px"
+          onCommit={(fontSize) => set({ fontSize })}
+        />
+      </Row>
+      <Row>
+        <NumberField
+          label={t('inspector.borderWidth')}
+          value={p.borderWidth}
+          min={0}
+          suffix="px"
+          onCommit={(borderWidth) => set({ borderWidth })}
+        />
+        <NumberField
+          label={t('inspector.radius')}
+          value={p.borderRadius}
+          min={0}
+          suffix="px"
+          onCommit={(borderRadius) => set({ borderRadius })}
+        />
+      </Row>
+      <ColorField
+        label={t('controls.inputTextColor')}
+        value={p.textColor}
+        onCommit={(textColor) => set({ textColor })}
+      />
+      <ColorField
+        label={t('controls.inputBackground')}
+        value={p.backgroundColor}
+        onCommit={(backgroundColor) => set({ backgroundColor })}
+      />
+      <ColorField
+        label={t('controls.inputBorderColor')}
+        value={p.borderColor}
+        onCommit={(borderColor) => set({ borderColor })}
       />
     </>
   )

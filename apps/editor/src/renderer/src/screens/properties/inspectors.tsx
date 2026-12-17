@@ -21,6 +21,7 @@ import {
   type VideoProps,
   type RandomMediaProps,
   type SliderProps,
+  type InputProps,
   type ToggleProps,
   BUILTIN_FONTS,
   IMAGE_FITS,
@@ -43,7 +44,7 @@ import { StyleMark } from '../../components/StyleMark'
 import { ActionsEditor } from '../../components/ActionsEditor'
 import { ButtonClickSoundField } from '../../components/SoundFields'
 import { ButtonTransitionField } from '../../components/MotionFields'
-import { SliderFields, ToggleFields } from '../../components/ControlFields'
+import { InputFields, SliderFields, ToggleFields } from '../../components/ControlFields'
 import { RepeaterFields } from '../../components/RepeaterFields'
 import {
   EffectFields,
@@ -861,6 +862,12 @@ registerInspector(
   'slider',
   function SliderInspector({ element, update }: InspectorProps<SliderProps>): React.JSX.Element {
     return <SliderFields props={element.props} update={update} />
+  },
+)
+registerInspector(
+  'input',
+  function InputInspector({ element, update }: InspectorProps<InputProps>): React.JSX.Element {
+    return <InputFields props={element.props} update={update} />
   },
 )
 registerInspector(

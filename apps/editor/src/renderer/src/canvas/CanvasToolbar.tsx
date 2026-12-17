@@ -20,7 +20,15 @@ interface Props {
   onAddVideo: (asset: MediaAsset) => void
   onAddRandom: () => void
   onAddControl: (
-    type: 'slider' | 'toggle' | 'bar' | 'chart' | 'levelImage' | 'achievementList' | 'tutorialHint',
+    type:
+      | 'slider'
+      | 'toggle'
+      | 'input'
+      | 'bar'
+      | 'chart'
+      | 'levelImage'
+      | 'achievementList'
+      | 'tutorialHint',
   ) => void
   onFit: () => void
   onReorder: (move: OrderMove) => void
@@ -268,6 +276,16 @@ export function CanvasToolbar(props: Props): React.JSX.Element {
               data-testid="add-toggle"
             >
               ⏻ {t('elements.toggle')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                props.onAddControl('input')
+              }}
+              data-testid="add-input"
+            >
+              ⌨ {t('elements.input')}
             </button>
           </div>
         )}
