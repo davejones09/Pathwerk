@@ -42,3 +42,8 @@ Neue Wünsche, die nicht zur aktuellen Etappe gehören, kommen hierher und werde
 - **Datentabellen** → werden durch die Objekte + eine Tabellenansicht im Reiter „Objekte“ ersetzt (6c).
 - **Balken & Diagramme** (Davids Wunsch, z. B. für Kampfsysteme) → neu in 6b.
 - **Zufällig auftauchende Bilder/Videos mit einstellbarer Prozentzahl** (Davids Wunsch) → 6a.
+
+## Davids Wünsche (17.12.2026, nachts)
+
+- **„Erscheinen“ per Klick in Reihenfolge** – bei „Erscheinen“ zusätzlich wählbar: „beim Klick“ mit Reihenfolge-Nummer. Ein Klick irgendwo auf den Bildschirm zeigt das nächste Element (z. B. Chat-Nachrichten nacheinander), erst am Ende erscheint der Button „Weiter“. Wie Klick-Animationen in PowerPoint. Buttons dahinter erst klickbar, wenn sie erschienen sind. → **Prüfstein** (beim Nachbau von „Auslöser“ einplanen), passt auch zur Dating-Simulation.
+- **Weitere Genres zum Prüfen vor einem Verkauf:** RPG mit Kämpfen, Dating-Simulation, Mystery/Escape-Room (alternativ Lern-/Quizspiel). Erst nach „Auslöser“. Zu erwartende Lücken: mehrere Gegner gleichzeitig, Timing von Angriffs-Animationen, Eingabefeld + Auswahlliste (geplant, noch nicht gebaut), unsichtbare Klickflächen, Gegenstände aufeinander ziehen, Text überspringen/Rückblick, Galerie. → nach dem Prüfstein, vor/mit Etappe 8.
