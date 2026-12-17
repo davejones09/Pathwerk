@@ -3,13 +3,14 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES } from '../i18n'
 import { useSettings, type Theme } from '../store/settings'
-import icon from '../assets/icon.svg'
+import logo from '../assets/logo.png'
 
 const THEMES: Theme[] = ['dark', 'light']
 
 export function Logo(): React.JSX.Element {
-  // Das App-Icon (Knoten → Weg → Burg) nach Davids Entwurf
-  return <img className="brand-mark" src={icon} alt="" aria-hidden="true" />
+  // Das offizielle Pathwerk-Logo (Knoten, Schriftzug, Weg zur Burg) nach Davids Entwurf
+  const { t } = useTranslation()
+  return <img className="brand-logo" src={logo} alt={t('app.name')} data-testid="brand-logo" />
 }
 
 /** Kopfleiste: Logo, in der Mitte optional die Werkzeuge, rechts Sprache und Design. */
@@ -27,7 +28,6 @@ export function TopBar({
     <header className="topbar">
       <div className="brand">
         <Logo />
-        <span>{t('app.name')}</span>
         {title && (
           <span className="brand-project" data-testid="project-title">
             {title}

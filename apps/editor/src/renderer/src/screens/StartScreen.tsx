@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OpenedProject, ProjectErrorCode, StartInfo } from '../../../preload/api'
 import { NewProjectDialog } from './NewProjectDialog'
-import logo from '../assets/icon.svg'
+import logo from '../assets/logo-gross.png'
 
 interface Props {
   onOpened: (opened: OpenedProject) => void
@@ -51,7 +51,7 @@ export function StartScreen({ onOpened }: Props): React.JSX.Element {
   return (
     <main className="welcome">
       <section className="welcome-card">
-        <img className="welcome-logo" src={logo} alt="" width={112} height={112} />
+        <img className="welcome-logo" src={logo} alt="Pathwerk" />
         <h1 data-testid="welcome-title">{t('welcome.title')}</h1>
         <p className="tagline">{t('app.tagline')}</p>
         <p>{t('welcome.intro')}</p>

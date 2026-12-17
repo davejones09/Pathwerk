@@ -70,10 +70,10 @@ body {
   min-width: 0;
 }
 
-.brand-mark {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+.brand-logo {
+  display: block;
+  height: 38px;
+  width: auto;
 }
 
 .topbar-controls {
@@ -3262,8 +3262,8 @@ input.invalid {
 /* Logo auf der Startseite und Versionsstand */
 .welcome-logo {
   display: block;
-  width: 112px;
-  height: 112px;
+  width: min(100%, 360px);
+  height: auto;
   margin-bottom: var(--pw-space-2);
 }
 .version-label {
