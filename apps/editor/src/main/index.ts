@@ -28,7 +28,11 @@ function createMainWindow(): BrowserWindow {
     },
   })
 
-  window.once('ready-to-show', () => window.show())
+  // Davids Wunsch: Pathwerk startet immer bildschirmfüllend (maximiert, Taskleiste bleibt sichtbar)
+  window.once('ready-to-show', () => {
+    window.maximize()
+    window.show()
+  })
   guardClose(window)
   // Mit dem Editor schließt auch das Test-Fenster
   window.on('closed', () => closeTestWindow())
