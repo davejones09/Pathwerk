@@ -13,7 +13,7 @@ export const FORMAT_VERSIONS = {
   /** farben.json – Farbbibliotheken des Projekts (Etappe 3) */
   colors: 1,
   /** ablauf.json – Positionen im Node-Editor (Etappe 3) */
-  flow: 1,
+  flow: 2,
   /** variablen.json – Variablen (Etappe 4) */
   variables: 1,
   /** kalender.json – Spielzeit, Kalender und wiederkehrende Ereignisse (Etappe 4g); Version 2: Datumsformat */

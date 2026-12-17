@@ -22,6 +22,7 @@ import {
   createVariableFile,
   validateVariableFile,
   FLOW_FILE,
+  FLOW_MIGRATIONS,
   createColorFile,
   createFlowLayout,
   validateColorFile,
@@ -170,6 +171,7 @@ export async function readProject(dir: string): Promise<LoadedProject> {
       FORMAT_VERSIONS.flow,
       validateFlowLayout,
       createFlowLayout,
+      FLOW_MIGRATIONS,
     ),
     variables: await readOptionalFile(
       dir,

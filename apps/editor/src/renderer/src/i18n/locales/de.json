@@ -229,7 +229,17 @@
     "removeAchievement": "Erfolg löschen",
     "unlockSound": "Erfolgs-Ton ändern",
     "formatHint": "Tutorial-Hinweis ändern",
-    "formatAchievementList": "Erfolgsliste ändern"
+    "formatAchievementList": "Erfolgsliste ändern",
+    "addChapter": "Kapitel anlegen",
+    "renameChapter": "Kapitel umbenennen",
+    "removeChapter": "Kapitel löschen",
+    "moveChapter": "Kapitel verschieben",
+    "moveToChapter": "In anderes Kapitel verschieben",
+    "crossChapter": "Kapitelübergreifend ändern",
+    "chapterJump": "Kapitelsprung ändern",
+    "addFrame": "Rahmen anlegen",
+    "updateFrame": "Rahmen ändern",
+    "removeFrame": "Rahmen löschen"
   },
   "backups": {
     "title": "Sicherungen",
@@ -784,7 +794,10 @@
     "inputPlaceholder": "Grauer Text im leeren Feld, der sagt, was man eintippen soll. Verschwindet, sobald der Spieler tippt.",
     "inputMaxLength": "So viele Zeichen kann der Spieler höchstens eintippen.",
     "animationTrigger": "„beim Betreten der Seite“ = das Element ist gleich da (bzw. erscheint mit der Animation). „beim Klick“ = es erscheint erst, wenn der Spieler irgendwo auf den Bildschirm klickt – wie Klick-Animationen in PowerPoint. Praktisch für Chat-Nachrichten oder einen „Weiter“-Button, der erst am Ende auftaucht. Buttons sind erst klickbar, wenn sie erschienen sind.",
-    "animationStep": "Reihenfolge beim Klicken: Klick 1 zeigt alle Elemente mit Nummer 1, der nächste Klick alle mit Nummer 2 und so weiter. Gleiche Nummer = erscheinen zusammen. Lücken (1, 3, 7) sind egal."
+    "animationStep": "Reihenfolge beim Klicken: Klick 1 zeigt alle Elemente mit Nummer 1, der nächste Klick alle mit Nummer 2 und so weiter. Gleiche Nummer = erscheinen zusammen. Lücken (1, 3, 7) sind egal.",
+    "chapter": "In welchem Kapitel (Tab oben im Ablauf) diese Seite bzw. dieser Kasten liegt. Kapitel sind nur zum Ordnen – das Spiel läuft über alle Kapitel hinweg.",
+    "crossChapter": "Darf aus anderen Kapiteln angesprungen werden. Ohne dieses Häkchen warnt „Prüfen“, wenn ein Button oder Kasten aus einem anderen Kapitel hierher springt – so fallen versehentliche Rücksprünge und Schleifen auf.",
+    "chapterJump": "Kennzeichnet diesen Absprung als gewollten Sprung in ein anderes Kapitel. Der Landepunkt braucht zusätzlich „Kapitelübergreifend“, sonst warnt „Prüfen“."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -859,7 +872,9 @@
       "barNoValue": "Balken „{{where}}“: Es ist kein Wert eingetragen – im Spiel bleibt er leer."
     },
     "randomSum": "Zufall „{{node}}“: Die Prozente ergeben zusammen {{sum}} statt 100. Sie zählen dann im Verhältnis zueinander – prüfe, ob das so gewollt ist.",
-    "calcIncomplete": "Berechnen „{{node}}“: In Rechnung {{row}} fehlt das Ziel oder die Rechnung."
+    "calcIncomplete": "Berechnen „{{node}}“: In Rechnung {{row}} fehlt das Ziel oder die Rechnung.",
+    "chapterButton": "Button „{{button}}“ auf „{{page}}“ springt in ein anderes Kapitel ({{chapter}}: „{{target}}“). Ist das gewollt, setze am Ziel das Häkchen „Kapitelübergreifend“.",
+    "chapterNode": "Kasten „{{node}}“ springt in ein anderes Kapitel ({{chapter}}: „{{target}}“). Ist das gewollt, setze am Ziel „Kapitelübergreifend“ (bei Absprüngen zusätzlich „Kapitelsprung“)."
   },
   "colors": {
     "libraries": "Farbbibliotheken",
@@ -1607,5 +1622,27 @@
     "arrow_down": "nach unten",
     "arrow_left": "nach links",
     "arrow_right": "nach rechts"
+  },
+  "chapters": {
+    "tabHint": "Kapitel im Ablauf. Doppelklick = umbenennen.",
+    "moveLeft": "Kapitel nach links",
+    "moveRight": "Kapitel nach rechts",
+    "remove": "Kapitel löschen",
+    "removeConfirm": "Kapitel „{{name}}“ löschen? Seiten und Kästen darin wandern ins erste Kapitel – es geht nichts verloren.",
+    "addHint": "Neues Kapitel anlegen – z. B. für einen Abschnitt der Geschichte oder einen Bereich wie „Shootings“.",
+    "add": "Kapitel",
+    "defaultName": "Kapitel {{n}}",
+    "frameRename": "Doppelklick = Überschrift ändern",
+    "frameUntitled": "Rahmen",
+    "frameColor": "Farbe wechseln",
+    "frameRemove": "Rahmen löschen (der Inhalt bleibt)",
+    "search": "Suchen … (Strg+F)",
+    "searchNothing": "Nichts gefunden.",
+    "addFrame": "Rahmen",
+    "addFrameHint": "Farbigen Rahmen mit Überschrift anlegen – zum Ordnen. Er ändert nichts am Spiel.",
+    "moveTo": "In Kapitel …",
+    "chapter": "Kapitel",
+    "crossChapter": "Kapitelübergreifend",
+    "chapterJump": "Kapitelsprung"
   }
 }

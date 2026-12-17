@@ -46,15 +46,53 @@ export interface Point {
   y: number
 }
 
+/** Davids Wunsch: Kapitel als Tabs im Ablauf */
+export interface FlowTab {
+  id: string
+  name: string
+}
+
+/** Farbiger Rahmen mit Überschrift im Ablauf (nur zum Ordnen) */
+export interface FlowFrame {
+  id: string
+  tabId: string
+  title: string
+  color: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 export interface FlowLayout extends VersionedFile {
   /** Position je Seiten-ID */
   positions: Record<string, Point>
   /** Position des Knotens „Spielstart“ */
   start: Point
+  /** Kapitel (Tabs) in ihrer Reihenfolge – mindestens eins */
+  tabs: FlowTab[]
+  /** In welchem Kapitel liegt eine Seite, ein Kasten oder eine Regel? Fehlt = erstes Kapitel */
+  tabOf: Record<string, string>
+  frames: FlowFrame[]
+  /** Seiten und Landepunkte, die aus anderen Kapiteln angesprungen werden dürfen */
+  crossChapter: string[]
+  /** Absprünge, die als „Kapitelsprung“ gekennzeichnet sind */
+  chapterJumps: string[]
 }
 
+export const FIRST_TAB_ID = 'tab_1'
+
 export function createFlowLayout(): FlowLayout {
-  return { formatVersion: FORMAT_VERSIONS.flow, positions: {}, start: { x: 0, y: 0 } }
+  return {
+    formatVersion: FORMAT_VERSIONS.flow,
+    positions: {},
+    start: { x: 0, y: 0 },
+    tabs: [{ id: FIRST_TAB_ID, name: 'Kapitel 1' }],
+    tabOf: {},
+    frames: [],
+    crossChapter: [],
+    chapterJumps: [],
+  }
 }
 
 const isPoint = (p: unknown): boolean =>
@@ -73,6 +111,27 @@ export function validateFlowLayout(data: unknown): string[] {
   ) {
     errors.push('positions')
   }
+  if (
+    !Array.isArray(d.tabs) ||
+    d.tabs.length === 0 ||
+    !d.tabs.every((t) => typeof t?.id === 'string' && typeof t.name === 'string')
+  )
+    errors.push('tabs')
+  if (!d.tabOf || typeof d.tabOf !== 'object') errors.push('tabOf')
+  if (
+    !Array.isArray(d.frames) ||
+    !d.frames.every(
+      (f) =>
+        typeof f?.id === 'string' &&
+        typeof f.tabId === 'string' &&
+        typeof f.title === 'string' &&
+        typeof f.color === 'string' &&
+        [f.x, f.y, f.width, f.height].every((n) => typeof n === 'number'),
+    )
+  )
+    errors.push('frames')
+  for (const k of ['crossChapter', 'chapterJumps'] as const)
+    if (!Array.isArray(d[k]) || !d[k].every((x) => typeof x === 'string')) errors.push(k)
   return errors
 }
 

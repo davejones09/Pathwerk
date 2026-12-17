@@ -135,7 +135,7 @@ test('Button mit der Maus verbinden, rückgängig, per Auswahl verbinden', async
   const project = JSON.parse(await readFile(join(projectDir, 'projekt.json'), 'utf8'))
   expect(project.startPageId).toMatch(/^pag_/)
   const flow = JSON.parse(await readFile(join(projectDir, 'ablauf.json'), 'utf8'))
-  expect(flow.formatVersion).toBe(1)
+  expect(flow.formatVersion).toBe(2)
   const files = await readdir(join(projectDir, 'seiten'))
   const pages = await Promise.all(
     files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))),
@@ -144,6 +144,52 @@ test('Button mit der Maus verbinden, rückgängig, per Auswahl verbinden', async
   const studio = pages.find((p) => p.name === 'Studio')
   expect(start.formatVersion).toBe(FORMAT_PAGE)
   expect(start.elements[0].props.target).toEqual({ kind: 'page', pageId: studio.id })
+})
+
+test('Kapitel: Tab anlegen, Seite verschieben, Platzhalter, Prüfen-Warnung, Rahmen, Suche', async () => {
+  await page.getByTestId('center-split').click()
+  await expect(page.getByTestId('chapter-tab')).toHaveCount(1)
+  await page.getByTestId('chapter-add').click()
+  await expect(page.getByTestId('chapter-tab')).toHaveCount(2)
+  await expect(page.getByTestId('chapter-tab').nth(1)).toHaveClass(/active/)
+  await expect(page.getByTestId('flow-node')).toHaveCount(0)
+  // Studio ins Kapitel 2 legen (Seiten-Eigenschaften)
+  await page.getByTestId('chapter-tab').first().click()
+  await page.getByTestId('page-item').nth(1).click()
+  await page.getByTestId('chapter-select').selectOption({ index: 1 })
+  await expect(page.getByTestId('chapter-tab').nth(1)).toHaveClass(/active/)
+  await expect(page.getByTestId('flow-node')).toHaveCount(1)
+  await expect(page.getByTestId('flow-node')).toContainText('Studio')
+  // Im Kapitel 1 zeigt ein Platzhalter, wohin der Button führt
+  await page.getByTestId('chapter-tab').first().click()
+  await expect(page.getByTestId('flow-xref')).toContainText('Studio')
+  // Prüfen warnt, bis das Ziel „kapitelübergreifend“ ist
+  await page.getByTestId('check').click()
+  await expect(page.getByTestId('check-chapter-issue')).toHaveCount(1)
+  await page.getByTestId('check-dialog').getByRole('button', { name: 'Schließen' }).click()
+  await page.getByTestId('flow-xref').click()
+  await expect(page.getByTestId('chapter-tab').nth(1)).toHaveClass(/active/)
+  await page.getByTestId('cross-chapter').check()
+  await page.getByTestId('check').click()
+  await expect(page.getByTestId('check-ok')).toBeVisible()
+  await page.keyboard.press('Escape')
+  // Rahmen
+  await page.getByTestId('add-frame').click()
+  await expect(page.getByTestId('flow-frame')).toHaveCount(1)
+  // Suche findet „Start“ im anderen Kapitel
+  await page.getByTestId('flow-search').fill('Sta')
+  await page.getByTestId('flow-search-hit').filter({ hasText: 'Start' }).click()
+  await expect(page.getByTestId('chapter-tab').first()).toHaveClass(/active/)
+  await expect(page.getByTestId('flow-frame')).toHaveCount(0)
+
+  await page.keyboard.press('Control+s')
+  await expect
+    .poll(async () => {
+      const flow = JSON.parse(await readFile(join(projectDir, 'ablauf.json'), 'utf8'))
+      return [flow.formatVersion, flow.tabs.length, flow.frames.length, flow.crossChapter.length]
+    })
+    .toEqual([2, 2, 1, 1])
+  await page.getByTestId('center-page').click()
 })
 
 test('▶ Testen im eigenen Fenster, Änderungen kommen live an', async () => {

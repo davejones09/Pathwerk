@@ -1,5 +1,8 @@
 import {
   addLandingFor,
+  assignToTab,
+  tabName,
+  tabOfItem,
   createActionsEntry,
   removeActionsEntry,
   type ActionsEntry,
@@ -31,6 +34,7 @@ import {
 } from '@pathwerk/core'
 import { createElement as h, useCallback, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ChapterFields } from './ChapterUi'
 import { ActionsEditor, getActionEditor } from '../components/ActionsEditor'
 import { VideoCueFields } from '../components/MediaEffectFields'
 import { TextField, Toggles } from '../components/Fields'
@@ -610,13 +614,30 @@ registerNodeInspector('jump', function JumpInspector({ node, change }) {
                 y: pos.y,
               }),
             )
+            // Neuer Landepunkt liegt im selben Kapitel wie der Absprung
+            const now = useProject.getState().data!
+            const landingId = now.nodes.find((n) => n.id === node.id)?.props['landingId']
+            const tab = tabOfItem(now.flow, node.id)
+            if (typeof landingId === 'string' && tab !== now.flow.tabs[0]?.id) {
+              const cmd = assignToTab(now, [landingId], tab)
+              if (cmd) execute(cmd)
+            }
             return
           }
           change({ landingId: e.target.value || null })
         },
       },
       h('option', { value: '' }, t('nodes.noLanding')),
-      landings.map((l) => h('option', { key: l.id, value: l.id }, l.name)),
+      landings.map((l) =>
+        h(
+          'option',
+          { key: l.id, value: l.id },
+          // Mehrere Kapitel: „Kapitel 2 › Studio“
+          data.flow.tabs.length > 1
+            ? `${tabName(data.flow, tabOfItem(data.flow, l.id))} › ${l.name}`
+            : l.name,
+        ),
+      ),
       h('option', { value: '__new' }, t('nodes.newLanding')),
     ),
   )
@@ -672,6 +693,10 @@ export function NodeProperties({ id }: { id: Id }): React.JSX.Element | null {
           testId="node-context"
         />
       )}
+      <ChapterFields
+        id={node.id}
+        kind={node.type === 'landing' ? 'landing' : node.type === 'jump' ? 'jump' : 'node'}
+      />
       {Inspector && h(Inspector, { node, change })}
       {outputs.length > 0 && (
         <div className="inspector-section" data-testid="node-outputs">

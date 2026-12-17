@@ -35,6 +35,8 @@ interface EditorUiState {
   highlightName: string | null
   /** Bereich, der zuletzt angeklickt wurde – Tastenkürzel wirken nur dort */
   activeArea: 'canvas' | 'flow'
+  /** Kapitel (Tab), das im Ablauf gerade angezeigt wird – `null` = erstes */
+  flowTab: string | null
   // Gemerkte Vorlieben
   /** Mitte: nur Seite, nur Ablauf oder beides nebeneinander */
   centerMode: 'page' | 'flow' | 'split'
@@ -58,6 +60,7 @@ interface EditorUiState {
   setBottomTab(tab: BottomTab): void
   setFocus(focus: { kind: 'rule' | 'event' | 'object' | 'achievement'; id: Id } | null): void
   setHighlightName(name: string | null): void
+  setFlowTab(tab: string | null): void
   setCenterMode(mode: 'page' | 'flow' | 'split'): void
   setGrid(change: Partial<Pick<EditorUiState, 'showGrid' | 'snap' | 'gridSize'>>): void
   reset(): void
@@ -87,6 +90,7 @@ export const useEditorUi = create<EditorUiState>()(
       bottomTab: 'media',
       focus: null,
       highlightName: null,
+      flowTab: null,
       centerMode: 'page',
       showGrid: false,
       snap: true,
@@ -123,6 +127,7 @@ export const useEditorUi = create<EditorUiState>()(
       setBottomTab: (tab) => set({ bottomTab: tab }),
       setFocus: (focus) => set({ focus }),
       setHighlightName: (name) => set({ highlightName: name }),
+      setFlowTab: (tab) => set({ flowTab: tab }),
       setCenterMode: (mode) =>
         set({ centerMode: mode, activeArea: mode === 'flow' ? 'flow' : 'canvas' }),
       setGrid: (change) => set(change),
@@ -140,6 +145,7 @@ export const useEditorUi = create<EditorUiState>()(
           previewOpen: false,
           focus: null,
           highlightName: null,
+          flowTab: null,
         })),
     }),
     {

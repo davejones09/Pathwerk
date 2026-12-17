@@ -19,6 +19,7 @@ import {
 } from '@pathwerk/core'
 import { createElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ChapterFields } from '../../flow/ChapterUi'
 import { FieldLabel, Help } from '../../components/Help'
 import { FormulaField } from '../../components/FormulaField'
 import { ColorField, NumberField, Row, TextField } from '../../components/Fields'
@@ -323,6 +324,7 @@ export function PageProperties(): React.JSX.Element | null {
           testId="page-context"
         />
       )}
+      {!isTemplate && <ChapterFields id={page.id} kind="page" />}
       {isTemplate ? (
         <>
           <label className="check">

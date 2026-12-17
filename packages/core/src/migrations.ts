@@ -391,3 +391,19 @@ export const NODE_MIGRATIONS: readonly Migration[] = [
     },
   },
 ]
+
+/** ablauf.json */
+export const FLOW_MIGRATIONS: readonly Migration[] = [
+  {
+    from: 1,
+    description: 'Davids Wunsch: Kapitel als Tabs im Ablauf, Rahmen, Kapitelsprünge',
+    migrate: (data) => ({
+      tabs: [{ id: 'tab_1', name: 'Kapitel 1' }],
+      tabOf: {},
+      frames: [],
+      crossChapter: [],
+      chapterJumps: [],
+      ...data,
+    }),
+  },
+]

@@ -229,7 +229,17 @@
     "removeAchievement": "TODO: Erfolg löschen",
     "unlockSound": "TODO: Erfolgs-Ton ändern",
     "formatHint": "TODO: Tutorial-Hinweis ändern",
-    "formatAchievementList": "TODO: Erfolgsliste ändern"
+    "formatAchievementList": "TODO: Erfolgsliste ändern",
+    "addChapter": "TODO: Kapitel anlegen",
+    "renameChapter": "TODO: Kapitel umbenennen",
+    "removeChapter": "TODO: Kapitel löschen",
+    "moveChapter": "TODO: Kapitel verschieben",
+    "moveToChapter": "TODO: In anderes Kapitel verschieben",
+    "crossChapter": "TODO: Kapitelübergreifend ändern",
+    "chapterJump": "TODO: Kapitelsprung ändern",
+    "addFrame": "TODO: Rahmen anlegen",
+    "updateFrame": "TODO: Rahmen ändern",
+    "removeFrame": "TODO: Rahmen löschen"
   },
   "backups": {
     "title": "Copias de seguridad",
@@ -784,7 +794,10 @@
     "inputPlaceholder": "TODO: Grauer Text im leeren Feld, der sagt, was man eintippen soll. Verschwindet, sobald der Spieler tippt.",
     "inputMaxLength": "TODO: So viele Zeichen kann der Spieler höchstens eintippen.",
     "animationTrigger": "TODO: „beim Betreten der Seite“ = das Element ist gleich da (bzw. erscheint mit der Animation). „beim Klick“ = es erscheint erst, wenn der Spieler irgendwo auf den Bildschirm klickt – wie Klick-Animationen in PowerPoint. Praktisch für Chat-Nachrichten oder einen „Weiter“-Button, der erst am Ende auftaucht. Buttons sind erst klickbar, wenn sie erschienen sind.",
-    "animationStep": "TODO: Reihenfolge beim Klicken: Klick 1 zeigt alle Elemente mit Nummer 1, der nächste Klick alle mit Nummer 2 und so weiter. Gleiche Nummer = erscheinen zusammen. Lücken (1, 3, 7) sind egal."
+    "animationStep": "TODO: Reihenfolge beim Klicken: Klick 1 zeigt alle Elemente mit Nummer 1, der nächste Klick alle mit Nummer 2 und so weiter. Gleiche Nummer = erscheinen zusammen. Lücken (1, 3, 7) sind egal.",
+    "chapter": "TODO: In welchem Kapitel (Tab oben im Ablauf) diese Seite bzw. dieser Kasten liegt. Kapitel sind nur zum Ordnen – das Spiel läuft über alle Kapitel hinweg.",
+    "crossChapter": "TODO: Darf aus anderen Kapiteln angesprungen werden. Ohne dieses Häkchen warnt „Prüfen“, wenn ein Button oder Kasten aus einem anderen Kapitel hierher springt – so fallen versehentliche Rücksprünge und Schleifen auf.",
+    "chapterJump": "TODO: Kennzeichnet diesen Absprung als gewollten Sprung in ein anderes Kapitel. Der Landepunkt braucht zusätzlich „Kapitelübergreifend“, sonst warnt „Prüfen“."
   },
   "flow": {
     "view": "Vista central",
@@ -859,7 +872,9 @@
       "barNoValue": "TODO: Balken „{{where}}“: Es ist kein Wert eingetragen – im Spiel bleibt er leer."
     },
     "randomSum": "TODO: Zufall „{{node}}“: Die Prozente ergeben zusammen {{sum}} statt 100. Sie zählen dann im Verhältnis zueinander – prüfe, ob das so gewollt ist.",
-    "calcIncomplete": "TODO: Berechnen „{{node}}“: In Rechnung {{row}} fehlt das Ziel oder die Rechnung."
+    "calcIncomplete": "TODO: Berechnen „{{node}}“: In Rechnung {{row}} fehlt das Ziel oder die Rechnung.",
+    "chapterButton": "TODO: Button „{{button}}“ auf „{{page}}“ springt in ein anderes Kapitel ({{chapter}}: „{{target}}“). Ist das gewollt, setze am Ziel das Häkchen „Kapitelübergreifend“.",
+    "chapterNode": "TODO: Kasten „{{node}}“ springt in ein anderes Kapitel ({{chapter}}: „{{target}}“). Ist das gewollt, setze am Ziel „Kapitelübergreifend“ (bei Absprüngen zusätzlich „Kapitelsprung“)."
   },
   "colors": {
     "libraries": "Bibliotecas de colores",
@@ -1607,5 +1622,27 @@
     "arrow_down": "TODO: nach unten",
     "arrow_left": "TODO: nach links",
     "arrow_right": "TODO: nach rechts"
+  },
+  "chapters": {
+    "tabHint": "TODO: Kapitel im Ablauf. Doppelklick = umbenennen.",
+    "moveLeft": "TODO: Kapitel nach links",
+    "moveRight": "TODO: Kapitel nach rechts",
+    "remove": "TODO: Kapitel löschen",
+    "removeConfirm": "TODO: Kapitel „{{name}}“ löschen? Seiten und Kästen darin wandern ins erste Kapitel – es geht nichts verloren.",
+    "addHint": "TODO: Neues Kapitel anlegen – z. B. für einen Abschnitt der Geschichte oder einen Bereich wie „Shootings“.",
+    "add": "TODO: Kapitel",
+    "defaultName": "TODO: Kapitel {{n}}",
+    "frameRename": "TODO: Doppelklick = Überschrift ändern",
+    "frameUntitled": "TODO: Rahmen",
+    "frameColor": "TODO: Farbe wechseln",
+    "frameRemove": "TODO: Rahmen löschen (der Inhalt bleibt)",
+    "search": "TODO: Suchen … (Strg+F)",
+    "searchNothing": "TODO: Nichts gefunden.",
+    "addFrame": "TODO: Rahmen",
+    "addFrameHint": "TODO: Farbigen Rahmen mit Überschrift anlegen – zum Ordnen. Er ändert nichts am Spiel.",
+    "moveTo": "TODO: In Kapitel …",
+    "chapter": "TODO: Kapitel",
+    "crossChapter": "TODO: Kapitelübergreifend",
+    "chapterJump": "TODO: Kapitelsprung"
   }
 }

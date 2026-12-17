@@ -5,6 +5,8 @@ import {
   applyTemplateToPage,
   createId,
   createPage,
+  assignToTab,
+  tabOfItem,
   createTemplate,
   defaultTemplate,
   findBoard,
@@ -153,7 +155,16 @@ export function PageList(): React.JSX.Element | null {
       defaultTemplate(data),
     )
     execute(addPage(data, page, current >= 0 ? current + 1 : pages.length))
+    // Neue Seite landet im Kapitel, das im Ablauf gerade offen ist
+    putIntoChapter(page.id, ui.flowTab)
     ui.setPage(page.id)
+  }
+
+  function putIntoChapter(pageId: Id, tabId: string | null): void {
+    const now = useProject.getState().data
+    if (!now || !tabId || tabId === now.flow.tabs[0]?.id) return
+    const cmd = assignToTab(now, [pageId], tabId)
+    if (cmd) execute(cmd)
   }
 
   function duplicate(page: Page): void {
@@ -166,6 +177,7 @@ export function PageList(): React.JSX.Element | null {
       ),
     )
     execute({ ...addPage(data, copy, pages.indexOf(page) + 1), labelKey: 'commands.duplicatePage' })
+    putIntoChapter(copy.id, tabOfItem(data.flow, page.id))
     ui.setPage(copy.id)
   }
 

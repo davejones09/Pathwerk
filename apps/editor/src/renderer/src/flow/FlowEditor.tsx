@@ -1,7 +1,13 @@
 import '@xyflow/react/dist/style.css'
 import {
   START_NODE,
+  addFlowFrame,
   addNode,
+  assignToTab,
+  createFlowFrame,
+  removeFlowFrame,
+  tabOfItem,
+  updateFlowFrame,
   buttonTarget,
   createNode,
   getNodeType,
@@ -60,6 +66,16 @@ import { useSettings } from '../store/settings'
 import { Popover } from '../components/Popover'
 import { nodeTitle, useOutputLabel } from './NodeProperties'
 import { ruleWhen } from '../screens/RulesPanel'
+import {
+  ChapterTabs,
+  FlowSearch,
+  FrameNode,
+  XrefNode,
+  useActiveTab,
+  type FrameNodeType,
+  type SearchHit,
+  type XrefNodeType,
+} from './ChapterUi'
 
 const THUMB_WIDTH = 220
 
@@ -327,7 +343,14 @@ const StartNode = memo(function StartNode({ data, selected }: NodeProps<StartNod
   )
 })
 
-const nodeTypes = { page: PageNode, start: StartNode, logic: LogicNodeView, rule: RuleNodeView }
+const nodeTypes = {
+  page: PageNode,
+  start: StartNode,
+  logic: LogicNodeView,
+  rule: RuleNodeView,
+  xref: XrefNode,
+  frame: FrameNode,
+}
 
 /** Verbindung mit ✕-Knopf, solange sie ausgewählt ist – so sieht man, wie man sie löscht */
 function DeletableEdge(props: EdgeProps): React.JSX.Element {
@@ -380,7 +403,11 @@ function FlowInner(): React.JSX.Element | null {
     highlightName,
     setBottomTab,
     setFocus,
+    setFlowTab,
   } = useEditorUi()
+  const activeTab = useActiveTab()
+  const [moveOpen, setMoveOpen] = useState(false)
+  const moveAnchor = useRef<HTMLButtonElement>(null)
   const outputLabel = useOutputLabel()
   const flow = useReactFlow()
   const areaRef = useRef<HTMLDivElement>(null)
@@ -432,64 +459,89 @@ function FlowInner(): React.JSX.Element | null {
       data.project.startPageId && pageIds.has(data.project.startPageId)
         ? data.project.startPageId
         : null
+    // Kapitel: nur zeigen, was im offenen Kapitel liegt
+    const inTab = (id: string): boolean => tabOfItem(data.flow, id) === activeTab
     const nodes: Node[] = [
-      {
-        id: START_NODE,
-        type: 'start',
-        position: data.flow.start,
-        data: { connected: startId !== null },
-        deletable: false,
-      },
-      ...data.pages.map<PageNodeType>((page) => ({
-        id: page.id,
-        type: 'page',
-        position: positions[page.id]!,
-        deletable: false,
-        data: {
-          page,
-          context,
-          isStart: page.id === startId,
-          isCurrent: page.id === currentPageId,
-          pageIds: targetIds,
-          language: context.language,
-          mainLanguage: data.project.mainLanguage,
-          usesHighlighted: using.has(page.id),
-        },
-      })),
-      ...data.nodes.map<LogicNodeType>((node) => ({
-        id: node.id,
-        type: 'logic',
-        position: data.flow.positions[node.id] ?? { x: 0, y: 0 },
-        deletable: true,
-        selected: node.id === selectedNodeId,
-        data: {
-          node,
-          title: nodeTitle(node, data.nodes),
-          summary: summaryOf(node),
-          outputs: nodeOutputs(node, data, language).map((o) => {
-            const target = node.next[o.id] ?? null
-            const id = targetId(target)
-            return {
-              id: o.id,
-              label: outputLabel(o),
-              state: !id ? 'open' : targetIds.has(id) ? 'ok' : 'broken',
-            }
-          }),
-          inputs: nodeInputs(node).map((i) => i.id),
-          highlighted: linked.has(node.id) || using.has(node.id),
-        },
-      })),
-      ...data.rules.map<RuleNodeType>((rule, i) => ({
-        id: rule.id,
-        type: 'rule',
-        position: data.flow.positions[rule.id] ?? ruleSpot(i),
-        deletable: true,
-        data: {
-          rule,
-          when: ruleWhen(rule, data.pages, t),
-          target: data.pages.find((p) => p.id === rule.goto)?.name ?? '',
-        },
-      })),
+      ...data.flow.frames
+        .filter((f) => f.tabId === activeTab)
+        .map<FrameNodeType>((frame) => ({
+          id: frame.id,
+          type: 'frame',
+          position: { x: frame.x, y: frame.y },
+          width: frame.width,
+          height: frame.height,
+          style: { width: frame.width, height: frame.height },
+          zIndex: -1,
+          deletable: true,
+          data: { frame },
+        })),
+      ...(inTab(START_NODE)
+        ? [
+            {
+              id: START_NODE,
+              type: 'start',
+              position: data.flow.start,
+              data: { connected: startId !== null },
+              deletable: false,
+            },
+          ]
+        : []),
+      ...data.pages
+        .filter((p) => inTab(p.id))
+        .map<PageNodeType>((page) => ({
+          id: page.id,
+          type: 'page',
+          position: positions[page.id]!,
+          deletable: false,
+          data: {
+            page,
+            context,
+            isStart: page.id === startId,
+            isCurrent: page.id === currentPageId,
+            pageIds: targetIds,
+            language: context.language,
+            mainLanguage: data.project.mainLanguage,
+            usesHighlighted: using.has(page.id),
+          },
+        })),
+      ...data.nodes
+        .filter((n) => inTab(n.id))
+        .map<LogicNodeType>((node) => ({
+          id: node.id,
+          type: 'logic',
+          position: data.flow.positions[node.id] ?? { x: 0, y: 0 },
+          deletable: true,
+          selected: node.id === selectedNodeId,
+          data: {
+            node,
+            title: nodeTitle(node, data.nodes),
+            summary: summaryOf(node),
+            outputs: nodeOutputs(node, data, language).map((o) => {
+              const target = node.next[o.id] ?? null
+              const id = targetId(target)
+              return {
+                id: o.id,
+                label: outputLabel(o),
+                state: !id ? 'open' : targetIds.has(id) ? 'ok' : 'broken',
+              }
+            }),
+            inputs: nodeInputs(node).map((i) => i.id),
+            highlighted: linked.has(node.id) || using.has(node.id),
+          },
+        })),
+      ...data.rules
+        .filter((r) => inTab(r.id))
+        .map<RuleNodeType>((rule, i) => ({
+          id: rule.id,
+          type: 'rule',
+          position: data.flow.positions[rule.id] ?? ruleSpot(i),
+          deletable: true,
+          data: {
+            rule,
+            when: ruleWhen(rule, data.pages, t),
+            target: data.pages.find((p) => p.id === rule.goto)?.name ?? '',
+          },
+        })),
     ]
     const marker = { type: MarkerType.ArrowClosed, width: 18, height: 18 }
     // Eingang am Ziel: bestimmter Eintrag, sonst der erste bzw. der einfache Eingang
@@ -500,28 +552,62 @@ function FlowInner(): React.JSX.Element | null {
       return ins.some((i) => i.id === t.input) ? t.input! : ins[0]!.id
     }
     const edges: Edge[] = []
-    if (startId) {
+    // Ziel in einem anderen Kapitel → Platzhalter „↪ Name (Kapitel)“ neben der Quelle
+    const sourcePos = (id: string): { x: number; y: number } =>
+      id === START_NODE
+        ? data.flow.start
+        : (positions[id] ?? data.flow.positions[id] ?? { x: 0, y: 0 })
+    const xrefCount = new Map<string, number>()
+    const viaXref = (source: string, handle: string, target: string): string => {
+      if (inTab(target)) return target
+      const id = `xref:${source}:${handle}`
+      const n = xrefCount.get(source) ?? 0
+      xrefCount.set(source, n + 1)
+      const p = sourcePos(source)
+      const page = data.pages.find((x) => x.id === target)
+      const node = data.nodes.find((x) => x.id === target)
+      const tabId = tabOfItem(data.flow, target)
+      nodes.push({
+        id,
+        type: 'xref',
+        position: { x: p.x + THUMB_WIDTH + 140, y: p.y + n * 64 },
+        draggable: false,
+        deletable: false,
+        connectable: false,
+        selectable: false,
+        data: {
+          label: page?.name ?? (node ? nodeTitle(node, data.nodes) || node.name : '?'),
+          chapter: data.flow.tabs.find((x) => x.id === tabId)?.name ?? '',
+          targetId: target,
+          tabId,
+        },
+      } satisfies XrefNodeType)
+      return id
+    }
+    if (startId && inTab(START_NODE)) {
       edges.push({
         id: 'start-edge',
         source: START_NODE,
         sourceHandle: 'out',
-        target: startId,
+        target: viaXref(START_NODE, 'out', startId),
         targetHandle: 'in',
         markerEnd: marker,
         className: 'flow-edge start',
       })
     }
     for (const page of data.pages) {
+      if (!inTab(page.id)) continue
       for (const b of pageButtons(page)) {
         const bt = buttonTarget(b as unknown as PageElement)
         const target = targetId(bt)
         if (target && targetIds.has(target)) {
+          const shown = viaXref(page.id, b.id, target)
           edges.push({
             id: `${page.id}:${b.id}`,
             source: page.id,
             sourceHandle: b.id,
-            target,
-            targetHandle: handleFor(bt),
+            target: shown,
+            targetHandle: shown === target ? handleFor(bt) : 'in',
             markerEnd: marker,
             className: 'flow-edge',
             data: { pageId: page.id, buttonId: b.id },
@@ -530,21 +616,23 @@ function FlowInner(): React.JSX.Element | null {
       }
     }
     for (const node of data.nodes) {
+      if (!inTab(node.id)) continue
       for (const [output, t] of Object.entries(node.next)) {
         const target = targetId(t)
         if (!target || !targetIds.has(target)) continue
+        const shown = viaXref(node.id, output, target)
         edges.push({
           id: `${node.id}:${output}`,
           source: node.id,
           sourceHandle: output,
-          target,
-          targetHandle: handleFor(t),
+          target: shown,
+          targetHandle: shown === target ? handleFor(t) : 'in',
           markerEnd: marker,
           className: 'flow-edge',
         })
       }
       const landing = node.type === 'jump' ? String(node.props['landingId'] ?? '') : ''
-      if (landing && targetIds.has(landing)) {
+      if (landing && targetIds.has(landing) && inTab(landing)) {
         const visible = node.id === selectedNodeId || landing === selectedNodeId
         edges.push({
           id: `${node.id}:jump`,
@@ -562,19 +650,34 @@ function FlowInner(): React.JSX.Element | null {
       }
     }
     for (const rule of data.rules) {
-      if (!rule.goto || !pageIds.has(rule.goto)) continue
+      if (!rule.goto || !pageIds.has(rule.goto) || !inTab(rule.id)) continue
       edges.push({
         id: `${rule.id}:goto`,
         source: rule.id,
         sourceHandle: 'goto',
-        target: rule.goto,
+        target: viaXref(rule.id, 'goto', rule.goto),
         targetHandle: 'in',
         markerEnd: marker,
         className: 'flow-edge rule',
       })
     }
     return { nodes, edges }
-  }, [data, context, currentPageId, selectedNodeId, outputLabel, highlightName, t])
+  }, [data, context, currentPageId, selectedNodeId, outputLabel, highlightName, t, activeTab])
+
+  // Seite oder Kasten in einem anderen Kapitel ausgewählt (Seitenliste, Prüfen, Suche) → dorthin
+  useEffect(() => {
+    const d = useProject.getState().data
+    if (!d || !selectedNodeId) return
+    const tab = tabOfItem(d.flow, selectedNodeId)
+    if (tab !== useEditorUi.getState().flowTab) setFlowTab(tab)
+  }, [selectedNodeId, setFlowTab])
+  useEffect(() => {
+    const d = useProject.getState().data
+    if (!d || !currentPageId) return
+    const tab = tabOfItem(d.flow, currentPageId)
+    const shown = useEditorUi.getState().flowTab ?? d.flow.tabs[0]?.id
+    if (tab !== shown) setFlowTab(tab)
+  }, [currentPageId, setFlowTab])
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(derived.nodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(derived.edges)
@@ -594,6 +697,7 @@ function FlowInner(): React.JSX.Element | null {
   const connect = useCallback(
     (c: Connection) => {
       if (!data || !c.target || c.target === START_NODE || c.target === c.source) return
+      if (c.target.startsWith('xref:') || c.target.startsWith('frm_')) return
       const target = data.nodes.find((n) => n.id === c.target)
       // Landepunkte erreicht man nur über Absprünge
       if (target && !getNodeType(target.type)?.hasInput) return
@@ -663,8 +767,45 @@ function FlowInner(): React.JSX.Element | null {
     const p = { x: Math.round(center.x - 90), y: Math.round(center.y - 40) }
     while (taken.some((q) => Math.abs(q.x - p.x) < 40 && Math.abs(q.y - p.y) < 40)) p.y += 90
     execute(addNode(current, node, p))
+    // Neuer Kasten landet im offenen Kapitel
+    if (activeTab !== current.flow.tabs[0]?.id) {
+      const cmd = assignToTab(useProject.getState().data!, [node.id], activeTab)
+      if (cmd) execute(cmd)
+    }
     selectNode(node.id)
     setMenuOpen(false)
+  }
+
+  /** Rahmen in die Mitte der Ansicht setzen */
+  function addFrame(): void {
+    const current = useProject.getState().data!
+    const rect = areaRef.current?.getBoundingClientRect()
+    const center = rect
+      ? flow.screenToFlowPosition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
+      : { x: 0, y: 0 }
+    execute(addFlowFrame(current, createFlowFrame(activeTab, center.x - 320, center.y - 200)))
+  }
+
+  const selectedItems = nodes
+    .filter((n) => n.selected && (n.type === 'page' || n.type === 'logic' || n.type === 'rule'))
+    .map((n) => n.id)
+
+  function moveSelection(tabId: string): void {
+    const cmd = assignToTab(useProject.getState().data!, selectedItems, tabId)
+    if (cmd) execute(cmd)
+    setMoveOpen(false)
+    setFlowTab(tabId)
+  }
+
+  function pick(hit: SearchHit): void {
+    setFlowTab(hit.tabId)
+    if (hit.kind === 'page') setPage(hit.id as Id)
+    else selectNode(hit.id as Id)
+    // Nach dem Umschalten auf den Treffer zoomen
+    window.setTimeout(
+      () => void flow.fitView({ nodes: [{ id: hit.id }], maxZoom: 1, duration: 300 }),
+      50,
+    )
   }
 
   return (
@@ -675,6 +816,7 @@ function FlowInner(): React.JSX.Element | null {
       data-testid="flow-editor"
     >
       {data.pages.length === 0 && <div className="flow-hint muted">{t('flow.empty')}</div>}
+      <ChapterTabs />
       <div className="flow-toolbar">
         <button
           type="button"
@@ -715,6 +857,46 @@ function FlowInner(): React.JSX.Element | null {
             })}
           </Popover>
         )}
+        <button
+          type="button"
+          className="btn small"
+          onClick={addFrame}
+          title={t('chapters.addFrameHint')}
+          data-testid="add-frame"
+        >
+          ▭ {t('chapters.addFrame')}
+        </button>
+        {selectedItems.length > 0 && data.flow.tabs.length > 1 && (
+          <>
+            <button
+              type="button"
+              ref={moveAnchor}
+              className="btn small"
+              onClick={() => setMoveOpen((o) => !o)}
+              data-testid="move-to-chapter"
+            >
+              ⇄ {t('chapters.moveTo')}
+            </button>
+            {moveOpen && (
+              <Popover anchor={moveAnchor} onClose={() => setMoveOpen(false)} width={220}>
+                {data.flow.tabs
+                  .filter((tab) => tab.id !== activeTab)
+                  .map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      className="menu-item"
+                      onClick={() => moveSelection(tab.id)}
+                      data-testid="move-to-chapter-option"
+                    >
+                      {tab.name}
+                    </button>
+                  ))}
+              </Popover>
+            )}
+          </>
+        )}
+        <FlowSearch onPick={pick} />
       </div>
       <ReactFlow
         nodes={nodes}
@@ -736,6 +918,7 @@ function FlowInner(): React.JSX.Element | null {
             point &&
             document.elementFromPoint(point.clientX, point.clientY)?.closest('.react-flow__node')
           const targetId = nodeEl?.getAttribute('data-id')
+          if (targetId?.startsWith('xref:')) return
           if (targetId && targetId !== edge.source)
             connect({
               source: edge.source,
@@ -748,6 +931,10 @@ function FlowInner(): React.JSX.Element | null {
         edgesReconnectable
         onEdgesDelete={removeEdges}
         onNodesDelete={(removed) => {
+          for (const f of removed.filter((n) => n.type === 'frame')) {
+            const cmd = removeFlowFrame(useProject.getState().data!, f.id)
+            if (cmd) execute(cmd)
+          }
           for (const rule of removed.filter((n) => n.type === 'rule'))
             execute(removeRule(useProject.getState().data!, rule.id as Id))
           const ids = removed.filter((n) => n.type === 'logic').map((n) => n.id as Id)
@@ -773,15 +960,32 @@ function FlowInner(): React.JSX.Element | null {
             targetHandle: 'in',
           })
         }}
-        onNodeDragStop={(_e, _node, moved) =>
+        onNodeDragStop={(_e, _node, moved) => {
+          for (const f of moved.filter((n) => n.type === 'frame')) {
+            const cmd = updateFlowFrame(useProject.getState().data!, f.id, {
+              x: f.position.x,
+              y: f.position.y,
+            })
+            if (cmd) execute(cmd)
+          }
+          const rest = moved.filter((n) => n.type !== 'frame' && n.type !== 'xref')
+          if (rest.length === 0) return
           execute(
             moveFlowNodes(
               useProject.getState().data!,
-              moved.map((n) => ({ id: n.id, position: n.position })),
+              rest.map((n) => ({ id: n.id, position: n.position })),
             ),
           )
-        }
+        }}
         onNodeClick={(_e, node) => {
+          if (node.type === 'xref') {
+            // Platzhalter: ins andere Kapitel springen und das Ziel auswählen
+            const d = node.data as XrefNodeType['data']
+            setFlowTab(d.tabId)
+            if (data.pages.some((p) => p.id === d.targetId)) setPage(d.targetId as Id)
+            else selectNode(d.targetId as Id)
+            return
+          }
           if (node.type === 'page') setPage(node.id as Id)
           else if (node.type === 'logic') selectNode(node.id as Id)
           else if (node.type === 'rule') {

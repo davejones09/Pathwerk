@@ -3,6 +3,9 @@ import {
   checkProjectFormulas,
   checkMedia,
   checkObjects,
+  checkChapters,
+  tabName,
+  tabOfItem,
   type Language,
   effectiveStartPage,
   nodeOutputs,
@@ -157,6 +160,9 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
   const formulaIssues = checkProjectFormulas(data, i18n.language as Language)
   const mediaIssues = checkMedia(data)
   const objectIssues = checkObjects(data)
+  const chapterIssues = checkChapters(data)
+  const itemName = (id: string): string =>
+    data.pages.find((p) => p.id === id)?.name ?? nodeName(id as Id)
   const language = contentLanguage ?? data.project.mainLanguage
   const pageName = (id: Id): string => data.pages.find((p) => p.id === id)?.name ?? '?'
   // Name wie in der Ebenenliste, die Beschriftung für den Spieler in Klammern
@@ -251,7 +257,8 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
       {issues.length === 0 &&
       formulaIssues.length === 0 &&
       mediaIssues.length === 0 &&
-      objectIssues.length === 0 ? (
+      objectIssues.length === 0 &&
+      chapterIssues.length === 0 ? (
         <p className="message success" data-testid="check-ok">
           {t('check.allGood', { count: data.pages.length, start: start ? start.name : '' })}
         </p>
@@ -260,7 +267,11 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
           <p className="muted">
             {t('check.intro', {
               count:
-                issues.length + formulaIssues.length + mediaIssues.length + objectIssues.length,
+                issues.length +
+                formulaIssues.length +
+                mediaIssues.length +
+                objectIssues.length +
+                chapterIssues.length,
             })}
           </p>
           <ul className="check-list">
@@ -274,6 +285,40 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
                 >
                   <span aria-hidden="true">{BLOCKING.includes(issue.kind) ? '⛔' : '⚠'}</span>{' '}
                   {text(issue)}
+                </button>
+              </li>
+            ))}
+            {chapterIssues.map((issue, i) => (
+              <li key={`c${i}`}>
+                <button
+                  type="button"
+                  className="check-issue"
+                  onClick={() => {
+                    if (issue.kind === 'chapterNode') {
+                      if (centerMode === 'page') setCenterMode('split')
+                      selectNode(issue.nodeId)
+                    } else {
+                      setPage(issue.pageId)
+                      if (centerMode === 'flow') setCenterMode('split')
+                      select([issue.elementId])
+                    }
+                    onClose()
+                  }}
+                  data-testid="check-chapter-issue"
+                >
+                  <span aria-hidden="true">⚠</span>{' '}
+                  {issue.kind === 'chapterButton'
+                    ? t('check.chapterButton', {
+                        button: elementName(issue.pageId, issue.elementId),
+                        page: pageName(issue.pageId),
+                        target: itemName(issue.targetId),
+                        chapter: tabName(data.flow, tabOfItem(data.flow, issue.targetId)),
+                      })
+                    : t('check.chapterNode', {
+                        node: nodeName(issue.nodeId),
+                        target: itemName(issue.targetId),
+                        chapter: tabName(data.flow, tabOfItem(data.flow, issue.targetId)),
+                      })}
                 </button>
               </li>
             ))}

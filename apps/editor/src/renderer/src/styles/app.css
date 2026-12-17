@@ -3690,3 +3690,145 @@ input.invalid {
   color: var(--pw-accent);
   white-space: nowrap;
 }
+
+/* Kapitel als Tabs im Ablauf */
+.chapter-tabs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  background: var(--pw-surface);
+  border-bottom: 1px solid var(--pw-border);
+  overflow-x: auto;
+}
+
+.chapter-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--pw-border);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: var(--pw-bg);
+  color: var(--pw-text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.chapter-tab.active {
+  background: var(--pw-surface-raised);
+  color: var(--pw-text);
+  border-color: var(--pw-accent);
+}
+
+.chapter-tab.add {
+  border-style: dashed;
+}
+
+.chapter-tab-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.chapter-rename {
+  width: 140px;
+  font-size: 13px;
+}
+
+.flow-area .flow-toolbar {
+  top: 40px;
+  right: 10px;
+  pointer-events: none;
+  align-items: flex-start;
+}
+
+.flow-area .flow-toolbar > * {
+  pointer-events: auto;
+}
+
+.flow-xref {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--pw-accent);
+  border-radius: 8px;
+  background: var(--pw-surface);
+  color: var(--pw-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.flow-xref span {
+  display: flex;
+  flex-direction: column;
+}
+
+.flow-xref-arrow {
+  font-size: 18px;
+  color: var(--pw-accent);
+}
+
+.flow-frame {
+  width: 100%;
+  height: 100%;
+  border: 2px solid;
+  border-radius: 12px;
+  overflow: visible;
+}
+
+.flow-frame.selected {
+  box-shadow: 0 0 0 2px var(--pw-accent);
+}
+
+.flow-frame-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9px 9px 0 0;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.flow-frame-head input {
+  font-size: 14px;
+  width: 100%;
+}
+
+.flow-frame-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.flow-search {
+  position: relative;
+  margin-left: auto;
+}
+
+.flow-search input {
+  width: 180px;
+}
+
+.flow-search-results {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  width: 280px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: 8px;
+  box-shadow: var(--pw-shadow);
+  padding: 4px;
+  z-index: 20;
+}
