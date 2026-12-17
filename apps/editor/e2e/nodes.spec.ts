@@ -190,7 +190,7 @@ test('Springer: Absprung → neuer Landepunkt, Linie nur bei Auswahl', async () 
   const pages = await readdir(join(projectDir, 'seiten'))
   for (const f of pages) {
     const saved = JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))
-    expect(saved.formatVersion).toBe(20)
+    expect(saved.formatVersion).toBe(21)
   }
 })
 

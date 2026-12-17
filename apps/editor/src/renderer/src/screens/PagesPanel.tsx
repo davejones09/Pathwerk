@@ -594,6 +594,15 @@ export function LayerList(): React.JSX.Element | null {
                 {el.fromTemplate.detached ? '✎' : '🔗'}
               </span>
             )}
+            {el.animation?.trigger === 'click' && (
+              <span
+                className="layer-click-step"
+                title={t('motion.layerClickStep', { n: el.animation.step })}
+                data-testid="layer-click-step"
+              >
+                👆{el.animation.step}
+              </span>
+            )}
             <InlineName
               value={el.name}
               editing={renaming === el.id}

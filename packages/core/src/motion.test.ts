@@ -75,3 +75,37 @@ describe('Standard-Eckrundung für Medien (Davids Wunsch)', () => {
     expect(withMediaRadius({ type: 'repeater', props: {} }, project).props).toEqual({})
   })
 })
+
+describe('Erscheinen per Klick', () => {
+  it('nächster Klick-Schritt und Migration 20 → 21', async () => {
+    const { nextClickStep, clickStep, defaultAnimation } = await import('./motion')
+    const a = (trigger: 'enter' | 'click', step: number) => ({
+      ...defaultAnimation(),
+      trigger,
+      step,
+    })
+    const list = [a('enter', 1), a('click', 3), a('click', 1), a('click', 3), undefined]
+    expect(nextClickStep(list, 0)).toBe(1)
+    expect(nextClickStep(list, 1)).toBe(3)
+    expect(nextClickStep(list, 3)).toBeNull()
+    expect(clickStep(a('enter', 5))).toBeNull()
+    expect(isAnimation(a('click', 0))).toBe(false)
+
+    const old = JSON.parse(JSON.stringify(createPage('Alt'))) as Record<string, unknown>
+    const el = JSON.parse(
+      JSON.stringify(
+        createElement('text', { language: 'de', orientation: 'landscape' }, { name: 'T' }),
+      ),
+    ) as Record<string, unknown>
+    el['animation'] = { kind: 'fade', delay: 0, duration: 500 }
+    old['elements'] = [el]
+    old['formatVersion'] = 20
+    const r = migrateFile(old, PAGE_MIGRATIONS, FORMAT_VERSIONS.page)
+    if (!r.ok) throw new Error('Migration fehlgeschlagen')
+    expect(validatePage(r.data)).toEqual([])
+    const m = (
+      r.data as unknown as { elements: { animation: { trigger: string; kind: string } }[] }
+    ).elements[0]!
+    expect(m.animation).toMatchObject({ kind: 'fade', trigger: 'enter', step: 1 })
+  })
+})

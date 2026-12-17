@@ -1,6 +1,7 @@
 import {
   ANIMATION_KINDS,
   MAX_ANIMATION_MS,
+  MAX_CLICK_STEP,
   TRANSITION_KINDS,
   onProject,
   setTransition,
@@ -44,6 +45,31 @@ export function AnimationFields({
           ))}
         </select>
       </label>
+      <Row>
+        <label className="field">
+          <FieldLabel text={t('motion.trigger')} help={t('help.animationTrigger')} />
+          <select
+            value={value.trigger}
+            onChange={(e) => onChange({ trigger: e.target.value as 'enter' | 'click' })}
+            data-testid="animation-trigger"
+          >
+            <option value="enter">{t('motion.triggerEnter')}</option>
+            <option value="click">{t('motion.triggerClick')}</option>
+          </select>
+        </label>
+        {value.trigger === 'click' && (
+          <NumberField
+            label={t('motion.step')}
+            help={t('help.animationStep')}
+            value={value.step}
+            min={1}
+            onCommit={(n) =>
+              onChange({ step: Math.max(1, Math.min(MAX_CLICK_STEP, Math.round(n))) })
+            }
+            testId="animation-step"
+          />
+        )}
+      </Row>
       {value.kind !== 'none' && (
         <Row>
           <NumberField

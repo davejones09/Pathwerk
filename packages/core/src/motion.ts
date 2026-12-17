@@ -25,12 +25,21 @@ export interface ElementAnimation {
   delay: number
   /** Dauer in ms */
   duration: number
+  /**
+   * Davids Wunsch: wann es erscheint – beim Betreten der Seite oder erst nach Klicks
+   * (wie Klick-Animationen in PowerPoint). Bei `click` bestimmt `step` die Reihenfolge:
+   * Klick 1 zeigt alle mit Nummer 1, Klick 2 alle mit Nummer 2 …
+   */
+  trigger: 'enter' | 'click'
+  step: number
 }
+
+export const MAX_CLICK_STEP = 99
 
 export const MAX_ANIMATION_MS = 10_000
 
 export function defaultAnimation(): ElementAnimation {
-  return { kind: 'none', delay: 0, duration: 500 }
+  return { kind: 'none', delay: 0, duration: 500, trigger: 'enter', step: 1 }
 }
 
 export function isAnimation(a: unknown): a is ElementAnimation {
@@ -43,8 +52,30 @@ export function isAnimation(a: unknown): a is ElementAnimation {
     x.delay <= MAX_ANIMATION_MS &&
     typeof x.duration === 'number' &&
     x.duration >= 0 &&
-    x.duration <= MAX_ANIMATION_MS
+    x.duration <= MAX_ANIMATION_MS &&
+    (x.trigger === 'enter' || x.trigger === 'click') &&
+    Number.isInteger(x.step) &&
+    x.step >= 1 &&
+    x.step <= MAX_CLICK_STEP
   )
+}
+
+/** Erscheint das Element erst nach Klicks? Dann ab welchem Klick. */
+export function clickStep(a: ElementAnimation | undefined): number | null {
+  return a && a.trigger === 'click' ? a.step : null
+}
+
+/** Nächster Klick-Schritt nach `revealed` (oder null, wenn alle gezeigt sind) */
+export function nextClickStep(
+  animations: readonly (ElementAnimation | undefined)[],
+  revealed: number,
+): number | null {
+  let next: number | null = null
+  for (const a of animations) {
+    const s = clickStep(a)
+    if (s !== null && s > revealed && (next === null || s < next)) next = s
+  }
+  return next
 }
 
 export const TRANSITION_KINDS = [

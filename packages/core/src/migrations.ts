@@ -315,6 +315,21 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 20,
+    description: 'Davids Wunsch: Erscheinen beim Betreten oder per Klick in Reihenfolge',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) => ({
+        ...el,
+        animation: {
+          trigger: 'enter',
+          step: 1,
+          ...((el['animation'] as Record<string, unknown> | undefined) ?? {}),
+        },
+      })),
+    }),
+  },
 ]
 
 /** medien.json */

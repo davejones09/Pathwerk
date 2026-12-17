@@ -180,7 +180,7 @@ test('Kaufen-Button: Bedingung, Aktionen, Meldung, gesperrt mit Hinweis', async 
   await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
   const files = await readdir(join(projectDir, 'seiten'))
   const saved = JSON.parse(await readFile(join(projectDir, 'seiten', files[0]!), 'utf8'))
-  expect(saved.formatVersion).toBe(20)
+  expect(saved.formatVersion).toBe(21)
   const button = saved.elements.find((e: { type: string }) => e.type === 'button')
   expect(button.props.moreConditions).toHaveLength(1)
   expect(button.props.moreConditions[0]).toMatchObject({
@@ -215,6 +215,28 @@ test('Eingabefeld: Spieler tippt einen Wert, der in der Variable landet', async 
   await field.fill('2500')
   await field.press('Enter')
   await expect(testWindow.getByTestId('test-window')).toContainText('Konto: 2.500')
+  await testWindow
+    .getByTestId('test-close')
+    .click({ noWaitAfter: true })
+    .catch(() => undefined)
+  await expect.poll(() => app.windows().length).toBe(1)
+})
+
+test('Erscheinen per Klick: Text taucht erst nach einem Klick auf den Bildschirm auf', async () => {
+  await page.getByTestId('add-text').click()
+  await page.getByTestId('text-editor').fill('Nachricht von Anna')
+  await page.keyboard.press('Escape')
+  await page.getByTestId('animation-trigger').selectOption('click')
+  await expect(page.getByTestId('animation-step')).toBeVisible()
+  const [testWindow] = await Promise.all([
+    app.waitForEvent('window'),
+    page.getByTestId('test-start').click(),
+  ])
+  await expect(testWindow.getByTestId('test-window')).toBeVisible()
+  await expect(testWindow.getByText('Nachricht von Anna')).toHaveCount(0)
+  await testWindow.getByTestId('page-click-more').click({ position: { x: 5, y: 5 } })
+  await expect(testWindow.getByText('Nachricht von Anna')).toBeVisible()
+  await expect(testWindow.getByTestId('page-click-more')).toHaveCount(0)
   await testWindow
     .getByTestId('test-close')
     .click({ noWaitAfter: true })

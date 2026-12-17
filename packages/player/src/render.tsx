@@ -25,6 +25,8 @@ import {
   pickRandom,
   pickWeighted,
   chanceHits,
+  clickStep,
+  nextClickStep,
   mediaWeights,
   subtitleAt,
   type SubtitleCue,
@@ -1109,6 +1111,8 @@ export function PageView({
   const { board, extra, width, height } = pageLayout(context.orientation, screen, page)
   // „Erscheint mit … %“: einmal je Seitenbesuch würfeln (die Seite wird beim Betreten neu aufgebaut)
   const rolls = useRef(new Map<string, boolean>())
+  // Erscheinen per Klick: bis zu welchem Klick-Schritt ist schon alles sichtbar?
+  const [revealed, setRevealed] = useState(0)
   const appears = (el: PageElement, key: string, env: FormulaEnvironment): boolean => {
     const src = (el.chance ?? '').trim()
     if (src === '') return true
@@ -1120,11 +1124,53 @@ export function PageView({
     }
     return hit
   }
+  const playing = context.mode === 'play'
+  const shown = (
+    context.expandPage
+      ? context.expandPage(page)
+      : page.elements.map((element) => ({ element, key: element.id }))
+  )
+    // „Gilt für“: Element → Seite → (sonst) aktuelles Objekt aus dem Spielstand
+    .map(({ element: el, key }) => ({
+      key,
+      ...withObject(el, el.context ?? page.context ?? null, context),
+    }))
+    // Im Spiel: „Sichtbar nur wenn …“ und ausgeblendete gesperrte Buttons
+    .filter(
+      ({ el, ctx, key }) =>
+        ctx.mode !== 'play' ||
+        !ctx.env ||
+        (isElementVisible(el, ctx.env) && appears(el, key, ctx.env)),
+    )
+  const next = playing
+    ? nextClickStep(
+        shown.map(({ el }) => el.animation),
+        revealed,
+      )
+    : null
   return (
     <div
-      style={{ position: 'relative', width, height, overflow: 'hidden', userSelect: 'none' }}
+      style={{
+        position: 'relative',
+        width,
+        height,
+        overflow: 'hidden',
+        userSelect: 'none',
+        cursor: next !== null ? 'pointer' : undefined,
+      }}
       // Im Spiel kein Rechtsklick-Menü – sonst ließen sich Bilder und Videos „speichern unter …“
-      onContextMenu={context.mode === 'play' ? (e) => e.preventDefault() : undefined}
+      onContextMenu={playing ? (e) => e.preventDefault() : undefined}
+      // Erscheinen per Klick: Klick irgendwo (nicht auf Buttons/Felder) zeigt den nächsten Schritt
+      onClick={
+        next !== null
+          ? (e) => {
+              const target = e.target as HTMLElement
+              if (target.closest('button,[role="button"],[role="slider"],input')) return
+              setRevealed(next)
+            }
+          : undefined
+      }
+      data-testid={next !== null ? 'page-click-more' : undefined}
     >
       <PageBackgroundView page={page} context={context} />
       <div
@@ -1136,22 +1182,9 @@ export function PageView({
           height: board.height,
         }}
       >
-        {(context.expandPage
-          ? context.expandPage(page)
-          : page.elements.map((element) => ({ element, key: element.id }))
-        )
-          // „Gilt für“: Element → Seite → (sonst) aktuelles Objekt aus dem Spielstand
-          .map(({ element: el, key }) => ({
-            key,
-            ...withObject(el, el.context ?? page.context ?? null, context),
-          }))
-          // Im Spiel: „Sichtbar nur wenn …“ und ausgeblendete gesperrte Buttons
-          .filter(
-            ({ el, ctx, key }) =>
-              ctx.mode !== 'play' ||
-              !ctx.env ||
-              (isElementVisible(el, ctx.env) && appears(el, key, ctx.env)),
-          )
+        {shown
+          // Noch nicht dran: Elemente, die erst bei einem späteren Klick erscheinen
+          .filter(({ el }) => !playing || (clickStep(el.animation) ?? 0) <= revealed)
           .map(({ el, ctx, key }) => (
             <ElementView
               key={key}

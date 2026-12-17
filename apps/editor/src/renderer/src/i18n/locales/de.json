@@ -782,7 +782,9 @@
     "effectInvert_noise": "Dreht die Zahl um: Dann heißt 100 = sauber und 0 = starkes Rauschen – genau wie bei der Schärfe. So kannst du z. B. einfach „qualität“ eintragen: gute Kamera = wenig Rauschen.",
     "moreCondition": "Der Button ist nur klickbar, wenn diese Bedingung und alle anderen stimmen. Stimmt eine nicht, zeigt der Klick den Hinweis der ersten Bedingung, die nicht stimmt – so kann der Spieler sehen, woran es liegt (z. B. erst „Zu wenig Geld“, dann „Ruf zu niedrig“).",
     "inputPlaceholder": "Grauer Text im leeren Feld, der sagt, was man eintippen soll. Verschwindet, sobald der Spieler tippt.",
-    "inputMaxLength": "So viele Zeichen kann der Spieler höchstens eintippen."
+    "inputMaxLength": "So viele Zeichen kann der Spieler höchstens eintippen.",
+    "animationTrigger": "„beim Betreten der Seite“ = das Element ist gleich da (bzw. erscheint mit der Animation). „beim Klick“ = es erscheint erst, wenn der Spieler irgendwo auf den Bildschirm klickt – wie Klick-Animationen in PowerPoint. Praktisch für Chat-Nachrichten oder einen „Weiter“-Button, der erst am Ende auftaucht. Buttons sind erst klickbar, wenn sie erschienen sind.",
+    "animationStep": "Reihenfolge beim Klicken: Klick 1 zeigt alle Elemente mit Nummer 1, der nächste Klick alle mit Nummer 2 und so weiter. Gleiche Nummer = erscheinen zusammen. Lücken (1, 3, 7) sind egal."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -1324,7 +1326,12 @@
     "trans_slideLeft": "Nach links schieben",
     "trans_slideRight": "Nach rechts schieben",
     "trans_slideUp": "Nach oben schieben",
-    "defaultTransition": "Seitenübergang (Standard)"
+    "defaultTransition": "Seitenübergang (Standard)",
+    "trigger": "Wann",
+    "triggerEnter": "beim Betreten der Seite",
+    "triggerClick": "beim Klick",
+    "step": "Klick Nr.",
+    "layerClickStep": "Erscheint beim Klick Nr. {{n}}"
   },
   "controls": {
     "setting_lautstaerke_gesamt": "Lautstärke gesamt",
