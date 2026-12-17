@@ -3832,3 +3832,14 @@ input.invalid {
   padding: 4px;
   z-index: 20;
 }
+
+.row-inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.row-inline input {
+  flex: 1;
+  min-width: 0;
+}

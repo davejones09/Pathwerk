@@ -54,6 +54,7 @@ import {
 } from '../../components/MediaEffectFields'
 import { FormulaField } from '../../components/FormulaField'
 import { TargetSelect } from '../../components/TargetSelect'
+import { TextLinkFields } from '../../components/TextLinkFields'
 import { FieldLabel, Help } from '../../components/Help'
 import { ColorField, NumberField, Row, TextField, Toggles } from '../../components/Fields'
 import { LANGUAGE_NAMES } from '../../i18n'
@@ -85,6 +86,7 @@ export function getInspector(type: string): ComponentType<InspectorProps> | unde
 function TextInspector({ element, update }: InspectorProps<TextProps>): React.JSX.Element {
   const { t } = useTranslation()
   const project = useProject((s) => s.project)
+  const contentLanguage = useEditorUi((s) => s.contentLanguage)
   const p = element.props
   const set = (props: Partial<TextProps>, labelKey = 'commands.formatText'): void =>
     update({ props }, labelKey)
@@ -109,6 +111,9 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
           onCommit={(v) => set({ text: { ...p.text, [lang]: v } }, 'commands.editText')}
         />
       ))}
+      {project && (
+        <TextLinkFields props={p} set={set} language={contentLanguage ?? project.mainLanguage} />
+      )}
       <StyleMark k="fontFamily">
         <label className="field">
           <FieldLabel text={t('inspector.font')} help={t('help.font')} />

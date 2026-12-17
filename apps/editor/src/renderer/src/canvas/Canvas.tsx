@@ -8,6 +8,8 @@ import {
   type AlignMode,
   createElement,
   deleteElements,
+  createTextLink,
+  type TextLink,
   reorderIds,
   setElementOrder,
   uniqueName,
@@ -1166,15 +1168,24 @@ function TextEditor({
   const setEditing = useEditorUi((s) => s.setEditingText)
   const p = element.props
   const initial = (p.text as Record<string, string | undefined>)[language] ?? ''
+  // Strg+K: markierten Text als Text-Button – die neuen Links kommen mit dem Text zusammen ins Projekt
+  const newLinks = useRef<TextLink[]>([])
 
   function commit(value: string): void {
     setEditing(null)
-    if (!data || !pageId || value === initial) return
+    if (!data || !pageId || (value === initial && newLinks.current.length === 0)) return
+    const links = [...(p.links ?? []), ...newLinks.current]
+    newLinks.current = []
     execute(
       updateElements(
         data,
         pageId,
-        [{ id: element.id, change: { props: { text: { ...p.text, [language]: value } } } }],
+        [
+          {
+            id: element.id,
+            change: { props: { text: { ...p.text, [language]: value }, links } },
+          },
+        ],
         'commands.editText',
       ),
     )
@@ -1202,6 +1213,18 @@ function TextEditor({
           if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
             e.preventDefault()
             e.currentTarget.blur()
+          }
+          if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault()
+            const ta = e.currentTarget
+            const { selectionStart: a, selectionEnd: b, value } = ta
+            const selected = value.slice(a, b)
+            if (!selected.trim() || /[[\]|]/.test(selected)) return
+            const link = createTextLink()
+            newLinks.current.push(link)
+            const wrapped = `[[${selected}|${link.id}]]`
+            ta.value = value.slice(0, a) + wrapped + value.slice(b)
+            ta.setSelectionRange(a + wrapped.length, a + wrapped.length)
           }
         }}
       />

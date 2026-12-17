@@ -252,6 +252,82 @@ export interface TextProps extends StyledProps {
   shadow: boolean
   /** Höhe passt sich dem Text an (wächst nach unten mit) – sonst feste Höhe */
   autoHeight: boolean
+  /**
+   * Davids Wunsch: Text-Buttons. Im Text steht `[[Beschriftung|id]]`, hier die Einstellungen
+   * je Link (Ziel, Aktionen, Bedingung, Farben). Im Spiel klickbar wie ein Button.
+   */
+  links: TextLink[]
+}
+
+/** Ein Textstück, das wie ein Button funktioniert */
+export interface TextLink {
+  id: string
+  target: { kind: 'page'; pageId: Id } | { kind: 'node'; nodeId: Id; input?: string } | null
+  actions: Action[]
+  enabledIf: string
+  disabledHint: LocalizedText
+  color: string
+  hoverColor: string
+  underline: boolean
+}
+
+/** `[[Beschriftung|id]]` im Text = Text-Button */
+export const TEXT_LINK_PATTERN = /\[\[([^\]|]+)\|([a-z0-9]+)\]\]/g
+
+export type TextPart = { kind: 'text'; text: string } | { kind: 'link'; label: string; id: string }
+
+/** Text in normale Stücke und Text-Buttons zerlegen */
+export function parseTextLinks(text: string): TextPart[] {
+  const parts: TextPart[] = []
+  let last = 0
+  for (const m of text.matchAll(TEXT_LINK_PATTERN)) {
+    if (m.index! > last) parts.push({ kind: 'text', text: text.slice(last, m.index) })
+    parts.push({ kind: 'link', label: m[1]!, id: m[2]! })
+    last = m.index! + m[0].length
+  }
+  if (last < text.length) parts.push({ kind: 'text', text: text.slice(last) })
+  return parts
+}
+
+/** Text ohne Link-Markierungen (nur die Beschriftungen) */
+export function stripTextLinks(text: string): string {
+  return text.replace(TEXT_LINK_PATTERN, '$1')
+}
+
+export function createTextLink(): TextLink {
+  return {
+    id: `l${createId('element')
+      .slice(4, 10)
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, 'x')}`,
+    target: null,
+    actions: [],
+    enabledIf: '',
+    disabledHint: {},
+    color: '#4a9eff',
+    hoverColor: '#8cc2ff',
+    underline: true,
+  }
+}
+
+function isTextLink(l: unknown): l is TextLink {
+  const x = l as Partial<TextLink> | null
+  if (!x || typeof x.id !== 'string' || !/^[a-z0-9]+$/.test(x.id)) return false
+  const t = x.target
+  const targetOk =
+    t === null ||
+    (t?.kind === 'page' && isId(t.pageId, 'page')) ||
+    (t?.kind === 'node' && isId(t.nodeId, 'node'))
+  return (
+    targetOk &&
+    validateActions(x.actions) &&
+    typeof x.enabledIf === 'string' &&
+    typeof x.disabledHint === 'object' &&
+    x.disabledHint !== null &&
+    isColor(x.color) &&
+    isColor(x.hoverColor) &&
+    typeof x.underline === 'boolean'
+  )
 }
 
 /** Was ein Text-Stil vorgibt (wie eine Formatvorlage in Word) */
@@ -369,6 +445,7 @@ registerElementType<TextProps>({
     autoHeight: true,
     styleId: null,
     styleOverrides: [],
+    links: [],
   }),
   validateProps(props) {
     const p = props as Partial<TextProps> | null
@@ -385,13 +462,26 @@ registerElementType<TextProps>({
     if (!isNum(p.lineHeight, 0.5, 5)) errors.push('lineHeight')
     if (typeof p.autoHeight !== 'boolean') errors.push('autoHeight')
     if (!isStyled(p)) errors.push('style')
+    if (!Array.isArray(p.links) || !p.links.every(isTextLink)) errors.push('links')
     return errors
   },
   assetIds: () => [],
   styleKeys: TEXT_STYLE_KEYS,
   mapFormulas: (props, map) => {
     const text = mapLocalizedTemplate(props.text, map, 'text')
-    return text === props.text ? props : { ...props, text }
+    let linksChanged = false
+    const links = (props.links ?? []).map((l, i) => {
+      const enabledIf = map(l.enabledIf, 'expression', `links.${i}.enabledIf`)
+      const disabledHint = mapLocalizedTemplate(l.disabledHint, map, `links.${i}.disabledHint`)
+      const actions = mapActionFormulas(l.actions, map, `links.${i}.actions`)
+      if (enabledIf === l.enabledIf && disabledHint === l.disabledHint && actions === l.actions)
+        return l
+      linksChanged = true
+      return { ...l, enabledIf, disabledHint, actions }
+    })
+    return text === props.text && !linksChanged
+      ? props
+      : { ...props, text, links: linksChanged ? links : props.links }
   },
 })
 

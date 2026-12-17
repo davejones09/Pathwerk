@@ -4,6 +4,9 @@ import {
   checkMedia,
   checkObjects,
   checkChapters,
+  isTextLinkButtonId,
+  pageButtons,
+  LINK_ID_SEPARATOR,
   tabName,
   tabOfItem,
   type Language,
@@ -167,7 +170,11 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
   const pageName = (id: Id): string => data.pages.find((p) => p.id === id)?.name ?? '?'
   // Name wie in der Ebenenliste, die Beschriftung für den Spieler in Klammern
   const elementName = (pageId: Id, id: Id): string => {
-    const el = data.pages.find((p) => p.id === pageId)?.elements.find((e) => e.id === id)
+    const page = data.pages.find((p) => p.id === pageId)
+    // Text-Buttons haben die ID „Text~Link“ – Name „Text › Beschriftung“
+    const el = isTextLinkButtonId(id)
+      ? page && pageButtons(page).find((b) => b.id === id)
+      : page?.elements.find((e) => e.id === id)
     if (!el) return '?'
     const label = (el.props as { label?: unknown }).label
     const text =
@@ -196,7 +203,7 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
     } else {
       setPage(issue.pageId)
       if (centerMode === 'flow') setCenterMode('split')
-      if ('elementId' in issue) select([issue.elementId])
+      if ('elementId' in issue) select([issue.elementId.split(LINK_ID_SEPARATOR)[0] as Id])
     }
     onClose()
   }
@@ -300,7 +307,7 @@ function CheckDialog({ onClose }: { onClose: () => void }): React.JSX.Element | 
                     } else {
                       setPage(issue.pageId)
                       if (centerMode === 'flow') setCenterMode('split')
-                      select([issue.elementId])
+                      select([issue.elementId.split(LINK_ID_SEPARATOR)[0] as Id])
                     }
                     onClose()
                   }}

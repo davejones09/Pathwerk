@@ -25,6 +25,9 @@ import {
   pickRandom,
   pickWeighted,
   chanceHits,
+  parseTextLinks,
+  stripTextLinks,
+  textLinkButtons,
   clickStep,
   nextClickStep,
   mediaWeights,
@@ -225,17 +228,92 @@ export function textBoxStyle(p: TextProps): CSSProperties {
 
 function TextRenderer({ element, context }: ElementRendererProps<TextProps>) {
   const p = element.props
-  const value = displayText(
-    resolveText(p.text, context.language, context.fallbackLanguage),
-    context,
-  )
+  const raw = resolveText(p.text, context.language, context.fallbackLanguage)
+  const parts = p.links && p.links.length > 0 ? parseTextLinks(raw) : null
+  const value = displayText(parts ? stripTextLinks(raw) : raw, context)
   const empty = value.trim() === ''
   return (
     <div style={textBoxStyle(p)}>
       <div style={{ ...textStyle(p), opacity: empty && context.mode === 'editor' ? 0.35 : 1 }}>
-        {empty && context.mode === 'editor' ? (context.placeholders?.text ?? 'Text') : value}
+        {empty && context.mode === 'editor'
+          ? (context.placeholders?.text ?? 'Text')
+          : parts
+            ? parts.map((part, i) =>
+                part.kind === 'text' ? (
+                  <span key={i}>{displayText(part.text, context)}</span>
+                ) : (
+                  <TextLinkView
+                    key={i}
+                    element={element}
+                    linkId={part.id}
+                    label={displayText(part.label, context)}
+                    context={context}
+                  />
+                ),
+              )
+            : value}
       </div>
     </div>
+  )
+}
+
+/** Text-Button: im Spiel klickbar wie ein Button, sonst nur in Link-Farbe */
+function TextLinkView({
+  element,
+  linkId,
+  label,
+  context,
+}: {
+  element: PageElement<TextProps>
+  linkId: string
+  label: string
+  context: RenderContext
+}) {
+  const [hover, setHover] = useState(false)
+  const link = element.props.links.find((l) => l.id === linkId)
+  if (!link) return <span>{label}</span>
+  const playing = context.mode === 'play'
+  const button = playing
+    ? textLinkButtons(element as unknown as PageElement).find((b) => b.id.endsWith(`~${linkId}`))
+    : undefined
+  const enabled =
+    !playing ||
+    !button ||
+    !context.env ||
+    isButtonEnabled(button as unknown as PageElement, context.env)
+  return (
+    <span
+      role={playing ? 'button' : undefined}
+      aria-disabled={playing && !enabled ? true : undefined}
+      tabIndex={playing ? 0 : undefined}
+      data-testid="game-text-link"
+      style={{
+        color: hover && enabled ? link.hoverColor : link.color,
+        textDecoration: link.underline ? 'underline' : undefined,
+        cursor: playing ? (enabled ? 'pointer' : 'not-allowed') : undefined,
+        opacity: enabled ? 1 : 0.5,
+      }}
+      onPointerEnter={playing ? () => setHover(true) : undefined}
+      onPointerLeave={playing ? () => setHover(false) : undefined}
+      onClick={
+        playing && button
+          ? (e) => {
+              e.stopPropagation()
+              context.onButtonClick?.(button as unknown as PageElement)
+            }
+          : undefined
+      }
+      onKeyDown={
+        playing && button
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ')
+                context.onButtonClick?.(button as unknown as PageElement)
+            }
+          : undefined
+      }
+    >
+      {label}
+    </span>
   )
 }
 

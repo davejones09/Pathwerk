@@ -330,6 +330,18 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       })),
     }),
   },
+  {
+    from: 21,
+    description: 'Davids Wunsch: Text-Buttons im Text (bisher keine)',
+    migrate: (data) => ({
+      ...data,
+      elements: ((data['elements'] as Record<string, unknown>[] | undefined) ?? []).map((el) =>
+        el['type'] === 'text'
+          ? { ...el, props: { links: [], ...(el['props'] as Record<string, unknown>) } }
+          : el,
+      ),
+    }),
+  },
 ]
 
 /** medien.json */

@@ -1,6 +1,13 @@
 import { enterPageMusic } from './music'
 import { setFieldCommand, type Command } from './commands'
-import type { ButtonProps, PageElement } from './elements'
+import {
+  getElementType,
+  parseTextLinks,
+  type ButtonProps,
+  type PageElement,
+  type TextLink,
+  type TextProps,
+} from './elements'
 import { FORMAT_VERSIONS, type VersionedFile } from './format'
 import type { Id } from './ids'
 import {
@@ -201,9 +208,66 @@ export function isButtonTarget(value: unknown): value is ButtonTarget {
   return isFlowTarget(value)
 }
 
-/** Alle Buttons einer Seite in Stapel-Reihenfolge von oben nach unten (wie man sie sieht). */
+/**
+ * Alle Buttons einer Seite in Stapel-Reihenfolge von oben nach unten (wie man sie sieht).
+ * Text-Buttons (`[[Beschriftung|id]]` in Texten) zählen mit – als „virtuelle“ Buttons mit der
+ * ID `Text-ID~Link-ID`, damit Ablauf, Prüfen und Spiel sie wie Buttons behandeln.
+ */
 export function pageButtons(page: Page): PageElement<ButtonProps>[] {
-  return page.elements.filter((e) => e.type === 'button') as unknown as PageElement<ButtonProps>[]
+  const out: PageElement<ButtonProps>[] = []
+  for (const e of page.elements) {
+    if (e.type === 'button') out.push(e as unknown as PageElement<ButtonProps>)
+    else if (e.type === 'text') out.push(...textLinkButtons(e))
+  }
+  return out
+}
+
+export const LINK_ID_SEPARATOR = '~'
+
+export const isTextLinkButtonId = (id: string): boolean => id.includes(LINK_ID_SEPARATOR)
+
+/** Die Text-Buttons eines Text-Elements als Buttons (nur Links, die im Text auch vorkommen) */
+export function textLinkButtons(element: PageElement): PageElement<ButtonProps>[] {
+  const p = element.props as unknown as TextProps
+  if (!p.links || p.links.length === 0) return []
+  // Beschriftung je Sprache aus dem Text holen
+  const labels = new Map<string, Record<string, string>>()
+  for (const [lang, text] of Object.entries(p.text ?? {})) {
+    for (const part of parseTextLinks(text ?? '')) {
+      if (part.kind !== 'link') continue
+      const l = labels.get(part.id) ?? {}
+      if (!(lang in l)) l[lang] = part.label
+      labels.set(part.id, l)
+    }
+  }
+  const defaults = getElementType('button')?.createProps({
+    language: 'de',
+    orientation: 'landscape',
+  }) as ButtonProps | undefined
+  if (!defaults) return []
+  const out: PageElement<ButtonProps>[] = []
+  for (const link of p.links) {
+    const label = labels.get(link.id)
+    if (!label) continue
+    const first = Object.values(label)[0] ?? ''
+    out.push({
+      ...(element as unknown as PageElement<ButtonProps>),
+      id: `${element.id}${LINK_ID_SEPARATOR}${link.id}` as Id,
+      type: 'button',
+      name: `${element.name} › ${first}`,
+      props: {
+        ...defaults,
+        label,
+        target: link.target as ButtonProps['target'],
+        actions: link.actions,
+        enabledIf: link.enabledIf,
+        disabledHint: link.disabledHint,
+        moreConditions: [],
+        whenDisabled: 'grey',
+      },
+    })
+  }
+  return out
 }
 
 export function buttonTarget(element: PageElement): ButtonTarget {
@@ -219,6 +283,30 @@ export function setButtonTarget(
   targetId: Id | null,
 ): Command<ProjectData> | null {
   const target = targetFromId(targetId)
+  if (isTextLinkButtonId(elementId)) {
+    // Text-Button: Ziel steht am Link im Text-Element
+    const [textId, linkId] = elementId.split(LINK_ID_SEPARATOR) as [Id, string]
+    const el = data.pages.find((p) => p.id === pageId)?.elements.find((e) => e.id === textId)
+    const links = (el?.props as unknown as TextProps | undefined)?.links
+    if (!el || !links) return null
+    return updateElements(
+      data,
+      pageId,
+      [
+        {
+          id: textId,
+          change: {
+            props: {
+              links: links.map((l) =>
+                l.id === linkId ? { ...l, target: target as TextLink['target'] } : l,
+              ),
+            },
+          },
+        },
+      ],
+      targetId ? 'commands.connectButton' : 'commands.disconnectButton',
+    )
+  }
   return updateElements(
     data,
     pageId,

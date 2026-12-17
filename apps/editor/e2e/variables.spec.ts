@@ -180,7 +180,7 @@ test('Kaufen-Button: Bedingung, Aktionen, Meldung, gesperrt mit Hinweis', async 
   await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
   const files = await readdir(join(projectDir, 'seiten'))
   const saved = JSON.parse(await readFile(join(projectDir, 'seiten', files[0]!), 'utf8'))
-  expect(saved.formatVersion).toBe(21)
+  expect(saved.formatVersion).toBe(22)
   const button = saved.elements.find((e: { type: string }) => e.type === 'button')
   expect(button.props.moreConditions).toHaveLength(1)
   expect(button.props.moreConditions[0]).toMatchObject({
@@ -237,6 +237,30 @@ test('Erscheinen per Klick: Text taucht erst nach einem Klick auf den Bildschirm
   await testWindow.getByTestId('page-click-more').click({ position: { x: 5, y: 5 } })
   await expect(testWindow.getByText('Nachricht von Anna')).toBeVisible()
   await expect(testWindow.getByTestId('page-click-more')).toHaveCount(0)
+  await testWindow
+    .getByTestId('test-close')
+    .click({ noWaitAfter: true })
+    .catch(() => undefined)
+  await expect.poll(() => app.windows().length).toBe(1)
+})
+
+test('Text-Button: Wort im Text wird klickbar und löst Aktionen aus', async () => {
+  await page.getByTestId('add-text').click()
+  await page.getByTestId('text-editor').fill('Geh ins Studio')
+  await page.keyboard.press('Escape')
+  await page.getByTestId('text-link-phrase').fill('Studio')
+  await page.getByTestId('text-link-add').click()
+  await expect(page.getByTestId('text-link')).toHaveCount(1)
+  await expect(page.getByTestId('board').getByTestId('game-text-link')).toHaveText('Studio')
+  await page.getByTestId('text-link').getByTestId('add-action').click()
+  await page.getByTestId('action-formula-0').fill('geld += 1')
+  await page.getByTestId('action-formula-0').press('Enter')
+  const [testWindow] = await Promise.all([
+    app.waitForEvent('window'),
+    page.getByTestId('test-start').click(),
+  ])
+  await testWindow.getByTestId('game-text-link').click()
+  await expect(testWindow.getByTestId('test-window')).toContainText('Konto: 1.235,50')
   await testWindow
     .getByTestId('test-close')
     .click({ noWaitAfter: true })
