@@ -34,6 +34,8 @@ _(noch keine)_
 ## Wünsche
 
 - 18.12.2026: **„Neu anlegen“ direkt im Feld „Stellt ein“** (Schalter, Schieberegler, Eingabefeld): kleines Fenster mit Name, Startwert (bei Zahl auch Min/Max), „Anlegen“ → Variable wird im Reiter „Variablen“ erzeugt und sofort am Element eingestellt. Ein Rückgängig nimmt beides zurück. Weniger Menüwechsel. Gleiches Muster später auch an anderen Stellen, wo Variablen gewählt werden (Berechnen „Ergebnis in“, Werte ändern …).
+- 18.12.2026: **Reiter „Variablen“: „+ Neu“ immer sichtbar** – Knopf (und Suche) oben fest stehen lassen, die Liste scrollt darunter. Heute muss man bei langen Listen hoch- und wieder runterscrollen.
+- 18.12.2026: **Variablen in Gruppen/Tabs** (z. B. Charakter, Fähigkeiten, Geld & Ruf, Einstellungen, Story): Tab-Leiste über der Liste wie bei den Kapiteln, „Alle“-Tab, Variablen per Ziehen oder Auswahl in eine Gruppe, neue Variable landet im offenen Tab. Rein zur Ordnung – Formeln bleiben bei `name`. Gleiches Muster prüfen für Objekte, Figuren, Regeln, Erfolge.
 
 _(noch keine)_
 
