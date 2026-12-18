@@ -802,7 +802,9 @@
     "crossChapter": "Darf aus anderen Kapiteln angesprungen werden. Ohne dieses Häkchen warnt „Prüfen“, wenn ein Button oder Kasten aus einem anderen Kapitel hierher springt – so fallen versehentliche Rücksprünge und Schleifen auf.",
     "chapterJump": "Kennzeichnet diesen Absprung als gewollten Sprung in ein anderes Kapitel. Der Landepunkt braucht zusätzlich „Kapitelübergreifend“, sonst warnt „Prüfen“.",
     "textLinks": "Ein Stück Text wird klickbar wie ein Button – z. B. „Geh ins Studio“, wobei nur „Studio“ klickbar ist. Wort eintippen und „Als Button“ klicken oder beim Schreiben direkt auf der Seite das Wort markieren und Strg+K drücken. Im Text steht es dann als [[Studio|…]]. Ziel, Aktionen und Bedingung stellst du hier ein, im Ablauf bekommt jeder Text-Button einen eigenen Anker. Übersetzungen: in der anderen Sprache dasselbe [[…|…]] mit der gleichen Kennung schreiben.",
-    "textLinkUnderline": "Text-Buttons sind normalerweise unterstrichen, damit man sieht, dass man darauf klicken kann."
+    "textLinkUnderline": "Text-Buttons sind normalerweise unterstrichen, damit man sieht, dass man darauf klicken kann.",
+    "dialogMoreLines": "Mehr Zeilen in derselben Box: Im Spiel zeigt jeder Klick auf die Seite die nächste Zeile (auch mit anderer Figur). Nach der letzten Zeile passiert nichts mehr – das Spiel kann nicht „weiterrutschen“. Buttons, die danach kommen sollen: bei „Erscheinen“ „beim Klick“ und die Nummer nach der letzten Zeile (Box beim Betreten + 3 weitere Zeilen → Klick Nr. 4).",
+    "dialogHideStep": "Wie lange die Box stehen bleibt: 0 = immer. Sonst verschwindet sie beim Klick Nr. … – z. B. wenn mehrere Boxen untereinander stehen wie in einem Chat und die oberste irgendwann weg soll."
   },
   "flow": {
     "view": "Ansicht der Mitte",
@@ -1590,7 +1592,10 @@
     "answerCondition": "Nur zeigen, wenn",
     "answerConditionPlaceholder": "leer = immer",
     "addAnswer": "Antwort",
-    "removeAnswer": "Antwort löschen"
+    "removeAnswer": "Antwort löschen",
+    "moreLines": "Weitere Zeilen",
+    "moreAdd": "+ Weitere Zeile",
+    "hideStep": "Verschwindet beim Klick Nr. (0 = bleibt)"
   },
   "achievements": {
     "title": "Erfolge",

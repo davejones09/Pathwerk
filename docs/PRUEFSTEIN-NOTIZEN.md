@@ -79,7 +79,9 @@ Stellen, an denen der ausgedruckte Spickzettel nicht gereicht hat (fehlt, unklar
 - 17.12.2026: **Speichern/Laden** und **Spiel beenden** stehen nirgends – gibt es noch nicht (Spielstände, Speicherplatz-Liste, Beenden kommen mit Etappe 7). ⚠ Für den Prolog: Umweg = Button „Hauptmenü“; Speichern/Laden-Seiten nur als Attrappe bauen. → im Spickzettel als „Noch nicht da“ vermerkt.
 - 18.12.2026 (Prolog, Einstellungsmenü): David wollte per **Schalter** „NSFW an/aus“ einstellen und dachte, der Schalter kann nur fertige Einstellungen (Vollbild …). Geht aber mit eigener Variable der Art **Ja/Nein** – erscheint dann unter „Stellt ein“. Weder Spickzettel noch Inspektor sagen das. → Spickzettel ergänzen; Auswahl „Stellt ein“ ohne passende Variable: Hinweis „Eigene Ja/Nein-Variable anlegen …“ bzw. Knopf „+ Neue Variable“ direkt im Feld.
 
-## Plan „Prüfstein-Reparaturen“ (Vorschlag 19.12.2026, noch nicht freigegeben)
+## Plan „Prüfstein-Reparaturen“ (19.12.2026)
+
+**Gebaut (0.6.14):** Dialogbox mit weiteren Zeilen (Klick = nächste Zeile, danach Schluss → kein Festfahren) + „Verschwindet beim Klick Nr.“ (Davids Wunsch für Boxen untereinander). Rest folgt nach Mittwoch.
 
 Davids Reihenfolge (19.12.2026): **Dialoge auf der Seite zuerst**, „Auge nur im Editor“ nachrangig (für ihn bekannt). Davids Nutzungsvolumen ist knapp (74 % verbraucht bis Mittwoch) – in kleinen Teilen bauen, nach jedem Teil Meldung.
 

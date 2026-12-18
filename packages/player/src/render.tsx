@@ -1,4 +1,6 @@
 import {
+  elementClickSteps,
+  dialogBoxGone,
   ARTBOARD,
   pageSize,
   anchoredFrame,
@@ -29,7 +31,6 @@ import {
   stripTextLinks,
   textLinkButtons,
   clickStep,
-  nextClickStep,
   mediaWeights,
   subtitleAt,
   type SubtitleCue,
@@ -55,6 +56,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ComponentType } f
  */
 
 export interface RenderContext {
+  /** Im Spiel: wie viele Klick-Schritte auf dieser Seite schon gezeigt sind (Dialogbox-Zeilen) */
+  revealed?: number
   language: Language
   /** Ausweichsprache, wenn ein Text in `language` fehlt */
   fallbackLanguage: Language
@@ -1220,11 +1223,11 @@ export function PageView({
         !ctx.env ||
         (isElementVisible(el, ctx.env) && appears(el, key, ctx.env)),
     )
+  // Klick-Schritte: „Erscheinen beim Klick“ und weitere Zeilen von Dialogboxen
   const next = playing
-    ? nextClickStep(
-        shown.map(({ el }) => el.animation),
-        revealed,
-      )
+    ? shown
+        .flatMap(({ el }) => elementClickSteps(el))
+        .reduce<number | null>((m, s) => (s > revealed && (m === null || s < m) ? s : m), null)
     : null
   return (
     <div
@@ -1262,7 +1265,11 @@ export function PageView({
       >
         {shown
           // Noch nicht dran: Elemente, die erst bei einem späteren Klick erscheinen
-          .filter(({ el }) => !playing || (clickStep(el.animation) ?? 0) <= revealed)
+          .filter(
+            ({ el }) =>
+              !playing ||
+              ((clickStep(el.animation) ?? 0) <= revealed && !dialogBoxGone(el, revealed)),
+          )
           .map(({ el, ctx, key }) => (
             <ElementView
               key={key}
@@ -1271,7 +1278,7 @@ export function PageView({
                   ? { ...el, frame: anchoredFrame(el.frame, el.anchor, extra) }
                   : el
               }
-              context={ctx}
+              context={playing ? { ...ctx, revealed } : ctx}
             />
           ))}
       </div>

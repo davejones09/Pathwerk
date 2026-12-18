@@ -10,6 +10,8 @@ import {
   type ShownDialog,
   type ShownLine,
   type GameValues,
+  dialogBoxLineIndex,
+  dialogBoxLines,
 } from '@pathwerk/core'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { playSound } from './sounds'
@@ -85,6 +87,7 @@ export function DialogView({
   height,
   footer,
   onClick,
+  skipStopsClick = false,
   testId,
 }: {
   line: ShownLine
@@ -95,6 +98,8 @@ export function DialogView({
   height: number
   footer?: React.ReactNode
   onClick?: (done: boolean, skip: () => void) => void
+  /** Klick während der Schreibmaschine zeigt nur die ganze Zeile – geht nicht an die Seite weiter */
+  skipStopsClick?: boolean
   testId?: string
 }) {
   const tw = useTypewriter(line.text, cps, typewriter)
@@ -134,7 +139,10 @@ export function DialogView({
       style={box}
       data-testid={testId}
       data-done={tw.done ? 'true' : 'false'}
-      onClick={() => onClick?.(tw.done, tw.skip)}
+      onClick={(e) => {
+        if (skipStopsClick && !tw.done) e.stopPropagation()
+        onClick?.(tw.done, tw.skip)
+      }}
     >
       {img}
       <div
@@ -175,17 +183,22 @@ export function DialogView({
 function DialogBoxRenderer({ element, context }: ElementRendererProps<DialogBoxProps>) {
   const p = element.props
   const data = context.dialogData?.()
-  const character = data ? findCharacter(data, p.characterId) : undefined
-  const raw = resolveText(p.text, context.language, context.fallbackLanguage)
+  // Prüfstein: weitere Zeilen – jeder Klick auf die Seite zeigt die nächste
+  const base =
+    element.animation && element.animation.trigger === 'click' ? element.animation.step : 0
+  const index = context.mode === 'play' ? dialogBoxLineIndex(p, base, context.revealed ?? 0) : 0
+  const current = index === 0 ? p : dialogBoxLines(p)[index - 1]!
+  const character = data ? findCharacter(data, current.characterId) : undefined
+  const raw = resolveText(current.text, context.language, context.fallbackLanguage)
   const text =
     context.env && context.mode === 'play'
       ? renderTemplate(raw, context.env, context.language)
       : raw
   const line: ShownLine = {
-    id: element.id,
+    id: index === 0 ? element.id : `${element.id}-${index}`,
     name: character ? characterName(data!, character) : '',
     color: character?.color ?? '#ffffff',
-    portraitAssetId: character ? portraitFor(character, p.mood) : null,
+    portraitAssetId: character ? portraitFor(character, index === 0 ? p.mood : '') : null,
     voiceAssetId: character?.voiceAssetId ?? null,
     text: text || (context.mode === 'editor' ? (context.placeholders?.text ?? '…') : ''),
   }
@@ -200,6 +213,7 @@ function DialogBoxRenderer({ element, context }: ElementRendererProps<DialogBoxP
       typewriter={p.typewriter && context.mode === 'play'}
       height={element.frame.height}
       onClick={context.mode === 'play' ? (done, skip) => !done && skip() : undefined}
+      skipStopsClick
       testId="game-dialog-box"
     />
   )

@@ -802,7 +802,9 @@
     "crossChapter": "TODO: Darf aus anderen Kapiteln angesprungen werden. Ohne dieses Häkchen warnt „Prüfen“, wenn ein Button oder Kasten aus einem anderen Kapitel hierher springt – so fallen versehentliche Rücksprünge und Schleifen auf.",
     "chapterJump": "TODO: Kennzeichnet diesen Absprung als gewollten Sprung in ein anderes Kapitel. Der Landepunkt braucht zusätzlich „Kapitelübergreifend“, sonst warnt „Prüfen“.",
     "textLinks": "TODO: Ein Stück Text wird klickbar wie ein Button – z. B. „Geh ins Studio“, wobei nur „Studio“ klickbar ist. Wort eintippen und „Als Button“ klicken oder beim Schreiben direkt auf der Seite das Wort markieren und Strg+K drücken. Im Text steht es dann als [[Studio|…]]. Ziel, Aktionen und Bedingung stellst du hier ein, im Ablauf bekommt jeder Text-Button einen eigenen Anker. Übersetzungen: in der anderen Sprache dasselbe [[…|…]] mit der gleichen Kennung schreiben.",
-    "textLinkUnderline": "TODO: Text-Buttons sind normalerweise unterstrichen, damit man sieht, dass man darauf klicken kann."
+    "textLinkUnderline": "TODO: Text-Buttons sind normalerweise unterstrichen, damit man sieht, dass man darauf klicken kann.",
+    "dialogMoreLines": "TODO: More lines in the same box: each click on the page shows the next line. After the last line nothing happens.",
+    "dialogHideStep": "TODO: How long the box stays: 0 = always, otherwise it disappears on click no. …"
   },
   "flow": {
     "view": "Centre view",
@@ -1590,7 +1592,10 @@
     "answerCondition": "TODO: Nur zeigen, wenn",
     "answerConditionPlaceholder": "TODO: leer = immer",
     "addAnswer": "TODO: Antwort",
-    "removeAnswer": "TODO: Antwort löschen"
+    "removeAnswer": "TODO: Antwort löschen",
+    "moreLines": "TODO: More lines",
+    "moreAdd": "TODO: + More line",
+    "hideStep": "TODO: Disappears on click no. (0 = stays)"
   },
   "achievements": {
     "title": "TODO: Erfolge",

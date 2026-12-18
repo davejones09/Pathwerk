@@ -1,5 +1,5 @@
 import { findCharacter, characterName, portraitFor } from './characters'
-import { mapLocalizedTemplate, registerElementType } from './elements'
+import { mapLocalizedTemplate, registerElementType, type PageElement } from './elements'
 import { evaluateCondition, renderTemplate } from './formula'
 import { resolveText, type Language, type LocalizedText } from './i18n'
 import { createId, isId, type Id } from './ids'
@@ -39,6 +39,75 @@ export interface DialogBoxProps {
   borderRadius: number
   /** Text erscheint Buchstabe für Buchstabe (Tempo aus der Einstellung „Textgeschwindigkeit“) */
   typewriter: boolean
+  /**
+   * Prüfstein: weitere Zeilen in derselben Box. Jeder Klick auf die Seite zeigt die nächste
+   * (als Klick-Schritte nach dem Schritt der Box) – nach der letzten passiert nichts mehr.
+   * Fehlt in älteren Seiten = keine weiteren Zeilen.
+   */
+  more?: DialogBoxLine[]
+  /**
+   * Davids Wunsch: wie lange die Box bleibt – `null`/fehlt = bleibt stehen,
+   * sonst verschwindet sie beim Klick Nr. … (für Boxen untereinander wie in einem Chat)
+   */
+  hideStep?: number | null
+}
+
+/** Klick-Nr., bei der die Box verschwindet (oder null) */
+export function dialogBoxHideStep(p: Partial<DialogBoxProps>): number | null {
+  return typeof p.hideStep === 'number' && p.hideStep >= 1 ? Math.round(p.hideStep) : null
+}
+
+/** Eine weitere Zeile der Dialogbox */
+export interface DialogBoxLine {
+  id: string
+  characterId: Id | null
+  text: LocalizedText
+}
+
+export function createDialogBoxLine(characterId: Id | null = null): DialogBoxLine {
+  return { id: `z${createId('node').slice(4, 12)}`, characterId, text: {} }
+}
+
+/** Weitere Zeilen einer Dialogbox (leer, wenn keine) */
+export function dialogBoxLines(p: Partial<DialogBoxProps>): DialogBoxLine[] {
+  return Array.isArray(p.more) ? p.more : []
+}
+
+/**
+ * Welche Zeile gerade dran ist: 0 = erste (`text`), 1 = erste weitere Zeile …
+ * `base` = Klick-Schritt der Box selbst (0, wenn sie beim Betreten erscheint).
+ */
+export function dialogBoxLineIndex(
+  p: Partial<DialogBoxProps>,
+  base: number,
+  revealed: number,
+): number {
+  return Math.max(0, Math.min(dialogBoxLines(p).length, revealed - base))
+}
+
+/**
+ * Alle Klick-Schritte eines Elements: sein eigener („Erscheinen: beim Klick“) und bei
+ * Dialogboxen je weitere Zeile einer mehr.
+ */
+export function elementClickSteps(el: Pick<PageElement, 'type' | 'props' | 'animation'>): number[] {
+  const own = el.animation && el.animation.trigger === 'click' ? el.animation.step : null
+  if (el.type !== 'dialogBox') return own === null ? [] : [own]
+  const base = own ?? 0
+  const p = el.props as Partial<DialogBoxProps>
+  const lines = dialogBoxLines(p)
+  const hide = dialogBoxHideStep(p)
+  return [
+    ...(own === null ? [] : [own]),
+    ...lines.map((_, i) => base + i + 1),
+    ...(hide === null ? [] : [hide]),
+  ]
+}
+
+/** Ist die Dialogbox schon wieder verschwunden? */
+export function dialogBoxGone(el: Pick<PageElement, 'type' | 'props'>, revealed: number): boolean {
+  if (el.type !== 'dialogBox') return false
+  const hide = dialogBoxHideStep(el.props as Partial<DialogBoxProps>)
+  return hide !== null && revealed >= hide
 }
 
 registerElementType<DialogBoxProps>({
@@ -73,12 +142,39 @@ registerElementType<DialogBoxProps>({
     for (const k of ['fontSize', 'borderRadius'] as const)
       if (typeof p[k] !== 'number' || (p[k] as number) < 0) errors.push(k)
     if (typeof p.fontFamily !== 'string') errors.push('fontFamily')
+    if (
+      p.more !== undefined &&
+      !(
+        Array.isArray(p.more) &&
+        p.more.every(
+          (l) =>
+            l &&
+            typeof l.id === 'string' &&
+            (l.characterId === null || isId(l.characterId, 'character')) &&
+            isText(l.text),
+        )
+      )
+    )
+      errors.push('more')
+    if (
+      p.hideStep !== undefined &&
+      p.hideStep !== null &&
+      !(typeof p.hideStep === 'number' && p.hideStep >= 1)
+    )
+      errors.push('hideStep')
     return errors
   },
   assetIds: () => [],
   mapFormulas: (p, map) => {
     const text = mapLocalizedTemplate(p.text, map, 'text')
-    return text === p.text ? p : { ...p, text }
+    const lines = dialogBoxLines(p)
+    const more = lines.map((l, i) => {
+      const t = mapLocalizedTemplate(l.text, map, `more.${i}`)
+      return t === l.text ? l : { ...l, text: t }
+    })
+    const moreChanged = more.some((l, i) => l !== lines[i])
+    if (text === p.text && !moreChanged) return p
+    return { ...p, text, ...(moreChanged ? { more } : {}) }
   },
 })
 

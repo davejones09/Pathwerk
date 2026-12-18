@@ -2,6 +2,9 @@ import {
   BUILTIN_FONTS,
   createDialogAnswer,
   createDialogLine,
+  createDialogBoxLine,
+  dialogBoxLines,
+  type DialogBoxLine,
   fontStack,
   type DialogAnswer,
   type DialogBoxProps,
@@ -82,6 +85,74 @@ function MoodSelect({
   )
 }
 
+/** Prüfstein: weitere Zeilen in derselben Dialogbox – jeder Klick im Spiel zeigt die nächste */
+function MoreLines({
+  p,
+  languages,
+  set,
+}: {
+  p: DialogBoxProps
+  languages: (keyof DialogBoxLine['text'])[]
+  set: (change: Partial<DialogBoxProps>, labelKey?: string) => void
+}) {
+  const { t } = useTranslation()
+  const lines = dialogBoxLines(p)
+  const change = (i: number, line: DialogBoxLine | null): void => {
+    const next = [...lines]
+    if (line) next[i] = line
+    else next.splice(i, 1)
+    set({ more: next }, 'commands.editText')
+  }
+  return (
+    <div className="field">
+      <FieldLabel text={t('dialog.moreLines')} help={t('help.dialogMoreLines')} />
+      {lines.map((line, i) => (
+        <div key={line.id} className="dialog-more-line" data-testid={`dialog-more-${i}`}>
+          <div className="row">
+            <span className="muted">{i + 2}.</span>
+            <CharacterSelect
+              value={line.characterId}
+              onChange={(characterId) => change(i, { ...line, characterId })}
+              testId={`dialog-more-character-${i}`}
+            />
+            <button
+              type="button"
+              className="btn small"
+              title={t('dialog.removeLine')}
+              onClick={() => change(i, null)}
+            >
+              ✕
+            </button>
+          </div>
+          {languages.map((lang) => (
+            <TextField
+              key={lang}
+              multiline
+              label={languages.length > 1 ? LANGUAGE_NAMES[lang] : ''}
+              value={line.text[lang] ?? ''}
+              onCommit={(v) => change(i, { ...line, text: { ...line.text, [lang]: v } })}
+              testId={`dialog-more-text-${i}-${lang}`}
+            />
+          ))}
+        </div>
+      ))}
+      <button
+        type="button"
+        className="btn small"
+        onClick={() =>
+          set(
+            { more: [...lines, createDialogBoxLine(lines.at(-1)?.characterId ?? p.characterId)] },
+            'commands.editText',
+          )
+        }
+        data-testid="dialog-add-line"
+      >
+        {t('dialog.moreAdd')}
+      </button>
+    </div>
+  )
+}
+
 /** Etappe 6e: Dialogbox auf der Seite */
 export function DialogBoxFields({ props: p, update }: { props: DialogBoxProps; update: Update }) {
   const { t } = useTranslation()
@@ -117,6 +188,16 @@ export function DialogBoxFields({ props: p, update }: { props: DialogBoxProps; u
           testId={`dialog-box-text-${lang}`}
         />
       ))}
+      <MoreLines p={p} languages={languages} set={set} />
+      <NumberField
+        label={t('dialog.hideStep')}
+        help={t('help.dialogHideStep')}
+        value={p.hideStep ?? 0}
+        min={0}
+        max={99}
+        onCommit={(n) => set({ hideStep: n >= 1 ? Math.round(n) : null })}
+        testId="dialog-box-hide-step"
+      />
       <Toggles<'left' | 'right'>
         label={t('dialog.portraitSide')}
         options={[
