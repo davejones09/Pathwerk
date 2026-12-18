@@ -45,6 +45,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Wünsche
 
+- 18.12.2026 (Storyline): **Timer / Verschwinden nach Zeit** – Bild soll erscheinen und nach einer Zeit wieder verschwinden, mit Ein- und Ausblenden. Heute geht nur Erscheinen mit Verzögerung (max. 10 s) + Einblenden. Es fehlen: „Verschwinden“ (nach Zeit / beim Klick Nr. …, mit Ausblenden) und der in CLAUDE.md Abschnitt 6 geplante Logik-Kasten **„Warten“** (nie gebaut). Umweg: kurzes Vollbild-Video (Aktion/Kasten „Video abspielen“), das sich nach dem Ende selbst ausblendet.
+
 - 18.12.2026: **„Neu anlegen“ direkt im Feld „Stellt ein“** (Schalter, Schieberegler, Eingabefeld): kleines Fenster mit Name, Startwert (bei Zahl auch Min/Max), „Anlegen“ → Variable wird im Reiter „Variablen“ erzeugt und sofort am Element eingestellt. Ein Rückgängig nimmt beides zurück. Weniger Menüwechsel. Gleiches Muster später auch an anderen Stellen, wo Variablen gewählt werden (Berechnen „Ergebnis in“, Werte ändern …).
 - 18.12.2026: **Reiter „Variablen“: „+ Neu“ immer sichtbar** – Knopf (und Suche) oben fest stehen lassen, die Liste scrollt darunter. Heute muss man bei langen Listen hoch- und wieder runterscrollen.
 - 18.12.2026: **Variablen in Gruppen/Tabs** (z. B. Charakter, Fähigkeiten, Geld & Ruf, Einstellungen, Story): Tab-Leiste über der Liste wie bei den Kapiteln, „Alle“-Tab, Variablen per Ziehen oder Auswahl in eine Gruppe, neue Variable landet im offenen Tab. Rein zur Ordnung – Formeln bleiben bei `name`. Gleiches Muster prüfen für Objekte, Figuren, Regeln, Erfolge.
