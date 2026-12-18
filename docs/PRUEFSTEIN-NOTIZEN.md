@@ -78,3 +78,13 @@ Stellen, an denen der ausgedruckte Spickzettel nicht gereicht hat (fehlt, unklar
 - 17.12.2026 (David beim Durchblättern, vor dem Bauen): **Musik hinzufügen** fehlt im Spickzettel (Import als Musik, Seiten-Eigenschaften „Musik“, Aktion „Musik“). → im Spickzettel nachgetragen.
 - 17.12.2026: **Speichern/Laden** und **Spiel beenden** stehen nirgends – gibt es noch nicht (Spielstände, Speicherplatz-Liste, Beenden kommen mit Etappe 7). ⚠ Für den Prolog: Umweg = Button „Hauptmenü“; Speichern/Laden-Seiten nur als Attrappe bauen. → im Spickzettel als „Noch nicht da“ vermerkt.
 - 18.12.2026 (Prolog, Einstellungsmenü): David wollte per **Schalter** „NSFW an/aus“ einstellen und dachte, der Schalter kann nur fertige Einstellungen (Vollbild …). Geht aber mit eigener Variable der Art **Ja/Nein** – erscheint dann unter „Stellt ein“. Weder Spickzettel noch Inspektor sagen das. → Spickzettel ergänzen; Auswahl „Stellt ein“ ohne passende Variable: Hinweis „Eigene Ja/Nein-Variable anlegen …“ bzw. Knopf „+ Neue Variable“ direkt im Feld.
+
+## Plan „Prüfstein-Reparaturen“ (Vorschlag 19.12.2026, noch nicht freigegeben)
+
+Davids Reihenfolge (19.12.2026): **Dialoge auf der Seite zuerst**, „Auge nur im Editor“ nachrangig (für ihn bekannt). Davids Nutzungsvolumen ist knapp (74 % verbraucht bis Mittwoch) – in kleinen Teilen bauen, nach jedem Teil Meldung.
+
+1. **Dialoge auf der Seite:** Seiten-Einstellung „Beim Betreten: Logik-Kasten starten“ (Dialog-Kasten läuft auf der neuen Seite), „Verschwinden“ (beim Klick Nr. / nach Zeit, mit Ausblenden), Logik-Kasten „Warten“, Dialogbox wächst mit.
+2. Festfahren-Schutz (Warnung im Test-Fenster + „Prüfen“), Platzhalter einzeln auswerten + Prüfung beim Tippen.
+3. Seitenübergang (alte Seite im Spielzustand), unterer Bereich vergrößerbar, kein Intro bei „Ab dieser Seite testen“, Vorschau mit Startwerten.
+4. Auge nur im Editor.
+5. Paket B (Komfort): „+ Neu anlegen“ im Feld „Stellt ein“ (+ Figuren-/Objekt-Werte), Figuren-Name mit `{…}`, Variablen-Reiter fester Knopf + Tabs, Sound-/Musik-Auswahl mit Vorhören, veraltete Hilfetexte, Spickzettel.
