@@ -51,6 +51,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Wünsche
 
+- 18.12.2026: **Sound- und Musik-Auswahl wie die Bildauswahl** – heute nur eine Namensliste. Gewünscht: Suche + Ordner-Filter (wie `AssetPicker` bei Bildern) und **Vorhören** (▶ neben jedem Eintrag, Klick nochmal = Stopp, Länge anzeigen). Gilt für Klicksound, Aktion „Sound abspielen“, Stimmgeräusch, Erfolgs-Ton und die Playlist (Musik), dort mit Mehrfachauswahl.
+
 - 18.12.2026 (Storyline): **Timer / Verschwinden nach Zeit** – Bild soll erscheinen und nach einer Zeit wieder verschwinden, mit Ein- und Ausblenden. Heute geht nur Erscheinen mit Verzögerung (max. 10 s) + Einblenden. Es fehlen: „Verschwinden“ (nach Zeit / beim Klick Nr. …, mit Ausblenden) und der in CLAUDE.md Abschnitt 6 geplante Logik-Kasten **„Warten“** (nie gebaut). Umweg: kurzes Vollbild-Video (Aktion/Kasten „Video abspielen“), das sich nach dem Ende selbst ausblendet.
 
 - 18.12.2026: **„Neu anlegen“ direkt im Feld „Stellt ein“** (Schalter, Schieberegler, Eingabefeld): kleines Fenster mit Name, Startwert (bei Zahl auch Min/Max), „Anlegen“ → Variable wird im Reiter „Variablen“ erzeugt und sofort am Element eingestellt. Ein Rückgängig nimmt beides zurück. Weniger Menüwechsel. Gleiches Muster später auch an anderen Stellen, wo Variablen gewählt werden (Berechnen „Ergebnis in“, Werte ändern …).
