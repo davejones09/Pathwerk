@@ -39,6 +39,7 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 ## Umwege, die gut funktioniert haben
 
 - ⚠ 18.12.2026 (Storyline): **„Erscheinen beim Klick“ lässt das Vorige stehen** – bei Dialogboxen nacheinander bleibt die alte Box sichtbar. Umweg: Variable `schritt` (Zahl), unsichtbarer Button über die ganze Seite (Aktion `schritt += 1`, kein Ziel), Dialogboxen „Sichtbar nur wenn `schritt = 1`“, „`= 2`“ …; Zurücksetzen per Regel „Seite betreten → `schritt = 0`“. → Nach dem Prüfstein: „Verschwinden“ wie „Erscheinen“ (beim Klick Nr. …, mit Animation), bzw. Dialog-Kasten beim Betreten (s. o.).
+  - Stolperfalle beim Umbau: Die Boxen hatten noch „Erscheinen: beim Klick“ und tauchten deshalb trotz `schritt` nicht auf (Button-Klicks zählen nicht als Seiten-Klick). → Editor-Hinweis, wenn ein Element „beim Klick“ erscheinen soll, die Seite aber keine Klickfläche frei hat bzw. Prüfen-Warnung.
 
 - ⚠ 18.12.2026 (Storyline): **Dialog beim Betreten einer Seite** geht nicht – der Kasten „Dialog“ läuft nur, wenn ein Button/Kasten durch ihn hindurchführt, und Regeln können nur auf Seiten springen, nicht auf Kästen. Umweg: Dialogbox-Elemente (Figur auf die Seite ziehen) je Zeile übereinander + „Erscheinen: beim Klick“ Nr. 1, 2, 3 …, Antworten als Buttons mit der letzten Klick-Nr. Bzw. Button → Kasten „Dialog“ → „Weiter“ → Seite (Dialog läuft dann aber noch über der alten Seite). → Nach dem Prüfstein: Seiten-Eigenschaft „Beim Betreten: Logik-Kasten starten“ (bzw. Regel „danach zu …“ auch auf Kästen), Dialog-Kasten auf der neuen Seite.
 
