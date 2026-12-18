@@ -27,6 +27,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Fehler
 
+- ⛔ 18.12.2026 (Storyline): **Im Editor ausgeblendete Elemente (Auge in der Ebenenliste) fehlen auch im Spiel.** David hat Dialogboxen zum Bauen ausgeblendet und lange gesucht, warum sie im Spiel nicht kommen. Ursache: `element.hidden` wirkt im Player (`render.tsx` `display: none`) und in `flow.ts` (`isElementVisible`). → „Ausblenden“ nur im Editor wirken lassen (Spiel, Test, Export ignorieren es; fürs Spiel gibt es „Sichtbar nur wenn“). Bis dahin mindestens: „Prüfen“ warnt bei ausgeblendeten Elementen, Test-Fenster zeigt Hinweis. Vorhandene Projekte: beim Umstellen klären, ob jemand „ausgeblendet“ bewusst fürs Spiel benutzt (dann per Migration in `visibleIf: falsch` umwandeln?).
+
 - ⚠ 18.12.2026: **Pathwerk-Intro läuft auch bei „Ab dieser Seite testen“** – nervt beim schnellen Testen. Umweg: Klick/Esc überspringt. → Intro bei „Ab dieser Seite testen“ weglassen (Vorschlag: im Test-Fenster nur bei ▶ Testen ab Spielstart, im Export immer).
 - 💡 18.12.2026: Den Zähler-Umweg (unsichtbarer Button + `schritt`) hätte David selbst gefunden, ein Käufer vermutlich nicht.
 
