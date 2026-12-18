@@ -33,6 +33,8 @@ _(noch keine)_
 
 ## Wünsche
 
+- 18.12.2026: **„Neu anlegen“ direkt im Feld „Stellt ein“** (Schalter, Schieberegler, Eingabefeld): kleines Fenster mit Name, Startwert (bei Zahl auch Min/Max), „Anlegen“ → Variable wird im Reiter „Variablen“ erzeugt und sofort am Element eingestellt. Ein Rückgängig nimmt beides zurück. Weniger Menüwechsel. Gleiches Muster später auch an anderen Stellen, wo Variablen gewählt werden (Berechnen „Ergebnis in“, Werte ändern …).
+
 _(noch keine)_
 
 ## Handbuch-Lücken
