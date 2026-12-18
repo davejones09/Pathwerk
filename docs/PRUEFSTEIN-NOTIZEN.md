@@ -19,6 +19,7 @@ Davids Regel (17.12.2026): Beim Neubau von „Auslöser“ wird **nichts am Code
 | Baustein                                                                                   | Zeit   | Handbuch nachgeschlagen | Bemerkung                                                 |
 | ------------------------------------------------------------------------------------------ | ------ | ----------------------- | --------------------------------------------------------- |
 | Vorbereitung der Daten (Bilder, Musik, Story, Sounds, Sortierung) – außerhalb von Pathwerk | 1:30 h | –                       | 17.12.2026; Bau in Pathwerk startet später bzw. am 18.12. |
+| Start Bau in Pathwerk (Prolog)                                                             | –      | –                       | 18.12.2026, ca. 19:45 Uhr                                 |
 
 Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlimm (⛔ blockiert · ⚠ stört · 💡 Wunsch).
 
