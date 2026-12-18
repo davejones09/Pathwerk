@@ -52,6 +52,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Umwege, die gut funktioniert haben
 
+- ✅ 18.12.2026: **Kapitel als Tabs** im Ablauf funktionieren gut – Startseite, Hauptmenü, Einstellungen im Kapitel „Hauptseiten“, die Story im Kapitel „Prolog“ (Davids Rückmeldung: „hat super funktioniert“).
+
 - ✅ 18.12.2026 (Storyline): **Bildwechsel mit Überblenden innerhalb einer Seite** – Bilder nicht als Hintergrund, sondern als Bild-Elemente mit „Sichtbar nur wenn `schrittzähler = n`“ + „Erscheinen: Einblenden“. Mit dem Schrittzähler wechseln Bild und Dialog gemeinsam, das neue Bild blendet über das alte. (Ein echtes Ausblenden des alten fehlt noch, s. „Verschwinden“.) → Gutes Rezept für den Spickzettel („Bildergeschichte auf einer Seite“).
 
 - ⚠ 18.12.2026 (Storyline): **„Erscheinen beim Klick“ lässt das Vorige stehen** – bei Dialogboxen nacheinander bleibt die alte Box sichtbar. Umweg: Variable `schritt` (Zahl), unsichtbarer Button über die ganze Seite (Aktion `schritt += 1`, kein Ziel), Dialogboxen „Sichtbar nur wenn `schritt = 1`“, „`= 2`“ …; Zurücksetzen per Regel „Seite betreten → `schritt = 0`“. → Nach dem Prüfstein: „Verschwinden“ wie „Erscheinen“ (beim Klick Nr. …, mit Animation), bzw. Dialog-Kasten beim Betreten (s. o.).
