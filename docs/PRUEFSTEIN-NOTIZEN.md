@@ -24,6 +24,8 @@ Davids Regel (17.12.2026): Beim Neubau von „Auslöser“ wird **nichts am Code
 | Storyline, erste Seite: nach 19 Min. erst Hintergrund + Einstellungs-Button (aus Vorlage) – Zeit ging an Dialog-Kasten (läuft nicht beim Betreten), abgeschnittene Dialogbox und zu kleinen Figuren-Bereich verloren                                            | 0:19 h | 0:47 h                   | 18.12.2026, 20:40 Uhr – ⚠ deutlichster Bremsklotz bisher             |
 | **Prolog fertig und getestet** (Startseite, Hauptmenü, Einstellungen, Storyline/Studio/Storyline …)                                                                                                                                                             | –      | **2:48 h** (ohne Testen) | 18.12.2026, 23:55 Uhr – David: ohne Umwege/Probleme ca. die Hälfte   |
 
+**Prüfstein Teil 1 (Prolog) abgeschlossen – 19.12.2026, 00:16 Uhr.** Umfang bewusst geändert (David): Kameraregal, Kamerashop mit 4 Kameras, Shootings, Charakterstatus und Fähigkeiten wandern in **Kapitel 1** (= Prüfstein Teil 2) – „Der Spieler soll es genießen und nicht überladen werden.“ Teil 1 hat damit vor allem Menüs, Einstellungen, Erzählung/Dialoge, Eingabefeld und Werte-Anzeige geprüft; Systeme (Objekte, Wiederholer, Inventar, Zufall, Berechnen, Bild-Stufen, Erfolge) prüft Teil 2. Claude hat den Prolog am 19.12. komplett durchgespielt (Absicherung gegen Weiterklicken hält, Eingabefeld + `{studioname}` funktionieren).
+
 Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlimm (⛔ blockiert · ⚠ stört · 💡 Wunsch).
 
 ## Fehler
