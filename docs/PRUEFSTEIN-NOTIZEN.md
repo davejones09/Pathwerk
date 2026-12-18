@@ -30,17 +30,13 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Umwege, die gut funktioniert haben
 
-- 18.12.2026 (Storyline): **Dialog beim Betreten einer Seite** geht nicht – der Kasten „Dialog“ läuft nur, wenn ein Button/Kasten durch ihn hindurchführt, und Regeln können nur auf Seiten springen, nicht auf Kästen. Umweg: Dialogbox-Elemente (Figur auf die Seite ziehen) je Zeile übereinander + „Erscheinen: beim Klick“ Nr. 1, 2, 3 …, Antworten als Buttons mit der letzten Klick-Nr. Bzw. Button → Kasten „Dialog“ → „Weiter“ → Seite (Dialog läuft dann aber noch über der alten Seite). → Nach dem Prüfstein: Seiten-Eigenschaft „Beim Betreten: Logik-Kasten starten“ (bzw. Regel „danach zu …“ auch auf Kästen), Dialog-Kasten auf der neuen Seite.
-
-_(noch keine)_
+- ⚠ 18.12.2026 (Storyline): **Dialog beim Betreten einer Seite** geht nicht – der Kasten „Dialog“ läuft nur, wenn ein Button/Kasten durch ihn hindurchführt, und Regeln können nur auf Seiten springen, nicht auf Kästen. Umweg: Dialogbox-Elemente (Figur auf die Seite ziehen) je Zeile übereinander + „Erscheinen: beim Klick“ Nr. 1, 2, 3 …, Antworten als Buttons mit der letzten Klick-Nr. Bzw. Button → Kasten „Dialog“ → „Weiter“ → Seite (Dialog läuft dann aber noch über der alten Seite). → Nach dem Prüfstein: Seiten-Eigenschaft „Beim Betreten: Logik-Kasten starten“ (bzw. Regel „danach zu …“ auch auf Kästen), Dialog-Kasten auf der neuen Seite.
 
 ## Wünsche
 
 - 18.12.2026: **„Neu anlegen“ direkt im Feld „Stellt ein“** (Schalter, Schieberegler, Eingabefeld): kleines Fenster mit Name, Startwert (bei Zahl auch Min/Max), „Anlegen“ → Variable wird im Reiter „Variablen“ erzeugt und sofort am Element eingestellt. Ein Rückgängig nimmt beides zurück. Weniger Menüwechsel. Gleiches Muster später auch an anderen Stellen, wo Variablen gewählt werden (Berechnen „Ergebnis in“, Werte ändern …).
 - 18.12.2026: **Reiter „Variablen“: „+ Neu“ immer sichtbar** – Knopf (und Suche) oben fest stehen lassen, die Liste scrollt darunter. Heute muss man bei langen Listen hoch- und wieder runterscrollen.
 - 18.12.2026: **Variablen in Gruppen/Tabs** (z. B. Charakter, Fähigkeiten, Geld & Ruf, Einstellungen, Story): Tab-Leiste über der Liste wie bei den Kapiteln, „Alle“-Tab, Variablen per Ziehen oder Auswahl in eine Gruppe, neue Variable landet im offenen Tab. Rein zur Ordnung – Formeln bleiben bei `name`. Gleiches Muster prüfen für Objekte, Figuren, Regeln, Erfolge.
-
-_(noch keine)_
 
 ## Handbuch-Lücken
 
