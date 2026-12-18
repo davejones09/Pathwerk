@@ -26,6 +26,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Fehler
 
+- ⚠ 18.12.2026 (Storyline): **Langer Text in der Dialogbox wird abgeschnitten.** Umweg: Box größer ziehen bzw. Schrift kleiner. → Lösung nach dem Prüfstein: Box wächst mit (wie Texte, nach oben, wenn sie unten verankert ist), dazu Hinweis im Editor/„Prüfen“, wenn eine Zeile in irgendeiner Sprache nicht passt; als Rückfall Bildlauf in der Box. Gleiches beim Dialog-Kasten (Overlay) prüfen.
+
 - ⚠ Veraltete Hilfetexte (gefunden beim Nachschlagen 17.12.2026): `inspector.videoHint` („Musik und Ton steuerst du ab Etappe 5“) und `help.mediaKind` („… ab Etappe 5 extra gesteuert“) – Etappe 5 ist längst da. Nach dem Prüfstein korrigieren.
 
 ## Umwege, die gut funktioniert haben
