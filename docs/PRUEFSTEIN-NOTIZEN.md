@@ -26,6 +26,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Fehler
 
+- ⚠ 18.12.2026 (Figuren anlegen): **Unterer Bereich (Reiter Medien/Variablen/Regeln/Figuren/Objekte/Erfolge/Kalender) ist fest 260 px hoch** und lässt sich nicht vergrößern (`app.css` `.editor { grid-template-rows: 1fr 260px }`). Figuren-Bearbeitung viel zu eng. Kein Umweg. → Trennlinie zum Ziehen (Höhe merken), Doppelklick = groß/klein, evtl. Reiter als eigenes Fenster bzw. „Vollbild“-Knopf für den Bereich.
+
 - ⚠ 18.12.2026 (Storyline): **Langer Text in der Dialogbox wird abgeschnitten.** Umweg: Box größer ziehen bzw. Schrift kleiner. → Lösung nach dem Prüfstein: Box wächst mit (wie Texte, nach oben, wenn sie unten verankert ist), dazu Hinweis im Editor/„Prüfen“, wenn eine Zeile in irgendeiner Sprache nicht passt; als Rückfall Bildlauf in der Box. Gleiches beim Dialog-Kasten (Overlay) prüfen.
 
 - ⚠ Veraltete Hilfetexte (gefunden beim Nachschlagen 17.12.2026): `inspector.videoHint` („Musik und Ton steuerst du ab Etappe 5“) und `help.mediaKind` („… ab Etappe 5 extra gesteuert“) – Etappe 5 ist längst da. Nach dem Prüfstein korrigieren.
