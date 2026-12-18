@@ -4,3 +4,5 @@ dist
 coverage
 package-lock.json
 CLAUDE.md
+# Erzeugt vom Testspiel-Generator
+examples/ausloeser-mini

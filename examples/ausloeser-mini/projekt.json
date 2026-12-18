@@ -2,9 +2,7 @@
   "formatVersion": 5,
   "id": "prj_98ez873gjnki",
   "name": "Auslöser Mini",
-  "languages": [
-    "de"
-  ],
+  "languages": ["de"],
   "mainLanguage": "de",
   "orientation": "landscape",
   "startPageId": "pag_2tgzalcmfhyf",
