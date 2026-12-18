@@ -27,6 +27,9 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Fehler
 
+- ⚠ 18.12.2026: **Pathwerk-Intro läuft auch bei „Ab dieser Seite testen“** – nervt beim schnellen Testen. Umweg: Klick/Esc überspringt. → Intro bei „Ab dieser Seite testen“ weglassen (Vorschlag: im Test-Fenster nur bei ▶ Testen ab Spielstart, im Export immer).
+- 💡 18.12.2026: Den Zähler-Umweg (unsichtbarer Button + `schritt`) hätte David selbst gefunden, ein Käufer vermutlich nicht.
+
 - ⚠ 18.12.2026 (Figuren anlegen): **Unterer Bereich (Reiter Medien/Variablen/Regeln/Figuren/Objekte/Erfolge/Kalender) ist fest 260 px hoch** und lässt sich nicht vergrößern (`app.css` `.editor { grid-template-rows: 1fr 260px }`). Figuren-Bearbeitung viel zu eng. Kein Umweg. → Trennlinie zum Ziehen (Höhe merken), Doppelklick = groß/klein, evtl. Reiter als eigenes Fenster bzw. „Vollbild“-Knopf für den Bereich.
 
 - ⚠ 18.12.2026 (Storyline): **Langer Text in der Dialogbox wird abgeschnitten.** Umweg: Box größer ziehen bzw. Schrift kleiner. → Lösung nach dem Prüfstein: Box wächst mit (wie Texte, nach oben, wenn sie unten verankert ist), dazu Hinweis im Editor/„Prüfen“, wenn eine Zeile in irgendeiner Sprache nicht passt; als Rückfall Bildlauf in der Box. Gleiches beim Dialog-Kasten (Overlay) prüfen.
