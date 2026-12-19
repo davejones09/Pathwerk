@@ -26,9 +26,13 @@ Davids Regel (17.12.2026): Beim Neubau von „Auslöser“ wird **nichts am Code
 
 **Prüfstein Teil 1 (Prolog) abgeschlossen – 19.12.2026, 00:16 Uhr.** Umfang bewusst geändert (David): Kameraregal, Kamerashop mit 4 Kameras, Shootings, Charakterstatus und Fähigkeiten wandern in **Kapitel 1** (= Prüfstein Teil 2) – „Der Spieler soll es genießen und nicht überladen werden.“ Teil 1 hat damit vor allem Menüs, Einstellungen, Erzählung/Dialoge, Eingabefeld und Werte-Anzeige geprüft; Systeme (Objekte, Wiederholer, Inventar, Zufall, Berechnen, Bild-Stufen, Erfolge) prüft Teil 2. Claude hat den Prolog am 19.12. komplett durchgespielt (Absicherung gegen Weiterklicken hält, Eingabefeld + `{studioname}` funktionieren).
 
+**Prüfstein Teil 2 (Kapitel 1), erster Abschnitt – 19.12.2026:** Script bis Szene 4.0 gebaut, Charakterstatus-Seite (noch nicht nutzbar), 38 Seiten, 3 abweichende Routen (laufen wieder zusammen, geben unterschiedliche Boni), Musik und Soundeffekte. **ca. 3:30 h.** David: „Mit den neuen Dialogboxen ist es ein Traum.“ / „wahnsinnig schnell“.
+
 Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlimm (⛔ blockiert · ⚠ stört · 💡 Wunsch).
 
 ## Fehler
+
+- ⚠ 19.12.2026 (Kapitel 1): **Bei Objekten lassen sich keine anderen Kategorien anwählen** (Davids Meldung; vermutlich Art/„Kategorie“ im Reiter Objekte – beim Beheben genau nachstellen).
 
 - ⚠ 18.12.2026: **Beim Seitenübergang ploppen alle Elemente der neuen Seite noch einmal auf, und Texte zeigen `{geld}` statt Werten** (Davids Meldung nach dem Prolog). Von Claude im Test bestätigt (Intro_1 → Intro_2): Während des Übergangs wird die alte Seite im Modus `thumbnail` gezeichnet (`game.tsx`, `leaving`) – dort gelten weder „Sichtbar nur wenn“ noch Klick-Schritte noch `{…}`; deshalb tauchen alle Dialogboxen/Bilder der alten Seite übereinander auf und Texte zeigen `{geld}`. → Alte Seite mit ihrem letzten Spielstand im Modus `play` (ohne Animationen, ohne Klicks) zeigen.
 - ⛔ 18.12.2026: **Zähler-Umweg kann sich festfahren** (David: „ganz gefährlicher Punkt, definitiv fixen – so testet kein Hobbyentwickler“; nach dem Prüfstein mit höchster Priorität: Verschwinden/Dialog beim Betreten **und** „Prüfen“ warnt vor Seiten, auf denen ein Klick-Zähler über den letzten Schritt hinauslaufen kann bzw. auf denen ab einem Wert nichts Klickbares mehr übrig ist): schnelles Weiterklicken zählt `schrittzähler` über den letzten Schritt hinaus (im Test 9) → keine Box, kein Button, Spieler steckt fest. Umweg: unsichtbarer Button „Klickbar nur wenn `schrittzähler < letzter`“. Erledigt sich mit „Verschwinden“/Dialog beim Betreten. Im Test zweimal nachgestellt: Intro_2 (nach „Umsehen“) und Intro_3.1 – sobald „Reinschauen“ erscheint, reicht ein Klick daneben, und der Button ist weg.
@@ -62,6 +66,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 - ⚠ 18.12.2026 (Storyline): **Dialog beim Betreten einer Seite** geht nicht – der Kasten „Dialog“ läuft nur, wenn ein Button/Kasten durch ihn hindurchführt, und Regeln können nur auf Seiten springen, nicht auf Kästen. Umweg: Dialogbox-Elemente (Figur auf die Seite ziehen) je Zeile übereinander + „Erscheinen: beim Klick“ Nr. 1, 2, 3 …, Antworten als Buttons mit der letzten Klick-Nr. Bzw. Button → Kasten „Dialog“ → „Weiter“ → Seite (Dialog läuft dann aber noch über der alten Seite). → Nach dem Prüfstein: Seiten-Eigenschaft „Beim Betreten: Logik-Kasten starten“ (bzw. Regel „danach zu …“ auch auf Kästen), Dialog-Kasten auf der neuen Seite.
 
 ## Wünsche
+
+- 19.12.2026: **Neue Seiten im Ablauf im Sichtfeld anlegen** – wird eine Seite in der Ablauf-Ansicht erstellt, soll sie dort erscheinen, wo man gerade hinschaut (wie Logik-Kästen), nicht irgendwo im Raster.
 
 - 18.12.2026: **Sound- und Musik-Auswahl wie die Bildauswahl** – heute nur eine Namensliste. Gewünscht: Suche + Ordner-Filter (wie `AssetPicker` bei Bildern) und **Vorhören** (▶ neben jedem Eintrag, Klick nochmal = Stopp, Länge anzeigen). Gilt für Klicksound, Aktion „Sound abspielen“, Stimmgeräusch, Erfolgs-Ton und die Playlist (Musik), dort mit Mehrfachauswahl.
 
