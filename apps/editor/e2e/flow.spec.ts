@@ -1,4 +1,8 @@
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+
+/** Nur fertige JSON-Dateien – Speichern schreibt erst `.json.tmp` und benennt dann um */
+const jsonFiles = async (dir: string): Promise<string[]> =>
+  (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith('.json'))
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
@@ -136,7 +140,7 @@ test('Button mit der Maus verbinden, rückgängig, per Auswahl verbinden', async
   expect(project.startPageId).toMatch(/^pag_/)
   const flow = JSON.parse(await readFile(join(projectDir, 'ablauf.json'), 'utf8'))
   expect(flow.formatVersion).toBe(2)
-  const files = await readdir(join(projectDir, 'seiten'))
+  const files = await jsonFiles(join(projectDir, 'seiten'))
   const pages = await Promise.all(
     files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))),
   )
@@ -241,7 +245,7 @@ test('Farben: Deckkraft nur für den Hintergrund, zuletzt benutzt, Bibliothek', 
 
   await page.keyboard.press('Control+s')
   await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
-  const files = await readdir(join(projectDir, 'seiten'))
+  const files = await jsonFiles(join(projectDir, 'seiten'))
   const pages = await Promise.all(
     files.map(async (f) => readFile(join(projectDir, 'seiten', f), 'utf8')),
   )
@@ -317,7 +321,7 @@ test('Lange Seite: im Editor ganz sichtbar, im Test wird gescrollt', async () =>
 
   await page.keyboard.press('Control+s')
   await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
-  const files = await readdir(join(projectDir, 'seiten'))
+  const files = await jsonFiles(join(projectDir, 'seiten'))
   const pages = await Promise.all(
     files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))),
   )

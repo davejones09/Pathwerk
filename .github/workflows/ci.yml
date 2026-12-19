@@ -17,7 +17,8 @@ jobs:
           cache: npm
       - name: FFmpeg für die Medien-Tests
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: npm ci
+      # Downloads (Electron, FFmpeg) brechen selten ab – dann einmal neu versuchen
+      - run: npm ci || (sleep 15 && npm ci)
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck

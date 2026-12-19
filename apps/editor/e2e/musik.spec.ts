@@ -1,4 +1,8 @@
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+
+/** Nur fertige JSON-Dateien – Speichern schreibt erst `.json.tmp` und benennt dann um */
+const jsonFiles = async (dir: string): Promise<string[]> =>
+  (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith('.json'))
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
@@ -84,7 +88,7 @@ test('Seiten-Musik und Aktion „Musik“ einstellen und speichern', async () =>
   await page.keyboard.press('Control+s')
   await expect
     .poll(async () => {
-      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      const [file] = await jsonFiles(join(projectDir, 'seiten'))
       if (!file) return null
       const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file!), 'utf8'))
       return [
@@ -111,7 +115,7 @@ test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound�
   await page.keyboard.press('Control+s')
   await expect
     .poll(async () => {
-      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      const [file] = await jsonFiles(join(projectDir, 'seiten'))
       if (!file) return null
       const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file), 'utf8'))
       return [saved.elements[0].props.clickSound, saved.elements[0].props.actions[1]?.type]
@@ -143,7 +147,7 @@ test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', asy
   await page.keyboard.press('Control+s')
   await expect
     .poll(async () => {
-      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      const [file] = await jsonFiles(join(projectDir, 'seiten'))
       if (!file) return null
       const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file), 'utf8'))
       const random = saved.elements.find((e: { type: string }) => e.type === 'randomMedia')
@@ -159,7 +163,7 @@ test('Etappe 5d: Zufalls-Medium mit Effekten, Kasten „Video abspielen“', asy
     .toEqual([22, '40', '100 - 20', '30', true, 25])
   await expect
     .poll(async () => {
-      const [node] = await readdir(join(projectDir, 'knoten')).catch(() => [])
+      const [node] = await jsonFiles(join(projectDir, 'knoten'))
       if (!node) return null
       return JSON.parse(await readFile(join(projectDir, 'knoten', node), 'utf8')).type
     })
@@ -179,7 +183,7 @@ test('Etappe 5e: Animation am Element, Übergang am Button und im Projekt', asyn
   await page.keyboard.press('Control+s')
   await expect
     .poll(async () => {
-      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      const [file] = await jsonFiles(join(projectDir, 'seiten'))
       if (!file) return null
       const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file), 'utf8'))
       const b = saved.elements.at(-1)
@@ -205,7 +209,7 @@ test('Etappe 5f: Schieberegler für die Musik-Lautstärke, Schalter für eine Va
   await page.keyboard.press('Control+s')
   await expect
     .poll(async () => {
-      const [file] = await readdir(join(projectDir, 'seiten')).catch(() => [])
+      const [file] = await jsonFiles(join(projectDir, 'seiten'))
       if (!file) return null
       const saved = JSON.parse(await readFile(join(projectDir, 'seiten', file), 'utf8'))
       return saved.elements
