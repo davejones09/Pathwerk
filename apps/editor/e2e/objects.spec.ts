@@ -177,3 +177,15 @@ test('Wiederholer: Liste aus allen Objekten einer Art', async () => {
     })
     .toEqual([2, 'preis > 100'])
 })
+
+test('Reiter „Objekte“: zwischen Arten wechseln (Davids Meldung 19.12.2026)', async () => {
+  await page.getByTestId('bottom-tab-objects').click()
+  await page.getByTestId('add-type').click()
+  await commit('type-name', 'Zubehoer')
+  const items = page.getByTestId('type-item')
+  await items.first().click()
+  await expect(items.first()).toHaveClass(/active/)
+  await items.last().click()
+  await expect(items.last()).toHaveClass(/active/)
+  await expect(items.first()).not.toHaveClass(/active/)
+})

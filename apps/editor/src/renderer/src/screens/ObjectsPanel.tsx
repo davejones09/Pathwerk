@@ -108,8 +108,10 @@ export function ObjectsPanel(): React.JSX.Element | null {
                 type="button"
                 className={ty.id === type?.id ? 'event-item active' : 'event-item'}
                 onClick={() => {
-                  setTypeId(ty.id)
-                  setObjectId(null)
+                  // Beides in einem Schritt – sonst überschrieb setObjectId die neue Art mit der alten
+                  setFocus(null)
+                  setTable(false)
+                  setPicked({ typeId: ty.id, objectId: null })
                 }}
                 data-testid="type-item"
               >
