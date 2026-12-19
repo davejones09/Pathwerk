@@ -56,6 +56,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Umwege, die gut funktioniert haben
 
+- ✅ 19.12.2026 (Kapitel 1): **Frühere Entscheidung später wieder aufgreifen** – Ja/Nein-Variablen `fenster` und `glühlampe`, auf einer einzigen Seite Texte und Bilder beider Varianten übereinander, jeweils „Sichtbar nur wenn `fenster`“ bzw. „`glühlampe`“. Brandes’ Bild 24 zeigt so den Hocker so, wie der Spieler ihn fotografiert hat. → Rezept für den Spickzettel.
+
 - ✅ 18.12.2026: **Kapitel als Tabs** im Ablauf funktionieren gut – Startseite, Hauptmenü, Einstellungen im Kapitel „Hauptseiten“, die Story im Kapitel „Prolog“ (Davids Rückmeldung: „hat super funktioniert“).
 
 - ✅ 18.12.2026 (Storyline): **Bildwechsel mit Überblenden innerhalb einer Seite** – Bilder nicht als Hintergrund, sondern als Bild-Elemente mit „Sichtbar nur wenn `schrittzähler = n`“ + „Erscheinen: Einblenden“. Mit dem Schrittzähler wechseln Bild und Dialog gemeinsam, das neue Bild blendet über das alte. (Ein echtes Ausblenden des alten fehlt noch, s. „Verschwinden“.) → Gutes Rezept für den Spickzettel („Bildergeschichte auf einer Seite“).
