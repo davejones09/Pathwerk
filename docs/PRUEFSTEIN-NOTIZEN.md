@@ -69,6 +69,8 @@ Je Eintrag: was passiert ist, wie David drumherum gebaut hat (Umweg), wie schlim
 
 ## Wünsche
 
+- 19.12.2026 (Kapitel 1, Seite 3.4): **Beim erneuten Betreten Dialog überspringen.** 3.4 → 3.5/3.6 → „Zurück“ → 3.4 spielt alle Dialogzeilen wieder von vorn ab, und die Klick-Schritte lassen sich nicht vorspulen. Umweg: Ja/Nein-Variable (z. B. `leine_gesehen`), Dialogbox + Buttons mit Klick-Nr. nur `nicht leine_gesehen`, zweiter Satz Buttons „beim Betreten“ nur `leine_gesehen`. → Seiten-Einstellung „Beim erneuten Betreten: Dialog/Klick-Schritte überspringen“ bzw. „Start bei Klick Nr. (Formel)“.
+
 - 19.12.2026: **Neue Seiten im Ablauf im Sichtfeld anlegen** – wird eine Seite in der Ablauf-Ansicht erstellt, soll sie dort erscheinen, wo man gerade hinschaut (wie Logik-Kästen), nicht irgendwo im Raster.
 
 - 18.12.2026: **Sound- und Musik-Auswahl wie die Bildauswahl** – heute nur eine Namensliste. Gewünscht: Suche + Ordner-Filter (wie `AssetPicker` bei Bildern) und **Vorhören** (▶ neben jedem Eintrag, Klick nochmal = Stopp, Länge anzeigen). Gilt für Klicksound, Aktion „Sound abspielen“, Stimmgeräusch, Erfolgs-Ton und die Playlist (Musik), dort mit Mehrfachauswahl.
