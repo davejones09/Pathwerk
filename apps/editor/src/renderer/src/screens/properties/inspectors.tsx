@@ -52,7 +52,7 @@ import {
   RandomMediaFields,
   VideoMusicField,
 } from '../../components/MediaEffectFields'
-import { FormulaField } from '../../components/FormulaField'
+import { FormulaField, TemplateProblem } from '../../components/FormulaField'
 import { TargetSelect } from '../../components/TargetSelect'
 import { TextLinkFields } from '../../components/TextLinkFields'
 import { FieldLabel, Help } from '../../components/Help'
@@ -97,19 +97,21 @@ function TextInspector({ element, update }: InspectorProps<TextProps>): React.JS
   return (
     <>
       {languages.map((lang) => (
-        <TextField
-          key={lang}
-          multiline
-          label={
-            languages.length > 1
-              ? `${t('inspector.text')} · ${LANGUAGE_NAMES[lang]}`
-              : t('inspector.text')
-          }
-          value={p.text[lang] ?? ''}
-          testId={`text-${lang}`}
-          help={t('help.textPerLanguage')}
-          onCommit={(v) => set({ text: { ...p.text, [lang]: v } }, 'commands.editText')}
-        />
+        <div key={lang}>
+          <TextField
+            multiline
+            label={
+              languages.length > 1
+                ? `${t('inspector.text')} · ${LANGUAGE_NAMES[lang]}`
+                : t('inspector.text')
+            }
+            value={p.text[lang] ?? ''}
+            testId={`text-${lang}`}
+            help={t('help.textPerLanguage')}
+            onCommit={(v) => set({ text: { ...p.text, [lang]: v } }, 'commands.editText')}
+          />
+          <TemplateProblem text={p.text[lang] ?? ''} />
+        </div>
       ))}
       {project && (
         <TextLinkFields props={p} set={set} language={contentLanguage ?? project.mainLanguage} />

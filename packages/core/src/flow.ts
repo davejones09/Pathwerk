@@ -448,7 +448,7 @@ function afterValueChange(
 
 /** Ist das Element im Spiel sichtbar? (Sichtbar-wenn, bei Buttons auch „ausblenden, wenn gesperrt“) */
 export function isElementVisible(element: PageElement, env: FormulaEnvironment): boolean {
-  if (element.hidden) return false
+  // „Ausgeblendet“ (Auge in der Ebenenliste) ist nur eine Bauhilfe im Editor – im Spiel zählt es nicht
   if (!evaluateCondition(element.visibleIf ?? '', env)) return false
   if (element.type === 'button') {
     const p = element.props as unknown as ButtonProps

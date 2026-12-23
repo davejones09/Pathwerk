@@ -152,6 +152,9 @@ describe('Texte mit Werten', () => {
       '{geld} kostet wenig',
     )
     expect(renderTemplate('Fehler {gelt}', env, 'de')).toBe('Fehler ⚠')
+    // Prüfstein: eine kaputte Klammer legt nicht mehr den ganzen Text lahm
+    expect(renderTemplate('{datum, wochentag}\nKonto: {geld}', env, 'de')).toBe('⚠\nKonto: 1.500')
+    expect(renderTemplate('Offen {geld', env, 'de')).toBe('Offen {geld')
     expect(formatValue(1234567.891, 'de')).toBe('1.234.567,89')
   })
 })

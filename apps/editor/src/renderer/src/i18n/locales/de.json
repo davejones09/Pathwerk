@@ -424,8 +424,8 @@
   "layers": {
     "title": "Ebenen",
     "empty": "Diese Seite ist noch leer.",
-    "show": "Einblenden",
-    "hide": "Ausblenden",
+    "show": "Im Editor einblenden",
+    "hide": "Im Editor ausblenden (im Spiel bleibt es sichtbar – dafür „Sichtbar nur wenn“)",
     "unlock": "Entsperren",
     "lock": "Sperren",
     "grouped": "Teil einer Gruppe"

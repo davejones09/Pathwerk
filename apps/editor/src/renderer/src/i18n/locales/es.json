@@ -424,8 +424,8 @@
   "layers": {
     "title": "Capas",
     "empty": "Esta página aún está vacía.",
-    "show": "Mostrar",
-    "hide": "Ocultar",
+    "show": "TODO: Mostrar en el editor",
+    "hide": "TODO: Ocultar en el editor (sigue visible en el juego)",
     "unlock": "Desbloquear",
     "lock": "Bloquear",
     "grouped": "Parte de un grupo"

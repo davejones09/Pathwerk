@@ -102,22 +102,41 @@ export function formatValue(
  */
 export function renderTemplate(text: string, env: FormulaEnvironment, language: Language): string {
   if (!hasTemplate(text)) return text
-  let parts: TemplatePart[]
-  try {
-    parts = parseTemplate(text)
-  } catch {
-    return text
+  // Prüfstein: jede Klammer für sich – eine kaputte zeigt „⚠“, der Rest des Texts funktioniert
+  let out = ''
+  let i = 0
+  while (i < text.length) {
+    const ch = text[i]!
+    if ((ch === '{' && text[i + 1] === '{') || (ch === '}' && text[i + 1] === '}')) {
+      out += ch
+      i += 2
+      continue
+    }
+    if (ch !== '{') {
+      out += ch
+      i++
+      continue
+    }
+    const close = text.indexOf('}', i + 1)
+    if (close < 0) {
+      out += text.slice(i)
+      break
+    }
+    let inner = text.slice(i + 1, close)
+    let decimals: number | null = null
+    const format = /:(\d)\s*$/.exec(inner)
+    if (format) {
+      decimals = Number(format[1])
+      inner = inner.slice(0, format.index)
+    }
+    try {
+      out += formatValue(evaluate(parseFormula(inner), env), language, decimals)
+    } catch {
+      out += '⚠'
+    }
+    i = close + 1
   }
-  return parts
-    .map((p) => {
-      if (p.kind === 'text') return p.text
-      try {
-        return formatValue(evaluate(p.node, env), language, p.decimals)
-      } catch {
-        return '⚠'
-      }
-    })
-    .join('')
+  return out
 }
 
 /**

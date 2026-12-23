@@ -85,21 +85,32 @@ export function GameView({
     kind: TransitionKind
     duration: number
   } | null>(null)
-  const pageId = page?.id
-  useLayoutEffect(() => {
+  // Prüfstein: den Übergang schon im selben Durchgang festlegen, in dem die Seite wechselt –
+  // sonst würde die alte Seite erst abgebaut und dann frisch (mit allem sichtbar) neu aufgebaut
+  const [shownId, setShownId] = useState(page?.id)
+  if (page && page.id !== shownId) {
+    setShownId(page.id)
     const prev = lastPage.current
-    lastPage.current = page ?? null
-    if (!prev || !page || prev.id === page.id) return
     const transition = nextTransition.current ?? data.project.transition
     nextTransition.current = null
-    if (!transition || transition.kind === 'none' || transition.duration <= 0) {
-      setLeaving(null)
-      return
-    }
-    setLeaving({ page: prev, kind: transition.kind, duration: transition.duration })
-    const timer = setTimeout(() => setLeaving(null), transition.duration)
+    setLeaving(
+      prev &&
+        prev.id !== page.id &&
+        transition &&
+        transition.kind !== 'none' &&
+        transition.duration > 0
+        ? { page: prev, kind: transition.kind, duration: transition.duration }
+        : null,
+    )
+  }
+  useLayoutEffect(() => {
+    lastPage.current = page ?? null
+  })
+  useEffect(() => {
+    if (!leaving) return
+    const timer = setTimeout(() => setLeaving(null), leaving.duration)
     return () => clearTimeout(timer)
-  }, [pageId])
+  }, [leaving])
 
   // Etappe 5f: Vollbild aus dem Einstellungsmenü
   const fullscreen = readSetting(state.values, 'vollbild') === true
@@ -200,7 +211,6 @@ export function GameView({
       )
     : null
   const layout = pageLayout(data.project.orientation, screen, page)
-  const scale = layout.scale
   // Pathwerk-Intro vor dem Spiel – Seite und Musik starten erst danach
   if (!introDone)
     return (
@@ -215,75 +225,60 @@ export function GameView({
         overflow: 'hidden',
       }}
     >
-      {leaving && motion && (
-        // Etappe 5e: die vorige Seite während des Übergangs (still, nicht anklickbar)
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 0,
-            overflow: 'hidden',
-            pointerEvents: 'none',
-            background: '#000',
-            ...motion.leave,
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              width: pageLayout(data.project.orientation, screen, leaving.page).width,
-              height: pageLayout(data.project.orientation, screen, leaving.page).height,
-              transform: `scale(${pageLayout(data.project.orientation, screen, leaving.page).scale})`,
-              transformOrigin: '0 0',
-            }}
-          >
-            <PageView
-              page={leaving.page}
-              context={{ ...context, mode: 'thumbnail', onButtonClick: undefined }}
-              screen={screen}
-            />
-          </div>
-        </div>
+      {/* Etappe 5e + Prüfstein: beim Übergang bleibt die alte Seite als dieselbe Komponente
+          stehen (gleicher Schlüssel) – so behält sie ihren letzten Spielzustand (Werte,
+          gezeigte Dialogzeilen, ausgeblendete Elemente) statt kurz alles zu zeigen. */}
+      {[...(leaving && motion && leaving.page.id !== page.id ? [leaving.page] : []), page].map(
+        (p) => {
+          const current = p.id === page.id
+          const l = current ? layout : pageLayout(data.project.orientation, screen, p)
+          return (
+            <div
+              // key: neue Seite beginnt oben, die alte behält ihren Zustand
+              key={p.id}
+              aria-hidden={current ? undefined : 'true'}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: current ? 1 : 0,
+                width: screen.width,
+                height: screen.height,
+                overflowX: 'hidden',
+                overflowY: current && l.scrolls ? 'auto' : 'hidden',
+                background: '#000',
+                pointerEvents: current ? undefined : 'none',
+                ...(current ? motion?.enter : motion?.leave),
+              }}
+              data-page-id={current ? p.id : undefined}
+              data-testid={current ? 'game-scroll' : undefined}
+            >
+              <div
+                style={{
+                  width: l.width * l.scale,
+                  height: l.height * l.scale,
+                  position: 'relative',
+                }}
+              >
+                <div
+                  style={{
+                    position: 'absolute',
+                    width: l.width,
+                    height: l.height,
+                    transform: `scale(${l.scale})`,
+                    transformOrigin: '0 0',
+                  }}
+                >
+                  <PageView
+                    page={p}
+                    context={current ? context : { ...context, onButtonClick: undefined }}
+                    screen={screen}
+                  />
+                </div>
+              </div>
+            </div>
+          )
+        },
       )}
-      <div
-        // key: neue Seite beginnt oben
-        key={page.id}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 1,
-          width: screen.width,
-          height: screen.height,
-          overflowX: 'hidden',
-          overflowY: layout.scrolls ? 'auto' : 'hidden',
-          background: '#000',
-          ...motion?.enter,
-        }}
-        data-page-id={page.id}
-        data-testid="game-scroll"
-      >
-        <div
-          style={{
-            width: layout.width * scale,
-            height: layout.height * scale,
-            position: 'relative',
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              width: layout.width,
-              height: layout.height,
-              transform: `scale(${scale})`,
-              transformOrigin: '0 0',
-            }}
-          >
-            {/* key: beim Seitenwechsel alles frisch aufbauen (Videos starten neu, Button-Zustände zurücksetzen) */}
-            <PageView key={page.id} page={page} context={context} screen={screen} />
-          </div>
-        </div>
-      </div>
       {/* Musik läuft außerhalb der Seite weiter (Etappe 5b) */}
       <MusicPlayer
         music={readMusic(state.values)}

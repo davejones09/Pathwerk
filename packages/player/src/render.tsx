@@ -1092,7 +1092,8 @@ export function ElementView({
         height: autoHeight ? 'auto' : height,
         transform: rotation ? `rotate(${rotation}deg)` : undefined,
         opacity: element.opacity,
-        display: element.hidden ? 'none' : undefined,
+        // Davids Prüfstein-Meldung: das Auge in der Ebenenliste wirkt nur im Editor, nie im Spiel
+        display: element.hidden && context.mode !== 'play' ? 'none' : undefined,
       }}
     >
       {children ??

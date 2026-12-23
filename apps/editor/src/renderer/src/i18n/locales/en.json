@@ -424,8 +424,8 @@
   "layers": {
     "title": "Layers",
     "empty": "This page is still empty.",
-    "show": "Show",
-    "hide": "Hide",
+    "show": "TODO: Show in editor",
+    "hide": "TODO: Hide in editor (stays visible in the game)",
     "unlock": "Unlock",
     "lock": "Lock",
     "grouped": "Part of a group"

@@ -157,3 +157,19 @@ export function FormulaField({
     </div>
   )
 }
+
+/** Prüfstein: zeigt unter Text-Feldern sofort, wenn ein `{…}` nicht lesbar ist */
+export function TemplateProblem({ text }: { text: string }): React.JSX.Element | null {
+  const { i18n } = useTranslation()
+  const data = useProject((s) => s.data)
+  const names = useMemo(() => (data ? knownNames(data) : []), [data])
+  if (!text.includes('{')) return null
+  const language = isLanguage(i18n.language) ? i18n.language : 'de'
+  const problem = checkFormula(text, 'template', names, language)
+  if (!problem) return null
+  return (
+    <small className="message error small formula-problem" data-testid="template-problem">
+      ⚠ {problem.message}
+    </small>
+  )
+}

@@ -22,7 +22,7 @@ import { LANGUAGE_NAMES } from '../i18n'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
 import { ColorField, NumberField, Row, TextField, Toggles } from './Fields'
-import { FormulaField } from './FormulaField'
+import { FormulaField, TemplateProblem } from './FormulaField'
 import { FieldLabel } from './Help'
 
 type Update = (change: ElementChange, labelKey?: string) => void
@@ -134,6 +134,9 @@ function MoreLines({
               testId={`dialog-more-text-${i}-${lang}`}
             />
           ))}
+          {languages.map((lang) => (
+            <TemplateProblem key={lang} text={line.text[lang] ?? ''} />
+          ))}
         </div>
       ))}
       <button
@@ -187,6 +190,9 @@ export function DialogBoxFields({ props: p, update }: { props: DialogBoxProps; u
           onCommit={(v) => set({ text: { ...p.text, [lang]: v } }, 'commands.editText')}
           testId={`dialog-box-text-${lang}`}
         />
+      ))}
+      {languages.map((lang) => (
+        <TemplateProblem key={lang} text={p.text[lang] ?? ''} />
       ))}
       <MoreLines p={p} languages={languages} set={set} />
       <NumberField
