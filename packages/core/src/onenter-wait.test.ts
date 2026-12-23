@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { continueWait, enterTarget, pageDeadEnd, startGame } from './flow'
+import { continueWait, enterTarget, pageDeadEnd, setValueByName, startGame } from './flow'
+import { createCharacter, createCharacterValue } from './characters'
+import { gameEnvironment } from './variables'
 import { createNode, type LogicNode } from './nodes'
 import { createElement, createPage } from './pages'
 import { emptyProjectData } from './project-defaults'
@@ -49,5 +51,16 @@ describe('Sackgasse erkennen (Prüfstein)', () => {
     expect(pageDeadEnd(data, s)).toBe(false)
     b.elements[0] = { ...btn, visibleIf: 'falsch' }
     expect(pageDeadEnd(data, s)).toBe(true)
+  })
+})
+
+describe('Regler/Schalter/Eingabefeld auf Figuren-Werte (Prüfstein)', () => {
+  it('setValueByName schreibt anna.sympathie und Figuren-Namen mit {…}', () => {
+    const { data, a } = setup()
+    const anna = createCharacter('anna', '{spielername}s Freundin', 'de')
+    anna.values.push(createCharacterValue('sympathie'))
+    const d = { ...data, characters: [anna] }
+    const s = setValueByName(d, startGame(d, a.id), 'anna.sympathie', 7)
+    expect(gameEnvironment(d, s.values).get('anna.sympathie')).toBe(7)
   })
 })

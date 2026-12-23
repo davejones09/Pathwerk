@@ -8,6 +8,7 @@ import type { ProjectData } from './project-data'
 import { readSetting } from './settings'
 import {
   mapProjectFormulas,
+  registerFormulaWalker,
   registerSettingWriter,
   registerSystemValues,
   type GameValues,
@@ -328,3 +329,27 @@ export function characterAssetIds(c: Character): Id[] {
     ...(c.voiceAssetId ? [c.voiceAssetId] : []),
   ]
 }
+
+// Davids Wunsch: Figuren-Namen dürfen `{spielername}` enthalten – beim Umbenennen mitziehen,
+// Prüfen und Verwendung sehen sie auch
+registerFormulaWalker((data, map) => {
+  if (!data.characters || data.characters.length === 0) return data
+  let changed = false
+  const characters = data.characters.map((c) => {
+    let nameChanged = false
+    const name: LocalizedText = {}
+    for (const [lang, text] of Object.entries(c.name) as [Language, string][]) {
+      if (!text.includes('{')) {
+        name[lang] = text
+        continue
+      }
+      const next = map(text, 'template', { kind: 'character', id: c.id, where: `name.${lang}` })
+      name[lang] = next
+      if (next !== text) nameChanged = true
+    }
+    if (!nameChanged) return c
+    changed = true
+    return { ...c, name }
+  })
+  return changed ? { ...data, characters } : data
+})

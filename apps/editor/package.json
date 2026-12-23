@@ -1,6 +1,6 @@
 {
   "name": "@pathwerk/editor",
-  "version": "0.6.18",
+  "version": "0.6.19",
   "private": true,
   "description": "Pathwerk – der Editor (Electron + React)",
   "main": "./out/main/index.js",

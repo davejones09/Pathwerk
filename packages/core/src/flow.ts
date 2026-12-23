@@ -34,10 +34,10 @@ import {
   fitValue,
   gameEnvironment,
   initialValues,
+  writeNamedValue,
   type GameValues,
   CONTEXT_KEY,
 } from './variables'
-import { writeSetting } from './settings'
 import type { Value } from './formula'
 
 /**
@@ -587,7 +587,7 @@ export function setValueByName(
   const variable = findVariable(variables.variables, name)
   let values: GameValues | null
   if (variable) values = { ...state.values, [variable.id]: fitValue(variable, value) }
-  else values = writeSetting(state.values, name, value, data)
+  else values = writeNamedValue({ ...data, variables }, state.values, name, value)
   if (!values || values === state.values) return state
   return afterValueChange(data, state.values, { ...state, values }, lang)
 }

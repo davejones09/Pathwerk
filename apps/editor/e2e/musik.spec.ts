@@ -108,7 +108,11 @@ test('Klicksound: Standard im Projekt, „keiner“ am Button, Aktion „Sound�
   await page.getByRole('tab', { name: 'Eigenschaften' }).click()
   await page.getByTestId('page-item').first().click()
   await page.getByTestId('layer').first().click()
-  await page.getByTestId('button-click-sound').selectOption('none')
+  await page.getByTestId('button-click-sound').click()
+  await page
+    .getByTestId('button-click-sound-popover')
+    .getByRole('button', { name: /^– ?kein/ })
+    .click()
   await page.getByTestId('add-action').click()
   await page.getByTestId('action-type-1').selectOption({ label: 'Sound abspielen' })
   await expect(page.getByTestId('action-sound-1')).toBeVisible()

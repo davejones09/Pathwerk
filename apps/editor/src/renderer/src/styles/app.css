@@ -3459,7 +3459,8 @@ input.invalid {
   gap: 4px;
 }
 
-.asset-picker-folders .chip {
+.asset-picker-folders .chip,
+.variable-tabs .chip {
   padding: 2px 8px;
   border-radius: 999px;
   border: 1px solid var(--pw-border);
@@ -3469,7 +3470,8 @@ input.invalid {
   cursor: pointer;
 }
 
-.asset-picker-folders .chip.active {
+.asset-picker-folders .chip.active,
+.variable-tabs .chip.active {
   border-color: var(--pw-accent);
   background: var(--pw-accent-soft);
 }
@@ -3877,4 +3879,113 @@ input.invalid {
   box-shadow: var(--pw-shadow);
   pointer-events: none;
   z-index: 50;
+}
+
+/* Davids Wunsch: neue Variable direkt im Feld „Stellt ein“ anlegen */
+.new-variable-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-1);
+  align-items: center;
+  margin: -4px 0 var(--pw-space-2);
+  padding: var(--pw-space-2);
+  border: 1px dashed var(--pw-accent);
+  border-radius: var(--pw-radius-s);
+}
+
+.new-variable-box input {
+  flex: 1;
+  min-width: 90px;
+}
+
+/* Davids Wunsch: Kopf im Reiter „Variablen“ bleibt stehen, darunter Tabs (Gruppen) */
+.variables-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--pw-surface);
+  padding-bottom: var(--pw-space-1);
+}
+
+.variable-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-1);
+  margin-top: var(--pw-space-1);
+}
+
+.variable-tabs .chip-x {
+  margin-left: 6px;
+  opacity: 0.6;
+}
+
+.variable-tabs .chip-x:hover {
+  opacity: 1;
+  color: var(--pw-danger);
+}
+
+.variable-tabs .chip-input {
+  width: 140px;
+  padding: 2px 8px;
+}
+
+/* Davids Wunsch: Sound-/Musik-Auswahl mit Vorhören */
+.audio-picker-button {
+  width: 100%;
+  text-align: left;
+  padding: 5px 10px;
+  border: 1px solid var(--pw-border);
+  border-radius: var(--pw-radius-s);
+  background: var(--pw-surface);
+  color: var(--pw-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.audio-picker-list {
+  list-style: none;
+  margin: var(--pw-space-2) 0;
+  padding: 0;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.audio-picker-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.audio-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--pw-radius-s);
+  background: transparent;
+  color: var(--pw-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.audio-row:hover {
+  background: var(--pw-surface-raised);
+}
+
+.audio-row.active {
+  border-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+}
+
+.audio-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

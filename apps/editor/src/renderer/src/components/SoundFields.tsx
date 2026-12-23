@@ -10,8 +10,9 @@ import { registerActionEditor } from './ActionsEditor'
 import { NumberField, Toggles } from './Fields'
 import { FieldLabel } from './Help'
 import { useProject } from '../store/project'
+import { AudioPicker } from './AudioPicker'
 
-/** Etappe 5c: Sound auswählen (nur Medien der Art „Sound“) */
+/** Etappe 5c: Sound auswählen (nur Medien der Art „Sound“) – mit Suche und Vorhören */
 export function SoundSelect({
   value,
   onChange,
@@ -24,22 +25,8 @@ export function SoundSelect({
   extra: { value: string; label: string }[]
   testId: string
 }): React.JSX.Element | null {
-  const assets = useProject((s) => s.data?.media.assets)
-  if (!assets) return null
-  const sounds = assets.filter((a) => a.kind === 'sound')
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} data-testid={testId}>
-      {extra.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-      {sounds.map((a) => (
-        <option key={a.id} value={a.id}>
-          🔊 {a.file.split('/').pop()}
-        </option>
-      ))}
-    </select>
+    <AudioPicker kind="sound" value={value} onChange={onChange} extra={extra} testId={testId} />
   )
 }
 

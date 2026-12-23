@@ -243,7 +243,8 @@
     "removeFrame": "TODO: Rahmen löschen",
     "addTextLink": "TODO: Text-Button anlegen",
     "editTextLink": "TODO: Text-Button ändern",
-    "removeTextLink": "TODO: Text-Button entfernen"
+    "removeTextLink": "TODO: Text-Button entfernen",
+    "variableGroups": "TODO: Variablen-Gruppen ändern"
   },
   "backups": {
     "title": "Backups",
@@ -812,7 +813,8 @@
     "pageOnEnter": "TODO: Startet beim Betreten dieser Seite einen Logik-Kasten – z. B. einen Dialog-Kasten, der dann direkt auf dieser Seite läuft, oder einen „Warten“-Kasten, der nach ein paar Sekunden weiterführt. Führt der Kasten nirgendwohin, bleibt der Spieler auf der Seite.",
     "pageRevisitStep": "TODO: Kommt der Spieler ein zweites Mal auf diese Seite (z. B. über „Zurück“), wird alles bis zu diesem Klick-Schritt sofort gezeigt – Dialogzeilen, Bilder und Buttons, die „beim Klick“ erscheinen. So muss er den Text nicht noch einmal durchklicken. 0 = immer von vorn.",
     "animationHide": "TODO: Wann das Element wieder verschwindet: nie, beim Klick Nr. … (Klicks auf die Seite, wie bei „Erscheinen“) oder ein paar Sekunden, nachdem es erschienen ist. „Ausblenden“ ist die Dauer des sanften Ausblendens.",
-    "nodeWait": "TODO: Wartet so viele Sekunden und geht dann über „Weiter“. Die Seite bleibt solange stehen. Auch eine Formel geht, z. B. zufall(1, 3). Klickt der Spieler vorher auf einen Button, der woanders hinführt, ist das Warten vorbei."
+    "nodeWait": "TODO: Wartet so viele Sekunden und geht dann über „Weiter“. Die Seite bleibt solange stehen. Auch eine Formel geht, z. B. zufall(1, 3). Klickt der Spieler vorher auf einen Button, der woanders hinführt, ist das Warten vorbei.",
+    "variableGroups": "TODO: Gruppen (Tabs) nur zur Ordnung, z. B. Charakter, Fähigkeiten, Geld & Ruf, Story. Neue Variablen landen im offenen Tab, in der Spalte „Gruppe“ verschiebst du sie. In Formeln schreibst du weiterhin einfach den Namen (z. B. geld). Doppelklick auf einen Tab = umbenennen, ✕ an leeren Tabs = löschen."
   },
   "flow": {
     "view": "Centre view",
@@ -946,7 +948,12 @@
     "usageTitle": "Where is {{name}} used?",
     "unusedHint": "TODO: Not used anywhere yet.",
     "reads": "reads",
-    "writes": "changes"
+    "writes": "changes",
+    "newGroup": "TODO: Gruppe",
+    "allGroups": "TODO: Alle",
+    "group": "TODO: Gruppe",
+    "groupHint": "TODO: Doppelklick = umbenennen",
+    "removeGroup": "TODO: Leere Gruppe löschen"
   },
   "formula": {
     "conditionPlaceholder": "e.g. money >= 500",
@@ -1403,7 +1410,15 @@
     "inputMaxLength": "TODO: Höchstens Zeichen",
     "inputTextColor": "TODO: Schriftfarbe",
     "inputBackground": "TODO: Hintergrund",
-    "inputBorderColor": "TODO: Rahmenfarbe"
+    "inputBorderColor": "TODO: Rahmenfarbe",
+    "newVariable": "TODO: + Neue Variable anlegen …",
+    "newVariableName": "TODO: Name, z. B. nsfw",
+    "newVariableInitial": "TODO: Startwert",
+    "newVariableCreate": "TODO: Anlegen",
+    "startOff": "TODO: Start: aus (nein)",
+    "startOn": "TODO: Start: an (ja)",
+    "characterValues": "TODO: Werte von Figuren",
+    "objectValues": "TODO: Werte von Objekten"
   },
   "subtitles": {
     "open": "TODO: Subtitles",
@@ -1683,5 +1698,14 @@
     "color": "TODO: Farbe",
     "hoverColor": "TODO: Farbe bei Maus drüber",
     "underline": "TODO: Unterstrichen"
+  },
+  "audioPicker": {
+    "none": "TODO: – keiner –",
+    "search": "TODO: Suchen …",
+    "all": "TODO: Alle",
+    "listen": "TODO: Vorhören",
+    "noSounds": "TODO: Noch keine Sounds – im Reiter „Medien“ importieren.",
+    "add_one": "TODO: Hinzufügen ({{count}})",
+    "add_other": "TODO: Hinzufügen ({{count}})"
   }
 }

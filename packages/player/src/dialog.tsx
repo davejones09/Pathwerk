@@ -205,7 +205,7 @@ function DialogBoxRenderer({ element, context }: ElementRendererProps<DialogBoxP
   const text = displayText(raw, context)
   const line: ShownLine = {
     id: index === 0 ? element.id : `${element.id}-${index}`,
-    name: character ? characterName(data!, character) : '',
+    name: character ? displayText(characterName(data!, character), context) : '',
     color: character?.color ?? '#ffffff',
     portraitAssetId: character ? portraitFor(character, index === 0 ? p.mood : '') : null,
     voiceAssetId: character?.voiceAssetId ?? null,

@@ -69,6 +69,18 @@ test('Variable anlegen, Grenzen und Namensprüfung', async () => {
   await expect(second.getByTestId('variable-name')).toHaveValue('wert1')
   await second.getByTestId('remove-variable').click()
   await expect(page.getByTestId('variable-row')).toHaveCount(1)
+  // Gruppen als Tabs: neue Gruppe benennen, neue Variable landet darin
+  await page.getByTestId('add-variable-group').click()
+  await page.getByTestId('variable-group-rename').fill('Story')
+  await page.getByTestId('variable-group-rename').press('Enter')
+  await expect(page.getByTestId('variable-group')).toContainText('Story (0)')
+  await page.getByTestId('add-variable').click()
+  await expect(page.getByTestId('variable-row')).toHaveCount(1)
+  await expect(page.getByTestId('variable-group')).toContainText('Story (1)')
+  await page.getByTestId('variable-tabs').getByRole('tab').first().click()
+  await expect(page.getByTestId('variable-row')).toHaveCount(2)
+  await page.getByTestId('variable-row').nth(1).getByTestId('remove-variable').click()
+  await expect(page.getByTestId('variable-row')).toHaveCount(1)
 })
 
 test('{geld} im Text: im Editor als Vorlage, im Test-Fenster mit Wert', async () => {

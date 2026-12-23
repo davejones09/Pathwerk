@@ -305,7 +305,8 @@ export function showLine(
   const env = gameEnvironment(data, values)
   return {
     id: line.id ?? '',
-    name: c ? characterName(data, c, values) : '',
+    // Davids Wunsch: Figuren-Name darf `{spielername}` enthalten
+    name: c ? renderTemplate(characterName(data, c, values), env, language) : '',
     color: c?.color ?? '#ffffff',
     portraitAssetId: c ? portraitFor(c, line.mood) : null,
     voiceAssetId: c?.voiceAssetId ?? null,

@@ -11,6 +11,7 @@ import { registerActionEditor } from './ActionsEditor'
 import { NumberField, Toggles } from './Fields'
 import { FieldLabel } from './Help'
 import { useProject } from '../store/project'
+import { AudioPicker } from './AudioPicker'
 
 /**
  * Etappe 5b: Musik einstellen – Playlist, Zufall, Wiederholen, Überblenden.
@@ -78,18 +79,12 @@ export function MusicSettingFields({
           </li>
         ))}
       </ol>
-      <select
-        value=""
-        onChange={(e) => e.target.value && set({ tracks: [...value.tracks, e.target.value as Id] })}
-        data-testid={`${testId}-add`}
-      >
-        <option value="">{music.length === 0 ? t('music.noMusic') : t('music.add')}</option>
-        {music.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.file.split('/').pop()}
-          </option>
-        ))}
-      </select>
+      <AudioPicker
+        kind="music"
+        onAdd={(ids) => set({ tracks: [...value.tracks, ...ids] })}
+        addLabel={music.length === 0 ? t('music.noMusic') : t('music.add')}
+        testId={`${testId}-add`}
+      />
       <label className="check">
         <input
           type="checkbox"

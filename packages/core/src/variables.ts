@@ -39,10 +39,14 @@ export interface Variable {
   max: number | null
   /** Notiz für den Entwickler (wird im Spiel nicht gezeigt) */
   description: string
+  /** Davids Wunsch: Gruppe/Tab im Reiter „Variablen“ – nur zur Ordnung (fehlt/leer = keine) */
+  group?: string
 }
 
 export interface VariableFile extends VersionedFile {
   variables: Variable[]
+  /** Angelegte Gruppen (Tabs) in ihrer Reihenfolge – auch leere (fehlt = keine) */
+  groups?: string[]
 }
 
 export function createVariableFile(): VariableFile {
@@ -131,6 +135,11 @@ export function validateVariableFile(data: unknown): string[] {
   const errors: string[] = []
   if (f.formatVersion !== FORMAT_VERSIONS.variables) errors.push('formatVersion')
   if (!Array.isArray(f.variables)) return [...errors, 'variables']
+  if (
+    f.groups !== undefined &&
+    !(Array.isArray(f.groups) && f.groups.every((g) => typeof g === 'string'))
+  )
+    errors.push('groups')
   const names = new Set<string>()
   f.variables.forEach((v, i) => {
     const ok =
@@ -144,7 +153,8 @@ export function validateVariableFile(data: unknown): string[] {
       typeOf(v.initial) === v.type &&
       (v.min === null || typeof v.min === 'number') &&
       (v.max === null || typeof v.max === 'number') &&
-      typeof v.description === 'string'
+      typeof v.description === 'string' &&
+      (v.group === undefined || typeof v.group === 'string')
     if (!ok) errors.push(`variables[${i}]`)
     else names.add(v.name.toLowerCase())
   })
@@ -261,6 +271,26 @@ function setVariables(
       const s = { ...state, variables: { ...state.variables, variables: before } }
       return extra ? extra(s, false) : s
     },
+  }
+}
+
+/** Davids Wunsch: Gruppen (Tabs) im Reiter „Variablen“ setzen – Name ändern zieht die Variablen mit */
+export function setVariableGroups(
+  data: ProjectData,
+  groups: string[],
+  rename?: { from: string; to: string },
+): Command<ProjectData> | null {
+  const before = data.variables
+  const cleaned = [...new Set(groups.map((g) => g.trim()).filter(Boolean))]
+  const variables = rename
+    ? before.variables.map((v) => (v.group === rename.from ? { ...v, group: rename.to } : v))
+    : before.variables
+  const after: VariableFile = { ...before, groups: cleaned, variables }
+  if (JSON.stringify(after) === JSON.stringify(before)) return null
+  return {
+    labelKey: 'commands.variableGroups',
+    apply: (state) => ({ ...state, variables: after }),
+    revert: (state) => ({ ...state, variables: before }),
   }
 }
 
@@ -446,6 +476,24 @@ export function knownNames(data: ProjectLike): string[] {
  * Aktion im Spiel ausführen (`geld -= 500`). Ergebnis wird an Art und Min/Max angepasst.
  * Wirft `FormulaError`, wenn die Aktion kaputt ist.
  */
+/**
+ * Einen Wert über seinen Namen schreiben, der keine Variable ist: Einstellungen des Spielers,
+ * änderbare Werte von Figuren (`anna.sympathie`) und Objekten (`leica.besitzt`).
+ * `null`, wenn niemand den Namen kennt.
+ */
+export function writeNamedValue(
+  data: Pick<ProjectData, 'variables'> & Partial<ProjectData>,
+  values: GameValues,
+  name: string,
+  value: Value,
+): GameValues | null {
+  for (const write of settingWriters) {
+    const next = write(values, name, value, data)
+    if (next) return next
+  }
+  return null
+}
+
 export function applyAction(
   data: Pick<ProjectData, 'variables'> & Partial<ProjectData>,
   values: GameValues,

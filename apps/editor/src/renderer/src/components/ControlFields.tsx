@@ -1,4 +1,15 @@
-import { SETTINGS, type InputProps, type SliderProps, type ToggleProps } from '@pathwerk/core'
+import {
+  SETTINGS,
+  addVariable,
+  createVariable,
+  reservedNames,
+  variableNameProblem,
+  type InputProps,
+  type SliderProps,
+  type ToggleProps,
+  type Value,
+} from '@pathwerk/core'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NumberField, Row, TextField } from './Fields'
 import { ColorField } from './ColorField'
@@ -8,7 +19,13 @@ import { LANGUAGE_NAMES } from '../i18n'
 
 type Update = (change: { props: Record<string, unknown> }, labelKey?: string) => void
 
-/** Welcher Wert wird eingestellt? Eigene Variablen der passenden Art + Einstellungen des Spielers */
+const NEW = '__new__'
+
+/**
+ * Welcher Wert wird eingestellt? Eigene Variablen der passenden Art, änderbare Werte von
+ * Figuren und Objekten, Einstellungen des Spielers – oder gleich eine neue Variable anlegen
+ * (Davids Wunsch: weniger Wechsel zwischen den Reitern).
+ */
 function TargetField({
   value,
   kind,
@@ -19,44 +36,163 @@ function TargetField({
   onChange: (name: string) => void
 }) {
   const { t } = useTranslation()
-  const variables = useProject((s) => s.data?.variables.variables) ?? []
-  // Eingabefeld: eigene Text- und Zahl-Variablen, keine Einstellungen
-  const own = variables.filter((v) =>
-    kind === 'input' ? v.type === 'text' || v.type === 'number' : v.type === kind,
+  const { data, execute } = useProject()
+  const [creating, setCreating] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newType, setNewType] = useState<'number' | 'bool' | 'text'>(
+    kind === 'input' ? 'text' : kind,
   )
+  const [newInitial, setNewInitial] = useState('')
+  if (!data) return null
+  const fits = (k: string): boolean =>
+    kind === 'input' ? k === 'text' || k === 'number' : k === kind
+  const variables = data.variables.variables
+  // Eingabefeld: eigene Text- und Zahl-Variablen, keine Einstellungen
+  const own = variables.filter((v) => fits(v.type))
+  const characterValues = data.characters.flatMap((c) =>
+    c.values.filter((v) => fits(v.kind)).map((v) => `${c.key}.${v.name}`),
+  )
+  const objectValues = data.objects.flatMap((o) => {
+    const type = data.objectTypes.find((ty) => ty.id === o.typeId)
+    return (type?.fields ?? [])
+      .filter((f) => f.mode === 'state' && fits(f.kind))
+      .map((f) => `${o.key}.${f.name}`)
+  })
   const settings = kind === 'input' ? [] : SETTINGS.filter((s) => s.type === kind)
-  const known = [...own.map((v) => v.name), ...settings.map((s) => s.name)]
+  const known = [
+    ...own.map((v) => v.name),
+    ...characterValues,
+    ...objectValues,
+    ...settings.map((s) => s.name),
+  ]
+  const problem = creating
+    ? variableNameProblem(newName, variables, null, reservedNames(data))
+    : null
+  function create(): void {
+    if (!data || problem) return
+    const type = kind === 'input' ? newType : kind
+    const initial: Value =
+      type === 'number'
+        ? Number(newInitial.replace(',', '.')) || 0
+        : type === 'bool'
+          ? newInitial === 'true'
+          : newInitial
+    execute(addVariable(data, createVariable(newName.trim(), type, initial)))
+    onChange(newName.trim())
+    setCreating(false)
+    setNewName('')
+    setNewInitial('')
+  }
   return (
-    <label className="field">
-      <FieldLabel text={t('controls.target')} help={t('help.controlTarget')} />
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={value ? undefined : 'invalid'}
-        data-testid="control-target"
-      >
-        <option value="">{t('controls.chooseTarget')}</option>
-        {value && !known.includes(value) && <option value={value}>{value} ⚠</option>}
-        {own.length > 0 && (
-          <optgroup label={t('controls.variables')}>
-            {own.map((v) => (
-              <option key={v.id} value={v.name}>
-                {v.name}
-              </option>
-            ))}
-          </optgroup>
-        )}
-        {settings.length > 0 && (
-          <optgroup label={t('controls.settings')}>
-            {settings.map((s) => (
-              <option key={s.name} value={s.name}>
-                {t(`controls.setting_${s.name}`)} ({s.name})
-              </option>
-            ))}
-          </optgroup>
-        )}
-      </select>
-    </label>
+    <>
+      <label className="field">
+        <FieldLabel text={t('controls.target')} help={t('help.controlTarget')} />
+        <select
+          value={creating ? NEW : value}
+          onChange={(e) => {
+            if (e.target.value === NEW) setCreating(true)
+            else {
+              setCreating(false)
+              onChange(e.target.value)
+            }
+          }}
+          className={value || creating ? undefined : 'invalid'}
+          data-testid="control-target"
+        >
+          <option value="">{t('controls.chooseTarget')}</option>
+          <option value={NEW}>{t('controls.newVariable')}</option>
+          {value && !known.includes(value) && <option value={value}>{value} ⚠</option>}
+          {own.length > 0 && (
+            <optgroup label={t('controls.variables')}>
+              {own.map((v) => (
+                <option key={v.id} value={v.name}>
+                  {v.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {characterValues.length > 0 && (
+            <optgroup label={t('controls.characterValues')}>
+              {characterValues.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {objectValues.length > 0 && (
+            <optgroup label={t('controls.objectValues')}>
+              {objectValues.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {settings.length > 0 && (
+            <optgroup label={t('controls.settings')}>
+              {settings.map((s) => (
+                <option key={s.name} value={s.name}>
+                  {t(`controls.setting_${s.name}`)} ({s.name})
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </label>
+      {creating && (
+        <div className="new-variable-box" data-testid="new-variable-box">
+          <input
+            autoFocus
+            placeholder={t('controls.newVariableName')}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && create()}
+            data-testid="new-variable-name"
+          />
+          {kind === 'input' && (
+            <select
+              value={newType}
+              onChange={(e) => setNewType(e.target.value as 'number' | 'text')}
+              data-testid="new-variable-type"
+            >
+              <option value="text">{t('variables.types.text')}</option>
+              <option value="number">{t('variables.types.number')}</option>
+            </select>
+          )}
+          {kind === 'bool' ? (
+            <select
+              value={newInitial === 'true' ? 'true' : 'false'}
+              onChange={(e) => setNewInitial(e.target.value)}
+              data-testid="new-variable-initial"
+            >
+              <option value="false">{t('controls.startOff')}</option>
+              <option value="true">{t('controls.startOn')}</option>
+            </select>
+          ) : (
+            <input
+              placeholder={t('controls.newVariableInitial')}
+              value={newInitial}
+              onChange={(e) => setNewInitial(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && create()}
+              data-testid="new-variable-initial"
+            />
+          )}
+          <button
+            type="button"
+            className="btn small primary"
+            disabled={!!problem}
+            onClick={create}
+            data-testid="new-variable-create"
+          >
+            {t('controls.newVariableCreate')}
+          </button>
+          {problem && newName.trim() !== '' && (
+            <small className="message error small">{t(`variables.nameProblem.${problem}`)}</small>
+          )}
+        </div>
+      )}
+    </>
   )
 }
 

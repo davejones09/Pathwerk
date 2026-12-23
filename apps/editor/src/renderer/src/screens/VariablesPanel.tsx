@@ -3,6 +3,7 @@ import {
   addVariable,
   coerceValue,
   createVariable,
+  setVariableGroups,
   removeVariable,
   reservedNames,
   updateVariable,
@@ -25,30 +26,139 @@ import { useProject } from '../store/project'
 export function VariablesPanel(): React.JSX.Element | null {
   const { t } = useTranslation()
   const { data, execute } = useProject()
+  // Davids Wunsch: Tabs/Gruppen – '' = „Alle“
+  const [tab, setTab] = useState('')
+  const [renaming, setRenaming] = useState<string | null>(null)
   if (!data) return null
-  const variables = data.variables.variables
+  const all = data.variables.variables
+  const groups = [
+    ...new Set([
+      ...(data.variables.groups ?? []),
+      ...all.map((v) => v.group ?? '').filter(Boolean),
+    ]),
+  ]
+  const active = groups.includes(tab) ? tab : ''
+  const variables = active ? all.filter((v) => (v.group ?? '') === active) : all
 
   function add(): void {
     if (!data) return
     // Freien Namen finden: wert1, wert2, …
     const base = t('variables.newName')
     let n = 1
-    while (variableNameProblem(`${base}${n}`, variables, null, reservedNames(data))) n++
-    execute(addVariable(data, createVariable(`${base}${n}`, 'number', 0)))
+    while (variableNameProblem(`${base}${n}`, all, null, reservedNames(data))) n++
+    const v = createVariable(`${base}${n}`, 'number', 0)
+    // Neue Variable landet im offenen Tab
+    execute(addVariable(data, active ? { ...v, group: active } : v))
+  }
+
+  function addGroup(): void {
+    if (!data) return
+    const base = t('variables.newGroup')
+    let n = 1
+    while (groups.includes(`${base} ${n}`)) n++
+    const name = `${base} ${n}`
+    execute(setVariableGroups(data, [...groups, name]))
+    setTab(name)
+    setRenaming(name)
+  }
+
+  function renameGroup(from: string, to: string): void {
+    setRenaming(null)
+    if (!data || !to.trim() || to.trim() === from || groups.includes(to.trim())) return
+    execute(
+      setVariableGroups(
+        data,
+        groups.map((g) => (g === from ? to.trim() : g)),
+        { from, to: to.trim() },
+      ),
+    )
+    setTab(to.trim())
   }
 
   return (
     <div className="variables-panel" data-testid="variables-panel">
-      <div className="variables-toolbar">
-        <button
-          type="button"
-          className="btn primary small"
-          onClick={add}
-          data-testid="add-variable"
-        >
-          + {t('variables.add')}
-        </button>
-        <span className="muted small-text">{t('variables.intro')}</span>
+      {/* Kopf bleibt beim Scrollen stehen (Davids Wunsch) */}
+      <div className="variables-head">
+        <div className="variables-toolbar">
+          <button
+            type="button"
+            className="btn primary small"
+            onClick={add}
+            data-testid="add-variable"
+          >
+            + {t('variables.add')}
+          </button>
+          <span className="muted small-text">{t('variables.intro')}</span>
+        </div>
+        <div className="variable-tabs" role="tablist" data-testid="variable-tabs">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={active === ''}
+            className={active === '' ? 'chip active' : 'chip'}
+            onClick={() => setTab('')}
+          >
+            {t('variables.allGroups')} ({all.length})
+          </button>
+          {groups.map((g) =>
+            renaming === g ? (
+              <input
+                key={g}
+                autoFocus
+                className="chip-input"
+                defaultValue={g}
+                onBlur={(e) => renameGroup(g, e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') renameGroup(g, (e.target as HTMLInputElement).value)
+                  if (e.key === 'Escape') setRenaming(null)
+                }}
+                data-testid="variable-group-rename"
+              />
+            ) : (
+              <button
+                key={g}
+                type="button"
+                role="tab"
+                aria-selected={active === g}
+                className={active === g ? 'chip active' : 'chip'}
+                onClick={() => setTab(g)}
+                onDoubleClick={() => setRenaming(g)}
+                title={t('variables.groupHint')}
+                data-testid="variable-group"
+              >
+                {g} ({all.filter((v) => v.group === g).length})
+                {all.every((v) => v.group !== g) && (
+                  <span
+                    className="chip-x"
+                    role="button"
+                    aria-label={t('variables.removeGroup')}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      execute(
+                        setVariableGroups(
+                          data,
+                          groups.filter((x) => x !== g),
+                        ),
+                      )
+                      setTab('')
+                    }}
+                  >
+                    ✕
+                  </span>
+                )}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            className="chip add"
+            onClick={addGroup}
+            data-testid="add-variable-group"
+          >
+            + {t('variables.group')}
+          </button>
+          <Help text={t('help.variableGroups')} />
+        </div>
       </div>
       {variables.length === 0 ? (
         <p className="muted media-empty">{t('variables.empty')}</p>
@@ -72,6 +182,7 @@ export function VariablesPanel(): React.JSX.Element | null {
               <th>
                 {t('variables.description')} <Help text={t('help.variableDescription')} />
               </th>
+              <th>{t('variables.group')}</th>
               <th>
                 {t('variables.usage')} <Help text={t('help.variableUsage')} />
               </th>
@@ -83,6 +194,7 @@ export function VariablesPanel(): React.JSX.Element | null {
               <VariableRow
                 key={v.id}
                 variable={v}
+                groups={groups}
                 onChange={(change) => execute(updateVariable(data, v.id, change))}
                 onRemove={() => execute(removeVariable(data, v.id))}
               />
@@ -96,10 +208,12 @@ export function VariablesPanel(): React.JSX.Element | null {
 
 function VariableRow({
   variable: v,
+  groups,
   onChange,
   onRemove,
 }: {
   variable: Variable
+  groups: string[]
   onChange: (change: VariableChange) => void
   onRemove: () => void
 }): React.JSX.Element {
@@ -194,6 +308,20 @@ function VariableRow({
           />
         </td>
         <td>
+          <select
+            value={v.group ?? ''}
+            onChange={(e) => onChange({ group: e.target.value })}
+            data-testid="variable-group-select"
+          >
+            <option value="">–</option>
+            {groups.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+        </td>
+        <td>
           <UsageButton name={v.name} />
         </td>
         <td>
@@ -211,7 +339,7 @@ function VariableRow({
       </tr>
       {nameError && (
         <tr>
-          <td colSpan={8}>
+          <td colSpan={9}>
             <small className="message error small" data-testid="variable-error">
               {nameError}
             </small>
