@@ -1,6 +1,7 @@
 import {
   ARTBOARD,
   addPage,
+  moveFlowNodes,
   addTemplate,
   applyTemplateToPage,
   createId,
@@ -29,6 +30,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEditorUi } from '../store/editor-ui'
 import { useProject } from '../store/project'
+import { flowViewCenter } from '../flow/FlowEditor'
 
 const PAGE_DRAG = 'application/x-pathwerk-page'
 const LAYER_DRAG = 'application/x-pathwerk-layer'
@@ -155,6 +157,19 @@ export function PageList(): React.JSX.Element | null {
       defaultTemplate(data),
     )
     execute(addPage(data, page, current >= 0 ? current + 1 : pages.length))
+    // Davids Wunsch: ist der Ablauf zu sehen, kommt die neue Seite in seine Mitte (gleicher Schritt)
+    const center = ui.centerMode !== 'page' ? flowViewCenter() : null
+    if (center) {
+      const latest = useProject.getState()
+      latest.amend(
+        moveFlowNodes(latest.data!, [
+          {
+            id: page.id,
+            position: { x: Math.round(center.x - 110), y: Math.round(center.y - 90) },
+          },
+        ]),
+      )
+    }
     // Neue Seite landet im Kapitel, das im Ablauf gerade offen ist
     putIntoChapter(page.id, ui.flowTab)
     ui.setPage(page.id)

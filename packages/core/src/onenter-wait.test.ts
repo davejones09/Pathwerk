@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { continueWait, enterTarget, startGame } from './flow'
+import { continueWait, enterTarget, pageDeadEnd, startGame } from './flow'
 import { createNode, type LogicNode } from './nodes'
-import { createPage } from './pages'
+import { createElement, createPage } from './pages'
 import { emptyProjectData } from './project-defaults'
 import { createProject } from './project'
 
@@ -32,5 +32,22 @@ describe('Beim Betreten + Warten (Prüfstein)', () => {
     const s = startGame(data, a.id)
     const moved = enterTarget(data, s, { kind: 'page', pageId: b.id })
     expect(moved.wait).toBeUndefined()
+  })
+})
+
+describe('Sackgasse erkennen (Prüfstein)', () => {
+  it('Seite ohne klickbares Element ist eine Sackgasse, mit Button nicht', () => {
+    const { data, b } = setup()
+    const s = { pageId: b.id, history: [], values: {}, messages: [] }
+    expect(pageDeadEnd(data, s)).toBe(true)
+    const btn = createElement(
+      'button',
+      { language: 'de', orientation: 'landscape' },
+      { name: 'Weiter' },
+    )
+    b.elements.push(btn)
+    expect(pageDeadEnd(data, s)).toBe(false)
+    b.elements[0] = { ...btn, visibleIf: 'falsch' }
+    expect(pageDeadEnd(data, s)).toBe(true)
   })
 })

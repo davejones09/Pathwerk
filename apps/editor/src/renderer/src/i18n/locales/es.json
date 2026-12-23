@@ -88,7 +88,8 @@
     "rules": "Reglas",
     "objects": "TODO: Objekte",
     "characters": "TODO: Figuren",
-    "achievements": "TODO: Erfolge"
+    "achievements": "TODO: Erfolge",
+    "bottomSplitter": "TODO: Ziehen = Höhe ändern · Doppelklick = groß/klein"
   },
   "status": {
     "saved": "Guardado a las {{time}}",
@@ -842,7 +843,8 @@
     "fullscreen": "Pantalla completa",
     "close": "Cerrar",
     "noPage": "No hay página que mostrar",
-    "deadEnd": "Este botón aún no tiene destino."
+    "deadEnd": "Este botón aún no tiene destino.",
+    "deadEndPage": "TODO: ⚠ Sackgasse: Auf dieser Seite ist nichts mehr anklickbar – hier käme der Spieler nicht weiter. (Hinweis nur beim Testen)"
   },
   "check": {
     "title": "Comprobar",

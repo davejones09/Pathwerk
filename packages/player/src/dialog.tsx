@@ -5,7 +5,6 @@ import {
   resolveText,
   portraitFor,
   characterName,
-  renderTemplate,
   type DialogBoxProps,
   type ShownDialog,
   type ShownLine,
@@ -15,7 +14,7 @@ import {
 } from '@pathwerk/core'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { playSound } from './sounds'
-import { registerElementRenderer, type ElementRendererProps } from './render'
+import { displayText, registerElementRenderer, type ElementRendererProps } from './render'
 
 /**
  * Etappe 6e: Dialoge im Spiel. `DialogView` zeigt eine Zeile (Portrait, Name in der Figurenfarbe,
@@ -88,6 +87,7 @@ export function DialogView({
   footer,
   onClick,
   skipStopsClick = false,
+  grow,
   testId,
 }: {
   line: ShownLine
@@ -100,6 +100,8 @@ export function DialogView({
   onClick?: (done: boolean, skip: () => void) => void
   /** Klick während der Schreibmaschine zeigt nur die ganze Zeile – geht nicht an die Seite weiter */
   skipStopsClick?: boolean
+  /** Prüfstein: Box wächst mit, wenn der Text nicht passt (nach oben bzw. unten) */
+  grow?: 'up' | 'down'
   testId?: string
 }) {
   const tw = useTypewriter(line.text, cps, typewriter)
@@ -110,7 +112,7 @@ export function DialogView({
       alt=""
       draggable={false}
       style={{
-        height: '100%',
+        height: grow ? height * 0.84 : '100%',
         aspectRatio: '1',
         objectFit: 'cover',
         borderRadius: style.borderRadius,
@@ -121,6 +123,16 @@ export function DialogView({
   const box: CSSProperties = {
     width: '100%',
     height: '100%',
+    ...(grow
+      ? {
+          position: 'absolute',
+          left: 0,
+          [grow === 'up' ? 'bottom' : 'top']: 0,
+          height: 'auto',
+          minHeight: '100%',
+          alignItems: 'flex-start',
+        }
+      : {}),
     display: 'flex',
     flexDirection: style.portraitSide === 'right' ? 'row-reverse' : 'row',
     gap: height * 0.08,
@@ -165,7 +177,7 @@ export function DialogView({
             overflowWrap: 'break-word',
             lineHeight: 1.35,
             flex: 1,
-            overflow: 'hidden',
+            overflow: grow ? 'visible' : 'hidden',
           }}
         >
           {tw.shown}
@@ -190,10 +202,7 @@ function DialogBoxRenderer({ element, context }: ElementRendererProps<DialogBoxP
   const current = index === 0 ? p : dialogBoxLines(p)[index - 1]!
   const character = data ? findCharacter(data, current.characterId) : undefined
   const raw = resolveText(current.text, context.language, context.fallbackLanguage)
-  const text =
-    context.env && context.mode === 'play'
-      ? renderTemplate(raw, context.env, context.language)
-      : raw
+  const text = displayText(raw, context)
   const line: ShownLine = {
     id: index === 0 ? element.id : `${element.id}-${index}`,
     name: character ? characterName(data!, character) : '',
@@ -214,6 +223,7 @@ function DialogBoxRenderer({ element, context }: ElementRendererProps<DialogBoxP
       height={element.frame.height}
       onClick={context.mode === 'play' ? (done, skip) => !done && skip() : undefined}
       skipStopsClick
+      grow={element.anchor?.vertical === 'start' ? 'down' : 'up'}
       testId="game-dialog-box"
     />
   )

@@ -11,6 +11,7 @@ import {
   type Language,
 } from '@pathwerk/core'
 import { useEffect } from 'react'
+import { BottomSplitter, useBottomHeight } from '../components/BottomSplitter'
 import { useTranslation } from 'react-i18next'
 import { StylesSection } from './StylesSection'
 import { ClickSoundSection } from '../components/SoundFields'
@@ -232,6 +233,7 @@ function ProjectProperties(): React.JSX.Element | null {
 
 export function Editor(): React.JSX.Element | null {
   const { t } = useTranslation()
+  const [bottomHeight, setBottomHeight] = useBottomHeight()
   const data = useProject((s) => s.data)
   const assetSelected = useProject((s) => s.selectedAssetId !== null)
   const {
@@ -277,7 +279,11 @@ export function Editor(): React.JSX.Element | null {
   else properties = <PageProperties />
 
   return (
-    <main className="editor" data-testid="editor">
+    <main
+      className="editor"
+      data-testid="editor"
+      style={{ gridTemplateRows: `minmax(0, 1fr) ${bottomHeight}px` }}
+    >
       <aside className="panel pages">
         <PageList />
         <LayerList />
@@ -337,6 +343,7 @@ export function Editor(): React.JSX.Element | null {
       </aside>
 
       <section className="panel bottom">
+        <BottomSplitter height={bottomHeight} onChange={setBottomHeight} />
         <div className="tabs" role="tablist">
           {BOTTOM_TABS.map((b) => (
             <button

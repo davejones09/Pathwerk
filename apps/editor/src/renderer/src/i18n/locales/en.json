@@ -88,7 +88,8 @@
     "rules": "Rules",
     "objects": "TODO: Objekte",
     "characters": "TODO: Figuren",
-    "achievements": "TODO: Erfolge"
+    "achievements": "TODO: Erfolge",
+    "bottomSplitter": "TODO: Ziehen = Höhe ändern · Doppelklick = groß/klein"
   },
   "status": {
     "saved": "Saved at {{time}}",
@@ -842,7 +843,8 @@
     "fullscreen": "Full screen",
     "close": "Close",
     "noPage": "No page to show",
-    "deadEnd": "This button has no target yet."
+    "deadEnd": "This button has no target yet.",
+    "deadEndPage": "TODO: ⚠ Sackgasse: Auf dieser Seite ist nichts mehr anklickbar – hier käme der Spieler nicht weiter. (Hinweis nur beim Testen)"
   },
   "check": {
     "title": "Check",

@@ -8,6 +8,7 @@ import {
   startGame,
   type GameState,
   type ProjectData,
+  pageDeadEnd,
 } from '@pathwerk/core'
 import { GameView, introWanted } from '@pathwerk/player'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -195,13 +196,20 @@ export function TestWindow(): React.JSX.Element {
               ids.has(id) ? (window.pathwerk?.media.previewUrl(dir, id) ?? null) : null
             }
             onDeadEnd={() => showNotice(t('test.deadEnd'))}
-            intro={showIntro}
+            // Davids Wunsch: kein Intro bei „Ab dieser Seite testen“
+            intro={showIntro && !session.startPageId}
           />
         ) : (
           <div className="test-empty muted">{t('test.noPage')}</div>
         )}
         {debug && <DebugPanel data={data} state={state} onChange={setState} />}
       </div>
+      {pageDeadEnd(data, state) && (
+        // Prüfstein: Festfahren sofort sehen (nur beim Testen, nie im fertigen Spiel)
+        <div className="test-dead-end" role="status" data-testid="test-dead-end">
+          {t('test.deadEndPage')}
+        </div>
+      )}
       {notice && (
         <div className="toast" role="status" data-testid="test-notice">
           {notice}

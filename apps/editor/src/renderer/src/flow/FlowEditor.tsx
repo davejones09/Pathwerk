@@ -411,6 +411,21 @@ function FlowInner(): React.JSX.Element | null {
   const outputLabel = useOutputLabel()
   const flow = useReactFlow()
   const areaRef = useRef<HTMLDivElement>(null)
+  // Davids Wunsch: neue Seiten erscheinen dort, wo man im Ablauf gerade hinschaut
+  useEffect(() => {
+    flowCenterSource = () => {
+      const rect = areaRef.current?.getBoundingClientRect()
+      return rect && rect.width > 0
+        ? flow.screenToFlowPosition({
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2,
+          })
+        : null
+    }
+    return () => {
+      flowCenterSource = null
+    }
+  }, [flow])
   const [menuOpen, setMenuOpen] = useState(false)
   const menuAnchor = useRef<HTMLButtonElement>(null)
 
@@ -1032,6 +1047,13 @@ function summaryOf(node: LogicNode): string {
 }
 
 /** Ablauf: Seiten als Knoten, Buttons als Anker, Verbindungen = wohin ein Button führt. */
+let flowCenterSource: (() => { x: number; y: number } | null) | null = null
+
+/** Mitte der sichtbaren Ablauf-Ansicht (oder null, wenn der Ablauf nicht zu sehen ist) */
+export function flowViewCenter(): { x: number; y: number } | null {
+  return flowCenterSource?.() ?? null
+}
+
 export function FlowEditor(): React.JSX.Element {
   return (
     <ReactFlowProvider>

@@ -726,9 +726,26 @@ input[type='radio'] {
 }
 
 .panel.bottom {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* Prüfstein: Trennlinie zum Vergrößern des unteren Bereichs */
+.bottom-splitter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: row-resize;
+  z-index: 5;
+}
+
+.bottom-splitter:hover {
+  background: var(--pw-accent-soft);
+  box-shadow: inset 0 2px 0 var(--pw-accent);
 }
 
 .media-panel {
@@ -3842,4 +3859,22 @@ input.invalid {
 .row-inline input {
   flex: 1;
   min-width: 0;
+}
+
+/* Prüfstein: Hinweis im Test-Fenster, wenn nichts mehr anklickbar ist */
+.test-dead-end {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: 8px 14px;
+  border-radius: var(--pw-radius-m);
+  border: 1px solid var(--pw-danger);
+  background: var(--pw-surface-raised);
+  color: var(--pw-text);
+  font-size: 13px;
+  box-shadow: var(--pw-shadow);
+  pointer-events: none;
+  z-index: 50;
 }

@@ -88,7 +88,8 @@
     "rules": "Regeln",
     "objects": "Objekte",
     "characters": "Figuren",
-    "achievements": "Erfolge"
+    "achievements": "Erfolge",
+    "bottomSplitter": "Ziehen = Höhe ändern · Doppelklick = groß/klein"
   },
   "status": {
     "saved": "Gespeichert um {{time}}",
@@ -842,7 +843,8 @@
     "fullscreen": "Vollbild",
     "close": "Beenden",
     "noPage": "Keine Seite zum Anzeigen",
-    "deadEnd": "Dieser Button hat noch kein Ziel."
+    "deadEnd": "Dieser Button hat noch kein Ziel.",
+    "deadEndPage": "⚠ Sackgasse: Auf dieser Seite ist nichts mehr anklickbar – hier käme der Spieler nicht weiter. (Hinweis nur beim Testen)"
   },
   "check": {
     "title": "Prüfen",

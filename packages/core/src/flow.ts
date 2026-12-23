@@ -222,6 +222,43 @@ export function pageButtons(page: Page): PageElement<ButtonProps>[] {
   return out
 }
 
+/**
+ * Prüfstein (Festfahren): Gibt es auf der aktuellen Seite nichts mehr, womit der Spieler
+ * weiterkommt? Nur ein Hinweis fürs Test-Fenster – Wiederholer, Dialoge, Warten und
+ * Meldungen zählen als „geht noch weiter“.
+ */
+export function pageDeadEnd(
+  data: Pick<ProjectData, 'pages'> & Partial<ProjectData>,
+  state: GameState,
+): boolean {
+  if (state.dialog || state.wait || state.messages.length > 0) return false
+  const page = data.pages.find((p) => p.id === state.pageId)
+  if (!page) return false
+  if (page.elements.some((e) => e.type === 'repeater')) return false
+  const env = gameEnvironment(
+    { ...data, variables: data.variables ?? EMPTY_VARIABLES },
+    state.values,
+    typeof state.values[CONTEXT_KEY] === 'string' ? (state.values[CONTEXT_KEY] as Id) : undefined,
+  )
+  const visible = (e: PageElement): boolean => {
+    try {
+      return isElementVisible(e, env)
+    } catch {
+      return true
+    }
+  }
+  for (const e of page.elements) {
+    if (['input', 'slider', 'toggle'].includes(e.type) && visible(e)) return false
+  }
+  for (const b of pageButtons(page)) {
+    const owner = isTextLinkButtonId(b.id)
+      ? page.elements.find((e) => e.id === b.id.split(LINK_ID_SEPARATOR)[0])
+      : (b as unknown as PageElement)
+    if (owner && visible(owner) && isButtonEnabled(b as unknown as PageElement, env)) return false
+  }
+  return true
+}
+
 export const LINK_ID_SEPARATOR = '~'
 
 export const isTextLinkButtonId = (id: string): boolean => id.includes(LINK_ID_SEPARATOR)

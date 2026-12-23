@@ -128,9 +128,9 @@ export interface RenderContext {
 
 /** Text für die Anzeige: im Spiel mit eingesetzten Werten, sonst wie geschrieben. */
 export function displayText(text: string, context: RenderContext): string {
-  return context.env && context.mode === 'play'
-    ? renderTemplate(text, context.env, context.language)
-    : text
+  // Im Spiel die echten Werte, in der Vorschau die Startwerte (Prüfstein: `{geld}` stand dort roh)
+  const env = context.env ?? context.previewEnv
+  return env && context.mode === 'play' ? renderTemplate(text, env, context.language) : text
 }
 
 export interface ElementRendererProps<P = Record<string, unknown>> {
