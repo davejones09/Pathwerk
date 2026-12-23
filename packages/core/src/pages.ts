@@ -51,6 +51,13 @@ export interface Page extends VersionedFile {
   music: PageMusic
   /** „Gilt für“: Objekt der ganzen Seite – `null` = das zuletzt angeklickte (aktuelles Objekt) */
   context?: Id | null
+  /**
+   * Prüfstein: Logik-Kasten, der beim Betreten der Seite startet (z. B. ein Dialog-Kasten) –
+   * `null` = keiner. Ältere Seiten bekommen das per Migration 22 → 23.
+   */
+  onEnter?: { kind: 'node'; nodeId: Id; input?: string } | null
+  /** Prüfstein: beim erneuten Betreten Klick-Schritte bis Nr. … überspringen (0 = nicht) */
+  revisitStep?: number
 }
 
 /** Größte erlaubte Seitenlänge (10 Bildschirme quer). */
@@ -80,6 +87,8 @@ export function createPage(name: string, folder = ''): Page {
     backgroundLinked: false,
     music: defaultPageMusic(),
     context: null,
+    onEnter: null,
+    revisitStep: 0,
   }
 }
 
@@ -164,6 +173,19 @@ export function validateBoard(data: unknown, kind: 'page' | 'template', version:
     !(typeof p['height'] === 'number' && p['height'] > 0 && p['height'] <= MAX_PAGE_HEIGHT)
   )
     errors.push('height')
+  const onEnter = p['onEnter'] as { kind?: unknown; nodeId?: unknown } | null | undefined
+  if (
+    onEnter !== undefined &&
+    onEnter !== null &&
+    !(onEnter.kind === 'node' && isId(onEnter.nodeId, 'node'))
+  )
+    errors.push('onEnter')
+  const revisit = p['revisitStep']
+  if (
+    revisit !== undefined &&
+    !(Number.isInteger(revisit) && (revisit as number) >= 0 && (revisit as number) <= 99)
+  )
+    errors.push('revisitStep')
   if (!Array.isArray(p['elements'])) return [...errors, 'elements']
   const ids = new Set<string>()
   p['elements'].forEach((raw: unknown, i) => {

@@ -28,6 +28,7 @@ import { useProject } from '../../store/project'
 import { getInspector } from './inspectors'
 import { StyleOverridesContext } from '../../components/StyleMark'
 import { PageMusicSection } from '../../components/MusicFields'
+import { PageEnterFields } from '../../components/PageEnterFields'
 import { AnimationFields } from '../../components/MotionFields'
 import { StyleSection, TemplateInfo } from './StyleSection'
 import { ObjectSelect } from '../../components/ObjectSelect'
@@ -392,6 +393,7 @@ export function PageProperties(): React.JSX.Element | null {
         </>
       )}
       {!isTemplate && <PageHeightField page={page} />}
+      {!isTemplate && <PageEnterFields page={page} />}
       {!isTemplate && (
         <PageMusicSection
           music={page.music}

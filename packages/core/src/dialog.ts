@@ -3,6 +3,7 @@ import { mapLocalizedTemplate, registerElementType, type PageElement } from './e
 import { evaluateCondition, renderTemplate } from './formula'
 import { resolveText, type Language, type LocalizedText } from './i18n'
 import { createId, isId, type Id } from './ids'
+import { hideClickStep } from './motion'
 import { registerNodeType, type LogicNode } from './nodes'
 import type { ProjectData } from './project-data'
 import { gameEnvironment, type GameValues } from './variables'
@@ -91,7 +92,9 @@ export function dialogBoxLineIndex(
  */
 export function elementClickSteps(el: Pick<PageElement, 'type' | 'props' | 'animation'>): number[] {
   const own = el.animation && el.animation.trigger === 'click' ? el.animation.step : null
-  if (el.type !== 'dialogBox') return own === null ? [] : [own]
+  const vanish = hideClickStep(el.animation)
+  if (el.type !== 'dialogBox')
+    return [...(own === null ? [] : [own]), ...(vanish === null ? [] : [vanish])]
   const base = own ?? 0
   const p = el.props as Partial<DialogBoxProps>
   const lines = dialogBoxLines(p)
@@ -100,6 +103,7 @@ export function elementClickSteps(el: Pick<PageElement, 'type' | 'props' | 'anim
     ...(own === null ? [] : [own]),
     ...lines.map((_, i) => base + i + 1),
     ...(hide === null ? [] : [hide]),
+    ...(vanish === null ? [] : [vanish]),
   ]
 }
 

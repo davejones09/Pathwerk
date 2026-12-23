@@ -54,3 +54,14 @@ describe('Dialogbox mit weiteren Zeilen (Prüfstein)', () => {
     expect(errorsOf(box())).toEqual([])
   })
 })
+
+describe('Verschwinden (Prüfstein)', () => {
+  it('Verschwinden beim Klick zählt als Klick-Schritt, nach Zeit nicht', () => {
+    const el = createElement('image', ctx, { name: 'Bild' })
+    el.animation = { ...el.animation, hide: 'click', hideStep: 2 }
+    expect(elementClickSteps(el)).toEqual([2])
+    el.animation = { ...el.animation, hide: 'time', hideAfter: 3000 }
+    expect(elementClickSteps(el)).toEqual([])
+    expect(errorsOf(el)).toEqual([])
+  })
+})

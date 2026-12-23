@@ -93,6 +93,66 @@ export function AnimationFields({
           />
         </Row>
       )}
+      {/* Prüfstein: Verschwinden – beim Klick Nr. … oder nach Zeit, mit Ausblenden */}
+      <Row>
+        <label className="field">
+          <FieldLabel text={t('motion.hide')} help={t('help.animationHide')} />
+          <select
+            value={value.hide ?? 'none'}
+            onChange={(e) => {
+              const hide = e.target.value as 'none' | 'click' | 'time'
+              onChange({
+                hide,
+                hideStep:
+                  value.hideStep ??
+                  Math.min(MAX_CLICK_STEP, (value.trigger === 'click' ? value.step : 0) + 1),
+                hideAfter: value.hideAfter ?? 3000,
+                hideDuration: value.hideDuration ?? 500,
+              })
+            }}
+            data-testid="animation-hide"
+          >
+            <option value="none">{t('motion.hideNever')}</option>
+            <option value="click">{t('motion.hideClick')}</option>
+            <option value="time">{t('motion.hideTime')}</option>
+          </select>
+        </label>
+        {value.hide === 'click' && (
+          <NumberField
+            label={t('motion.step')}
+            value={value.hideStep ?? 1}
+            min={1}
+            onCommit={(n) =>
+              onChange({ hideStep: Math.max(1, Math.min(MAX_CLICK_STEP, Math.round(n))) })
+            }
+            testId="animation-hide-step"
+          />
+        )}
+        {value.hide === 'time' && (
+          <NumberField
+            label={t('motion.hideAfter')}
+            value={seconds(value.hideAfter ?? 3000)}
+            step={0.5}
+            min={0}
+            suffix="s"
+            onCommit={(s) =>
+              onChange({ hideAfter: Math.max(0, Math.min(600_000, Math.round(s * 1000))) })
+            }
+            testId="animation-hide-after"
+          />
+        )}
+        {value.hide && value.hide !== 'none' && (
+          <NumberField
+            label={t('motion.hideDuration')}
+            value={seconds(value.hideDuration ?? 500)}
+            step={0.1}
+            min={0}
+            suffix="s"
+            onCommit={(s) => onChange({ hideDuration: toMs(s) })}
+            testId="animation-hide-duration"
+          />
+        )}
+      </Row>
     </div>
   )
 }

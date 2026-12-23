@@ -342,6 +342,12 @@ export const PAGE_MIGRATIONS: readonly Migration[] = [
       ),
     }),
   },
+  {
+    from: 22,
+    description:
+      'Prüfstein: „Beim Betreten: Logik-Kasten starten“ und „Beim Wiederkommen überspringen bis Klick Nr.“',
+    migrate: (data) => ({ ...data, onEnter: null, revisitStep: 0 }),
+  },
 ]
 
 /** medien.json */

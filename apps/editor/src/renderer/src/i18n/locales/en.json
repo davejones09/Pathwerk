@@ -419,7 +419,10 @@
     "addScreen": "+ 1 screen",
     "oneScreen": "Back to 1 screen",
     "heightInScreens_one": "= {{count}} screen",
-    "heightInScreens_other": "= {{count}} screens long"
+    "heightInScreens_other": "= {{count}} screens long",
+    "onEnter": "TODO: Beim Betreten: Logik-Kasten starten",
+    "onEnterNone": "TODO: – keiner –",
+    "revisitStep": "TODO: Beim Wiederkommen: überspringen bis Klick Nr. (0 = nicht)"
   },
   "layers": {
     "title": "Layers",
@@ -804,7 +807,11 @@
     "textLinks": "TODO: Ein Stück Text wird klickbar wie ein Button – z. B. „Geh ins Studio“, wobei nur „Studio“ klickbar ist. Wort eintippen und „Als Button“ klicken oder beim Schreiben direkt auf der Seite das Wort markieren und Strg+K drücken. Im Text steht es dann als [[Studio|…]]. Ziel, Aktionen und Bedingung stellst du hier ein, im Ablauf bekommt jeder Text-Button einen eigenen Anker. Übersetzungen: in der anderen Sprache dasselbe [[…|…]] mit der gleichen Kennung schreiben.",
     "textLinkUnderline": "TODO: Text-Buttons sind normalerweise unterstrichen, damit man sieht, dass man darauf klicken kann.",
     "dialogMoreLines": "TODO: More lines in the same box: each click on the page shows the next line. After the last line nothing happens.",
-    "dialogHideStep": "TODO: How long the box stays: 0 = always, otherwise it disappears on click no. …"
+    "dialogHideStep": "TODO: How long the box stays: 0 = always, otherwise it disappears on click no. …",
+    "pageOnEnter": "TODO: Startet beim Betreten dieser Seite einen Logik-Kasten – z. B. einen Dialog-Kasten, der dann direkt auf dieser Seite läuft, oder einen „Warten“-Kasten, der nach ein paar Sekunden weiterführt. Führt der Kasten nirgendwohin, bleibt der Spieler auf der Seite.",
+    "pageRevisitStep": "TODO: Kommt der Spieler ein zweites Mal auf diese Seite (z. B. über „Zurück“), wird alles bis zu diesem Klick-Schritt sofort gezeigt – Dialogzeilen, Bilder und Buttons, die „beim Klick“ erscheinen. So muss er den Text nicht noch einmal durchklicken. 0 = immer von vorn.",
+    "animationHide": "TODO: Wann das Element wieder verschwindet: nie, beim Klick Nr. … (Klicks auf die Seite, wie bei „Erscheinen“) oder ein paar Sekunden, nachdem es erschienen ist. „Ausblenden“ ist die Dauer des sanften Ausblendens.",
+    "nodeWait": "TODO: Wartet so viele Sekunden und geht dann über „Weiter“. Die Seite bleibt solange stehen. Auch eine Formel geht, z. B. zufall(1, 3). Klickt der Spieler vorher auf einen Button, der woanders hinführt, ist das Warten vorbei."
   },
   "flow": {
     "view": "Centre view",
@@ -1079,7 +1086,8 @@
       "video": "TODO: Shows a video in fullscreen. The game already moves on – when the video ends you see the next page.",
       "random": "TODO: Würfelt einen von mehreren Ausgängen aus – z. B. 70 % „klappt“, 30 % „Panne“.",
       "calc": "TODO: Rechnet Werte aus und speichert sie – mit Runden, Mindest- und Höchstwert (z. B. Honorar-Deckel).",
-      "dialog": "TODO: Figuren sprechen Zeile für Zeile – danach wählt der Spieler eine Antwort. Jede Antwort ist ein eigener Ausgang."
+      "dialog": "TODO: Figuren sprechen Zeile für Zeile – danach wählt der Spieler eine Antwort. Jede Antwort ist ein eigener Ausgang.",
+      "wait": "TODO: Wartet ein paar Sekunden und geht dann weiter – z. B. ein Bild kurz zeigen und dann automatisch zur nächsten Seite."
     },
     "yes": "Yes",
     "no": "No",
@@ -1148,7 +1156,9 @@
     "calcMax": "TODO: Höchstens",
     "calcNoLimit": "TODO: keine Grenze",
     "calcAdd": "TODO: Rechnung",
-    "dialog": "TODO: Dialog"
+    "dialog": "TODO: Dialog",
+    "wait": "TODO: Warten",
+    "waitSeconds": "TODO: Wie lange (Sekunden)"
   },
   "rules": {
     "add": "Rule",
@@ -1353,7 +1363,13 @@
     "triggerEnter": "TODO: beim Betreten der Seite",
     "triggerClick": "TODO: beim Klick",
     "step": "TODO: Klick Nr.",
-    "layerClickStep": "TODO: Erscheint beim Klick Nr. {{n}}"
+    "layerClickStep": "TODO: Erscheint beim Klick Nr. {{n}}",
+    "hide": "TODO: Verschwinden",
+    "hideNever": "TODO: Nie (bleibt stehen)",
+    "hideClick": "TODO: Beim Klick",
+    "hideTime": "TODO: Nach Zeit",
+    "hideAfter": "TODO: Nach",
+    "hideDuration": "TODO: Ausblenden"
   },
   "controls": {
     "setting_lautstaerke_gesamt": "TODO: Master volume",

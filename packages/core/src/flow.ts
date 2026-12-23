@@ -341,6 +341,8 @@ export interface GameState {
   firedRules?: Id[]
   /** Etappe 6e: Das Spiel steht an diesem Dialog-Kasten und wartet auf eine Antwort */
   dialog?: { nodeId: Id }
+  /** Prüfstein: Kasten „Warten“ – nach `ms` geht es über seinen Ausgang weiter (`seq` macht jede Wartezeit eindeutig) */
+  wait?: { nodeId: Id; ms: number; seq: number }
 }
 
 /** Sprache, in der das Spiel gerade läuft (für Meldungen mit Werten) */
@@ -363,19 +365,24 @@ export function startGame(
   let state: GameState = {
     pageId: start?.id ?? null,
     history: [],
-    values: enterPageMusic(
-      {
-        ...initialValues(data.variables?.variables ?? []),
-        ...initialTimeValues(data.calendar),
-      },
-      start ?? undefined,
-    ),
+    values: (() => {
+      const v = enterPageMusic(
+        {
+          ...initialValues(data.variables?.variables ?? []),
+          ...initialTimeValues(data.calendar),
+        },
+        start ?? undefined,
+      )
+      return start ? markVisit(v, start.id) : v
+    })(),
     messages: [],
   }
   // Globale Regeln: „Spielstart“, dann „Seite betreten“ für die erste Seite
   state = applyRules(data, state, { kind: 'start' }, lang)
-  if (state.pageId === start?.id && start)
+  if (state.pageId === start?.id && start) {
     state = applyRules(data, state, { kind: 'enterPage', pageId: start.id }, lang)
+    if (state.pageId === start.id) state = runOnEnter(data, state, lang)
+  }
   // Etappe 6b: Verläufe für Diagramme beginnen mit dem Startwert
   return withHistory(data, null, state)
 }
@@ -561,6 +568,8 @@ export function enterTarget(
   state: GameState,
   target: FlowTarget,
   lang: PlayLanguage = { language: 'de', fallbackLanguage: 'de' },
+  /** intern: Kette aus „Beim Betreten“ – dort startet „Beim Betreten“ nicht noch einmal */
+  fromOnEnter = false,
 ): GameState {
   const variables = data.variables ?? EMPTY_VARIABLES
   let current = state
@@ -573,12 +582,18 @@ export function enterTarget(
         ...current,
         pageId,
         history: current.pageId ? [...current.history, current.pageId] : current.history,
-        values: enterPageMusic(
-          current.values,
-          data.pages.find((p) => p.id === pageId),
+        values: markVisit(
+          enterPageMusic(
+            current.values,
+            data.pages.find((p) => p.id === pageId),
+          ),
+          pageId,
         ),
       }
-      return applyRules(data, arrived, { kind: 'enterPage', pageId }, lang)
+      // Eine neue Seite beendet ein laufendes „Warten“
+      delete arrived.wait
+      const afterRules = applyRules(data, arrived, { kind: 'enterPage', pageId }, lang)
+      return fromOnEnter ? afterRules : runOnEnter(data, afterRules, lang)
     }
     const nodeId = t.nodeId
     const node = data.nodes?.find((n) => n.id === nodeId)
@@ -607,6 +622,17 @@ export function enterTarget(
     if (current.pageId !== pageBefore) return current
     // Dialog: anhalten – die Seite bleibt, darüber liegt der Dialog
     if (result.wait) return { ...current, dialog: { nodeId: node.id } }
+    // Warten: die Seite bleibt, nach der Zeit geht es über den Ausgang weiter
+    if (result.pause !== undefined && result.pause > 0) {
+      return {
+        ...current,
+        wait: {
+          nodeId: node.id,
+          ms: Math.round(result.pause * 1000),
+          seq: (current.wait?.seq ?? 0) + 1,
+        },
+      }
+    }
     if (result.then === 'back') return goBack(current)
     t =
       result.then !== undefined
@@ -637,6 +663,27 @@ export function answerDialog(
   return target ? enterTarget(data, rest, target, lang) : rest
 }
 
+/** Prüfstein: „Beim Betreten: Logik-Kasten starten“ der aktuellen Seite ausführen */
+function runOnEnter(data: RunData, state: GameState, lang: PlayLanguage): GameState {
+  const page = data.pages.find((p) => p.id === state.pageId)
+  if (!page?.onEnter || !data.nodes?.some((n) => n.id === page.onEnter!.nodeId)) return state
+  return enterTarget(data, state, page.onEnter, lang, true)
+}
+
+/** Prüfstein: Wartezeit eines „Warten“-Kastens ist um → über seinen Ausgang weiter */
+export function continueWait(
+  data: Pick<ProjectData, 'pages'> & Partial<ProjectData>,
+  state: GameState,
+  lang: PlayLanguage = { language: 'de', fallbackLanguage: 'de' },
+): GameState {
+  if (!state.wait) return state
+  const node = data.nodes?.find((n) => n.id === state.wait!.nodeId)
+  const rest: GameState = { ...state }
+  delete rest.wait
+  const target = node?.next['out'] ?? null
+  return target ? enterTarget(data, rest, target, lang) : rest
+}
+
 /** Erste Meldung als gelesen markieren */
 export function dismissMessage(state: GameState): GameState {
   return state.messages.length === 0 ? state : { ...state, messages: state.messages.slice(1) }
@@ -647,7 +694,22 @@ const EMPTY_VARIABLES = createVariableFile()
 export function goBack(state: GameState): GameState {
   const previous = state.history.at(-1)
   if (!previous) return state
-  return { ...state, pageId: previous, history: state.history.slice(0, -1) }
+  return {
+    ...state,
+    pageId: previous,
+    history: state.history.slice(0, -1),
+    values: markVisit(state.values, previous),
+  }
+}
+
+/** Prüfstein: wie oft eine Seite schon betreten wurde (für „Beim Wiederkommen überspringen“) */
+export function visitCount(values: GameValues, pageId: Id): number {
+  const v = values[`$visit.${pageId}`]
+  return typeof v === 'number' ? v : 0
+}
+
+function markVisit(values: GameValues, pageId: Id): GameValues {
+  return { ...values, [`$visit.${pageId}`]: visitCount(values, pageId) + 1 }
 }
 
 // ---------------------------------------------------------------------------
@@ -803,9 +865,11 @@ export function checkFlow(data: CheckData): FlowIssue[] {
     reached.add(id)
     if (t.kind === 'page') {
       const page = data.pages.find((p) => p.id === t.pageId)
-      if (page)
+      if (page) {
         for (const button of pageButtons(page))
           queue.push(buttonTarget(button as unknown as PageElement))
+        if (page.onEnter) queue.push(page.onEnter)
+      }
     } else {
       const node = nodes.find((n) => n.id === t.nodeId)
       if (node) queue.push(...nodeTargets(node))

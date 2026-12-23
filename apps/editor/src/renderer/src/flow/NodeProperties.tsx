@@ -505,6 +505,20 @@ registerNodeInspector('back', function BackInspector() {
   return h('p', { className: 'muted small-text' }, t('nodes.backHint'))
 })
 
+// Prüfstein: Kasten „Warten“
+registerNodeInspector('wait', function WaitInspector({ node, change }) {
+  const { t } = useTranslation()
+  return h(FormulaField, {
+    label: t('nodes.waitSeconds'),
+    help: t('help.nodeWait'),
+    value: String(node.props['seconds'] ?? ''),
+    kind: 'expression',
+    placeholder: '2',
+    onCommit: (seconds: string) => change({ seconds }),
+    testId: 'node-wait-seconds',
+  })
+})
+
 registerNodeInspector('timeBranch', function TimeBranchInspector({ node, change }) {
   const { t } = useTranslation()
   const unit = useProject((s) => s.data?.calendar.settings.unit)

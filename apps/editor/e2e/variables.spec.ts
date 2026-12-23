@@ -180,7 +180,7 @@ test('Kaufen-Button: Bedingung, Aktionen, Meldung, gesperrt mit Hinweis', async 
   await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
   const files = await readdir(join(projectDir, 'seiten'))
   const saved = JSON.parse(await readFile(join(projectDir, 'seiten', files[0]!), 'utf8'))
-  expect(saved.formatVersion).toBe(22)
+  expect(saved.formatVersion).toBe(23)
   const button = saved.elements.find((e: { type: string }) => e.type === 'button')
   expect(button.props.moreConditions).toHaveLength(1)
   expect(button.props.moreConditions[0]).toMatchObject({

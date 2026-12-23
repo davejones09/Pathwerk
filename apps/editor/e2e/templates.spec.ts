@@ -98,7 +98,7 @@ test('Vorlage: Kopien folgen der Vorlage, auf der Seite ge√§ndert nur dort, zur√
     .toBe(1)
   const [pageFile] = await readdir(join(projectDir, 'seiten'))
   const saved = JSON.parse(await readFile(join(projectDir, 'seiten', pageFile!), 'utf8'))
-  expect(saved.formatVersion).toBe(22)
+  expect(saved.formatVersion).toBe(23)
   expect(saved.templateId).toMatch(/^tpl_/)
   expect(saved.elements[0].fromTemplate.detached).toBe(false)
 })

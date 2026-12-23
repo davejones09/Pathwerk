@@ -190,7 +190,7 @@ test('Springer: Absprung → neuer Landepunkt, Linie nur bei Auswahl', async () 
   const pages = await readdir(join(projectDir, 'seiten'))
   for (const f of pages) {
     const saved = JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))
-    expect(saved.formatVersion).toBe(22)
+    expect(saved.formatVersion).toBe(23)
   }
 })
 
@@ -218,4 +218,30 @@ test('„Werte ändern“ mit mehreren Einträgen: je Eintrag eigener Eingang un
     'Eintrag 1',
     'Profi-Kamera',
   ])
+})
+
+test('Prüfstein: Kasten „Warten“ und „Beim Betreten“ / „Beim Wiederkommen“ an der Seite', async () => {
+  await page.getByTestId('center-flow').click()
+  await page.getByTestId('add-node').click()
+  await page.getByTestId('add-node-wait').click()
+  await commit('node-wait-seconds', '1.5')
+  await page.getByTestId('center-page').click()
+  await page.getByTestId('page-item').first().click()
+  await page.keyboard.press('Escape')
+  await page.getByTestId('page-on-enter').selectOption({ label: '⏳ Warten 1' })
+  await commit('page-revisit-step', '3')
+  await page.keyboard.press('Control+s')
+  await expect(page.getByTestId('save-status')).toContainText('Gespeichert um')
+  const files = await readdir(join(projectDir, 'knoten'))
+  const nodes = await Promise.all(
+    files.map(async (f) => JSON.parse(await readFile(join(projectDir, 'knoten', f), 'utf8'))),
+  )
+  const wait = nodes.find((n) => n.type === 'wait')
+  expect(wait.props.seconds).toBe('1.5')
+  const pages = await Promise.all(
+    (await readdir(join(projectDir, 'seiten')))
+      .filter((f) => f.endsWith('.json'))
+      .map(async (f) => JSON.parse(await readFile(join(projectDir, 'seiten', f), 'utf8'))),
+  )
+  expect(pages.some((p) => p.onEnter?.nodeId === wait.id && p.revisitStep === 3)).toBe(true)
 })

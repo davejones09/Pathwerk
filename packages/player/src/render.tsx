@@ -1,5 +1,7 @@
 import {
   elementClickSteps,
+  hideAfterMs,
+  hideClickStep,
   dialogBoxGone,
   ARTBOARD,
   pageSize,
@@ -58,6 +60,10 @@ import { useEffect, useRef, useState, type CSSProperties, type ComponentType } f
 export interface RenderContext {
   /** Im Spiel: wie viele Klick-Schritte auf dieser Seite schon gezeigt sind (Dialogbox-Zeilen) */
   revealed?: number
+  /** Prüfstein: Seite schon besucht → Klick-Schritte bis hierhin gleich zeigen */
+  revisitStart?: number
+  /** Prüfstein: dieses Element verschwindet gerade (Ausblenden in ms) */
+  vanishing?: number
   language: Language
   /** Ausweichsprache, wenn ein Text in `language` fehlt */
   fallbackLanguage: Language
@@ -1091,7 +1097,10 @@ export function ElementView({
         width,
         height: autoHeight ? 'auto' : height,
         transform: rotation ? `rotate(${rotation}deg)` : undefined,
-        opacity: element.opacity,
+        opacity: context.vanishing !== undefined ? 0 : element.opacity,
+        transition:
+          context.vanishing !== undefined ? `opacity ${context.vanishing}ms ease` : undefined,
+        pointerEvents: context.vanishing !== undefined ? 'none' : undefined,
         // Davids Prüfstein-Meldung: das Auge in der Ebenenliste wirkt nur im Editor, nie im Spiel
         display: element.hidden && context.mode !== 'play' ? 'none' : undefined,
       }}
@@ -1194,7 +1203,15 @@ export function PageView({
   // „Erscheint mit … %“: einmal je Seitenbesuch würfeln (die Seite wird beim Betreten neu aufgebaut)
   const rolls = useRef(new Map<string, boolean>())
   // Erscheinen per Klick: bis zu welchem Klick-Schritt ist schon alles sichtbar?
-  const [revealed, setRevealed] = useState(0)
+  const [revealed, setRevealed] = useState(context.revisitStart ?? 0)
+  // Prüfstein: „Verschwinden nach Zeit“ – wann die Seite betreten bzw. welcher Klick-Schritt wann kam
+  const enteredAt = useRef(Date.now())
+  const stepAt = useRef(new Map<number, number>())
+  const [, setTick] = useState(0)
+  const advance = (step: number): void => {
+    stepAt.current.set(step, Date.now())
+    setRevealed(step)
+  }
   const appears = (el: PageElement, key: string, env: FormulaEnvironment): boolean => {
     const src = (el.chance ?? '').trim()
     if (src === '') return true
@@ -1230,6 +1247,37 @@ export function PageView({
         .flatMap(({ el }) => elementClickSteps(el))
         .reduce<number | null>((m, s) => (s > revealed && (m === null || s < m) ? s : m), null)
     : null
+  // Prüfstein: Verschwinden – beim Klick Nr. … oder nach Zeit (ab Erscheinen)
+  const now = Date.now()
+  const appearedAt = (el: PageElement): number | null => {
+    const step = clickStep(el.animation)
+    if (step === null) return enteredAt.current + (el.animation?.delay ?? 0)
+    if (step > revealed) return null
+    return stepAt.current.get(step) ?? enteredAt.current
+  }
+  const vanishAt = (el: PageElement): number | null => {
+    const after = hideAfterMs(el.animation)
+    if (after === null) return null
+    const start = appearedAt(el)
+    return start === null ? null : start + after
+  }
+  const vanished = (el: PageElement): boolean => {
+    const step = hideClickStep(el.animation)
+    if (step !== null && revealed >= step) return true
+    const at = vanishAt(el)
+    return at !== null && now >= at
+  }
+  const nextVanish = playing
+    ? shown
+        .map(({ el }) => vanishAt(el))
+        .filter((t): t is number => t !== null && t > now)
+        .reduce<number | null>((m, t) => (m === null || t < m ? t : m), null)
+    : null
+  useEffect(() => {
+    if (nextVanish === null) return
+    const timer = setTimeout(() => setTick((n) => n + 1), Math.max(0, nextVanish - Date.now()) + 10)
+    return () => clearTimeout(timer)
+  }, [nextVanish])
   return (
     <div
       style={{
@@ -1248,7 +1296,7 @@ export function PageView({
           ? (e) => {
               const target = e.target as HTMLElement
               if (target.closest('button,[role="button"],[role="slider"],input')) return
-              setRevealed(next)
+              advance(next)
             }
           : undefined
       }
@@ -1279,7 +1327,15 @@ export function PageView({
                   ? { ...el, frame: anchoredFrame(el.frame, el.anchor, extra) }
                   : el
               }
-              context={playing ? { ...ctx, revealed } : ctx}
+              context={
+                playing
+                  ? {
+                      ...ctx,
+                      revealed,
+                      vanishing: vanished(el) ? (el.animation?.hideDuration ?? 500) : undefined,
+                    }
+                  : ctx
+              }
             />
           ))}
       </div>

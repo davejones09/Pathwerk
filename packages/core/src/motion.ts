@@ -32,6 +32,24 @@ export interface ElementAnimation {
    */
   trigger: 'enter' | 'click'
   step: number
+  /**
+   * Prüfstein: Verschwinden – nie, beim Klick Nr. `hideStep` oder `hideAfter` ms nach dem
+   * Erscheinen; ausgeblendet wird in `hideDuration` ms. Fehlt = bleibt stehen.
+   */
+  hide?: 'none' | 'click' | 'time'
+  hideStep?: number
+  hideAfter?: number
+  hideDuration?: number
+}
+
+/** Klick-Nr., bei der das Element verschwindet (oder null) */
+export function hideClickStep(a: ElementAnimation | undefined): number | null {
+  return a && a.hide === 'click' && typeof a.hideStep === 'number' ? a.hideStep : null
+}
+
+/** Nach wie vielen ms (ab Betreten bzw. Erscheinen) das Element verschwindet (oder null) */
+export function hideAfterMs(a: ElementAnimation | undefined): number | null {
+  return a && a.hide === 'time' && typeof a.hideAfter === 'number' ? a.hideAfter : null
 }
 
 export const MAX_CLICK_STEP = 99
@@ -56,7 +74,16 @@ export function isAnimation(a: unknown): a is ElementAnimation {
     (x.trigger === 'enter' || x.trigger === 'click') &&
     Number.isInteger(x.step) &&
     x.step >= 1 &&
-    x.step <= MAX_CLICK_STEP
+    x.step <= MAX_CLICK_STEP &&
+    (x.hide === undefined || ['none', 'click', 'time'].includes(x.hide)) &&
+    (x.hideStep === undefined ||
+      (Number.isInteger(x.hideStep) && x.hideStep >= 1 && x.hideStep <= MAX_CLICK_STEP)) &&
+    (x.hideAfter === undefined ||
+      (typeof x.hideAfter === 'number' && x.hideAfter >= 0 && x.hideAfter <= 600_000)) &&
+    (x.hideDuration === undefined ||
+      (typeof x.hideDuration === 'number' &&
+        x.hideDuration >= 0 &&
+        x.hideDuration <= MAX_ANIMATION_MS))
   )
 }
 

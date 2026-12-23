@@ -55,6 +55,8 @@ export interface NodeStep {
   then?: FlowTarget | 'back'
   /** Etappe 6e: hier anhalten (Dialog), bis der Spieler antwortet */
   wait?: boolean
+  /** Prüfstein: hier so viele Sekunden warten, dann über `output` weiter */
+  pause?: number
 }
 
 export interface NodeRunContext {
@@ -337,6 +339,46 @@ registerNodeType<Record<string, never>>({
   validate: (p) => typeof p === 'object' && p !== null,
   outputs: () => [],
   run: (_p, ctx) => ({ values: ctx.values, messages: ctx.messages, then: 'back' }),
+})
+
+/** Prüfstein: Kasten „Warten“ – wartet ein paar Sekunden und geht dann weiter */
+export interface WaitNodeProps {
+  /** Sekunden (Formel erlaubt, z. B. `2` oder `zufall(1, 3)`) */
+  seconds: string
+}
+
+export const MAX_WAIT_SECONDS = 600
+
+registerNodeType<WaitNodeProps>({
+  type: 'wait',
+  labelKey: 'nodes.wait',
+  icon: '⏳',
+  hasInput: true,
+  create: () => ({ seconds: '2' }),
+  validate: (p) =>
+    typeof p === 'object' &&
+    p !== null &&
+    typeof (p as Partial<WaitNodeProps>).seconds === 'string',
+  outputs: () => OUT,
+  run: (p, ctx) => {
+    let seconds: number
+    try {
+      const v = evaluateValue(p.seconds || '0', gameEnvironment(ctx.data, ctx.values))
+      seconds = typeof v === 'number' && Number.isFinite(v) ? v : 0
+    } catch {
+      seconds = 0
+    }
+    return {
+      values: ctx.values,
+      messages: ctx.messages,
+      output: 'out',
+      pause: Math.max(0, Math.min(MAX_WAIT_SECONDS, seconds)),
+    }
+  },
+  mapFormulas: (p, map) => {
+    const seconds = map(p.seconds, 'expression', 'seconds')
+    return seconds === p.seconds ? p : { ...p, seconds }
+  },
 })
 
 export interface ClockRange {

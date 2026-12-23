@@ -27,6 +27,9 @@ import {
   shownDialog,
   dismissHint,
   answerDialog,
+  continueWait,
+  visitCount,
+  type PlayLanguage,
   expandRepeaters,
 } from '@pathwerk/core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -112,6 +115,20 @@ export function GameView({
     return () => clearTimeout(timer)
   }, [leaving])
 
+  // Prüfstein: Kasten „Warten“ – nach der Zeit über seinen Ausgang weiter
+  const latest = useRef({ data, state, onStateChange, lang: undefined as PlayLanguage | undefined })
+  latest.current = { ...latest.current, data, state, onStateChange }
+  const waitSeq = state.wait?.seq
+  const waitMs = state.wait?.ms
+  useEffect(() => {
+    if (waitSeq === undefined || waitMs === undefined) return
+    const timer = setTimeout(() => {
+      const l = latest.current
+      l.onStateChange(continueWait(l.data, l.state, l.lang))
+    }, waitMs)
+    return () => clearTimeout(timer)
+  }, [waitSeq, waitMs])
+
   // Etappe 5f: Vollbild aus dem Einstellungsmenü
   const fullscreen = readSetting(state.values, 'vollbild') === true
   useEffect(() => {
@@ -130,6 +147,7 @@ export function GameView({
       ? chosen
       : (language ?? data.project.mainLanguage)
   const lang = { language: playLanguage, fallbackLanguage: data.project.mainLanguage }
+  latest.current.lang = lang
   const showSubtitles = readSetting(state.values, 'untertitel') === true
   const subtitles = (assetId: string) => {
     if (!showSubtitles) return undefined
@@ -142,6 +160,8 @@ export function GameView({
     fallbackLanguage: data.project.mainLanguage,
     orientation: data.project.orientation,
     mode: 'play',
+    // Prüfstein: beim Wiederkommen gleich ab Klick Nr. … weitermachen
+    revisitStart: visitCount(state.values, page.id) > 1 ? (page.revisitStep ?? 0) : 0,
     subtitles,
     videoVolume: volumeOf(state.values, 'video'),
     onSetValue: (name, value) => {
